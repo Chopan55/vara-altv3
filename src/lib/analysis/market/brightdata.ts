@@ -13,6 +13,7 @@ import type { ZonapropRecord } from './zonaprop'
 import { isPlausiblePrice } from '../priceIntelligence'
 import type { ListingCurrency } from '../types'
 import type { ScrapedData } from '@/app/api/scrape-property/route'
+import { createHash } from 'node:crypto'
 
 const BASE = 'https://api.brightdata.com/datasets/v3'
 
@@ -54,11 +55,13 @@ export interface BrightDataMappedListing {
 interface ListingJob { url: string; listingId: string; snapshotId: string; createdAt: number }
 interface Quota { day: string; dayCount: number; month: string; monthCount: number }
 interface ListingCacheEntry { listing: BrightDataMappedListing; expiresAt: number }
+export interface BrightDataQuotaIdentity { plan: BrightDataPlan; key: string }
 
 export const LISTING_CACHE_TTL_MS = 24 * 60 * 60 * 1000
 
-// No hay almacenamiento persistente confirmado para este flujo. Es deliberadamente
-// limitado a la instancia y se pierde al reiniciar; no reemplaza una base real.
+// El almacenamiento es en memoria por instancia serverless: se pierde al reiniciar
+// y no coordina réplicas. El tope global y el propio límite de crédito de Bright Data
+// son la defensa real; esto no reemplaza un contador persistente.
 const listingCache = new Map<string, ListingCacheEntry>()
 const listingJobs = new Map<string, ListingJob>()
 const listingQuota = new Map<string, Quota>()
@@ -76,20 +79,33 @@ export function brightDataQuotaLimit(plan: BrightDataPlan): number {
   return plan === 'anonymous' ? 3 : plan === 'free' ? 20 : 100
 }
 
-function quotaKey(plan: BrightDataPlan): string { return plan }
+/** Hash corto para visitantes sin sesión: nunca guardamos la IP en claro. */
+export function brightDataAnonymousKey(ip: string, userAgent: string): string {
+  return `anon:${createHash('sha256').update(`${ip}\n${userAgent}`).digest('hex').slice(0, 24)}`
+}
 
-export function canStartBrightDataListing(plan: BrightDataPlan, now = new Date()): boolean {
+export function brightDataQuotaIdentity(user: { id: string } | null, ip: string, userAgent: string): BrightDataQuotaIdentity {
+  return user
+    ? { plan: 'free', key: `user:${user.id}` }
+    : { plan: 'anonymous', key: brightDataAnonymousKey(ip, userAgent) }
+}
+
+export function canStartBrightDataListing(identity: BrightDataQuotaIdentity, now = new Date()): boolean {
+  const { plan, key } = identity
   const day = now.toISOString().slice(0, 10)
   const month = now.toISOString().slice(0, 7)
-  const key = quotaKey(plan)
   const old = listingQuota.get(key)
   const dayCount = old?.day === day ? old.dayCount : 0
   const monthCount = old?.month === month ? old.monthCount : 0
   const globalDailyLimit = Math.max(1, Number(process.env.VARA_BRIGHTDATA_GLOBAL_DAILY_LIMIT ?? 100) || 100)
+  const globalMonthlyLimit = Math.max(1, Number(process.env.BRIGHTDATA_MONTHLY_GLOBAL_LIMIT ?? 1000) || 1000)
   const globalDaily = [...listingQuota.values()].reduce((n, q) => n + (q.day === day ? q.dayCount : 0), 0)
-  const monthLimited = plan !== 'anonymous' && monthCount >= brightDataQuotaLimit(plan)
-  if (dayCount >= brightDataQuotaLimit(plan) || monthLimited || globalDaily >= globalDailyLimit) return false
-  listingQuota.set(key, { day, dayCount: dayCount + 1, month, monthCount: monthCount + (plan === 'anonymous' ? 0 : 1) })
+  const globalMonthly = [...listingQuota.values()].reduce((n, q) => n + (q.month === month ? q.monthCount : 0), 0)
+  const personLimited = plan === 'anonymous'
+    ? dayCount >= brightDataQuotaLimit(plan)
+    : monthCount >= brightDataQuotaLimit(plan)
+  if (personLimited || globalDaily >= globalDailyLimit || globalMonthly >= globalMonthlyLimit) return false
+  listingQuota.set(key, { day, dayCount: dayCount + 1, month, monthCount: monthCount + 1 })
   return true
 }
 
@@ -172,7 +188,7 @@ function validListingUrl(rawUrl: string): URL {
   return url
 }
 
-export async function startBrightDataListing(cfg: BrightDataConfig, rawUrl: string, plan: BrightDataPlan = 'anonymous'):
+export async function startBrightDataListing(cfg: BrightDataConfig, rawUrl: string, identity: BrightDataQuotaIdentity = { plan: 'anonymous', key: 'legacy:anonymous' }):
   Promise<{ state: ListingReadState; listingId: string; jobId?: string; data?: BrightDataMappedListing }> {
   if (!isBrightDataLiveEnabled()) return { state: 'disabled', listingId: brightDataListingId(rawUrl) }
   const url = validListingUrl(rawUrl)
@@ -180,7 +196,7 @@ export async function startBrightDataListing(cfg: BrightDataConfig, rawUrl: stri
   const cached = listingCache.get(listingId)
   if (cached && cached.expiresAt > Date.now()) return { state: 'cached', listingId, data: cached.listing }
   if (cached) listingCache.delete(listingId)
-  if (!canStartBrightDataListing(plan)) throw new BrightDataError('Se alcanzó el tope de lecturas de Bright Data. Pegá el encabezado del aviso para seguir.', 429)
+  if (!canStartBrightDataListing(identity)) throw new BrightDataError('Se alcanzó el tope de lecturas de Bright Data. Pegá el encabezado del aviso para seguir.', 429)
   const qs = new URLSearchParams({ dataset_id: ZONAPROP_DATASET_ID, include_errors: 'true' })
   const response = await call(cfg, `/trigger?${qs}`, { method: 'POST', body: JSON.stringify([{ url: url.toString() }]) })
   const body = await response.json() as { snapshot_id?: string }
