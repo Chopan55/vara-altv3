@@ -30,6 +30,7 @@ import type {
 } from '@/lib/analysis/types'
 import type { ManualListing } from './Entry'
 import { resolveProvinceCode } from '@/lib/regulations'
+import { ENTRY_COPY } from '@/lib/copy'
 
 export type Phase = 'idle' | 'reading' | 'brightdata' | 'blocked' | 'analyzing' | 'done' | 'error'
 
@@ -178,13 +179,17 @@ export function useBuyAnalysis() {
       if (seq !== seqRef.current) return // llegó una lectura más nueva (texto pegado): esta ya no vale
       const readable = scrape.status === 'success' || scrape.status === 'partial' || scrape.status === 'expired'
       if (!readable) {
+        let brightDataState: string | undefined
+        let brightDataError: string | undefined
         if (scrape.portal === 'Zonaprop' && !scrape.status.startsWith('error')) {
           // La bandera se evalúa en el servidor: apagada significa que este POST
           // devuelve disabled y no realiza ninguna llamada externa.
           try {
             const started = await fetch('/api/brightdata/zonaprop', {
               method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: clean }),
-            }).then(r => r.json() as Promise<{ state?: string; jobId?: string; data?: { data: ScrapeResult['data']; photos: string[]; warnings: string[] } }>)
+            }).then(r => r.json() as Promise<{ state?: string; error?: string; jobId?: string; data?: { data: ScrapeResult['data']; photos: string[]; warnings: string[] } }>)
+            brightDataState = started.state
+            brightDataError = started.error
             if (seq !== seqRef.current) return
             if (started.state === 'cached' && started.data) {
               await run({ status: 'success', url: clean, portal: 'Zonaprop', method: 'brightdata', data: started.data.data, photos: started.data.photos, missingFields: [], brightDataWarnings: started.data.warnings }, false, seq)
@@ -208,7 +213,7 @@ export function useBuyAnalysis() {
         }
         setState(s => ({
           ...s, phase: 'blocked',
-          message: scrape.errorMessage ?? 'No pudimos leer ese aviso. Probá pegando el texto de la publicación.',
+          message: scrape.portal === 'Zonaprop' ? (brightDataState === 'disabled' ? ENTRY_COPY.portalBlockedBody : brightDataError ?? scrape.errorMessage ?? ENTRY_COPY.portalBlockedBody) : scrape.errorMessage ?? 'No pudimos leer ese aviso. Probá pegando el texto de la publicación.',
         }))
         return
       }

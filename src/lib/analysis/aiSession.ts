@@ -8,7 +8,8 @@ import { isAiAllowed } from '@/lib/analysis/aiAccess'
  * Lo comparten el chat (`/api/v3/explain`) y la voz (`/api/v3/speak`).
  */
 
-async function sessionEmail(): Promise<{ id: string; email: string } | null> {
+/** Sesión verificada por Supabase, sin aplicar la allowlist de IA. */
+export async function serverSessionUser(): Promise<{ id: string; email: string } | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
   if (!url || !key) return null
@@ -24,6 +25,6 @@ async function sessionEmail(): Promise<{ id: string; email: string } | null> {
 
 export async function allowedUser(): Promise<{ id: string; email: string } | null> {
   if (!process.env.OPENAI_API_KEY) return null
-  const user = await sessionEmail()
+  const user = await serverSessionUser()
   return user && isAiAllowed(user.email) ? user : null
 }
