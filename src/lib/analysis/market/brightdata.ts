@@ -40,8 +40,13 @@ export interface BrightDataConfig {
   fetchImpl?: FetchLike
 }
 
-/** Lectura individual por URL. Está apagada si la variable no vale exactamente `true`. */
-export const isBrightDataLiveEnabled = () => process.env.VARA_BRIGHTDATA_LIVE_ENABLED === 'true'
+/**
+ * Lectura individual por URL. Está apagada salvo que la variable valga `true`.
+ * Tolera lo que suele pasar al cargarla a mano: espacios, saltos de línea, comillas y mayúsculas.
+ * Cualquier otro valor (`false`, `1`, `yes`, una clave pegada por error) la deja apagada.
+ */
+export const isBrightDataLiveEnabled = () =>
+  (process.env.VARA_BRIGHTDATA_LIVE_ENABLED ?? '').trim().replace(/^["']|["']$/g, '').trim().toLowerCase() === 'true'
 
 export type BrightDataPlan = 'anonymous' | 'free' | 'plan'
 export type ListingReadState = 'disabled' | 'cached' | 'starting' | 'running' | 'ready' | 'failed' | 'expired'

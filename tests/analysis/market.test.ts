@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import {
   BrightDataError, clampSweep, downloadSweep, startSweep, sweepProgress, SWEEP_LIMITS, ZONAPROP_DATASET_ID,
-  brightDataAnonymousKey, brightDataListingStatus, brightDataQuotaIdentity, canStartBrightDataListing,
+  brightDataAnonymousKey, isBrightDataLiveEnabled, brightDataListingStatus, brightDataQuotaIdentity, canStartBrightDataListing,
   mapBrightDataRecord, resetBrightDataListingMemory, startBrightDataListing,
 } from '@/lib/analysis/market/brightdata'
 import { createFileStore, matchesZone, mergeListing } from '@/lib/analysis/market/store'
@@ -249,6 +249,25 @@ describe('cliente de Bright Data: protege el crédito y la clave', () => {
     // Rotar el user-agent ya no crea otra identidad: la clave depende sólo de la IP.
     expect(brightDataQuotaIdentity(null, '198.51.100.4').key).toBe(brightDataQuotaIdentity(null, '198.51.100.4').key)
     expect(brightDataQuotaIdentity({ id: 'user-123' }, '198.51.100.4')).toMatchObject({ plan: 'free' })
+  })
+
+  it('el interruptor tolera espacios, comillas y mayúsculas, pero cualquier otro valor lo deja apagado', () => {
+    const prev = process.env.VARA_BRIGHTDATA_LIVE_ENABLED
+    try {
+      for (const on of ['true', ' true ', 'true\n', '"true"', "'true'", 'TRUE', 'True']) {
+        process.env.VARA_BRIGHTDATA_LIVE_ENABLED = on
+        expect(isBrightDataLiveEnabled(), JSON.stringify(on)).toBe(true)
+      }
+      for (const off of ['', 'false', '1', 'yes', 'truee', 'bd_abc123secret']) {
+        process.env.VARA_BRIGHTDATA_LIVE_ENABLED = off
+        expect(isBrightDataLiveEnabled(), JSON.stringify(off)).toBe(false)
+      }
+      delete process.env.VARA_BRIGHTDATA_LIVE_ENABLED
+      expect(isBrightDataLiveEnabled()).toBe(false)
+    } finally {
+      if (prev === undefined) delete process.env.VARA_BRIGHTDATA_LIVE_ENABLED
+      else process.env.VARA_BRIGHTDATA_LIVE_ENABLED = prev
+    }
   })
 
   it('la ruta no lee plan ni user-agent del navegador para el cupo', async () => {
