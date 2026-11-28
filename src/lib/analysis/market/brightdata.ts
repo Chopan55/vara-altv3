@@ -13,7 +13,7 @@ import type { ZonapropRecord } from './zonaprop'
 import { isPlausiblePrice } from '../priceIntelligence'
 import type { ListingCurrency } from '../types'
 import type { ScrapedData } from '@/app/api/scrape-property/route'
-import { createHash } from 'node:crypto'
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 
 const BASE = 'https://api.brightdata.com/datasets/v3'
 
@@ -57,7 +57,9 @@ export interface BrightDataMappedListing {
   warnings: string[]
 }
 
-interface ListingJob { url: string; listingId: string; snapshotId: string; createdAt: number }
+interface ListingJob { listingId: string; snapshotId: string; createdAt: number }
+const MAX_JOB_ID_LENGTH = 600
+const MAX_LISTING_URL_LENGTH = 400
 interface Quota { day: string; dayCount: number; month: string; monthCount: number }
 interface ListingCacheEntry { listing: BrightDataMappedListing; expiresAt: number }
 export interface BrightDataQuotaIdentity { plan: BrightDataPlan; key: string }
@@ -68,11 +70,10 @@ export const LISTING_CACHE_TTL_MS = 24 * 60 * 60 * 1000
 // y no coordina réplicas. El tope global y el propio límite de crédito de Bright Data
 // son la defensa real; esto no reemplaza un contador persistente.
 const listingCache = new Map<string, ListingCacheEntry>()
-const listingJobs = new Map<string, ListingJob>()
 const listingQuota = new Map<string, Quota>()
 
 export function resetBrightDataListingMemory(): void {
-  listingCache.clear(); listingJobs.clear(); listingQuota.clear()
+  listingCache.clear(); listingQuota.clear()
 }
 
 export function brightDataListingId(rawUrl: string): string {
@@ -184,6 +185,7 @@ export function mapBrightDataRecord(record: Record<string, unknown>): BrightData
 }
 
 function validListingUrl(rawUrl: string): URL {
+  if (rawUrl.length > MAX_LISTING_URL_LENGTH) throw new BrightDataError('Solo se pueden leer links HTTPS de avisos de zonaprop.com.ar.')
   const url = new URL(rawUrl)
   if (
     url.protocol !== 'https:' ||
@@ -207,14 +209,42 @@ export async function startBrightDataListing(cfg: BrightDataConfig, rawUrl: stri
   const response = await call(cfg, `/trigger?${qs}`, { method: 'POST', body: JSON.stringify([{ url: url.toString() }]) })
   const body = await response.json() as { snapshot_id?: string }
   if (!body.snapshot_id || !/^sd_[A-Za-z0-9]+$/.test(body.snapshot_id)) throw new BrightDataError('Bright Data no devolvió un id de lectura.')
-  const jobId = `bd_${Math.random().toString(36).slice(2, 12)}`
-  listingJobs.set(jobId, { url: url.toString(), listingId, snapshotId: body.snapshot_id, createdAt: Date.now() })
+  const jobId = signListingJob(cfg.apiKey, { listingId, snapshotId: body.snapshot_id, createdAt: Date.now() })
   return { state: 'starting', listingId, jobId }
 }
 
+/**
+ * El id del trabajo lleva el estado y va firmado con la clave de Bright Data (que sólo vive en el servidor):
+ * cualquier instancia serverless puede consultarlo, y nadie puede inventar uno para leer otro snapshot.
+ */
+function signListingJob(secret: string, job: ListingJob): string {
+  const payload = Buffer.from(JSON.stringify(job)).toString('base64url')
+  const sig = createHmac('sha256', secret).update(payload).digest('base64url').slice(0, 22)
+  return `bd.${payload}.${sig}`
+}
+
+function readListingJob(secret: string, jobId: string): ListingJob | null {
+  if (typeof jobId !== 'string' || jobId.length > MAX_JOB_ID_LENGTH) return null
+  const [prefix, payload, sig, extra] = jobId.split('.')
+  if (prefix !== 'bd' || !payload || !sig || extra !== undefined) return null
+  const expected = createHmac('sha256', secret).update(payload).digest('base64url').slice(0, 22)
+  const a = Buffer.from(sig)
+  const b = Buffer.from(expected)
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null
+  try {
+    const job = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Partial<ListingJob>
+    if (typeof job.snapshotId !== 'string' || !/^sd_[A-Za-z0-9]+$/.test(job.snapshotId)) return null
+    if (typeof job.listingId !== 'string' || typeof job.createdAt !== 'number') return null
+    return { listingId: job.listingId, snapshotId: job.snapshotId, createdAt: job.createdAt }
+  } catch { return null }
+}
+
 export async function brightDataListingStatus(cfg: BrightDataConfig, jobId: string): Promise<{ state: ListingReadState; progress?: SweepProgress; data?: BrightDataMappedListing }> {
-  const job = listingJobs.get(jobId)
+  const job = readListingJob(cfg.apiKey, jobId)
   if (!job || Date.now() - job.createdAt > 10 * 60_000) return { state: 'expired' }
+  // Ya leído en esta instancia: se sirve lo guardado y no se vuelve a llamar a Bright Data.
+  const cached = listingCache.get(job.listingId)
+  if (cached && cached.expiresAt > Date.now()) return { state: 'ready', data: cached.listing }
   const progress = await sweepProgress(cfg, job.snapshotId)
   if (progress.status === 'failed') return { state: 'failed', progress }
   if (progress.status !== 'ready') return { state: 'running', progress }
@@ -223,7 +253,6 @@ export async function brightDataListingStatus(cfg: BrightDataConfig, jobId: stri
   if (!raw) return { state: 'failed', progress }
   const mapped = mapBrightDataRecord(raw)
   listingCache.set(job.listingId, { listing: mapped, expiresAt: Date.now() + LISTING_CACHE_TTL_MS })
-  listingJobs.delete(jobId)
   return { state: 'ready', progress, data: mapped }
 }
 
