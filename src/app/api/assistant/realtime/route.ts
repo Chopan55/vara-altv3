@@ -7,8 +7,8 @@ import { NextResponse } from 'next/server'
 import { createRateLimiter } from '@/lib/analysis/aiAccess'
 import { allowedUser } from '@/lib/analysis/aiSession'
 import { buildRealtimeSession } from '@/lib/assistant/realtimeSession'
-import { loadOperationContext } from '@/lib/assistant/operationContext'
-import { voiceContext } from '@/lib/assistant/voiceContext'
+import { loadOperationContext, loadUserVoiceCountry, validVoiceCountry } from '@/lib/assistant/operationContext'
+import { screenVoiceContext, voiceContext } from '@/lib/assistant/voiceContext'
 import { costFacts } from '@/lib/ai/costFacts'
 import { log } from '@/lib/observability/logger'
 
@@ -32,14 +32,20 @@ export async function POST(req: Request) {
   }
 
   // Si la persona tiene una operación propia verificada, la voz arranca sabiendo su estado (se lee con su sesión).
-  const body = await req.json().catch(() => ({})) as { operationId?: unknown }
+  const body = await req.json().catch(() => ({})) as { operationId?: unknown; pageContext?: unknown; country?: unknown }
   const operationId = typeof body.operationId === 'string' && body.operationId.length <= 64 ? body.operationId : null
   const operation = operationId ? await loadOperationContext(operationId, user.id) : null
-  const country = operation?.country === 'MX' ? 'MX' : 'AR'
+  const profileCountry = await loadUserVoiceCountry(user.id)
+  // country del navegador sólo puede ser una sugerencia válida y nunca pisa una operación/perfil verificados.
+  const requestedCountry = validVoiceCountry(body.country)
+  const operationCountry = validVoiceCountry(operation?.country)
+  const country = operationCountry ?? profileCountry ?? requestedCountry
   const extra = voiceContext(
     operation,
-    operation ? costFacts({ province: operation.province, country, audience: operation.audience, knownPriceUSD: operation.propertyPriceUSD }) : null,
+    operation ? costFacts({ province: operation.province, country: country ?? 'AR', audience: operation.audience, knownPriceUSD: operation.propertyPriceUSD }) : null,
   )
+  const screen = screenVoiceContext(body.pageContext)
+  const instructions = [extra, screen].filter(Boolean).join('\n\n') || null
 
   try {
     const res = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
@@ -50,7 +56,7 @@ export async function POST(req: Request) {
         // Identificador anónimo del usuario: OpenAI lo asocia al secreto, el navegador no lo manda.
         'OpenAI-Safety-Identifier': createHash('sha256').update(user.id).digest('hex').slice(0, 32),
       },
-      body: JSON.stringify(buildRealtimeSession(process.env.OPENAI_REALTIME_MODEL, extra)),
+      body: JSON.stringify(buildRealtimeSession(process.env.OPENAI_REALTIME_MODEL, instructions, country, process.env.OPENAI_REALTIME_VOICE || undefined)),
       signal: AbortSignal.timeout(12_000),
     })
     if (!res.ok) {
@@ -62,7 +68,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'No pude iniciar la voz ahora.' }, { status: 502 })
     }
     // `greet`: VARA ya conoce la operación y abre la conversación ofreciendo el próximo paso.
-    return NextResponse.json({ value: data.value, greet: operation !== null }, { headers: { 'Cache-Control': 'no-store' } })
+    return NextResponse.json({ value: data.value, greet: operation !== null, countryKnown: country !== null }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (err) {
     log.warn('realtime.secret_error', err instanceof Error ? err.message : 'error')
     // Nunca se expone el error del proveedor.

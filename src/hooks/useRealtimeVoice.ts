@@ -115,7 +115,7 @@ export function useRealtimeVoice({ onFinal, getHistory, isError }: Options) {
     if (done.length) opts.current.onFinal(done)
   }, [armIdle])
 
-  const start = useCallback(async (operationId?: string) => {
+  const start = useCallback(async (operationId?: string, pageContext?: string, country?: 'AR' | 'MX') => {
     const r = res.current
     if (r.pc || status === 'connecting') return
     const run = ++r.run
@@ -141,7 +141,7 @@ export function useRealtimeVoice({ onFinal, getHistory, isError }: Options) {
           const resp = await fetch('/api/assistant/realtime', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ operationId }),
+            body: JSON.stringify({ operationId, pageContext, country }),
           })
           if (resp.status === 403 || resp.status === 401) throw new LiveError('not-allowed')
           if (resp.status === 429) throw new LiveError('limit')

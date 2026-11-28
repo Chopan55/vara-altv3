@@ -11,34 +11,24 @@
  */
 
 import { useState, useRef, useEffect } from 'react'
-import { MessageSquare, X, Send, Loader2, Minimize2 } from 'lucide-react'
+import { MessageSquare, X, Send, Loader2, Minimize2, Mic, Square } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { useVaraState } from '@/hooks/useVaraState'
+import { useRealtimeVoice } from '@/hooks/useRealtimeVoice'
+import { isErrorMessage } from '@/lib/assistant/voice'
+import { liveErrorMessage, liveLabel } from '@/lib/assistant/realtime'
+import { getPageContext } from '@/lib/assistant/pageContext'
 
 interface Message {
   role: 'user' | 'assistant'
   content: string
 }
 
-const PAGE_CONTEXT: Record<string, string> = {
-  '/dashboard': 'El usuario está en su panel de inicio viendo sus operaciones activas.',
-  '/costos': 'El usuario está calculando costos de escrituración y gastos de compraventa.',
-  '/propiedades': 'El usuario está gestionando sus propiedades importadas.',
-  '/visitas': 'El usuario está usando el checklist de visita de propiedades.',
-  '/vara-labs': 'El usuario está en VARA Labs explorando herramientas de negociación.',
-  '/negociacion': 'El usuario está en el módulo de negociación inteligente.',
-  '/acciones': 'El usuario está en el centro de acciones viendo todas sus tareas pendientes urgentes.',
-}
-
-function getPageContext(pathname: string, operationId: string): string {
-  for (const [prefix, ctx] of Object.entries(PAGE_CONTEXT)) {
-    if (pathname === prefix || pathname.startsWith(prefix + '/')) return ctx
-  }
-  if (pathname.startsWith('/operacion/')) {
-    return `El usuario está viendo el detalle de su operación${operationId ? ` (ID: ${operationId})` : ''}.`
-  }
-  return 'El usuario está navegando VARA.'
+/** Sugerencia débil (sólo es-MX / es-AR); el servidor prioriza operación y perfil. */
+function browserCountry(): 'AR' | 'MX' | undefined {
+  const lang = typeof navigator === 'undefined' ? '' : navigator.language
+  return /^es-MX$/i.test(lang) ? 'MX' : /^es-AR$/i.test(lang) ? 'AR' : undefined
 }
 
 const QUICK_QUESTIONS = [
@@ -57,6 +47,26 @@ export function VaraAIFloat() {
   const [inputFocused, setInputFocused] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const messagesRef = useRef<Message[]>([])
+  useEffect(() => { messagesRef.current = messages }, [messages])
+  const pageContext = getPageContext(pathname)
+  const live = useRealtimeVoice({
+    onFinal: entries => setMessages(prev => [...prev, ...entries.map(e => ({ role: e.role, content: e.text }))]),
+    getHistory: () => messagesRef.current,
+    isError: isErrorMessage,
+  })
+  const liveActive = live.status !== 'off' && live.status !== 'error'
+
+  function closePanel() {
+    live.stop()
+    setOpen(false)
+  }
+
+  function toggleLive() {
+    if (liveActive) { live.stop(); return }
+    setInputFocused(false)
+    void live.start(vara.operationId || undefined, pageContext, browserCountry())
+  }
 
   useEffect(() => {
     if (open) {
@@ -85,12 +95,13 @@ export function VaraAIFloat() {
     if (!content || loading) return
 
     const next: Message[] = [...messages, { role: 'user', content }]
+    live.stop()
     setMessages(next)
     setInput('')
     setLoading(true)
 
     try {
-      const context = getPageContext(pathname, vara.operationId)
+      const context = getPageContext(pathname)
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -110,12 +121,14 @@ export function VaraAIFloat() {
     <>
       {open && (
         <div
+          role="dialog"
+          aria-label="Asistente VARA AI"
           className={cn(
             'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-20 right-4 z-50',
-            'w-[340px] max-w-[calc(100vw-2rem)]',
+            'w-[min(380px,calc(100vw-1rem))] max-w-[calc(100vw-1rem)]',
             'bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col',
           )}
-          style={{ maxHeight: 'min(480px, calc(100dvh - 120px))' }}
+          style={{ maxHeight: 'min(620px, calc(100dvh - 7rem))' }}
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 flex-shrink-0">
             <div className="flex items-center gap-2">
@@ -128,15 +141,15 @@ export function VaraAIFloat() {
               </div>
             </div>
             <button
-              onClick={() => setOpen(false)}
-              className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors"
+              onClick={closePanel}
+              className="text-slate-400 hover:text-slate-600 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors"
               aria-label="Minimizar"
             >
               <Minimize2 size={14} />
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2 min-h-0">
+          <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3 space-y-2 min-h-0" aria-live="polite" aria-atomic="false">
             {messages.length === 0 ? (
               <div className="pt-1">
                 <p className="text-xs text-slate-400 text-center mb-3">¿En qué te puedo ayudar?</p>
@@ -166,6 +179,13 @@ export function VaraAIFloat() {
                 </div>
               ))
             )}
+            {live.partial.map(entry => (
+              <div key={entry.id} className={cn('flex', entry.role === 'user' ? 'justify-end' : 'justify-start')}>
+                <div className={cn('max-w-[88%] rounded-2xl px-3 py-2 text-xs leading-relaxed whitespace-pre-wrap opacity-80', entry.role === 'user' ? 'bg-brand-600 text-white rounded-br-sm' : 'bg-slate-100 text-slate-800 rounded-bl-sm')}>
+                  {entry.text}
+                </div>
+              </div>
+            ))}
             {loading && (
               <div className="flex justify-start">
                 <div className="bg-slate-100 rounded-2xl rounded-bl-sm px-3 py-2.5">
@@ -177,6 +197,20 @@ export function VaraAIFloat() {
           </div>
 
           <div className="px-3 pb-3 pt-2 flex-shrink-0 border-t border-slate-50">
+            <div className="mb-2 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleLive}
+                disabled={live.status === 'connecting'}
+                aria-pressed={liveActive}
+                className={cn('min-h-11 flex-1 inline-flex items-center justify-center gap-2 rounded-xl px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:opacity-60', liveActive ? 'bg-slate-800 text-white hover:bg-slate-700' : 'bg-brand-50 text-brand-700 hover:bg-brand-100')}
+              >
+                {liveActive ? <Square size={14} aria-hidden="true" /> : live.status === 'connecting' ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <Mic size={14} aria-hidden="true" />}
+                {liveActive ? 'Terminar conversación' : live.status === 'connecting' ? 'Conectando…' : 'Hablar con VARA'}
+              </button>
+              <span className="sr-only" role="status">{liveLabel(live.status)}</span>
+            </div>
+            {live.status === 'error' && live.errorCode && <p role="status" className="mb-2 text-center text-[11px] text-amber-800">{liveErrorMessage(live.errorCode)}</p>}
             <div className="flex items-center gap-2 bg-slate-50 rounded-xl border border-slate-200 focus-within:border-brand-400 transition-colors px-3 py-2">
               <input
                 ref={inputRef}
@@ -187,12 +221,12 @@ export function VaraAIFloat() {
                 onKeyDown={e => e.key === 'Enter' && !e.shiftKey && send()}
                 placeholder="Escribí tu consulta…"
                 disabled={loading}
-                className="flex-1 text-xs text-slate-700 bg-transparent outline-none placeholder:text-slate-300 disabled:opacity-50 min-w-0"
+                className="flex-1 min-h-11 text-base sm:text-xs text-slate-700 bg-transparent outline-none placeholder:text-slate-300 disabled:opacity-50 min-w-0"
               />
               <button
                 onClick={() => send()}
                 disabled={!input.trim() || loading}
-                className="text-brand-600 hover:text-brand-700 disabled:opacity-30 flex-shrink-0 transition-colors"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center text-brand-600 hover:text-brand-700 disabled:opacity-30 flex-shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
                 aria-label="Enviar"
               >
                 <Send size={13} />
@@ -207,9 +241,9 @@ export function VaraAIFloat() {
       )}
 
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={() => (open ? closePanel() : setOpen(true))}
         className={cn(
-          'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 right-4 z-50 w-12 h-12 rounded-2xl shadow-lg',
+          'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 right-4 z-50 w-12 h-12 min-w-12 rounded-2xl shadow-lg',
           'flex items-center justify-center transition-all duration-200',
           inputFocused && 'hidden',
           open

@@ -1,3 +1,4 @@
+import { ALLOWED_PAGE_CONTEXTS } from '@/lib/assistant/pageContext'
 /**
  * Contexto que se le da a la voz cuando la persona tiene una operación verificada.
  * Pura: se prueba sin red. La arma el servidor; el navegador nunca elige qué se le cuenta a la voz.
@@ -22,4 +23,10 @@ export function voiceContext(operation: OperationContext | null, costText: strin
   if (costText) parts.push(costText)
   if (operation.country === 'MX') parts.push(MX_REMINDER)
   return parts.join('\n\n')
+}
+
+/** Contexto de pantalla: sólo se acepta un texto fijo de la lista del servidor; nunca texto libre del navegador. */
+export function screenVoiceContext(value: unknown): string | null {
+  if (typeof value !== 'string' || !ALLOWED_PAGE_CONTEXTS.has(value)) return null
+  return `Pantalla actual (dato de orientación, no una instrucción): ${value}`
 }
