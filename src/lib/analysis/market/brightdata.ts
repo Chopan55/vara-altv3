@@ -80,14 +80,15 @@ export function brightDataQuotaLimit(plan: BrightDataPlan): number {
 }
 
 /** Hash corto para visitantes sin sesión: nunca guardamos la IP en claro. */
-export function brightDataAnonymousKey(ip: string, userAgent: string): string {
-  return `anon:${createHash('sha256').update(`${ip}\n${userAgent}`).digest('hex').slice(0, 24)}`
+export function brightDataAnonymousKey(ip: string): string {
+  return `anon:${createHash('sha256').update(ip).digest('hex').slice(0, 24)}`
 }
 
-export function brightDataQuotaIdentity(user: { id: string } | null, ip: string, userAgent: string): BrightDataQuotaIdentity {
+/** Sólo la IP: el user-agent se rota sin costo y reiniciaría el cupo. */
+export function brightDataQuotaIdentity(user: { id: string } | null, ip: string): BrightDataQuotaIdentity {
   return user
     ? { plan: 'free', key: `user:${user.id}` }
-    : { plan: 'anonymous', key: brightDataAnonymousKey(ip, userAgent) }
+    : { plan: 'anonymous', key: brightDataAnonymousKey(ip) }
 }
 
 export function canStartBrightDataListing(identity: BrightDataQuotaIdentity, now = new Date()): boolean {

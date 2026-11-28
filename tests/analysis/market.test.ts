@@ -237,16 +237,27 @@ describe('cliente de Bright Data: protege el crédito y la clave', () => {
   })
 
   it('deriva la identidad en servidor: sesión es free y visitante usa hash sin IP', () => {
-    expect(brightDataQuotaIdentity({ id: 'user-123' }, '203.0.113.9', 'test-agent')).toEqual({ plan: 'free', key: 'user:user-123' })
-    const anonymous = brightDataQuotaIdentity(null, '203.0.113.9', 'test-agent')
+    expect(brightDataQuotaIdentity({ id: 'user-123' }, '203.0.113.9')).toEqual({ plan: 'free', key: 'user:user-123' })
+    const anonymous = brightDataQuotaIdentity(null, '203.0.113.9')
     expect(anonymous.plan).toBe('anonymous')
-    expect(anonymous.key).toBe(brightDataAnonymousKey('203.0.113.9', 'test-agent'))
+    expect(anonymous.key).toBe(brightDataAnonymousKey('203.0.113.9'))
     expect(anonymous.key).not.toContain('203.0.113.9')
   })
 
   it('ignora cualquier plan enviado por el navegador: la sesión verificada sigue siendo free', () => {
     // La ruta no recibe body.plan para resolver la cuota; solo usa la sesión verificada.
-    expect(brightDataQuotaIdentity({ id: 'user-123' }, '198.51.100.4', 'ua')).toMatchObject({ plan: 'free' })
+    // Rotar el user-agent ya no crea otra identidad: la clave depende sólo de la IP.
+    expect(brightDataQuotaIdentity(null, '198.51.100.4').key).toBe(brightDataQuotaIdentity(null, '198.51.100.4').key)
+    expect(brightDataQuotaIdentity({ id: 'user-123' }, '198.51.100.4')).toMatchObject({ plan: 'free' })
+  })
+
+  it('la ruta no lee plan ni user-agent del navegador para el cupo', async () => {
+    const { readFileSync } = await import('node:fs')
+    const route = readFileSync('src/app/api/brightdata/zonaprop/route.ts', 'utf8')
+    expect(route).not.toMatch(/body\.plan/)
+    expect(route).not.toContain("get('user-agent')")
+    expect(route).toContain('serverSessionUser()')
+    expect(route).toContain("brightDataQuotaIdentity(user ? { id: user.id } : null, ip)")
   })
 
   it('acepta únicamente URLs HTTPS de avisos de zonaprop con id numérico', async () => {

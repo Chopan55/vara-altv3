@@ -19,9 +19,12 @@ export async function POST(req: Request) {
     if (isBrightDataLiveEnabled() && !apiKey) return NextResponse.json({ error: 'Bright Data no está configurado.' }, { status: 503 })
     const user = await serverSessionUser()
     // No existe hoy una verificación server-side del plan pago: toda sesión se trata como free.
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-    const userAgent = req.headers.get('user-agent') || 'unknown'
-    const identity = brightDataQuotaIdentity(user ? { id: user.id } : null, ip, userAgent)
+    // En Vercel el borde fija estos encabezados con la IP real del cliente; el user-agent no entra en la identidad.
+    const ip = req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()
+      || req.headers.get('x-real-ip')?.trim()
+      || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+      || 'unknown'
+    const identity = brightDataQuotaIdentity(user ? { id: user.id } : null, ip)
     const result = await startBrightDataListing({ apiKey: apiKey ?? '' }, url, identity)
     if (result.state === 'disabled') return NextResponse.json(result)
     return NextResponse.json(result)
