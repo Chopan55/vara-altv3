@@ -92,7 +92,8 @@ function chatParams(model: string) {
     : { model, max_tokens: 1100, temperature: 0.4 }
 }
 
-const FALLBACK_MODEL = 'gpt-4o'
+/** Configurable para probar el reemplazo sin cambiar el comportamiento actual por defecto. */
+const FALLBACK_MODEL = process.env.OPENAI_CHAT_FALLBACK_MODEL?.trim() || 'gpt-4o'
 
 /** Un modelo al que la cuenta no tiene acceso (o que ya no existe) no debe dejar al chat sin responder. */
 function modelUnavailable(err: unknown): boolean {

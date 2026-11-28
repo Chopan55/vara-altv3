@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { voiceContext } from '@/lib/assistant/voiceContext'
-import { VOICE_INSTRUCTIONS, buildRealtimeSession } from '@/lib/assistant/realtimeSession'
+import { VOICE_INSTRUCTIONS, VOICE_INSTRUCTIONS_UNKNOWN, buildRealtimeSession } from '@/lib/assistant/realtimeSession'
 import type { OperationContext } from '@/lib/assistant/operationContext'
 
 const op = (extra: Partial<OperationContext> = {}): OperationContext => ({
@@ -65,7 +65,7 @@ describe('contexto de la voz', () => {
 
   it('el navegador manda solo el id de la operación y pide el saludo sin mandar texto', () => {
     const hook = readFileSync(new URL('../src/hooks/useRealtimeVoice.ts', import.meta.url), 'utf8')
-    expect(hook).toContain('JSON.stringify({ operationId })')
+    expect(hook).toContain('JSON.stringify({ operationId, pageContext, country })')
     expect(hook).toContain('greet && seed.length === 0')
     expect(hook).toContain("JSON.stringify({ type: 'response.create' })")
     // ninguna instrucción sale del navegador
@@ -105,7 +105,7 @@ describe('ruta de la voz con contexto', () => {
 
   it('con una operación propia la voz arranca sabiendo su estado y saluda', async () => {
     const res = await (await call({ operationId: 'op-1' })).json()
-    expect(res).toEqual({ value: 'secret-123', greet: true })
+    expect(res).toMatchObject({ value: 'secret-123', greet: true, countryKnown: true })
     expect(sent()).toContain('Informe de dominio')
     expect(sent()).toContain('CALCULADORA DE VARA')
     expect(operationQuery.eq.mock.calls).toEqual([['id', 'op-1'], ['user_id', 'owner-1']])
@@ -113,15 +113,16 @@ describe('ruta de la voz con contexto', () => {
 
   it('sin operación o con una operación ajena no recibe contexto ni saluda con datos', async () => {
     expect((await (await call({})).json()).greet).toBe(false)
-    expect(sent()).toBe(VOICE_INSTRUCTIONS)
+    expect(sent()).toBe(VOICE_INSTRUCTIONS_UNKNOWN)
     fetchMock.mockClear()
     operationQuery.maybeSingle.mockResolvedValue({ data: null })
     expect((await (await call({ operationId: 'op-ajena' })).json()).greet).toBe(false)
-    expect(sent()).toBe(VOICE_INSTRUCTIONS)
+    expect(sent()).toBe(VOICE_INSTRUCTIONS_UNKNOWN)
   })
 
-  it('un id absurdo se ignora sin consultar la base', async () => {
+  it('un id absurdo no consulta operaciones (sí el perfil, para resolver el país)', async () => {
     await call({ operationId: 'x'.repeat(200) })
-    expect(from).not.toHaveBeenCalled()
+    expect(from.mock.calls.map(c => c[0])).not.toContain('operations')
+    expect(from).toHaveBeenCalledWith('profiles')
   })
 })

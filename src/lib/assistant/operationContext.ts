@@ -43,6 +43,28 @@ export interface OperationContext {
   propertyPriceUSD: number | null
 }
 
+export function validVoiceCountry(value: unknown): 'AR' | 'MX' | null {
+  return value === 'AR' || value === 'MX' ? value : null
+}
+
+/** País guardado en el perfil; nunca acepta un valor arbitrario del navegador. */
+export async function loadUserVoiceCountry(userId: string): Promise<'AR' | 'MX' | null> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  if (!supabaseUrl || !supabaseKey) return null
+  try {
+    const cookieStore = await cookies()
+    const supabase = createServerClient(supabaseUrl, supabaseKey, {
+      cookies: { getAll: () => cookieStore.getAll(), setAll: () => {} },
+    })
+    const { data } = await supabase.from('profiles').select('country').eq('id', userId).maybeSingle()
+    return validVoiceCountry(data?.country)
+  } catch {
+    return null
+  }
+}
+
 /** Carga el contexto verificado de una operación desde Supabase (H18). */
 export async function loadOperationContext(operationId: string, userId: string): Promise<OperationContext | null> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL

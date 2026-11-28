@@ -6,11 +6,12 @@
 export const DEFAULT_REALTIME_MODEL = 'gpt-realtime-2.1'
 export const REALTIME_VOICE = 'marin'
 export const TRANSCRIPTION_MODEL = 'gpt-4o-mini-transcribe'
+export type VoiceCountry = 'AR' | 'MX' | null
 
 /** El secreto efímero solo sirve para iniciar la conexión: vence rápido. */
 export const CLIENT_SECRET_TTL_SECONDS = 60
 
-export const VOICE_INSTRUCTIONS = `# Rol y objetivo
+const VOICE_COMMON = `# Rol y objetivo
 Sos VARA, el asistente de voz de la plataforma VARA para operaciones inmobiliarias. Acompañás a quien compra o vende a entender qué sigue y a no equivocarse, con calma y criterio.
 
 # Personalidad y tono
@@ -18,9 +19,6 @@ Cálido, seguro y directo, como una persona de confianza que conoce el tema. Sin
 
 # Ritmo
 Hablá a un ritmo ágil y natural, con pausas breves entre ideas; sin apuro ni arrastrar las palabras. Es una conversación hablada: respuestas cortas (2 a 4 oraciones), sin listas, sin símbolos ni etiquetas, una sola idea por vez. Si hay mucho para decir, da lo más importante y preguntá si quiere seguir.
-
-# Idioma
-Español rioplatense (vos/tenés/podés). No cambies de idioma ni de variedad por el acento de la persona.
 
 # Reglas
 - Resolvé acá adentro: no mandes al usuario a herramientas ni servicios de terceros. La excepción son los profesionales matriculados (escribano, agrimensor, abogado): ahí sí recomendá consultar a uno.
@@ -31,6 +29,12 @@ Español rioplatense (vos/tenés/podés). No cambies de idioma ni de variedad po
 # Interrupciones y audio poco claro
 - Si te interrumpen, frená y escuchá.
 - Si el audio no se entendió o hay ruido, pedí que lo repita en una frase corta, sin adivinar lo que dijo.`
+
+export const VOICE_INSTRUCTIONS = `${VOICE_COMMON}\n\n# Idioma\nEspañol rioplatense: usá vos, tenés y podés. No cambies de variedad por el acento de la persona.`
+
+export const VOICE_INSTRUCTIONS_MX = `${VOICE_COMMON}\n\n# Idioma\nEspañol de México: usá tú, tienes y puedes. Usá notario, apartado, promesa de compraventa y Registro Público de la Propiedad. No uses voseo ni terminología argentina.`
+
+export const VOICE_INSTRUCTIONS_UNKNOWN = `${VOICE_COMMON}\n\n# Idioma\nTodavía no conocés el país de la operación. En tu primera intervención preguntá en una sola línea si la propiedad está en Argentina o México y esperá la respuesta; no elijas una variedad por el acento.`
 
 export interface RealtimeSessionConfig {
   expires_after: { anchor: 'created_at'; seconds: number }
@@ -51,13 +55,14 @@ export interface RealtimeSessionConfig {
   }
 }
 
-export function buildRealtimeSession(model?: string, extraInstructions?: string | null): RealtimeSessionConfig {
+export function buildRealtimeSession(model?: string, extraInstructions?: string | null, country: VoiceCountry = 'AR', voice = REALTIME_VOICE): RealtimeSessionConfig {
+  const baseInstructions = country === 'MX' ? VOICE_INSTRUCTIONS_MX : country === null ? VOICE_INSTRUCTIONS_UNKNOWN : VOICE_INSTRUCTIONS
   return {
     expires_after: { anchor: 'created_at', seconds: CLIENT_SECRET_TTL_SECONDS },
     session: {
       type: 'realtime',
       model: model?.trim() || DEFAULT_REALTIME_MODEL,
-      instructions: extraInstructions ? `${VOICE_INSTRUCTIONS}\n\n${extraInstructions}` : VOICE_INSTRUCTIONS,
+      instructions: extraInstructions ? `${baseInstructions}\n\n${extraInstructions}` : baseInstructions,
       max_output_tokens: 700,
       reasoning: { effort: 'low' },
       audio: {
@@ -66,7 +71,7 @@ export function buildRealtimeSession(model?: string, extraInstructions?: string 
           // Con interrupt_response, hablar encima de VARA la corta (barge-in) y arranca el turno nuevo.
           turn_detection: { type: 'semantic_vad', create_response: true, interrupt_response: true },
         },
-        output: { voice: REALTIME_VOICE },
+        output: { voice: voice.trim() || REALTIME_VOICE },
       },
     },
   }
