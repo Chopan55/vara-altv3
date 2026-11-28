@@ -253,13 +253,14 @@ export function VaraAIFloat() {
         aria-pressed={liveActive}
         aria-label={liveActive ? 'Terminar conversación con VARA' : 'Hablar con VARA'}
         className={cn(
-          'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-50 w-12 h-12 min-w-12 rounded-2xl shadow-lg',
+          'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-50 h-12 min-w-12 gap-2 rounded-2xl px-4 shadow-lg',
           voiceOnlyRoute ? 'right-4' : 'right-[4.5rem]',
-          'flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:opacity-70',
-          liveActive ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-white hover:bg-brand-50 text-brand-700 border border-brand-200',
+          'inline-flex items-center justify-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500',
+          liveActive ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-brand-600 hover:bg-brand-700 text-white',
         )}
       >
         {live.status === 'connecting' ? <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" /> : liveActive ? <Square size={16} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
+        <span>{live.status === 'connecting' ? 'Conectando…' : liveActive ? 'Terminar' : 'Hablar'}</span>
       </button>
       {(liveActive || live.status === 'connecting' || (live.status === 'error' && live.errorCode)) && (
         <p
