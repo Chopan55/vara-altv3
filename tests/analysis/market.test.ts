@@ -284,8 +284,15 @@ describe('cliente de Bright Data: protege el crédito y la clave', () => {
     // «Otra instancia»: se borra toda la memoria local y el id igual se resuelve.
     resetBrightDataListingMemory()
     expect((await brightDataListingStatus({ apiKey: KEY, fetchImpl }, started.jobId!)).state).toBe('ready')
-    // Se puede consultar de nuevo sin perder el trabajo.
-    expect((await brightDataListingStatus({ apiKey: KEY, fetchImpl }, started.jobId!)).state).toBe('ready')
+    // Se puede consultar de nuevo sin perder el trabajo y sin volver a llamar a Bright Data.
+    const again: string[] = []
+    const countingFetch = async (input: RequestInfo | URL) => { again.push(String(input)); return fetchImpl(input) }
+    expect((await brightDataListingStatus({ apiKey: KEY, fetchImpl: countingFetch }, started.jobId!)).state).toBe('ready')
+    expect(again).toEqual([])
+    // La URL del aviso no viaja dentro del id, y los ids/URLs enormes se rechazan.
+    expect(Buffer.from(started.jobId!.split('.')[1], 'base64url').toString('utf8')).not.toContain('zonaprop')
+    expect((await brightDataListingStatus({ apiKey: KEY, fetchImpl }, `bd.${'a'.repeat(5000)}.x`)).state).toBe('expired')
+    await expect(startBrightDataListing({ apiKey: KEY, fetchImpl }, `https://www.zonaprop.com.ar/propiedades/${'a'.repeat(500)}-1.html`)).rejects.toThrow()
     // Alterado, firmado con otra clave o inventado: expirado, sin llamar a Bright Data.
     const calls: string[] = []
     const spy = async (input: RequestInfo | URL) => { calls.push(String(input)); return json({}) }
