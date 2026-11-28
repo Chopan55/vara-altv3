@@ -11,7 +11,7 @@
  */
 
 import { useState, useRef, useEffect } from 'react'
-import { MessageSquare, X, Send, Loader2, Minimize2, Mic, Square } from 'lucide-react'
+import { MessageSquare, X, Send, Loader2, Minimize2, Mic, Square, AudioLines } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { useVaraState } from '@/hooks/useVaraState'
@@ -253,14 +253,18 @@ export function VaraAIFloat() {
         aria-pressed={liveActive}
         aria-label={liveActive ? 'Terminar conversación con VARA' : 'Hablar con VARA'}
         className={cn(
-          'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-50 h-12 min-w-12 gap-2 rounded-2xl px-4 shadow-lg',
+          'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-50 h-12 gap-2.5 rounded-full pl-4 pr-5 shadow-xl ring-1 ring-white/10',
           voiceOnlyRoute ? 'right-4' : 'right-[4.5rem]',
-          'inline-flex items-center justify-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500',
-          liveActive ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-brand-600 hover:bg-brand-700 text-white',
+          'inline-flex items-center justify-center text-sm font-medium tracking-tight text-white transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500',
+          liveActive ? 'bg-brand-600 hover:bg-brand-700' : 'bg-slate-900 hover:bg-slate-800',
         )}
       >
-        {live.status === 'connecting' ? <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" /> : liveActive ? <Square size={16} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
-        <span>{live.status === 'connecting' ? 'Conectando…' : liveActive ? 'Terminar' : 'Hablar'}</span>
+        {live.status === 'connecting'
+          ? <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" />
+          : liveActive
+            ? <span className="flex h-[18px] items-center gap-[3px]" aria-hidden="true"><i className="vara-eq-bar" /><i className="vara-eq-bar" /><i className="vara-eq-bar" /><i className="vara-eq-bar" /></span>
+            : <AudioLines size={18} aria-hidden="true" />}
+        <span>{live.status === 'connecting' ? 'Conectando…' : liveActive ? 'Terminar' : 'Hablar con VARA'}</span>
       </button>
       {(liveActive || live.status === 'connecting' || (live.status === 'error' && live.errorCode)) && (
         <p
