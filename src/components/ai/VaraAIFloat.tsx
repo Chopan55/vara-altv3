@@ -57,8 +57,24 @@ export function VaraAIFloat() {
   })
   const liveActive = live.status !== 'off' && live.status !== 'error'
 
+  // Rutas sin el chat: sin sesión, o con su propio asistente. En /operacion/ queda sólo el botón de voz.
+  const noAssistantRoute =
+    pathname === '/' ||
+    pathname === '/onboarding' ||
+    pathname === '/login' ||
+    pathname === '/partner/entrar' ||
+    pathname === '/asistente' ||
+    pathname.startsWith('/visit/')
+  const voiceOnlyRoute = pathname.startsWith('/operacion/')
+
+  // La voz no puede quedar activa en una pantalla donde ya no hay botón para cortarla.
+  const stopLive = live.stop
+  useEffect(() => {
+    if (noAssistantRoute) stopLive()
+  }, [noAssistantRoute, stopLive])
+
   function closePanel() {
-    live.stop()
+    // La voz sigue activa con el panel cerrado: el botón de voz siempre visible es el que la corta.
     setOpen(false)
   }
 
@@ -78,17 +94,7 @@ export function VaraAIFloat() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages.length])
 
-  // Sin shell o en asistente: no mostrar el FAB
-  if (
-    pathname === '/' ||
-    pathname === '/onboarding' ||
-    pathname === '/login' ||
-    pathname === '/partner/entrar' ||
-    pathname === '/asistente' ||
-    pathname.startsWith('/visit/') ||
-    // La operación tiene su propio asistente con el contexto de la operación: dos botones iguales confunden.
-    pathname.startsWith('/operacion/')
-  ) return null
+  if (noAssistantRoute) return null
 
   async function send(text?: string) {
     const content = (text ?? input).trim()
@@ -119,7 +125,7 @@ export function VaraAIFloat() {
 
   return (
     <>
-      {open && (
+      {open && !voiceOnlyRoute && (
         <div
           role="dialog"
           aria-label="Asistente VARA AI"
@@ -240,12 +246,37 @@ export function VaraAIFloat() {
         </div>
       )}
 
+      {/* Botón de voz: siempre visible (no se oculta con el teclado ni con el panel), pensado sólo para hablar. */}
+      <button
+        type="button"
+        onClick={toggleLive}
+        aria-pressed={liveActive}
+        aria-label={liveActive ? 'Terminar conversación con VARA' : 'Hablar con VARA'}
+        className={cn(
+          'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-50 w-12 h-12 min-w-12 rounded-2xl shadow-lg',
+          voiceOnlyRoute ? 'right-4' : 'right-[4.5rem]',
+          'flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:opacity-70',
+          liveActive ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-white hover:bg-brand-50 text-brand-700 border border-brand-200',
+        )}
+      >
+        {live.status === 'connecting' ? <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" /> : liveActive ? <Square size={16} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
+      </button>
+      {(liveActive || live.status === 'connecting' || (live.status === 'error' && live.errorCode)) && (
+        <p
+          role="status"
+          className="fixed bottom-[calc(8.25rem+env(safe-area-inset-bottom))] lg:bottom-[4.75rem] right-4 z-50 max-w-[min(18rem,calc(100vw-2rem))] rounded-xl bg-slate-900 px-3 py-2 text-xs text-white shadow-lg"
+        >
+          {live.status === 'error' && live.errorCode ? liveErrorMessage(live.errorCode) : liveLabel(live.status)}
+        </p>
+      )}
+
       <button
         onClick={() => (open ? closePanel() : setOpen(true))}
         className={cn(
           'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 right-4 z-50 w-12 h-12 min-w-12 rounded-2xl shadow-lg',
           'flex items-center justify-center transition-all duration-200',
           inputFocused && 'hidden',
+          voiceOnlyRoute && 'hidden',
           open
             ? 'bg-slate-700 hover:bg-slate-800 text-white'
             : 'bg-brand-600 hover:bg-brand-700 text-white'
