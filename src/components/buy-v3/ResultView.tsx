@@ -128,7 +128,7 @@ export function ResultView({
           <p className="mb-2 text-sm font-medium text-slate-900">
             {analysis.subjectProperty.country === 'MX' ? 'No tengo con qué comparar todavía. Suma otro link o pega el texto de otro anuncio.' : 'No tengo con qué comparar todavía. Sumá otro link o pegá el texto de otro aviso.'}
           </p>
-          <AddComparables highlight onAdd={actions.addComparable} />
+          <AddComparables highlight mx={analysis.subjectProperty.country === 'MX'} onAdd={actions.addComparable} />
         </div>
       )}
 
@@ -190,7 +190,7 @@ export function ResultView({
         />
         {!lowEvidence && (
           <div id="sumar" className="mt-5 scroll-mt-6 opacity-90">
-            <AddComparables highlight={false} onAdd={actions.addComparable} />
+            <AddComparables highlight={false} mx={analysis.subjectProperty.country === 'MX'} onAdd={actions.addComparable} />
           </div>
         )}
       </Section>
