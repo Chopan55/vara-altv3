@@ -122,6 +122,16 @@ export function ResultView({
         onQuestionCopied={() => actions.track('missing_data_action', { kind: 'copy_questions' })}
       />
 
+      {/* Sin avisos parecidos para comparar: se pide otro link o texto ahí mismo, sin tener que bajar hasta la evidencia. */}
+      {lowEvidence && (
+        <div id="sumar" className="mt-4 scroll-mt-6 print:hidden">
+          <p className="mb-2 text-sm font-medium text-slate-900">
+            {analysis.subjectProperty.country === 'MX' ? 'No tengo con qué comparar todavía. Suma otro link o pega el texto de otro anuncio.' : 'No tengo con qué comparar todavía. Sumá otro link o pegá el texto de otro aviso.'}
+          </p>
+          <AddComparables highlight onAdd={actions.addComparable} />
+        </div>
+      )}
+
       {activePanel && (
         <div ref={panelRef} tabIndex={-1} role="region" aria-labelledby="inline-action-title" className="mt-4 rounded-2xl border border-brand-200 bg-brand-50 p-5 outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
           <div className="flex items-start justify-between gap-3">
@@ -178,9 +188,11 @@ export function ResultView({
           onOpen={id => actions.track('comparable_opened', { id })}
           onRemove={actions.removeComparable}
         />
-        <div id="sumar" className={cn('mt-5 scroll-mt-6', !lowEvidence && 'opacity-90')}>
-          <AddComparables highlight={lowEvidence} onAdd={actions.addComparable} />
-        </div>
+        {!lowEvidence && (
+          <div id="sumar" className="mt-5 scroll-mt-6 opacity-90">
+            <AddComparables highlight={false} onAdd={actions.addComparable} />
+          </div>
+        )}
       </Section>
       </div>
 
