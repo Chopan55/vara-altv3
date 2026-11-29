@@ -97,6 +97,8 @@ export async function loadCandidates(): Promise<PropertyCandidate[]> {
     if (await hasSession()) {
       // Lo que cargó como invitado pasa a la cuenta antes de listar (sin duplicar ni perder estado, notas ni vínculo con la operación).
       await migratePropertiesToSupabase()
+      // Los avisos que sumó para comparar también pasan a la cuenta (si la tabla existe; si no, sigue en el navegador).
+      void import('@/lib/analysis/providers').then(m => m.syncUserComparables()).catch(() => undefined)
       const remote = await fetchCandidates()
       // Lo que todavía no se pudo subir sigue siendo del usuario: no debe desaparecer.
       const pending = readList().filter(

@@ -88,6 +88,52 @@ export function removeUserComparable(id: string): ListingFacts[] {
   return next
 }
 
+/**
+ * Une los avisos del navegador con los de la cuenta: sin duplicados por id, lo local primero (es lo último que tocó la persona)
+ * y con el tope de siempre.
+ */
+export function mergeComparables(local: ListingFacts[], remote: ListingFacts[]): ListingFacts[] {
+  const seen = new Set<string>()
+  const out: ListingFacts[] = []
+  for (const l of [...local, ...remote]) {
+    if (!l || typeof l.id !== 'string' || seen.has(l.id)) continue
+    seen.add(l.id)
+    out.push(l)
+  }
+  return out.slice(0, MAX_USER_COMPARABLES)
+}
+
+/**
+ * Con sesión: sube a la cuenta los avisos que solo están en el navegador y trae los que solo están en la cuenta.
+ * Si algo falla (sin sesión, sin tabla, corte) no cambia nada y devuelve false: el navegador sigue siendo la copia de trabajo.
+ */
+export async function syncUserComparables(): Promise<boolean> {
+  try {
+    const { hasSession } = await import('@/lib/supabase/properties')
+    if (!(await hasSession())) return false
+    const { fetchRemoteComparables, upsertRemoteComparables } = await import('@/lib/supabase/comparables')
+    const remote = await fetchRemoteComparables()
+    if (remote === null) return false
+    const local = readUserComparables()
+    const merged = mergeComparables(local, remote)
+    const remoteIds = new Set(remote.map(l => l.id))
+    const toUpload = merged.filter(l => !remoteIds.has(l.id))
+    if (!(await upsertRemoteComparables(toUpload))) return false
+    try { localStorage.setItem(COMPARABLES_KEY, JSON.stringify(merged)) } catch { /* sin almacenamiento */ }
+    return true
+  } catch { return false }
+}
+
+/** Saca el aviso de la cuenta (si hay sesión y tabla); nunca rompe. */
+export async function removeUserComparableRemote(id: string): Promise<void> {
+  try {
+    const { hasSession } = await import('@/lib/supabase/properties')
+    if (!(await hasSession())) return
+    const { deleteRemoteComparable } = await import('@/lib/supabase/comparables')
+    await deleteRemoteComparable(id)
+  } catch { /* queda solo en el navegador */ }
+}
+
 export function userListingsProvider(listings: ListingFacts[]): ComparableProvider {
   return { name: 'Avisos que sumaste', fetch: async () => listings }
 }
