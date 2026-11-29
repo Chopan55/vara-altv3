@@ -13,6 +13,7 @@ import { scrubWalkAway } from '@/lib/negotiation/walkAway'
 import { loadOperationContext, nameRule, MX_ADDENDUM, MX_REMINDER, VERIFIED_USAGE_RULES } from '@/lib/assistant/operationContext'
 import { sanitizeAssistantMemoryInput } from '@/lib/assistant/memory'
 import { SCOPE_RULES } from '@/lib/ai/scope'
+import { DOCS_ESCRIBANO_RULES } from '@/lib/ai/docsEscribano'
 
 
 const SYSTEM_PROMPT = `Sos VARA, el acompañante inmobiliario de quien te consulta. Ayudás a buscar, comprar, vender y negociar con calma, claridad y criterio.
@@ -181,7 +182,7 @@ export async function POST(req: NextRequest) {
     const costBlock = costResult?.text ?? ''
     const costSource: CostSource | null = costResult?.source ?? null
 
-    const contextParts: string[] = [SYSTEM_PROMPT, '', SCOPE_RULES]
+    const contextParts: string[] = [SYSTEM_PROMPT, '', SCOPE_RULES, '', DOCS_ESCRIBANO_RULES]
     if (memories.length > 0) {
       contextParts.push(
         '',

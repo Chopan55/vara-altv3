@@ -58,6 +58,6 @@ describe('alcance del asistente: solo sus temas', () => {
   it('el chat realmente incluye las reglas en el prompt', () => {
     const src = readFileSync(join(__dirname, '../src/app/api/chat/route.ts'), 'utf8')
     expect(src).toMatch(/import \{ SCOPE_RULES \} from '@\/lib\/ai\/scope'/)
-    expect(src).toMatch(/\[SYSTEM_PROMPT, '', SCOPE_RULES\]/)
+    expect(src).toMatch(/\[SYSTEM_PROMPT, '', SCOPE_RULES, /)
   })
 })
