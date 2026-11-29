@@ -396,6 +396,15 @@ export type FunnelSummary = {
   returned_7d: number
 }
 
+/** Avisos que la persona suma para comparar; la tabla se crea con supabase/migrations/20261129000000_user_comparables.sql. */
+export type UserComparableRow = {
+  id: string
+  user_id: string
+  listing_id: string
+  listing: unknown
+  created_at: string
+}
+
 /** Resumen diario por email (opt-in). El usuario solo escribe `email_digest`. */
 export type AlertPreferencesRow = {
   user_id: string
@@ -469,6 +478,7 @@ export type Database = {
       api_keys: Tbl<ApiKeyRow, 'user_id' | 'name' | 'prefix' | 'key_hash'>
       webhook_endpoints: Tbl<WebhookEndpointRow, 'user_id' | 'url' | 'secret'>
       alert_preferences: Tbl<AlertPreferencesRow, 'user_id'>
+      user_comparables: Tbl<UserComparableRow, 'listing_id' | 'listing'>
       operation_risks: Tbl<OperationRiskRow, 'user_id' | 'operation_id' | 'severity' | 'category' | 'label'>
       operation_relations: Tbl<OperationRelationRow, 'user_id' | 'from_operation_id' | 'to_operation_id' | 'type'>
       visit_requests: Tbl<VisitRequestRow, 'user_id' | 'buyer_name' | 'visit_date'>

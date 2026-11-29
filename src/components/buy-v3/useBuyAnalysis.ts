@@ -19,7 +19,7 @@ import type { ListingFacts } from '@/lib/analysis/types'
 import { withSubjectLocation } from '@/lib/scrape/locationFromTitle'
 import { exampleLocation } from '@/data/exampleListing'
 import {
-  addUserComparable, candidatesProvider, readUserComparables, removeUserComparable,
+  addUserComparable, candidatesProvider, readUserComparables, removeUserComparable, removeUserComparableRemote, syncUserComparables,
   userListingsProvider, userPropertyFromScrape,
 } from '@/lib/analysis/providers'
 import { marketProvider } from '@/lib/analysis/market/provider'
@@ -302,6 +302,7 @@ export function useBuyAnalysis() {
         return { ok: false, message: scrape.errorMessage ?? 'Ese aviso no trae precio, así que no sirve para comparar.' }
       }
       addUserComparable(listing)
+      await syncUserComparables() // con sesión, pasa a la cuenta antes de recalcular; sin sesión o sin tabla no hace nada
       ev('missing_data_action', { kind: 'add_comparable' })
       await rerun()
       // Sin barrio ni ciudad el aviso no se puede ubicar entre los comparables: se dice, en vez de prometer un recálculo que no lo cuenta.
@@ -316,6 +317,7 @@ export function useBuyAnalysis() {
 
   const removeComparable = useCallback(async (id: string) => {
     removeUserComparable(id)
+    void removeUserComparableRemote(id)
     await rerun()
   }, [rerun])
 
