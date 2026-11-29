@@ -23,5 +23,6 @@ create policy "user_comparables_own" on user_comparables
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 revoke all on user_comparables from anon;
+grant select, insert, update, delete on user_comparables to authenticated;
 
 notify pgrst, 'reload schema';

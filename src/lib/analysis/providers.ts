@@ -103,22 +103,26 @@ export function mergeComparables(local: ListingFacts[], remote: ListingFacts[]):
   return out.slice(0, MAX_USER_COMPARABLES)
 }
 
+/** Tabla ausente o corte: no se vuelve a intentar por unos minutos (evita pedidos fallidos en cada pantalla). */
+let comparablesUnavailableUntil = 0
+
 /**
- * Con sesión: sube a la cuenta los avisos que solo están en el navegador y trae los que solo están en la cuenta.
+ * Con sesión: sube a la cuenta los avisos del navegador (los locales ganan) y trae los que solo están en la cuenta.
  * Si algo falla (sin sesión, sin tabla, corte) no cambia nada y devuelve false: el navegador sigue siendo la copia de trabajo.
+ * Si la sesión cambia mientras espera (salió y entró otra persona), no escribe nada en el navegador.
  */
 export async function syncUserComparables(): Promise<boolean> {
   try {
-    const { hasSession } = await import('@/lib/supabase/properties')
-    if (!(await hasSession())) return false
-    const { fetchRemoteComparables, upsertRemoteComparables } = await import('@/lib/supabase/comparables')
+    if (Date.now() < comparablesUnavailableUntil) return false
+    const { currentUserId, fetchRemoteComparables, upsertRemoteComparables } = await import('@/lib/supabase/comparables')
+    const uid = await currentUserId()
+    if (!uid) return false
     const remote = await fetchRemoteComparables()
-    if (remote === null) return false
+    if (remote === null) { comparablesUnavailableUntil = Date.now() + 10 * 60_000; return false }
     const local = readUserComparables()
-    const merged = mergeComparables(local, remote)
-    const remoteIds = new Set(remote.map(l => l.id))
-    const toUpload = merged.filter(l => !remoteIds.has(l.id))
-    if (!(await upsertRemoteComparables(toUpload))) return false
+    if (!(await upsertRemoteComparables(local))) return false
+    if ((await currentUserId()) !== uid) return false
+    const merged = mergeComparables(readUserComparables(), remote)
     try { localStorage.setItem(COMPARABLES_KEY, JSON.stringify(merged)) } catch { /* sin almacenamiento */ }
     return true
   } catch { return false }

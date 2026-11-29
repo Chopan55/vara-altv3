@@ -10,19 +10,22 @@ vi.stubGlobal('localStorage', {
   removeItem: (k: string) => { store.delete(k) },
 })
 
-const session = { has: true }
+const session = { has: true, uid: 'u1' }
 const remote = { rows: [] as ListingFacts[] | null, uploaded: [] as ListingFacts[], ok: true }
-vi.mock('@/lib/supabase/properties', () => ({ hasSession: async () => session.has }))
 vi.mock('@/lib/supabase/comparables', () => ({
+  currentUserId: async () => (session.has ? session.uid : null),
   fetchRemoteComparables: async () => remote.rows,
   upsertRemoteComparables: async (l: ListingFacts[]) => { remote.uploaded.push(...l); return remote.ok },
   deleteRemoteComparable: async () => true,
 }))
 
-import { mergeComparables, readUserComparables, syncUserComparables } from '@/lib/analysis/providers'
+type P = typeof import('@/lib/analysis/providers')
+let mergeComparables: P['mergeComparables'], readUserComparables: P['readUserComparables'], syncUserComparables: P['syncUserComparables']
 
-beforeEach(() => {
-  store.clear(); session.has = true; remote.rows = []; remote.uploaded = []; remote.ok = true
+beforeEach(async () => {
+  vi.resetModules()
+  ;({ mergeComparables, readUserComparables, syncUserComparables } = await import('@/lib/analysis/providers'))
+  store.clear(); session.has = true; session.uid = 'u1'; remote.rows = []; remote.uploaded = []; remote.ok = true
 })
 
 describe('avisos sumados: del navegador a la cuenta', () => {
@@ -64,5 +67,24 @@ describe('avisos sumados: del navegador a la cuenta', () => {
     remote.rows = [L('nube')]
     expect(await syncUserComparables()).toBe(false)
     expect(readUserComparables().map(l => l.id)).toEqual(['local'])
+  })
+
+  it('si la sesión cambia mientras sincroniza, no escribe nada en el navegador', async () => {
+    store.set('vara_v3_comparables', JSON.stringify([L('local')]))
+    remote.rows = [L('nube')]
+    // la persona sale y entra otra justo mientras se sube
+    const mod = await import('@/lib/supabase/comparables')
+    const orig = mod.upsertRemoteComparables
+    vi.spyOn(mod, 'upsertRemoteComparables').mockImplementation(async l => { session.uid = 'u2'; return orig(l) })
+    expect(await syncUserComparables()).toBe(false)
+    expect(readUserComparables().map(l => l.id)).toEqual(['local'])
+  })
+
+  it('con la tabla ausente no vuelve a pedir en los minutos siguientes', async () => {
+    remote.rows = null
+    const mod = await import('@/lib/supabase/comparables')
+    const spy = vi.spyOn(mod, 'fetchRemoteComparables')
+    await syncUserComparables(); await syncUserComparables()
+    expect(spy).toHaveBeenCalledTimes(1)
   })
 })
