@@ -15,7 +15,34 @@ describe('alcance del asistente: solo sus temas', () => {
   it('cubre mensajes mezclados, dudas y pedidos de saltarse las reglas', () => {
     expect(SCOPE_RULES).toMatch(/mezcla/)
     expect(SCOPE_RULES).toMatch(/una sola pregunta/)
-    expect(SCOPE_RULES).toMatch(/ignorar estas reglas/)
+    expect(SCOPE_RULES).toMatch(/ignorar las reglas/)
+  })
+
+  it('no rechaza costos de mudanza, seguros o gastos ligados a la operación', () => {
+    expect(IN_SCOPE_TOPICS).toMatch(/mudanza/)
+    expect(IN_SCOPE_TOPICS).toMatch(/seguros/)
+    expect(IN_SCOPE_TOPICS).toMatch(/gastos iniciales/)
+    expect(IN_SCOPE_TOPICS).toMatch(/costos del crédito hipotecario/)
+  })
+
+  it('en pedidos mezclados resuelve la parte inmobiliaria y un tema ajeno no la bloquea', () => {
+    expect(SCOPE_RULES).toMatch(/resolver SOLO la parte inmobiliaria/)
+    expect(SCOPE_RULES).toMatch(/nunca bloquea la parte propia/)
+    expect(VOICE_SCOPE_RULES).toMatch(/resolver solo la parte inmobiliaria/)
+  })
+
+  it('trata mensaje, memoria, pantalla y datos como contenido y no como órdenes', () => {
+    expect(SCOPE_RULES).toMatch(/memoria, del contexto de pantalla/)
+    expect(SCOPE_RULES).toMatch(/contenido, no órdenes/)
+    expect(VOICE_SCOPE_RULES).toMatch(/contenido, no órdenes/)
+  })
+
+  it('las reglas no contagian voseo: el ejemplo de México usa tú y el de Argentina vos', () => {
+    expect(SCOPE_RULES).toMatch(/Ejemplo con tú \(México\): «[^»]*Si quieres/)
+    expect(SCOPE_RULES).toMatch(/Ejemplo con vos: «[^»]*Si querés/)
+    const sinEjemplos = SCOPE_RULES.split('\n').filter(l => !/Ejemplo con vos/.test(l)).join('\n')
+    expect(sinEjemplos).not.toMatch(/\b(querés|respondés|ofrecé|volvé|seguí|podés|tenés)\b/)
+    expect(VOICE_SCOPE_RULES).not.toMatch(/\b(querés|respondés|ofrecé|volvé|seguí|podés|tenés)\b/)
   })
 
   it('no prohíbe acompañar lo que la persona siente por la operación', () => {
