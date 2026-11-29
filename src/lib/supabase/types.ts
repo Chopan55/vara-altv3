@@ -394,6 +394,9 @@ export type FunnelSummary = {
   from_share: number
   cohort_7d: number
   returned_7d: number
+  /** Desde la migración 20261129000001; si la base todavía no la tiene, no vienen. */
+  plan_viewers?: number
+  plan_choosers?: number
 }
 
 /** Avisos que la persona suma para comparar; la tabla se crea con supabase/migrations/20261129000000_user_comparables.sql. */
