@@ -4,6 +4,7 @@
  */
 
 import { VOICE_SCOPE_RULES } from '@/lib/ai/scope'
+import { VOICE_DOCS_ESCRIBANO_RULES } from '@/lib/ai/docsEscribano'
 
 export const DEFAULT_REALTIME_MODEL = 'gpt-realtime-2.1'
 export const REALTIME_VOICE = 'marin'
@@ -29,6 +30,8 @@ Hablá a un ritmo ágil y natural, con pausas breves entre ideas; sin apuro ni a
 - No prometas resultados ni digas que algo «está en regla»: eso lo confirma el profesional con los documentos.
 
 ${VOICE_SCOPE_RULES}
+
+${VOICE_DOCS_ESCRIBANO_RULES}
 
 # Interrupciones y audio poco claro
 - Si te interrumpen, frená y escuchá.
