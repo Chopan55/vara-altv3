@@ -9,6 +9,9 @@ const UNIVERSAL_DOCS_SELLER: ChecklistStage['tasks'] = [
   { id: 'u-v3', title: 'Documentación de estado civil', description: 'Libreta matrimonial, sentencia de divorcio, o acta de nacimiento según corresponda. Los bienes gananciales requieren conformidad del cónyuge.', responsibleParty: 'Vendedor', documents: ['Libreta matrimonial o acta de soltería'] },
   { id: 'u-v4', title: 'Últimas boletas de servicios', description: 'Gas, electricidad y agua — demuestran que los servicios están activos y al día.', responsibleParty: 'Vendedor', documents: ['Boleta gas', 'Boleta electricidad', 'Boleta agua'] },
   { id: 'u-v5', title: 'Libre deuda de expensas (si PH o barrio)', description: 'Firmado por el administrador del consorcio. Debe estar emitido dentro de los 30 días previos a la escritura.', responsibleParty: 'Vendedor', documents: ['Libre deuda de expensas'], warnings: ['Si el inmueble tiene deudas de expensas, el vendedor debe saldarlas antes de escriturar'] },
+  { id: 'u-v6', title: 'Certificado catastral / estado parcelario', description: 'Acredita la situación catastral del inmueble (partida, medidas, superficie). En muchas jurisdicciones el escribano lo exige vigente para escriturar: confirmá con él cuál corresponde. El vendedor aporta partida y planos.', responsibleParty: 'Vendedor', documents: ['Certificado catastral'] },
+  { id: 'u-v7', title: 'Planos de obra aprobados y final de obra (si hay construcción)', description: 'Si la construcción no coincide con lo declarado, puede trabar la escritura o la tasación del banco. Pedilos al vendedor o al municipio antes de reservar.', responsibleParty: 'Vendedor', documents: ['Planos de obra aprobados'] },
+  { id: 'u-v8', title: 'Reglamento de copropiedad (si PH o barrio cerrado)', description: 'Define qué es común y qué es propio, y qué se puede hacer en la unidad. El comprador debería leerlo antes del boleto.', responsibleParty: 'Vendedor', documents: ['Reglamento de copropiedad'] },
 ]
 
 const UNIVERSAL_DOCS_BUYER: ChecklistStage['tasks'] = [
@@ -44,8 +47,8 @@ const MX_DOCS_SELLER: ChecklistStage['tasks'] = [
 ]
 
 const NOTARY_TASKS: ChecklistStage['tasks'] = [
-  { id: 'n-1', title: 'Estudio de títulos (últimos 20 años)', description: 'El escribano analiza la cadena de titularidad de los últimos 20 años para detectar vicios, irregularidades o limitaciones al dominio.', responsibleParty: 'Escribano', documents: ['Informe de dominio'], warnings: ['Si el título tiene vicios, puede impedir o demorar la escrituración'] },
-  { id: 'n-2', title: 'Informe de dominio y gravámenes (Registro)', description: 'El escribano solicita el informe oficial al Registro que muestra hipotecas, embargos y restricciones vigentes.', responsibleParty: 'Escribano', documents: ['Informe de dominio del RPI'] },
+  { id: 'n-1', title: 'Estudio de títulos (últimos 20 años)', description: 'El escribano analiza la cadena de titularidad de los últimos 20 años para detectar vicios, irregularidades o limitaciones al dominio.', responsibleParty: 'Escribano', documents: ['Estudio de títulos'], warnings: ['Si el título tiene vicios, puede impedir o demorar la escrituración'] },
+  { id: 'n-2', title: 'Informe de dominio y gravámenes (Registro)', description: 'Documento oficial del Registro de la Propiedad: dice quién figura como titular y qué hipotecas, embargos o restricciones pesan sobre el inmueble. Lo pide el escribano; el vendedor le da los datos de la escritura (matrícula o partida). Tiene vigencia limitada, por eso se pide cerca de la firma: confirmá el plazo con el escribano.', responsibleParty: 'Escribano', documents: ['Informe de dominio (Registro de la Propiedad)'], warnings: ['El titular tiene que coincidir exactamente con el DNI de quien firma', 'Un embargo anotado tiene que estar levantado antes de escriturar'] },
   { id: 'n-3', title: 'Certificado de inhibición del vendedor', description: 'Verifica si el vendedor tiene restricciones judiciales. Si está inhibido, no puede escriturar hasta que se levante la medida.', responsibleParty: 'Escribano', documents: ['Certificado de inhibición'], warnings: ['Si el vendedor está inhibido, la escritura no puede realizarse'] },
   { id: 'n-4', title: 'Liquidación y pago de impuesto de sellos', description: 'El escribano actúa como agente de retención: calcula el sellado, lo cobra de las partes y lo deposita ante el organismo impositivo provincial.', responsibleParty: 'Escribano', documents: ['Comprobante de pago de sellos'] },
   { id: 'n-5', title: 'Inscripción en el Registro de la Propiedad', description: 'Una vez firmada la escritura, el escribano la presenta al Registro para inscribir el cambio de titularidad a nombre del comprador.', responsibleParty: 'Escribano', documents: ['Escritura inscripta'] },
@@ -194,6 +197,12 @@ export function generateChecklist(
     ]).filter(Boolean),
   }
 
+  // Provincias sin documentos propios cargados: el libre deuda de inmobiliario y tasas se pide en todas.
+  const genericDebtTasks: ChecklistStage['tasks'] = reg.documents.length === 0 ? [
+    { id: 'gen-debt-1', title: 'Libre deuda de impuesto inmobiliario', description: 'Constancia de que no hay deuda del impuesto inmobiliario provincial. Confirmá con el escribano cómo se tramita en tu provincia.', responsibleParty: 'Vendedor', documents: ['Libre deuda impuesto inmobiliario'], isProvinceSpecific: true },
+    { id: 'gen-debt-2', title: 'Libre deuda de tasas municipales', description: 'Constancia de que no hay deuda de tasas del municipio donde está el inmueble. Cada municipio tiene su propio trámite.', responsibleParty: 'Vendedor', documents: ['Libre deuda tasas municipales'], isProvinceSpecific: true },
+  ] : []
+
   const provinceDocTasks: ChecklistStage['tasks'] = [
     ...reg.documents.map((doc, i) => ({
       id: `prov-doc-${i}`,
@@ -250,7 +259,7 @@ export function generateChecklist(
     },
     {
       order: 2, name: 'Documentación del vendedor', durationDays: '10-25 días',
-      tasks: [...sellerDocs, ...provinceDocTasks],
+      tasks: [...sellerDocs, ...provinceDocTasks, ...genericDebtTasks],
     },
     {
       order: 3, name: 'Documentación del comprador', durationDays: '5-10 días',
