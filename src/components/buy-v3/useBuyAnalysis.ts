@@ -8,7 +8,7 @@
  * valor sin esperar al final) y registra las señales de producto.
  */
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
 import type { SurfaceWarning } from '@/lib/scrape/surfaces'
 import { analyzeProperty } from '@/lib/analysis/run'
@@ -76,6 +76,12 @@ export function useBuyAnalysis() {
   const startedAt = useRef(0)
   /** Número de la última lectura pedida: si la persona pega el texto mientras se lee el link, gana la más nueva. */
   const seqRef = useRef(0)
+  /** Guardado del análisis: se define más abajo; el análisis terminado lo llama para que un invitado no lo pierda al ir a «Entrar». */
+  const autoSaveRef = useRef<(() => Promise<boolean>) | null>(null)
+  /** El análisis en pantalla es el ejemplo de la portada (no es una propiedad de la persona). */
+  const isExampleRef = useRef(false)
+  /** Lectura ya guardada: guardar dos veces el mismo análisis no crea un segundo candidato. */
+  const savedScrapeRef = useRef<ScrapeResult | null>(null)
 
   const ev = useCallback((name: EventName, props?: Parameters<typeof track>[2]) => {
     track(name, sessionId(), props)
@@ -123,6 +129,8 @@ export function useBuyAnalysis() {
               ...s, phase: 'done', analysis: e.analysis, subject: e.analysis.subjectProperty,
               evidence: e.analysis.comparableEvidence, refreshing: false,
             }))
+            // Un invitado no pierde el análisis al ir a «Entrar»: se guarda solo en este navegador. Con sesión o con el ejemplo, no se guarda sin que lo pida.
+            if (!refresh && !isExampleRef.current) void autoSaveRef.current?.()
             if (!refresh) {
               trackFunnel('analyze_done', {
                 country: e.analysis.subjectProperty.country,
@@ -155,6 +163,7 @@ export function useBuyAnalysis() {
     const clean = url.trim()
     if (!clean) return
     exampleComparablesRef.current = []
+    isExampleRef.current = !!opts?.example
     // El ejemplo de la portada no es una propiedad de la persona: no cuenta en las métricas.
     if (!opts?.example) {
       ev('listing_submitted', { listingKey: clean })
@@ -329,12 +338,17 @@ export function useBuyAnalysis() {
 
   /** Devuelve true solo si la propiedad quedó guardada de verdad: la pantalla no debe confirmar un guardado que falló. */
   const save = useCallback(async (): Promise<boolean> => {
-    if (!scrapeRef.current) return false
+    const scrape = scrapeRef.current
+    if (!scrape) return false
+    if (savedScrapeRef.current === scrape) return true // ya guardado (p. ej. automáticamente)
+    const seq = seqRef.current
     try {
       const { addCandidate } = await import('@/lib/candidates/store')
-      const saved = await addCandidate(userPropertyFromScrape(scrapeRef.current))
+      const saved = await addCandidate(userPropertyFromScrape(scrape))
       if (!saved) return false // con sesión puede volver null; sin sesión, el navegador puede rechazar la escritura
-      setState(s => ({ ...s, saved: true }))
+      savedScrapeRef.current = scrape
+      // Si mientras tanto se analizó otra propiedad, el «guardada» no le corresponde.
+      if (seqRef.current === seq && scrapeRef.current === scrape) setState(s => ({ ...s, saved: true }))
       ev('property_saved')
       return true
     } catch {
@@ -342,6 +356,19 @@ export function useBuyAnalysis() {
       return false
     }
   }, [ev])
+
+  /** Solo invitados: sin sesión se guarda en el navegador; con sesión no se escribe en la cuenta sin que la persona lo pida. */
+  const autoSaveGuest = useCallback(async (): Promise<boolean> => {
+    try {
+      const scrape = scrapeRef.current
+      if (!scrape || scrape.url.startsWith('https://aviso.pegado/')) return false
+      const { hasSession } = await import('@/lib/supabase/candidates')
+      if (await hasSession()) return false
+      return await save()
+    } catch { return false }
+  }, [save])
+
+  useEffect(() => { autoSaveRef.current = autoSaveGuest }, [autoSaveGuest])
 
   const discard = useCallback((reason?: string) => {
     setState(s => ({ ...s, discarded: true }))
