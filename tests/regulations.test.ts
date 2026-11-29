@@ -150,7 +150,7 @@ describe('documentos a gestionar en Argentina', () => {
 
   it('el informe de dominio es UN solo documento, sin duplicados', () => {
     const d = docs('BUENOS_AIRES').filter(n => /informe de dominio/i.test(n))
-    expect(d).toEqual(['Informe de dominio (Registro de la Propiedad)'])
+    expect(d).toEqual(['Informe de dominio'])
   })
 
   it('suma catastral, planos y reglamento de copropiedad', () => {

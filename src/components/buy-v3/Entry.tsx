@@ -588,10 +588,11 @@ export function ProfilePrompt({
 // ───────────────────────── Sumar avisos parecidos ─────────────────────────
 
 export function AddComparables({
-  onAdd, highlight,
+  onAdd, highlight, mx = false,
 }: {
   onAdd: (url: string, text?: string) => Promise<{ ok: boolean; message: string }>
   highlight: boolean
+  mx?: boolean
 }) {
   const [url, setUrl] = useState('')
   const [text, setText] = useState('')
@@ -614,8 +615,8 @@ export function AddComparables({
       <p className="flex items-center gap-1.5 text-sm font-medium text-slate-900"><Plus size={14} /> Sumar un aviso parecido</p>
       <p className="mt-0.5 text-sm text-slate-500">
         {highlight
-          ? 'Con dos o tres avisos parecidos que hayas visto mejoro mucho la referencia.'
-          : 'Si viste otro aviso comparable, sumalo y recalculo.'}
+          ? (mx ? 'Con dos o tres anuncios parecidos que hayas visto mejoraré mucho la referencia.' : 'Con dos o tres avisos parecidos que hayas visto mejoro mucho la referencia.')
+          : (mx ? 'Si viste otro anuncio comparable, agrégalo y recalculo.' : 'Si viste otro aviso comparable, sumalo y recalculo.')}
       </p>
       {asText ? (
         <textarea value={text} onChange={e => setText(e.target.value)} rows={4} aria-label="Texto del aviso"
