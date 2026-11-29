@@ -8,11 +8,18 @@ const STEPS = [
 ]
 
 describe('embudo: la base acepta todos los pasos que envía la web', () => {
-  const sql = readFileSync('supabase/migrations/20261129000001_funnel_plan_events.sql', 'utf8')
+  // Sin comentarios: un nombre solo cuenta si está en el SQL de verdad.
+  const sql = readFileSync('supabase/migrations/20261129000001_funnel_plan_events.sql', 'utf8').replace(/--.*$/gm, '')
   const track = readFileSync('src/lib/funnel/track.ts', 'utf8')
 
   it('la migración permite todos los pasos', () => {
     for (const s of STEPS) expect(sql).toContain(`'${s}'`)
+  })
+
+  it('corre en una sola transacción y borra solo el check de la columna name', () => {
+    expect(sql).toMatch(/\bbegin;/)
+    expect(sql).toMatch(/\bcommit;/)
+    expect(sql).toContain("attname = 'name'")
   })
 
   it('track.ts no envía ningún paso que la migración no conozca', () => {

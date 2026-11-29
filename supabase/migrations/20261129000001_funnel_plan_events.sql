@@ -4,6 +4,8 @@
 -- Esto amplía la lista y suma los dos totales al resumen del ADMIN.
 -- No borra ni cambia ningún dato existente. Se puede correr más de una vez.
 
+begin;
+
 do $$
 declare c text;
 begin
@@ -11,7 +13,13 @@ begin
     select conname from pg_constraint
     where conrelid = 'public.funnel_events'::regclass
       and contype = 'c'
-      and pg_get_constraintdef(oid) like '%analyze_start%'
+      and conkey = array[(
+        select attnum from pg_attribute
+        where attrelid = 'public.funnel_events'::regclass and attname = 'name' and not attisdropped
+      )]::smallint[]
+      and pg_get_constraintdef(oid) like '%''visit''%'
+      and pg_get_constraintdef(oid) like '%''analyze_start''%'
+      and pg_get_constraintdef(oid) like '%''invite_sent''%'
   loop
     execute format('alter table public.funnel_events drop constraint %I', c);
   end loop;
@@ -72,3 +80,5 @@ revoke all on function funnel_summary(int) from public;
 grant execute on function funnel_summary(int) to authenticated;
 
 notify pgrst, 'reload schema';
+
+commit;

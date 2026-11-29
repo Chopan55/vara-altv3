@@ -96,6 +96,23 @@ export default function AdminEmbudoPage() {
         </ol>
       </section>
 
+      <section className="mt-4 rounded-2xl border border-slate-200/70 bg-white p-5 shadow-card">
+        <h2 className="text-sm font-bold text-slate-800">Interés en los planes</h2>
+        <div className="mt-2 flex items-baseline gap-6">
+          <div>
+            <p className="text-3xl font-extrabold tabular-nums text-slate-900">{(data.plan_viewers ?? 0).toLocaleString('es-AR')}</p>
+            <p className="text-xs text-slate-500">miraron los planes</p>
+          </div>
+          <div>
+            <p className="text-3xl font-extrabold tabular-nums text-slate-900">{(data.plan_choosers ?? 0).toLocaleString('es-AR')}</p>
+            <p className="text-xs text-slate-500">tocaron «quiero este plan»</p>
+          </div>
+        </div>
+        {data.plan_viewers === undefined && (
+          <p className="mt-2 text-xs text-amber-700">Todavía no se miden: falta correr la migración 20261129000001 en la base.</p>
+        )}
+      </section>
+
       <section className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-card">
           <h2 className="text-sm font-bold text-slate-800">Volvieron en su primera semana</h2>
