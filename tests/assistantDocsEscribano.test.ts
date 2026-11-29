@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { DOCS_ESCRIBANO_RULES, VOICE_DOCS_ESCRIBANO_RULES } from '@/lib/ai/docsEscribano'
 import { VOICE_INSTRUCTIONS, VOICE_INSTRUCTIONS_MX, VOICE_INSTRUCTIONS_UNKNOWN } from '@/lib/assistant/realtimeSession'
 
-const VOSEO = /\b(querés|respondés|ofrecé|volvé|seguí|podés|tenés|decí|pedí|mirá|contá|pegá)\b/
+const VOSEO = /\b(querés|respondés|ofrecé|volvé|seguí|podés|tenés|decí|pedí|mirá|contá|pegá|revisá|confirmá|usá|ayudá|decile|mandale|consultá|hablá|terminá)\b/i
 
 describe('documentos y escribano: ayuda previa, decisión del profesional', () => {
   it('dice que el escribano tiene la última palabra y que VARA ayuda antes', () => {
@@ -21,8 +21,18 @@ describe('documentos y escribano: ayuda previa, decisión del profesional', () =
   })
 
   it('es transparente: no afirma haber leído un archivo que no recibió', () => {
-    expect(DOCS_ESCRIBANO_RULES).toMatch(/No afirmar haber leído un archivo que no se recibió/)
-    expect(VOICE_DOCS_ESCRIBANO_RULES).toMatch(/se basa en lo que la persona cuenta/)
+    expect(DOCS_ESCRIBANO_RULES).toMatch(/el chat no recibe ni lee los archivos subidos/)
+    expect(VOICE_DOCS_ESCRIBANO_RULES).toMatch(/no se reciben archivos por la voz/)
+  })
+
+  it('no confunde metadatos de VARA con el contenido del documento', () => {
+    expect(DOCS_ESCRIBANO_RULES).toMatch(/datos de registro, no el contenido/)
+    expect(DOCS_ESCRIBANO_RULES).toMatch(/no afirmar haber leído, revisado o validado el archivo original/)
+    expect(VOICE_DOCS_ESCRIBANO_RULES).toMatch(/datos de registro, no su contenido/)
+  })
+
+  it('en México usa terminología mexicana y nunca la argentina', () => {
+    expect(DOCS_ESCRIBANO_RULES).toMatch(/En México:.*certificado de libertad de gravamen.*nunca boleto, escribano/)
   })
 
   it('cuida datos sensibles y cubre México (notario) sin voseo', () => {
