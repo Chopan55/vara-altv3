@@ -130,9 +130,9 @@ const FEATURES: LabFeature[] = [
   {
     id: 'lf-003',
     nombre: 'Resumen de escritura',
-    descripcion: 'Subí el PDF. VARA extrae titularidad, hipotecas y restricciones.',
+    descripcion: 'Ya podés leer tus PDF con citas por página dentro de cada operación (Documentos → «Leer con IA»). Esta pantalla se actualiza pronto.',
     detalle: 'Trabaja sobre el documento que cargues, no sobre registros públicos. VARA lee la escritura y te da un resumen estructurado con los titulares, las cargas y las alertas que un profesional debería revisar.',
-    estado: 'LISTO',
+    estado: 'PRONTO',
     href: '/escritura',
     icon: FileSearch,
     tag: 'Todos',
