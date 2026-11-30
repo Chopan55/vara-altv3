@@ -6,7 +6,7 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { isEnabled } from '@/lib/flags'
 import { log } from '@/lib/observability/logger'
-import { requireAiAccess } from '@/lib/api/aiAccess'
+import { requireAiAllowed, withinDailyCap } from '@/lib/api/aiAccess'
 import { isPdfPath } from '@/lib/documents/summary'
 import { MAX_PDF_BYTES, TooManyPagesError, extractPages } from '@/lib/documents/extractPdf'
 import { docModelParams, readWithCitations } from '@/lib/documents/readCited'
@@ -27,6 +27,8 @@ const FALLBACK = 'gpt-4o-mini'
 /** Tiempo total del pedido (el límite de la función es 60 s), contado desde que entra: descarga, extracción, modelo principal y respaldo. */
 const BUDGET_MS = 52_000
 const MIN_FALLBACK_MS = 8_000
+/** Tope solo para sacar el texto del PDF. */
+const EXTRACT_MS = 20_000
 
 async function ask(apiKey: string, model: string, system: string, user: string, timeoutMs: number): Promise<string> {
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -49,7 +51,8 @@ export async function POST(req: Request) {
   const startedAt = Date.now()
   if (!isEnabled('docIntelligence')) return NextResponse.json({ error: 'disabled' }, { status: 403 })
 
-  const access = await requireAiAccess('text')
+  // Solo permiso y sesión: el tope diario se cuenta recién cuando el pedido es válido (un pedido inválido no gasta cuota).
+  const access = await requireAiAllowed()
   if (access.error) return access.error
 
   const body = await req.json().catch(() => ({})) as { documentId?: unknown }
@@ -83,6 +86,8 @@ export async function POST(req: Request) {
   }
   if (file.size > MAX_PDF_BYTES) return NextResponse.json({ error: 'too_large' }, { status: 413 })
 
+  if (!withinDailyCap(access.userId, 'text')) return NextResponse.json({ error: 'Llegaste al límite diario de pruebas. Mañana se renueva.' }, { status: 429 })
+
   const apiKey = process.env.OPENAI_API_KEY
   if (!apiKey) {
     log.warn('doc.read.no_api_key', 'OPENAI_API_KEY not configured')
@@ -90,7 +95,11 @@ export async function POST(req: Request) {
   }
 
   try {
-    const pages = await extractPages(new Uint8Array(await file.arrayBuffer()))
+    // La extracción no se puede cancelar, pero sí se deja de esperarla: pasado este tiempo se responde y no se llama al modelo.
+    const pages = await Promise.race([
+      extractPages(new Uint8Array(await file.arrayBuffer())),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), EXTRACT_MS)),
+    ])
     const deadline = startedAt + BUDGET_MS
     // Si la descarga y la extracción ya se comieron casi todo el tiempo, no se empieza algo que no va a terminar.
     if (deadline - Date.now() < MIN_FALLBACK_MS) return NextResponse.json({ error: 'ai_unavailable' }, { status: 503 })

@@ -200,7 +200,7 @@ function DocumentRow({ doc, onUpload, onDelete, uploading, categoryLabels }: {
             )}
             {uploaded && isPdf && !summary && docReaderOn && (
               <p className="basis-full text-[11px] text-slate-500">
-                Al leerlo, VARA extrae el texto del PDF y envía solo ese texto a OpenAI (el archivo no se envía). Antes oculta números de DNI, CUIT, mails y teléfonos, pero los nombres y domicilios sí viajan porque hacen falta para entender el papel. VARA no guarda el resultado y, según sus políticas, OpenAI puede conservar los pedidos un tiempo limitado. Si preferís no enviarlo, seguí con la lista de papeles y consultalo con tu escribano.
+                Al leerlo, VARA extrae el texto del PDF y envía solo ese texto a OpenAI (el archivo no se envía). Antes oculta los formatos más comunes de DNI, CUIT, mails y teléfonos (puede que alguno escrito de otra forma no se detecte), y los nombres y domicilios sí viajan porque hacen falta para entender el papel. VARA no guarda el resultado y, según sus políticas, OpenAI puede conservar los pedidos un tiempo limitado. Si preferís no enviarlo, seguí con la lista de papeles y consultalo con tu escribano.
               </p>
             )}
 
