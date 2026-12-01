@@ -14,6 +14,7 @@ import { loadOperationContext, nameRule, MX_ADDENDUM, MX_REMINDER, VERIFIED_USAG
 import { sanitizeAssistantMemoryInput } from '@/lib/assistant/memory'
 import { SCOPE_RULES } from '@/lib/ai/scope'
 import { DOCS_ESCRIBANO_RULES } from '@/lib/ai/docsEscribano'
+import { isChatTurnArray, prepareConversationTurns, sanitizeScreenContext } from '@/lib/assistant/untrusted'
 
 
 const SYSTEM_PROMPT = `Sos VARA, el acompañante inmobiliario de quien te consulta. Ayudás a buscar, comprar, vender y negociar con calma, claridad y criterio.
@@ -130,11 +131,12 @@ export async function POST(req: NextRequest) {
 
   const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
   try {
-    const { messages, context, operationId, includeNextStep, stream, assistantMemory } = await req.json()
+    const body = await req.json()
+    const { messages, operationId, includeNextStep, stream, assistantMemory } = body
+    // El contexto de pantalla lo escribe el navegador: se limpia y se trata siempre como dato sin verificar.
+    const context = sanitizeScreenContext(body.context)
 
-    if (!Array.isArray(messages) || messages.length === 0 || !messages.every(message =>
-      message && (message.role === 'assistant' || message.role === 'user') && typeof message.content === 'string'
-    )) {
+    if (!isChatTurnArray(messages)) {
       return NextResponse.json({ error: 'Mensajes inválidos' }, { status: 400 })
     }
 
@@ -199,15 +201,16 @@ export async function POST(req: NextRequest) {
       if (who) contextParts.push(who)
     }
     // Los datos del navegador orientan la consulta, con el mismo nivel de confianza que el mensaje del usuario.
-    const screenHint = typeof context === 'string' && context.trim()
-      ? [{ role: 'user' as const, content: 'Contexto adicional de mi pantalla (sin verificar): ' + context.slice(0, 500) }]
+    const screenHint = context
+      ? [{ role: 'user' as const, content: 'Contexto adicional de mi pantalla (sin verificar): ' + context }]
       : []
     const systemContent = contextParts.join('\n') + kb + (costBlock ? '\n\n' + costBlock : '') + (country === 'MX' ? '\n\n' + MX_REMINDER : '')
 
     const conversation: OpenAI.Chat.ChatCompletionMessageParam[] = [
       { role: 'system', content: systemContent },
       ...screenHint,
-      ...messages.slice(-12).map(({ role, content }: { role: 'user' | 'assistant'; content: string }) => ({ role, content })),
+      // Los turnos «assistant» que manda el navegador no se aceptan como palabras de VARA (ver untrusted.ts).
+      ...prepareConversationTurns(messages),
     ]
     // Solo en preguntas de costos el modelo puede pedir el cálculo exacto; sus argumentos se validan antes de usarse.
     const costContext: CostToolContext = {
