@@ -7,12 +7,24 @@ import { loadSellerPhotos, type SellerPhoto } from '@/lib/sellerPhotos'
 import { MAX_PHOTOS } from '@/lib/video/timeline'
 import { buildSlideshow, canRecordVideo } from '@/lib/video/slideshow'
 import { UNLABELED, tourOrder } from '@/lib/photoAdvice'
+import { CAPTION_MAX_CHARS, CTA_MAX_CHARS, DEFAULT_CTA, buildVideoCaptions, endLines, finalCaption, priceLine, type ScriptData } from '@/lib/video/script'
 import { MUSIC_RIGHTS_NOTE, MUSIC_STYLES, audioFileProblem, buildEvents, decodeAudioFile, playEvents, type MusicStyleId } from '@/lib/video/music'
 
 const DRAFT_KEY = 'vara_publish_draft'
 
 function readDraft(): { title?: string; neighborhood?: string; city?: string } {
   return JSON.parse(localStorage.getItem(DRAFT_KEY) ?? '{}') as { title?: string; neighborhood?: string; city?: string }
+}
+
+/** Datos del borrador de la publicación que el guion puede usar. Nunca la dirección. */
+function readScriptData(): ScriptData {
+  const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? '{}') as Record<string, unknown>
+  const str = (k: string) => (typeof d[k] === 'string' ? (d[k] as string) : undefined)
+  return {
+    type: str('type'), price: str('price'), currency: str('currency'), surface: str('surface'), coveredSurface: str('coveredSurface'),
+    rooms: str('rooms'), bedrooms: str('bedrooms'), bathrooms: str('bathrooms'),
+    features: Array.isArray(d.features) ? (d.features as unknown[]).filter((f): f is string => typeof f === 'string') : [],
+  }
 }
 
 export default function VideoPresentacionPage() {
@@ -26,6 +38,11 @@ export default function VideoPresentacionPage() {
     const d = readDraft()
     return [d.neighborhood, d.city].filter(Boolean).join(', ')
   }, '')
+  const scriptData = useBrowserValue<ScriptData>(readScriptData, {})
+  // Frases por foto: lo que editó la persona pisa a la sugerida (vacío = sin frase). El precio solo si lo tilda.
+  const [edited, setEdited] = useState<Record<string, string>>({})
+  const [showPrice, setShowPrice] = useState(false)
+  const [cta, setCta] = useState(DEFAULT_CTA)
   const [progress, setProgress] = useState<number | null>(null)
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -78,6 +95,13 @@ export default function VideoPresentacionPage() {
 
   // Orden del recorrido: de la calle hacia adentro. Sin él, queda el orden en que se subieron (portada primero).
   const ordered = useMemo(() => (asTour ? tourOrder(photos) : photos).slice(0, MAX_PHOTOS), [photos, asTour])
+  const suggested = useMemo(
+    () => buildVideoCaptions(ordered.map(p => ({ label: p.label && p.label !== UNLABELED ? p.label : undefined })), scriptData),
+    [ordered, scriptData],
+  )
+  const captionFor = (index: number) => finalCaption(suggested[index], edited[ordered[index]?.id ?? ''])
+  const closing = endLines(scriptData, { showPrice, cta })
+  const hasPrice = priceLine(scriptData, true) !== null
   const unlabeled = photos.filter(p => !p.label || p.label === UNLABELED).length
 
   const generate = async () => {
@@ -85,10 +109,10 @@ export default function VideoPresentacionPage() {
     if (videoUrl) { URL.revokeObjectURL(videoUrl); setVideoUrl(null) }
     setProgress(0)
     try {
-      const items = ordered.map(p => ({ url: p.url, label: p.label && p.label !== UNLABELED ? p.label : undefined }))
+      const items = ordered.map((p, i) => ({ url: p.url, label: p.label && p.label !== UNLABELED ? p.label : undefined, caption: captionFor(i) }))
       stopPreview()
       const chosen = music === 'none' ? null : music === 'file' ? (fileAudio ? { kind: 'file' as const, buffer: fileAudio.buffer } : null) : { kind: 'style' as const, id: music }
-      const blob = await buildSlideshow({ items, title, subtitle, secondsPerPhoto: secs, music: chosen, musicVolume: volume / 100, onProgress: setProgress })
+      const blob = await buildSlideshow({ items, title, subtitle, secondsPerPhoto: secs, endLines: closing, music: chosen, musicVolume: volume / 100, onProgress: setProgress })
       setVideoUrl(URL.createObjectURL(blob))
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No pudimos armar el video.')
@@ -134,6 +158,36 @@ export default function VideoPresentacionPage() {
             {unlabeled > 0 && (
               <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">{unlabeled} {unlabeled === 1 ? 'foto no tiene' : 'fotos no tienen'} nombre de ambiente, así que {unlabeled === 1 ? 'queda' : 'quedan'} al final y sin cartel. Etiquetalas en <Link href="/publicar" className="underline">Mi propiedad</Link> (Living, Cocina…) para un recorrido en orden.</p>
             )}
+
+            <section aria-label="Frases en pantalla" className="mt-5 rounded-2xl border border-slate-100 bg-white p-5">
+              <h2 className="text-sm font-bold text-slate-900">Frases en pantalla</h2>
+              <p className="mt-1 text-xs text-slate-500">Se arman solo con los datos que cargaste en Mi propiedad: si falta un dato, no se escribe. Editá o borrá cualquier frase antes de armar el video. No se muestra la dirección.</p>
+              <ul className="mt-3 space-y-2">
+                {ordered.map((p, i) => (
+                  <li key={p.id} className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:items-center">
+                    <span className="text-xs font-semibold text-slate-600">{i + 1}. {p.label && p.label !== UNLABELED ? p.label : 'Sin nombre'}</span>
+                    <input
+                      aria-label={`Frase de la foto ${i + 1}`}
+                      value={edited[p.id] ?? suggested[i] ?? ''}
+                      maxLength={CAPTION_MAX_CHARS}
+                      placeholder="Sin frase"
+                      onChange={e => setEdited(prev => ({ ...prev, [p.id]: e.target.value }))}
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm"
+                    />
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <label className="text-sm font-medium text-slate-700">Cierre (última foto)
+                  <input value={cta} maxLength={CTA_MAX_CHARS} onChange={e => setCta(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm" />
+                </label>
+                <label className="flex items-center gap-2 self-end text-sm text-slate-700">
+                  <input type="checkbox" checked={showPrice} disabled={!hasPrice} onChange={e => setShowPrice(e.target.checked)} />
+                  {hasPrice ? 'Mostrar el precio en el cierre' : 'Mostrar el precio (cargalo en Mi propiedad)'}
+                </label>
+              </div>
+              <button type="button" onClick={() => setEdited({})} className="mt-3 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700">Volver a las frases sugeridas</button>
+            </section>
 
             <section aria-label="Música de fondo" className="mt-5 rounded-2xl border border-slate-100 bg-white p-5">
               <h2 className="text-sm font-bold text-slate-900">Música de fondo</h2>
