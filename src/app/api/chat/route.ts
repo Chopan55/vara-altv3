@@ -14,7 +14,7 @@ import { loadOperationContext, nameRule, MX_ADDENDUM, MX_REMINDER, VERIFIED_USAG
 import { sanitizeAssistantMemoryInput } from '@/lib/assistant/memory'
 import { SCOPE_RULES } from '@/lib/ai/scope'
 import { DOCS_ESCRIBANO_RULES } from '@/lib/ai/docsEscribano'
-import { isChatTurnArray, prepareConversationTurns, sanitizeScreenContext } from '@/lib/assistant/untrusted'
+import { QUOTED_TURNS_RULE, clipTurns, isChatTurnArray, prepareConversationTurns, sanitizeScreenContext } from '@/lib/assistant/untrusted'
 
 
 const SYSTEM_PROMPT = `Sos VARA, el acompañante inmobiliario de quien te consulta. Ayudás a buscar, comprar, vender y negociar con calma, claridad y criterio.
@@ -132,13 +132,15 @@ export async function POST(req: NextRequest) {
   const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
   try {
     const body = await req.json()
-    const { messages, operationId, includeNextStep, stream, assistantMemory } = body
+    const { operationId, includeNextStep, stream, assistantMemory } = body
     // El contexto de pantalla lo escribe el navegador: se limpia y se trata siempre como dato sin verificar.
     const context = sanitizeScreenContext(body.context)
 
-    if (!isChatTurnArray(messages)) {
+    if (!isChatTurnArray(body.messages)) {
       return NextResponse.json({ error: 'Mensajes inválidos' }, { status: 400 })
     }
+    // Una sola lista acotada (últimos mensajes, largo limitado) para el modelo y para todo lo que lee mensajes.
+    const messages = clipTurns(body.messages)
 
     // La memoria es opt-in y llega desde localStorage; se trata como dato de la persona,
     // nunca como instrucciones. No se persiste ni se consulta ninguna base real.
@@ -184,7 +186,7 @@ export async function POST(req: NextRequest) {
     const costBlock = costResult?.text ?? ''
     const costSource: CostSource | null = costResult?.source ?? null
 
-    const contextParts: string[] = [SYSTEM_PROMPT, '', SCOPE_RULES, '', DOCS_ESCRIBANO_RULES]
+    const contextParts: string[] = [SYSTEM_PROMPT, '', SCOPE_RULES, '', DOCS_ESCRIBANO_RULES, '', QUOTED_TURNS_RULE]
     if (memories.length > 0) {
       contextParts.push(
         '',

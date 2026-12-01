@@ -44,7 +44,7 @@ describe('documentos y escribano: ayuda previa, decisión del profesional', () =
 
   it('está conectado al chat y a la voz de Argentina, México y país desconocido', () => {
     const src = readFileSync(join(__dirname, '../src/app/api/chat/route.ts'), 'utf8')
-    expect(src).toMatch(/SCOPE_RULES, '', DOCS_ESCRIBANO_RULES\]/)
+    expect(src).toMatch(/SCOPE_RULES, '', DOCS_ESCRIBANO_RULES[,\]]/)
     for (const v of [VOICE_INSTRUCTIONS, VOICE_INSTRUCTIONS_MX, VOICE_INSTRUCTIONS_UNKNOWN]) {
       expect(v).toContain(VOICE_DOCS_ESCRIBANO_RULES)
     }
