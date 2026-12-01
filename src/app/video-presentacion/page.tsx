@@ -167,7 +167,7 @@ export default function VideoPresentacionPage() {
                   <li key={p.id} className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:items-center">
                     <span className="text-xs font-semibold text-slate-600">{i + 1}. {p.label && p.label !== UNLABELED ? p.label : 'Sin nombre'}</span>
                     <input
-                      aria-label={`Frase de la foto ${i + 1}`}
+                      aria-label={`Frase de la foto ${i + 1}, ${p.label && p.label !== UNLABELED ? p.label : 'sin nombre'}`}
                       value={edited[p.id] ?? suggested[i] ?? ''}
                       maxLength={CAPTION_MAX_CHARS}
                       placeholder="Sin frase"

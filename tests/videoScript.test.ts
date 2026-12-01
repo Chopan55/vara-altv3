@@ -40,6 +40,17 @@ describe('guion del video: solo datos que cargó la persona', () => {
   })
 })
 
+describe('números tal cual los cargó la persona', () => {
+  it('no redondea superficies ni precios con decimales', () => {
+    expect(buildVideoCaptions([{ label: 'Frente' }], { coveredSurface: '85,5' })[0]).toBe('85,5 m² cubiertos')
+    expect(priceLine({ price: '250000.5', currency: 'USD' }, true)).toMatch(/^USD 250[.,\s]?000,5$/)
+  })
+  it('las cantidades de ambientes, dormitorios y baños solo se usan si son enteros', () => {
+    expect(buildVideoCaptions([{ label: 'Living' }, { label: 'Dormitorio principal' }, { label: 'Baño' }], { rooms: '2.5', bedrooms: '1,5', bathrooms: '1.2' }))
+      .toEqual([undefined, undefined, undefined])
+  })
+})
+
 describe('precio y cierre', () => {
   it('el precio solo sale si la persona lo tilda y hay un monto válido', () => {
     expect(priceLine(full, false)).toBeNull()

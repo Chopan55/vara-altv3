@@ -22,12 +22,21 @@ export interface ScriptData {
 
 export interface ScriptItem { label?: string }
 
-/** Número entero positivo que escribió la persona, o null (vacío, cero, negativo o no numérico). */
-function positiveInt(value: string | undefined): number | null {
+/** Número positivo que escribió la persona, sin redondear, o null (vacío, cero, negativo o no numérico). */
+function positiveNumber(value: string | undefined): number | null {
   if (!value) return null
   const n = Number(String(value).replace(',', '.').trim())
-  return Number.isFinite(n) && n > 0 ? Math.round(n) : null
+  return Number.isFinite(n) && n > 0 ? n : null
 }
+
+/** Cantidad de ambientes, dormitorios o baños: solo enteros (2,5 dormitorios no tiene sentido y no se inventa un entero). */
+function positiveCount(value: string | undefined): number | null {
+  const n = positiveNumber(value)
+  return n !== null && Number.isInteger(n) ? n : null
+}
+
+/** Con los decimales que escribió la persona (hasta 2), con separador de miles argentino. */
+const fmtNumber = (n: number) => n.toLocaleString('es-AR', { maximumFractionDigits: 2 })
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -39,11 +48,11 @@ function clip(text: string, max = CAPTION_MAX_CHARS): string {
 export function buildVideoCaptions(items: ScriptItem[], data: ScriptData): (string | undefined)[] {
   const out: (string | undefined)[] = items.map(() => undefined)
   const has = (f: string) => (data.features ?? []).includes(f)
-  const covered = positiveInt(data.coveredSurface)
-  const total = positiveInt(data.surface)
-  const rooms = positiveInt(data.rooms)
-  const beds = positiveInt(data.bedrooms)
-  const baths = positiveInt(data.bathrooms)
+  const covered = positiveNumber(data.coveredSurface)
+  const total = positiveNumber(data.surface)
+  const rooms = positiveCount(data.rooms)
+  const beds = positiveCount(data.bedrooms)
+  const baths = positiveCount(data.bathrooms)
 
   const used = new Set<string>()
   const put = (index: number, key: string, text: string | null) => {
@@ -55,7 +64,7 @@ export function buildVideoCaptions(items: ScriptItem[], data: ScriptData): (stri
   items.forEach((item, i) => {
     const label = item.label ?? ''
     if (label === 'Frente' || label === 'Entrada') {
-      const parts = [covered ? `${covered} m² cubiertos` : null, total ? `${total} m² totales` : null].filter(Boolean)
+      const parts = [covered ? `${fmtNumber(covered)} m² cubiertos` : null, total ? `${fmtNumber(total)} m² totales` : null].filter(Boolean)
       put(i, 'surface', parts.length ? parts.join(' · ') : null)
     } else if (label === 'Living' || label === 'Comedor') {
       put(i, 'rooms', rooms ? plural(rooms, 'ambiente', 'ambientes') : null)
@@ -79,10 +88,10 @@ export function buildVideoCaptions(items: ScriptItem[], data: ScriptData): (stri
 /** Línea de precio: solo si la persona lo tildó y cargó un monto válido. */
 export function priceLine(data: ScriptData, show: boolean): string | null {
   if (!show) return null
-  const n = positiveInt(data.price)
+  const n = positiveNumber(data.price)
   if (!n) return null
   const currency = (data.currency ?? '').trim().slice(0, 4)
-  return clip(`${currency} ${n.toLocaleString('es-AR')}`.trim())
+  return clip(`${currency} ${fmtNumber(n)}`.trim())
 }
 
 /** Líneas del cierre (sobre la última foto): precio opcional y llamado a la acción. Una frase vacía no se dibuja. */

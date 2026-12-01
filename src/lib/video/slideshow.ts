@@ -146,11 +146,14 @@ export async function buildSlideshow(opts: SlideshowOptions): Promise<Blob> {
     ctx.fillRect(0, h * 0.62, w, h * 0.38)
 
     ctx.textBaseline = 'alphabetic'
-    if (opts.title && f.current === 0) {
-      ctx.fillStyle = '#ffffff'
-      ctx.font = `700 ${Math.round(h * 0.07)}px system-ui, sans-serif`
-      ctx.fillText(opts.title.slice(0, 60), w * 0.05, h * 0.86)
+    if (f.current === 0 && (opts.title || opts.subtitle)) {
+      if (opts.title) {
+        ctx.fillStyle = '#ffffff'
+        ctx.font = `700 ${Math.round(h * 0.07)}px system-ui, sans-serif`
+        ctx.fillText(opts.title.slice(0, 60), w * 0.05, h * 0.86)
+      }
       if (opts.subtitle) {
+        ctx.fillStyle = '#ffffff'
         ctx.font = `500 ${Math.round(h * 0.04)}px system-ui, sans-serif`
         ctx.fillText(opts.subtitle.slice(0, 80), w * 0.05, h * 0.93)
       }
@@ -163,7 +166,7 @@ export async function buildSlideshow(opts: SlideshowOptions): Promise<Blob> {
     if (caption && local > 0.12 && local < 0.88) {
       const fs = fitFont(ctx, caption, 700, Math.round(h * 0.055), w * 0.9)
       const closingHere = isLast && (opts.endLines?.length ?? 0) > 0
-      const y = isFirst && opts.title ? (closingHere ? 0.5 : 0.77) : closingHere ? 0.72 : 0.9
+      const y = isFirst && (opts.title || opts.subtitle) ? (closingHere ? 0.5 : 0.77) : closingHere ? 0.72 : 0.9
       strokedText(ctx, caption, w * 0.05, h * y, fs)
     }
     const closing = opts.endLines ?? []
@@ -171,7 +174,7 @@ export async function buildSlideshow(opts: SlideshowOptions): Promise<Blob> {
       closing.forEach((line, i) => {
         const base = Math.round(h * (i === 0 && closing.length > 1 ? 0.07 : 0.06))
         const fs = fitFont(ctx, line, 800, base, w * 0.9)
-        strokedText(ctx, line, w * 0.05, h * ((isFirst && opts.title ? 0.6 : 0.82) + i * 0.075), fs)
+        strokedText(ctx, line, w * 0.05, h * ((isFirst && (opts.title || opts.subtitle) ? 0.6 : 0.82) + i * 0.075), fs)
       })
     }
 
