@@ -108,9 +108,8 @@ export function listingsWithin(listings: ListingFacts[], center: GeoPoint, radiu
 
 /** Lo único de cada aviso cercano que puede llegar al navegador: sin coordenadas y con la distancia redondeada. */
 export interface PublicNearbyListing {
-  id: string
+  /** Link al aviso original, solo de portales conocidos y sin parámetros. */
   url?: string
-  title?: string
   kind?: PropertyKind
   price?: number
   currency?: ListingCurrency
@@ -119,9 +118,31 @@ export interface PublicNearbyListing {
   distanceM: number
 }
 
+const KNOWN_PORTALS = ['zonaprop.com.ar', 'mercadolibre.com.ar', 'mercadolibre.com.mx', 'argenprop.com'] as const
+const MAX_URL_LENGTH = 300
+
+/** Solo https de un portal conocido, sin usuario, puerto, parámetros ni ancla; si no, nada. */
+export function safeListingUrl(raw: string | undefined): string | undefined {
+  if (!raw) return undefined
+  try {
+    const u = new URL(raw)
+    const host = u.hostname.toLowerCase()
+    const known = KNOWN_PORTALS.some(p => host === p || host.endsWith(`.${p}`))
+    if (u.protocol !== 'https:' || !known || u.username || u.password || u.port) return undefined
+    const clean = `${u.origin}${u.pathname}`
+    return clean.length <= MAX_URL_LENGTH ? clean : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * El título y el identificador interno del aviso NO salen: son texto de terceros
+ * que puede traer direcciones o datos de contacto.
+ */
 export function toPublicNearby(nearby: NearbyListing[]): PublicNearbyListing[] {
   return nearby.map(({ listing: l, distanceM }) => ({
-    id: l.id, url: l.url, title: l.title, kind: l.kind, price: l.price, currency: l.currency,
+    url: safeListingUrl(l.url), kind: l.kind, price: l.price, currency: l.currency,
     coveredArea: l.coveredArea, bedrooms: l.bedrooms, distanceM: roundDistance(distanceM),
   }))
 }

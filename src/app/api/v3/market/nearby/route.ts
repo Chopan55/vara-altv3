@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server'
 import { createRateLimiter } from '@/lib/analysis/aiAccess'
 import { serverSessionUser } from '@/lib/analysis/aiSession'
 import { getMarketStore } from '@/lib/analysis/market'
+import { geocodeAddress } from '@/lib/analysis/market/geocode'
 import { NearbyInputError, parseNearbyRequest, runNearbyQuery } from '@/lib/analysis/market/nearbyQuery'
 import { log } from '@/lib/observability/logger'
 
@@ -19,6 +20,8 @@ import { log } from '@/lib/observability/logger'
  * El tope de consultas es por instancia del servidor: reduce el abuso, no lo elimina.
  */
 export const NEARBY_RATE = { perHour: 60 } as const
+/** Un pedido legítimo pesa unos cientos de bytes. */
+export const NEARBY_MAX_BODY_BYTES = 4_096
 const limiter = createRateLimiter(NEARBY_RATE.perHour, 60 * 60 * 1000)
 
 export async function POST(req: Request) {
@@ -33,11 +36,29 @@ export async function POST(req: Request) {
   }
 
   let body: unknown
-  try { body = await req.json() } catch { return NextResponse.json({ error: 'Pedido inválido.' }, { status: 400 }) }
+  try {
+    const raw = await req.text()
+    if (raw.length > NEARBY_MAX_BODY_BYTES) return NextResponse.json({ error: 'El pedido es demasiado grande.' }, { status: 413 })
+    body = JSON.parse(raw)
+  } catch { return NextResponse.json({ error: 'Pedido inválido.' }, { status: 400 }) }
 
   try {
     const parsed = parseNearbyRequest(body)
-    const result = await runNearbyQuery(getMarketStore(), parsed)
+
+    // Sin coordenadas, la dirección se convierte en el servidor. Solo viaja el texto de la dirección.
+    let { lat, lng } = parsed
+    if (lat === undefined || lng === undefined) {
+      const point = await geocodeAddress(parsed.address ?? '', parsed.country)
+      if (!point) {
+        return NextResponse.json(
+          { error: 'No pudimos ubicar esa dirección. Probá con calle, número y ciudad, o usá el link del aviso.' },
+          { status: 422 },
+        )
+      }
+      ;({ lat, lng } = point)
+    }
+
+    const result = await runNearbyQuery(getMarketStore(), { ...parsed, lat, lng })
     return NextResponse.json(result, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (err) {
     if (err instanceof NearbyInputError) return NextResponse.json({ error: err.message }, { status: 400 })

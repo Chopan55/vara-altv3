@@ -7,6 +7,7 @@
  */
 
 import type { ListingCurrency, PropertyKind } from '../types'
+import type { GeocodeCountry } from './geocode'
 import type { MarketStore } from './store'
 import {
   NEARBY_LIMITS, clampRadius, isValidPoint, listingsWithin, summarizeNearby, toPublicNearby,
@@ -33,8 +34,11 @@ export class NearbyInputError extends Error {
 }
 
 export interface NearbyRequest {
-  lat: number
-  lng: number
+  /** Ubicación de la propiedad: coordenadas, o una dirección que el servidor convierte. */
+  lat?: number
+  lng?: number
+  address?: string
+  country: GeocodeCountry
   radiusM: number
   /** Para traer los avisos del almacén. Obligatoria: el almacén consulta por zona. */
   city: string
@@ -66,11 +70,17 @@ const text = (v: unknown, max: number): string | undefined =>
 export function parseNearbyRequest(body: unknown): NearbyRequest {
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>
 
+  const hasPoint = b.lat !== undefined || b.lng !== undefined
   const lat = num(b.lat)
   const lng = num(b.lng)
-  if (lat === undefined || lng === undefined || !isValidPoint({ lat, lng })) {
-    throw new NearbyInputError('Falta la ubicación de la propiedad (lat y lng válidas).')
+  const address = text(b.address, 200)
+  if (hasPoint && (lat === undefined || lng === undefined || !isValidPoint({ lat, lng }))) {
+    throw new NearbyInputError('La ubicación (lat y lng) no es válida.')
   }
+  if (!hasPoint && !address) {
+    throw new NearbyInputError('Falta la ubicación de la propiedad: coordenadas o una dirección.')
+  }
+  const country: GeocodeCountry = b.country === 'MX' ? 'MX' : 'AR'
 
   const radiusRaw = num(b.radiusM)
   if (radiusRaw === undefined || radiusRaw <= 0) throw new NearbyInputError('Falta el radio en metros (mayor a 0).')
@@ -92,7 +102,7 @@ export function parseNearbyRequest(body: unknown): NearbyRequest {
   }
 
   return {
-    lat, lng,
+    lat, lng, address, country,
     radiusM: clampRadius(radiusRaw),
     city, currency, kind,
     price: positive(b.price, 'El precio'),
@@ -102,7 +112,10 @@ export function parseNearbyRequest(body: unknown): NearbyRequest {
   }
 }
 
-export async function runNearbyQuery(store: MarketStore, req: NearbyRequest): Promise<NearbyResponse> {
+/** Pedido con la ubicación ya resuelta (coordenadas). */
+export type ResolvedNearbyRequest = NearbyRequest & { lat: number; lng: number }
+
+export async function runNearbyQuery(store: MarketStore, req: ResolvedNearbyRequest): Promise<NearbyResponse> {
   const found = await store.query({ city: req.city, limit: NEARBY_QUERY.storeLimit })
   const truncated = found.length >= NEARBY_QUERY.storeLimit
 
@@ -121,7 +134,9 @@ export async function runNearbyQuery(store: MarketStore, req: NearbyRequest): Pr
 
   const notes: string[] = []
   if (truncated) {
-    notes.push(`Se miraron los ${NEARBY_QUERY.storeLimit} avisos más recientes de la ciudad; puede haber más sin revisar.`)
+    const msg = `Se miraron los ${NEARBY_QUERY.storeLimit} avisos más recientes de la ciudad; puede haber más sin revisar, así que tomalo como orientativo.`
+    notes.push(msg)
+    summary.notes.push(msg)
   }
   if (found.length === 0) notes.push('Todavía no hay avisos guardados para esta ciudad.')
   if (found.length > 0 && !found.some(l => isValidPoint({ lat: l.lat, lng: l.lng }))) {

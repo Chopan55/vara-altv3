@@ -3,6 +3,11 @@ import type { ListingFacts } from '@/lib/analysis/types'
 
 const session = vi.hoisted(() => ({ user: null as { id: string; email: string } | null }))
 const storeRows = vi.hoisted(() => ({ rows: [] as ListingFacts[], fail: false }))
+const geo = vi.hoisted(() => ({ point: null as { lat: number; lng: number } | null, calls: [] as string[] }))
+
+vi.mock('@/lib/analysis/market/geocode', () => ({
+  geocodeAddress: async (address: string) => { geo.calls.push(address); return geo.point },
+}))
 
 vi.mock('@/lib/analysis/aiSession', () => ({ serverSessionUser: async () => session.user }))
 vi.mock('@/lib/analysis/market', () => ({
@@ -13,7 +18,7 @@ vi.mock('@/lib/analysis/market', () => ({
   }),
 }))
 
-import { NEARBY_RATE, POST } from '@/app/api/v3/market/nearby/route'
+import { NEARBY_MAX_BODY_BYTES, NEARBY_RATE, POST } from '@/app/api/v3/market/nearby/route'
 
 const C = { lat: -34.45, lng: -58.9 }
 const north = (m: number) => ({ lat: C.lat + m / 111_195, lng: C.lng })
@@ -35,6 +40,8 @@ describe('POST /api/v3/market/nearby', () => {
   beforeEach(() => {
     session.user = { id: `u${Math.random()}`, email: 'test@example.com' }
     storeRows.fail = false
+    geo.point = null
+    geo.calls = []
     storeRows.rows = [1400, 1450, 1500, 1550, 1600].map((p, i) => listing(p, 100 + i * 50))
   })
 
@@ -67,6 +74,31 @@ describe('POST /api/v3/market/nearby', () => {
     const res = await post(ok)
     expect(res.status).toBe(503)
     expect(JSON.stringify(await res.json())).not.toMatch(/boom/)
+  })
+
+  it('con una dirección en vez de coordenadas, la convierte en el servidor', async () => {
+    geo.point = { lat: C.lat, lng: C.lng }
+    const res = await post({ ...ok, lat: undefined, lng: undefined, address: 'Calle Test 123, Pilar' })
+    expect(res.status).toBe(200)
+    expect(geo.calls).toEqual(['Calle Test 123, Pilar'])
+    expect((await res.json()).summary.subject.position).toBe('WITHIN')
+  })
+
+  it('si no se puede ubicar la dirección: 422 y no inventa un resultado', async () => {
+    geo.point = null
+    const res = await post({ ...ok, lat: undefined, lng: undefined, address: 'Lugar Que No Existe 999' })
+    expect(res.status).toBe(422)
+    expect((await res.json()).error).toMatch(/No pudimos ubicar/)
+  })
+
+  it('con coordenadas no consulta el servicio de direcciones', async () => {
+    await post(ok)
+    expect(geo.calls).toEqual([])
+  })
+
+  it('un pedido demasiado grande: 413', async () => {
+    const res = await post({ ...ok, address: 'x'.repeat(NEARBY_MAX_BODY_BYTES + 10) })
+    expect(res.status).toBe(413)
   })
 
   it('pasado el tope por hora: 429', async () => {
