@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { GuidedJourneyBar } from './GuidedJourneyBar'
 import { GuidedJourneyDialog } from './GuidedJourneyDialog'
 import { OPEN_GUIDED_EVENT, useGuidedJourney } from '@/hooks/useGuidedJourney'
@@ -12,6 +13,10 @@ import { OPEN_GUIDED_EVENT, useGuidedJourney } from '@/hooks/useGuidedJourney'
 export function GuidedJourneyDock() {
   const [open, setOpen] = useState(false)
   const guided = useGuidedJourney()
+  // Si la ruta cambia (atrás/adelante, enlaces), el cartel no se queda abierto sobre otra pantalla.
+  const pathname = usePathname()
+  const [seenPath, setSeenPath] = useState(pathname)
+  if (seenPath !== pathname) { setSeenPath(pathname); setOpen(false) }
 
   useEffect(() => {
     const onOpen = () => setOpen(true)

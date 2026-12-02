@@ -13,11 +13,15 @@ const CHANGE_EVENT = 'vara-guided-change'
 export const OPEN_GUIDED_EVENT = 'vara-guided-open'
 export const openGuidedJourney = () => { try { window.dispatchEvent(new Event(OPEN_GUIDED_EVENT)) } catch {} }
 
+/** Copia en memoria: si el navegador bloquea localStorage, las partes de la pantalla igual se sincronizan. */
+let memory: GuidedState | null | undefined
+
 function load(): GuidedState | null {
-  try { return parseGuidedState(localStorage.getItem(GUIDED_STORAGE_KEY)) } catch { return null }
+  try { return parseGuidedState(localStorage.getItem(GUIDED_STORAGE_KEY)) } catch { return memory ?? null }
 }
 
 function save(state: GuidedState | null) {
+  memory = state
   try {
     if (state) localStorage.setItem(GUIDED_STORAGE_KEY, JSON.stringify(state))
     else localStorage.removeItem(GUIDED_STORAGE_KEY)
