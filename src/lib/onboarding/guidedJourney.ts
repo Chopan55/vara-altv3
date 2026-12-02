@@ -1,0 +1,158 @@
+/**
+ * Recorrido guiado de VARA: qué quiere hacer la persona (comprar, vender o ambas), si quiere
+ * VARA Visit, y en qué paso va. Lógica pura (sin pantalla ni almacenamiento) para poder
+ * probarla y para que el asistente la lea de forma estructurada.
+ *
+ * Reglas de contenido: sin promesas de garantía; el escribano o profesional matriculado
+ * tiene la última palabra; elegir VARA Visit no es contratarlo (es un servicio pago).
+ */
+export type GuidedGoal = 'BUY' | 'SELL' | 'BOTH'
+export type VisitChoice = 'yes' | 'no' | 'undecided'
+
+export const GUIDED_VERSION = 1
+
+export interface GuidedStep {
+  id: string
+  /** Línea a la que pertenece el paso. */
+  line: 'BUY' | 'SELL'
+  title: string
+  body: string
+  /** Ruta de la plataforma donde se hace este paso. */
+  href: string
+  /** Solo se muestra si la persona eligió VARA Visit (yes) o no decidió. */
+  visitOnly?: boolean
+}
+
+export const BUY_STEPS: GuidedStep[] = [
+  { id: 'buy-search', line: 'BUY', title: 'Contanos qué buscás', body: 'Zona, presupuesto y qué no puede faltar. Con eso VARA filtra y compara por vos.', href: '/mi-busqueda' },
+  { id: 'buy-analyze', line: 'BUY', title: 'Analizá una propiedad', body: 'Pegá el link de un aviso: VARA lo compara con precios pedidos de la zona. Son precios pedidos, no de cierre.', href: '/analizar' },
+  { id: 'buy-compare', line: 'BUY', title: 'Compará y revisá riesgos', body: 'Ponés dos o tres opciones lado a lado y ves qué conviene revisar de cada una.', href: '/comparar' },
+  { id: 'buy-visit', line: 'BUY', title: 'Visitá con checklist', body: 'Una lista de qué mirar en la visita, para no olvidarte de nada.', href: '/visitas' },
+  { id: 'buy-visit-vara', line: 'BUY', title: 'VARA Visit: que otro la visite por vos', body: 'Una persona verificada recorre la propiedad y te entrega un reporte con fotos. Es un servicio pago y elegirlo acá no lo contrata.', href: '/vara-visit', visitOnly: true },
+  { id: 'buy-money', line: 'BUY', title: 'Costos y financiamiento', body: 'Gastos de la operación y cuánto necesitás tener, con números claros.', href: '/dinero' },
+  { id: 'buy-notary', line: 'BUY', title: 'Documentos y escribano', body: 'VARA lee los documentos y arma preguntas para tu escribano. La revisión y la firma son del escribano.', href: '/profesionales' },
+]
+
+export const SELL_STEPS: GuidedStep[] = [
+  { id: 'sell-property', line: 'SELL', title: 'Cargá tu propiedad', body: 'Los datos básicos y los papeles que tengas. Lo que falte, VARA te lo señala.', href: '/preparar-venta' },
+  { id: 'sell-price', line: 'SELL', title: 'Definí el precio', body: 'VARA te muestra una banda de precios pedidos de la zona. Es una referencia, no una tasación.', href: '/precio-venta' },
+  { id: 'sell-photos', line: 'SELL', title: 'Fotos y publicación', body: 'Mejorá las fotos, redactá el aviso con IA y publicalo en los portales.', href: '/fotos-venta' },
+  { id: 'sell-leads', line: 'SELL', title: 'Interesados y visitas', body: 'Ordená a quienes consultan y coordiná las visitas.', href: '/interesados' },
+  { id: 'sell-visit-vara', line: 'SELL', title: 'VARA Visit: que otro atienda las visitas', body: 'Una persona verificada puede mostrar la propiedad por vos. Es un servicio pago y elegirlo acá no lo contrata.', href: '/vara-visit', visitOnly: true },
+  { id: 'sell-offers', line: 'SELL', title: 'Ofertas y negociación', body: 'VARA compara cada oferta. Vos decidís.', href: '/ofertas' },
+  { id: 'sell-notary', line: 'SELL', title: 'Escribano y cierre', body: 'Podés usar el escribano que ofrece VARA o el tuyo. La escritura y la firma son del escribano.', href: '/profesionales' },
+]
+
+export interface GuidedState {
+  version: number
+  goal: GuidedGoal
+  visit: VisitChoice
+  /** Índice del paso actual dentro de `stepsFor(goal, visit)`. */
+  index: number
+  completed: string[]
+  dismissed: boolean
+}
+
+const GOALS: readonly GuidedGoal[] = ['BUY', 'SELL', 'BOTH']
+const VISITS: readonly VisitChoice[] = ['yes', 'no', 'undecided']
+
+/** Pasos de un camino. En «ambas», compra primero y venta después. VARA Visit solo si no se descartó. */
+export function stepsFor(goal: GuidedGoal, visit: VisitChoice): GuidedStep[] {
+  const base = goal === 'BUY' ? BUY_STEPS : goal === 'SELL' ? SELL_STEPS : [...BUY_STEPS, ...SELL_STEPS]
+  return base.filter(s => !s.visitOnly || visit !== 'no')
+}
+
+export function startJourney(goal: GuidedGoal, visit: VisitChoice): GuidedState {
+  return { version: GUIDED_VERSION, goal, visit, index: 0, completed: [], dismissed: false }
+}
+
+export function currentStep(state: GuidedState): GuidedStep | null {
+  return stepsFor(state.goal, state.visit)[state.index] ?? null
+}
+
+export function isFinished(state: GuidedState): boolean {
+  return state.index >= stepsFor(state.goal, state.visit).length
+}
+
+export function progress(state: GuidedState): { done: number; total: number } {
+  const steps = stepsFor(state.goal, state.visit)
+  return { done: steps.filter(s => state.completed.includes(s.id)).length, total: steps.length }
+}
+
+/** Marca el paso actual como hecho y avanza. No pasa del final. */
+export function nextStep(state: GuidedState): GuidedState {
+  const step = currentStep(state)
+  if (!step) return state
+  const completed = state.completed.includes(step.id) ? state.completed : [...state.completed, step.id]
+  return { ...state, completed, index: state.index + 1, dismissed: false }
+}
+
+export function prevStep(state: GuidedState): GuidedState {
+  return { ...state, index: Math.max(0, Math.min(state.index, stepsFor(state.goal, state.visit).length) - 1) }
+}
+
+export function goToStep(state: GuidedState, stepId: string): GuidedState {
+  const i = stepsFor(state.goal, state.visit).findIndex(s => s.id === stepId)
+  return i < 0 ? state : { ...state, index: i, dismissed: false }
+}
+
+export function dismiss(state: GuidedState): GuidedState {
+  return { ...state, dismissed: true }
+}
+
+/** Reabrir siempre es posible: vuelve a mostrar el recorrido desde el paso donde quedó. */
+export function reopen(state: GuidedState): GuidedState {
+  return { ...state, dismissed: false, index: Math.min(state.index, Math.max(0, stepsFor(state.goal, state.visit).length - 1)) }
+}
+
+/** Cambiar el objetivo o VARA Visit conserva lo ya hecho y reubica el paso en la lista nueva. */
+export function changeChoice(state: GuidedState, goal: GuidedGoal, visit: VisitChoice): GuidedState {
+  const steps = stepsFor(goal, visit)
+  const firstPending = steps.findIndex(s => !state.completed.includes(s.id))
+  const completed = state.completed.filter(id => steps.some(s => s.id === id))
+  return { version: GUIDED_VERSION, goal, visit, index: firstPending < 0 ? steps.length : firstPending, completed, dismissed: false }
+}
+
+/**
+ * Lee lo guardado en el navegador. Es un dato NO confiable: cualquier cosa rara devuelve null
+ * y se arranca de cero.
+ */
+export function parseGuidedState(raw: unknown): GuidedState | null {
+  let value = raw
+  if (typeof raw === 'string') {
+    if (raw.length > 4000) return null
+    try { value = JSON.parse(raw) } catch { return null }
+  }
+  if (!value || typeof value !== 'object') return null
+  const v = value as Record<string, unknown>
+  if (v.version !== GUIDED_VERSION) return null
+  if (!GOALS.includes(v.goal as GuidedGoal) || !VISITS.includes(v.visit as VisitChoice)) return null
+  if (typeof v.index !== 'number' || !Number.isInteger(v.index) || v.index < 0) return null
+  if (!Array.isArray(v.completed) || v.completed.length > 50 || !v.completed.every(x => typeof x === 'string' && x.length <= 40)) return null
+  const goal = v.goal as GuidedGoal
+  const visit = v.visit as VisitChoice
+  const valid = new Set(stepsFor(goal, visit).map(s => s.id))
+  return {
+    version: GUIDED_VERSION,
+    goal,
+    visit,
+    index: Math.min(v.index, valid.size),
+    completed: (v.completed as string[]).filter(id => valid.has(id)),
+    dismissed: v.dismissed === true,
+  }
+}
+
+/** Resumen estructurado para el asistente VARA. Solo datos del recorrido, nada personal. */
+export function assistantContext(state: GuidedState | null): Record<string, unknown> | null {
+  if (!state) return null
+  const step = currentStep(state)
+  const { done, total } = progress(state)
+  return {
+    goal: state.goal,
+    varaVisit: state.visit,
+    finished: isFinished(state),
+    step: step ? { id: step.id, title: step.title, href: step.href } : null,
+    done,
+    total,
+  }
+}

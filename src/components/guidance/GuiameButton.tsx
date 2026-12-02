@@ -1,11 +1,13 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Sparkles, BookOpen, ListChecks } from 'lucide-react'
+import { Sparkles, BookOpen, ListChecks, Compass } from 'lucide-react'
 import { useGuidance } from '@/hooks/useGuidance'
 import { useTour } from '@/hooks/useTour'
 import { GuidancePanel } from './GuidancePanel'
 import { TourOverlay } from './TourOverlay'
+import { GuidedJourneyDialog } from './GuidedJourneyDialog'
+import { useGuidedJourney } from '@/hooks/useGuidedJourney'
 
 /**
  * Guíame vive en dos piezas a propósito:
@@ -53,6 +55,8 @@ interface GuiameHostProps {
 
 export function GuiameButton({ menuOpen, onMenuOpenChange }: GuiameHostProps) {
   const [panelOpen, setPanelOpen] = useState(false)
+  const [guidedOpen, setGuidedOpen] = useState(false)
+  const guided = useGuidedJourney()
   const { allSteps } = useGuidance()
   const { activeTour, stepIndex, isActive, next, prev, close } = useTour()
   const count = allSteps.length
@@ -88,6 +92,20 @@ export function GuiameButton({ menuOpen, onMenuOpenChange }: GuiameHostProps) {
           >
             {/* El tour de 5 pasos no cambiaba de pantalla y se veía una sola vez.
                 La guía real son las etapas del proceso, siempre disponibles. */}
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => { onMenuOpenChange(false); if (guided.state) guided.reopen(); setGuidedOpen(true) }}
+              className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-slate-50"
+            >
+              <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                <Compass size={15} aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-slate-900">Recorrido guiado</span>
+                <span className="block text-xs text-slate-500">{guided.state ? 'Seguí donde quedaste' : 'Conocé VARA paso a paso'}</span>
+              </span>
+            </button>
             <Link
               role="menuitem"
               href="/guia"
@@ -122,6 +140,17 @@ export function GuiameButton({ menuOpen, onMenuOpenChange }: GuiameHostProps) {
         </>
       )}
 
+      <GuidedJourneyDialog
+        open={guidedOpen && !isActive}
+        state={guided.state}
+        onClose={() => setGuidedOpen(false)}
+        onStart={guided.start}
+        onNext={guided.next}
+        onPrev={guided.prev}
+        onGoTo={guided.goTo}
+        onChange={guided.change}
+        onReset={guided.reset}
+      />
       <GuidancePanel open={panelOpen} onClose={() => setPanelOpen(false)} />
     </>
   )
