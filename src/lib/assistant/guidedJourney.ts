@@ -21,6 +21,8 @@ export type JourneyAction =
   | { kind: 'start'; goal: GuidedGoal | null; label: string }
   | { kind: 'resume'; label: string; href: string }
 
+const GOAL_WORD: Record<GuidedGoal, string> = { BUY: 'compra', SELL: 'venta', BOTH: 'compra y venta' }
+
 const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
 /** Qué quiere la persona con el recorrido, según lo que escribió. Solo mira el último mensaje. */
@@ -64,6 +66,9 @@ export function journeyPrompt(state: GuidedState | null, intent: Exclude<Journey
   if (state) {
     const { done, total } = progress(state)
     const cur = currentStep(state)
+    if (intent.kind === 'start' && intent.goal && intent.goal !== state.goal) {
+      lines.push('', `AVISO: ya tiene un recorrido de ${GOAL_WORD[state.goal]} y pidió el de ${GOAL_WORD[intent.goal]}. Decile que abajo tiene un botón para cambiarlo y que NO pierde lo que ya hizo.`)
+    }
     lines.push(
       '',
       'ESTADO (lo informa el navegador, sin verificar):',
@@ -99,6 +104,10 @@ export function journeyAction(intent: JourneyIntent, state: GuidedState | null):
     return { kind: 'start', goal: null, label: 'Empezar el recorrido' }
   }
   // start
+  if (state && intent.goal && intent.goal !== state.goal) {
+    // Ya tiene un recorrido de otro objetivo: se ofrece CAMBIARLO (lo ya hecho se conserva), no retomar el viejo.
+    return { kind: 'start', goal: intent.goal, label: `Cambiar mi recorrido a ${GOAL_WORD[intent.goal]}` }
+  }
   if (state && !isFinished(state)) return resume(state)
   const label = intent.goal === 'BUY' ? 'Empezar el recorrido de compra'
     : intent.goal === 'SELL' ? 'Empezar el recorrido de venta'
