@@ -89,6 +89,29 @@ export function GuidedSpotlight({ state, suspended, onNext, onPrev }: Props) {
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
       const copy = spotlightCopy(current, cur)
       const go = (href: string | null) => { if (href) router.push(href) }
+      const goNext = () => {
+        const s = stateRef.current
+        const href = s ? hrefAfterNext(s) : null
+        d.destroy()
+        onNext()
+        go(href)
+      }
+      const goPrev = () => {
+        const s = stateRef.current
+        const href = s ? hrefAfterPrev(s) : null
+        d.destroy()
+        if (s && s.index > 0) { onPrev(); go(href) }
+      }
+      const pause = () => { writePaused(stepId); d.destroy() }
+      // Teclado propio: con un solo paso, Driver.js cierra con las flechas/Escape sin avisarnos.
+      // Las flechas no se usan si la persona está escribiendo (por ejemplo, pegando el link).
+      const onKey = (ev: KeyboardEvent) => {
+        const t = ev.target as HTMLElement | null
+        const typing = !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
+        if (ev.key === 'Escape') pause()
+        else if (!typing && ev.key === 'ArrowRight') goNext()
+        else if (!typing && ev.key === 'ArrowLeft') goPrev()
+      }
 
       const d = driver({
         animate: !reduced,
@@ -103,7 +126,8 @@ export function GuidedSpotlight({ state, suspended, onNext, onPrev }: Props) {
         nextBtnText: 'Hecho, siguiente',
         prevBtnText: 'Anterior',
         doneBtnText: 'Hecho, siguiente',
-        allowKeyboardControl: true,
+        allowKeyboardControl: false,
+        onDestroyed: () => window.removeEventListener('keydown', onKey),
         onPopoverRender: (popover) => {
           popover.progress.textContent = ''
           const label = document.createElement('span')
@@ -126,23 +150,12 @@ export function GuidedSpotlight({ state, suspended, onNext, onPrev }: Props) {
           later.type = 'button'
           later.className = 'vara-driver-later'
           later.textContent = 'Seguir después'
-          later.addEventListener('click', () => { writePaused(stepId); d.destroy() })
+          later.addEventListener('click', pause)
           popover.footer.prepend(later)
         },
-        onCloseClick: () => { writePaused(stepId); d.destroy() },
-        onNextClick: () => {
-          const s = stateRef.current
-          const href = s ? hrefAfterNext(s) : null
-          d.destroy()
-          onNext()
-          go(href)
-        },
-        onPrevClick: () => {
-          const s = stateRef.current
-          const href = s ? hrefAfterPrev(s) : null
-          d.destroy()
-          if (s && s.index > 0) { onPrev(); go(href) }
-        },
+        onCloseClick: pause,
+        onNextClick: goNext,
+        onPrevClick: goPrev,
       })
       destroy = () => d.destroy()
       d.setSteps([{
@@ -154,6 +167,11 @@ export function GuidedSpotlight({ state, suspended, onNext, onPrev }: Props) {
           align: 'start',
         },
       }])
+      if (el && window.matchMedia?.('(max-width: 640px)').matches) {
+        el.scrollIntoView({ block: 'start' })
+        window.scrollBy(0, -72)
+      }
+      window.addEventListener('keydown', onKey)
       d.drive()
     })()
 

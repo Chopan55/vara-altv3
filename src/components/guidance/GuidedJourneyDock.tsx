@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { GuidedJourneyBar } from './GuidedJourneyBar'
 import { GuidedJourneyDialog } from './GuidedJourneyDialog'
 import { GuidedSpotlight } from './GuidedSpotlight'
+import { hrefAfterNext, hrefAfterPrev } from '@/lib/onboarding/spotlight'
 import { isFinished, stepsFor, type GuidedGoal, type VisitChoice } from '@/lib/onboarding/guidedJourney'
 import { celebrate } from '@/lib/onboarding/celebrate'
 import { OPEN_GUIDED_EVENT, useGuidedJourney } from '@/hooks/useGuidedJourney'
@@ -45,11 +46,23 @@ export function GuidedJourneyDock() {
     if (first) router.push(first.href)
   }
 
+  // La barra avanza/retrocede y lleva a la pantalla del paso (igual que el cartel).
+  const nextAndGo = () => {
+    const href = guided.state ? hrefAfterNext(guided.state) : null
+    guided.next()
+    if (href) router.push(href)
+  }
+  const prevAndGo = () => {
+    const href = guided.state ? hrefAfterPrev(guided.state) : null
+    guided.prev()
+    if (href) router.push(href)
+  }
+
   return (
     <>
       <GuidedSpotlight state={guided.state} suspended={open} onNext={guided.next} onPrev={guided.prev} />
       {!open && (
-        <GuidedJourneyBar state={guided.state} onNext={guided.next} onPrev={guided.prev} onOpen={() => setOpen(true)} onDismiss={guided.close} />
+        <GuidedJourneyBar state={guided.state} onNext={nextAndGo} onPrev={prevAndGo} onOpen={() => setOpen(true)} onDismiss={guided.close} />
       )}
       <GuidedJourneyDialog
         open={open}
