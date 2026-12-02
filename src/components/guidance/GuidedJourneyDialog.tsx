@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Home, Tag, Repeat, X, Check, ChevronLeft, ArrowRight, Sparkles, PartyPopper } from 'lucide-react'
 import {
-  stepsFor, currentStep, progress, isFinished,
+  stepsFor, currentStep, progress, isFinished, allDone, pendingSteps, isStepDone,
   type GuidedGoal, type VisitChoice, type GuidedState,
 } from '@/lib/onboarding/guidedJourney'
 
@@ -101,7 +101,7 @@ export function GuidedJourneyDialog({ open, state, onClose, onStart, onNext, onP
             <Sparkles size={13} aria-hidden="true" /> Recorrido VARA
           </p>
           <h2 id="guided-title" className="text-xl font-extrabold leading-tight">
-            {choosing ? 'Te acompañamos, paso a paso' : finished ? '¡Recorrido completo!' : step?.title}
+            {choosing ? 'Te acompañamos, paso a paso' : finished ? (state && allDone(state) ? '¡Recorrido completo!' : 'Te faltan algunas misiones') : step?.title}
           </h2>
           {!choosing && (
             <div className="mt-3" aria-label={`Avance: ${done} de ${total} pasos`}>
@@ -176,13 +176,32 @@ export function GuidedJourneyDialog({ open, state, onClose, onStart, onNext, onP
               )}
             </div>
           ) : finished ? (
-            <div className="py-4 text-center">
-              <PartyPopper className="mx-auto mb-3 text-brand-600" size={36} aria-hidden="true" />
-              <p className="text-sm text-slate-600">Ya viste todo el camino. Podés volver a abrir este recorrido cuando quieras desde «Guíame», o preguntarle a VARA lo que no te quedó claro.</p>
-            </div>
+            state && allDone(state) ? (
+              <div className="py-4 text-center">
+                <PartyPopper className="mx-auto mb-3 text-brand-600" size={36} aria-hidden="true" />
+                <p className="text-sm text-slate-600">Hiciste todo el camino. Podés volver a abrir este recorrido cuando quieras desde «Guíame», o preguntarle a VARA lo que no te quedó claro.</p>
+              </div>
+            ) : (
+              <div>
+                <p className="text-sm leading-relaxed text-slate-600">Ya pasaste por todas las pantallas. Para completar el recorrido te falta hacer {state ? pendingSteps(state).length : 0} {state && pendingSteps(state).length === 1 ? 'cosa' : 'cosas'}:</p>
+                <ul className="mt-3 space-y-1.5">
+                  {state && pendingSteps(state).map(s => (
+                    <li key={s.id}>
+                      <Link href={s.href} onClick={() => { onGoTo(s.id); onClose() }} className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 px-3 py-3 text-sm font-semibold text-slate-800 hover:border-brand-200 hover:bg-brand-50">
+                        <span>{s.title}</span>
+                        <ArrowRight size={14} aria-hidden="true" className="text-brand-600" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
           ) : step ? (
             <div>
               <p className="text-sm leading-relaxed text-slate-600">{step.body}</p>
+              {state && isStepDone(state, step.id) && (
+                <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700"><Check size={12} aria-hidden="true" /> Ya lo hiciste</p>
+              )}
               <ol className="mt-5 space-y-1.5" aria-label="Todos los pasos">
                 {steps.map(s => {
                   const isDone = state!.completed.includes(s.id)

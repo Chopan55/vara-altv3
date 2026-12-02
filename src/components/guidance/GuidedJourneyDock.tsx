@@ -5,7 +5,7 @@ import { GuidedJourneyBar } from './GuidedJourneyBar'
 import { GuidedJourneyDialog } from './GuidedJourneyDialog'
 import { GuidedSpotlight } from './GuidedSpotlight'
 import { hrefAfterNext, hrefAfterPrev } from '@/lib/onboarding/spotlight'
-import { FIRST_LEG, isFinished, progress, stepsFor, type GuidedGoal, type VisitChoice } from '@/lib/onboarding/guidedJourney'
+import { FIRST_LEG, allDone, progress, stepsFor, type GuidedGoal, type VisitChoice } from '@/lib/onboarding/guidedJourney'
 import { celebrate } from '@/lib/onboarding/celebrate'
 import { OPEN_GUIDED_EVENT, useGuidedJourney, useGuidedJourneySync } from '@/hooks/useGuidedJourney'
 
@@ -32,14 +32,14 @@ export function GuidedJourneyDock() {
     return () => window.removeEventListener(OPEN_GUIDED_EVENT, onOpen)
   }, [])
 
-  // Al completar el último paso: confeti y el cartel de «¡Recorrido completo!».
-  // Solo cuando se ve la transición (de «en curso» a «terminado»), no al recargar un recorrido ya terminado.
+  // Al HACER todas las misiones (no solo recorrerlas): confeti y el cartel de «¡Recorrido completo!».
+  // Solo cuando se ve la transición (de «en curso» a «todo hecho»), no al recargar un recorrido ya terminado.
   const wasRunning = useRef(false)
-  const finishedNow = !!guided.state && isFinished(guided.state)
+  const allDoneNow = !!guided.state && allDone(guided.state)
   useEffect(() => {
-    if (finishedNow && wasRunning.current) { void celebrate(); setOpen(true) }
-    wasRunning.current = !!guided.state && !finishedNow
-  }, [finishedNow, guided.state])
+    if (allDoneNow && wasRunning.current) { void celebrate(); setOpen(true) }
+    wasRunning.current = !!guided.state && !allDoneNow
+  }, [allDoneNow, guided.state])
 
   // Al empezar, la persona va directo a la primera pantalla y ahí aparece el foco.
   const startAndGo = (goal: GuidedGoal, visit: VisitChoice) => {

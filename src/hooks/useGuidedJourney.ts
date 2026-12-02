@@ -5,7 +5,7 @@ import { tryCreateClient } from '@/lib/supabase/client'
 import { currentUserId } from '@/lib/supabase/comparables'
 import { fetchRemoteJourney, saveRemoteJourney, deleteRemoteJourney } from '@/lib/supabase/guidedJourney'
 import {
-  mergeJourneys, parseGuidedState, startJourney, nextStep, prevStep, goToStep, dismiss, reopen, changeChoice,
+  markDone, mergeJourneys, parseGuidedState, startJourney, nextStep, prevStep, goToStep, dismiss, reopen, changeChoice,
   type GuidedState, type GuidedGoal, type VisitChoice,
 } from '@/lib/onboarding/guidedJourney'
 
@@ -64,6 +64,22 @@ function save(state: GuidedState | null, opts: { skipRemote?: boolean; keepStamp
   } catch { /* sin storage: el recorrido sigue funcionando en esta pestaña */ }
   try { window.dispatchEvent(new Event(CHANGE_EVENT)) } catch {}
   if (owner && !opts.skipRemote) scheduleRemote(stamped, owner)
+}
+
+/**
+ * Avisa que la persona HIZO algo real (guardó su búsqueda, comparó, cargó un interesado…).
+ * Lo llama la pantalla donde ocurre la acción; no hace falta que haya un recorrido en marcha:
+ * sin recorrido, o si ese paso no es de su camino, no hace nada. Pasar varios ids es para pantallas
+ * compartidas (por ejemplo, VARA Visit sirve a comprar y a vender).
+ */
+export function markJourneyStepDone(...stepIds: string[]) {
+  try {
+    const current = load()
+    if (!current) return
+    let next = current
+    for (const id of stepIds) next = markDone(next, id)
+    if (next !== current) save(next)
+  } catch { /* un aviso del recorrido nunca debe romper la pantalla donde se hizo la acción */ }
 }
 
 /** Borra el recorrido de este navegador y avisa a toda la pantalla. Se usa al cerrar sesión: no debe pasar a la persona que entre después. */

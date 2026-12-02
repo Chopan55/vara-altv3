@@ -12,6 +12,7 @@ import {
 } from '@/data/mockOfertas'
 import type { OfertaConScore } from '@/data/mockOfertas'
 import { RealOffersPanel } from '@/components/offers/RealOffersPanel'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 function ScoreBar({ value, max, color }: { value: number; max: number; color: string }) {
   return (
@@ -176,7 +177,7 @@ export default function OfertasPage() {
 
         {compareIds.length >= 2 && (
           <button
-            onClick={() => setShowCompare(true)}
+            onClick={() => { setShowCompare(true); markJourneyStepDone('sell-offers') }}
             className="w-full mb-4 bg-slate-900 text-white font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2 hover:bg-slate-800 transition-colors"
           >
             <BarChart3 size={15} /> Comparar {compareIds.length} ofertas seleccionadas

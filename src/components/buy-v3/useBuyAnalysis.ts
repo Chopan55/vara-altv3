@@ -31,6 +31,7 @@ import type {
 import type { ManualListing } from './Entry'
 import { resolveProvinceCode } from '@/lib/regulations'
 import { ENTRY_COPY } from '@/lib/copy'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 export type Phase = 'idle' | 'reading' | 'brightdata' | 'blocked' | 'analyzing' | 'done' | 'error'
 
@@ -137,6 +138,7 @@ export function useBuyAnalysis() {
                 confidence: e.analysis.pricePositioning.confidence,
                 has_total: e.analysis.estimatedTransactionCost.totalRange !== null,
               })
+              markJourneyStepDone('buy-analyze') // la persona recibió un análisis de verdad
               ev('analysis_completed', {
                 ms: Date.now() - t0,
                 confidence: e.analysis.pricePositioning.confidence,

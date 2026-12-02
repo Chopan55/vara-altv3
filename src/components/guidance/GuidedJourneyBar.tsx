@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ChevronLeft, ChevronRight, Compass, X } from 'lucide-react'
-import { currentStep, isFinished, progress, type GuidedState } from '@/lib/onboarding/guidedJourney'
+import { currentStep, isFinished, isStepDone, progress, type GuidedState } from '@/lib/onboarding/guidedJourney'
 import { onStepRoute } from '@/lib/onboarding/spotlight'
 import { replaySpotlight } from './GuidedSpotlight'
 
@@ -39,7 +39,7 @@ export function GuidedJourneyBar({ state, onNext, onPrev, onOpen, onDismiss }: P
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Recorrido guiado · Paso {Math.min(state.index + 1, total)} de {total}</p>
-          <p className="truncate text-sm font-bold text-slate-900">{step.title}</p>
+          <p className="truncate text-sm font-bold text-slate-900">{step.title}{isStepDone(state, step.id) && <span className="ml-1.5 text-xs font-bold text-emerald-700">✓ Hecho</span>}</p>
           <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
             <div className="h-full rounded-full bg-brand-500" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
           </div>

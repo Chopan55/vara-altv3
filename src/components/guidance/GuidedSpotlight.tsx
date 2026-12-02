@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import 'driver.js/dist/driver.css'
-import { currentStep, isFinished, type GuidedState } from '@/lib/onboarding/guidedJourney'
+import { currentStep, isFinished, isStepDone, type GuidedState } from '@/lib/onboarding/guidedJourney'
 import { hrefAfterNext, hrefAfterPrev, onStepRoute, spotlightCopy, targetSelectors } from '@/lib/onboarding/spotlight'
 
 /** Pedido de volver a mostrar el foco del paso actual (lo manda la barra). */
@@ -164,7 +164,7 @@ export function GuidedSpotlight({ state, suspended, onNext, onPrev, onVisibleCha
         element: el ?? undefined,
         popover: {
           title: copy.title,
-          description: `<p>${cur.body}</p><p class="vara-driver-do"><strong>Ahora:</strong> ${cur.action}</p>`,
+          description: `<p>${cur.body}</p><p class="vara-driver-do"><strong>Ahora:</strong> ${cur.action}</p>${isStepDone(current, cur.id) ? '<p class="vara-driver-done">✓ Ya lo hiciste</p>' : ''}`,
           side: 'bottom',
           align: 'start',
         },

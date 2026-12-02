@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   stepsFor, startJourney, currentStep, nextStep, prevStep, goToStep, dismiss, reopen,
-  changeChoice, parseGuidedState, mergeJourneys, assistantContext, progress, isFinished, GUIDED_VERSION,
+  changeChoice, parseGuidedState, mergeJourneys, markDone, isStepDone, allDone, pendingSteps, assistantContext, progress, isFinished, GUIDED_VERSION,
   type GuidedGoal, type VisitChoice,
 } from '@/lib/onboarding/guidedJourney'
 
@@ -28,14 +28,37 @@ describe('guidedJourney: los 9 caminos', () => {
 })
 
 describe('guidedJourney: avance', () => {
-  it('avanza, marca hecho y termina sin pasarse', () => {
+  it('avanza sin dar nada por hecho y termina sin pasarse', () => {
     let s = startJourney('SELL', 'no')
     const total = stepsFor('SELL', 'no').length
     for (let i = 0; i < total + 3; i++) s = nextStep(s)
     expect(isFinished(s)).toBe(true)
     expect(s.index).toBe(total)
-    expect(progress(s)).toEqual({ done: total, total })
+    expect(progress(s)).toEqual({ done: 0, total }) // recorrerlo no es hacerlo
+    expect(allDone(s)).toBe(false)
     expect(currentStep(s)).toBeNull()
+  })
+  it('un paso se completa solo con la acción real (markDone), una vez, y solo si es de su camino', () => {
+    let s = startJourney('BUY', 'no')
+    s = markDone(s, 'buy-search')
+    expect(s.completed).toEqual(['buy-search'])
+    expect(isStepDone(s, 'buy-search')).toBe(true)
+    expect(markDone(s, 'buy-search')).toBe(s) // repetir no cambia nada
+    expect(markDone(s, 'sell-price')).toBe(s) // de otro camino: se ignora
+    expect(markDone(s, 'inventado')).toBe(s)
+    expect(progress(s)).toEqual({ done: 1, total: stepsFor('BUY', 'no').length })
+  })
+  it('sabe qué misiones faltan y cuándo hizo todas', () => {
+    let s = startJourney('BUY', 'no')
+    const steps = stepsFor('BUY', 'no')
+    expect(pendingSteps(s)).toHaveLength(steps.length)
+    for (const st of steps) s = markDone(s, st.id)
+    expect(allDone(s)).toBe(true)
+    expect(pendingSteps(s)).toEqual([])
+  })
+  it('VARA Visit sin elegir no exige misiones de VARA Visit', () => {
+    const s = startJourney('BUY', 'no')
+    expect(pendingSteps(s).some(st => st.visitOnly)).toBe(false)
   })
   it('volver no baja de 0 y goToStep ignora ids desconocidos', () => {
     let s = startJourney('BUY', 'no')
@@ -51,7 +74,7 @@ describe('guidedJourney: avance', () => {
     expect(s.index).toBe(2)
   })
   it('cambiar la elección conserva lo hecho y reubica el paso', () => {
-    let s = nextStep(nextStep(startJourney('BUY', 'yes')))
+    let s = nextStep(nextStep(markDone(markDone(startJourney('BUY', 'yes'), 'buy-search'), 'buy-analyze')))
     s = changeChoice(s, 'BOTH', 'no')
     expect(s.completed).toEqual(['buy-search', 'buy-analyze'])
     expect(currentStep(s)?.id).toBe('buy-compare')
@@ -98,7 +121,7 @@ describe('guidedJourney: contenido y asistente', () => {
 
 describe('guidedJourney: unión con la cuenta', () => {
   const base = startJourney('BUY', 'no')
-  const at = (n: number, extra: Partial<typeof base> = {}) => ({ ...nextStep(base), ...extra, updatedAt: n })
+  const at = (n: number, extra: Partial<typeof base> = {}) => ({ ...markDone(nextStep(base), 'buy-search'), ...extra, updatedAt: n })
 
   it('sin nada local se usa lo de la cuenta, y al revés', () => {
     const remote = at(10)
@@ -109,10 +132,10 @@ describe('guidedJourney: unión con la cuenta', () => {
 
   it('gana el más reciente; si empatan, el que tiene más pasos hechos', () => {
     const viejo = at(10)
-    const nuevo = { ...nextStep(nextStep(base)), updatedAt: 20 }
+    const nuevo = { ...markDone(markDone(nextStep(nextStep(base)), 'buy-search'), 'buy-analyze'), updatedAt: 20 }
     expect(mergeJourneys(viejo, nuevo, 'u1')).toBe(nuevo)
     expect(mergeJourneys(nuevo, viejo, 'u1')).toBe(nuevo)
-    const igualFecha = { ...nextStep(nextStep(base)), updatedAt: 10 }
+    const igualFecha = { ...markDone(markDone(nextStep(nextStep(base)), 'buy-search'), 'buy-analyze'), updatedAt: 10 }
     expect(mergeJourneys(viejo, igualFecha, 'u1')).toBe(igualFecha)
   })
 

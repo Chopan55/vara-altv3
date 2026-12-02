@@ -11,6 +11,7 @@ import { usePublishPhotos } from '@/components/publicar/usePublishPhotos'
 import { DatosStep } from '@/components/publicar/DatosStep'
 import { PreviewStep } from '@/components/publicar/PreviewStep'
 import { PublishStep } from '@/components/publicar/PublishStep'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 export default function PublicarPage() {
   const { operations, activeTransactionData } = useOperations()
@@ -102,6 +103,8 @@ export default function PublicarPage() {
   }, [form])
 
   const formComplete = Boolean(form.title && form.price && form.address && form.description)
+  // Cargar los datos del aviso de verdad = tener título, precio, dirección y descripción.
+  useEffect(() => { if (formComplete) markJourneyStepDone('sell-property') }, [formComplete])
   const coverPhoto = photos.find(p => p.isCover) ?? photos[0] ?? null
 
   // Publicar es una secuencia, no tres secciones sueltas: primero cargás,

@@ -176,6 +176,7 @@
   color: #1e3a8a;
   font-weight: 600;
 }
+.vara-driver .vara-driver-done { font-weight: 700; color: #047857; }
 .vara-driver .driver-popover-progress-text {
   display: flex;
   align-items: center;

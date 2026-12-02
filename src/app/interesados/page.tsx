@@ -6,6 +6,7 @@ import { ArrowLeft, Trash2 } from 'lucide-react'
 import { useSellOperation } from '@/hooks/useSellOperation'
 import { newOperationHref } from '@/lib/newOperation'
 import { LEAD_SOURCES, LEAD_STATUSES, addLead, leadCounts, loadLeads, removeLead, setLeadStatus, type Lead, type LeadStatus } from '@/lib/sellerLeads'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 const field = 'mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-800'
 
@@ -41,7 +42,7 @@ export default function InteresadosPage() {
             </p>
             <p className="mt-1 text-xs text-slate-500">Estos números te sirven para cargar el <Link href="/precio-venta" className="underline">seguimiento de tu publicación</Link>.</p>
 
-            <form data-tour="sell-leads" className="mt-5 grid gap-4 rounded-2xl border border-slate-100 bg-white p-5 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); setLeads(addLead(op.id, { name, source, note })); setName(''); setNote('') }}>
+            <form data-tour="sell-leads" className="mt-5 grid gap-4 rounded-2xl border border-slate-100 bg-white p-5 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); setLeads(addLead(op.id, { name, source, note })); markJourneyStepDone('sell-leads'); setName(''); setNote('') }}>
               <label className="text-sm font-medium text-slate-700">Nombre<input className={field} value={name} maxLength={80} onChange={e => setName(e.target.value)} /></label>
               <label className="text-sm font-medium text-slate-700">Cómo llegó
                 <select className={field} value={source} onChange={e => setSource(e.target.value)}>{LEAD_SOURCES.map(s => <option key={s}>{s}</option>)}</select>

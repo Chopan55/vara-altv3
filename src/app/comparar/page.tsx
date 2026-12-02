@@ -18,6 +18,7 @@ import {
   type ScoringCriterion, type ScoringWeight, type ManualAttrs, type LightLevel, type ConditionLevel,
 } from '@/lib/candidates/model'
 import { loadProfile, profileToImportance } from '@/lib/buyerProfile'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 const MAX_COMPARE = 3
 const WEIGHTS_KEY = 'vara_compare_weights'
@@ -269,9 +270,10 @@ export default function CompararPage() {
   }
 
   const toggle = (id: string) => {
-    setSelected(prev =>
-      prev.includes(id) ? prev.filter(x => x !== id) : prev.length < MAX_COMPARE ? [...prev, id] : prev,
-    )
+    // Comparar de verdad = tener al menos dos elegidas por la persona (la selección inicial automática no cuenta).
+    const next = selected.includes(id) ? selected.filter(x => x !== id) : selected.length < MAX_COMPARE ? [...selected, id] : selected
+    if (next.length >= 2) markJourneyStepDone('buy-compare')
+    setSelected(next)
   }
 
   const compared = useMemo(

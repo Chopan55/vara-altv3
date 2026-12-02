@@ -88,12 +88,35 @@ export function progress(state: GuidedState): { done: number; total: number } {
   return { done: steps.filter(s => state.completed.includes(s.id)).length, total: steps.length }
 }
 
-/** Marca el paso actual como hecho y avanza. No pasa del final. */
+/**
+ * Pasa al paso siguiente. NO lo da por hecho: «Entendido, seguir» solo avanza de pantalla.
+ * Un paso se completa recién cuando la persona hace algo real (ver `markDone`).
+ */
 export function nextStep(state: GuidedState): GuidedState {
-  const step = currentStep(state)
-  if (!step) return state
-  const completed = state.completed.includes(step.id) ? state.completed : [...state.completed, step.id]
-  return { ...state, completed, index: state.index + 1, dismissed: false }
+  if (!currentStep(state)) return state
+  return { ...state, index: state.index + 1, dismissed: false }
+}
+
+/** Marca un paso como COMPLETADO (la persona hizo la acción de verdad). Si ya estaba o no es de su camino, no cambia nada. */
+export function markDone(state: GuidedState, stepId: string): GuidedState {
+  if (state.completed.includes(stepId)) return state
+  if (!stepsFor(state.goal, state.visit).some(s => s.id === stepId)) return state
+  return { ...state, completed: [...state.completed, stepId] }
+}
+
+export function isStepDone(state: GuidedState, stepId: string): boolean {
+  return state.completed.includes(stepId)
+}
+
+/** ¿Hizo todas las misiones de su camino? (distinto de haberlas recorrido). */
+export function allDone(state: GuidedState): boolean {
+  const { done, total } = progress(state)
+  return total > 0 && done >= total
+}
+
+/** Misiones que le faltan, en orden. */
+export function pendingSteps(state: GuidedState): GuidedStep[] {
+  return stepsFor(state.goal, state.visit).filter(s => !state.completed.includes(s.id))
 }
 
 export function prevStep(state: GuidedState): GuidedState {

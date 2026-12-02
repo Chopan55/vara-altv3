@@ -5,6 +5,7 @@ import { AlertCircle, ArrowLeft, Info, Send, Sparkles } from 'lucide-react'
 import { loadSellerPhotos } from '@/lib/sellerPhotos'
 import { advisePhotos, measurePhoto, type Advice } from '@/lib/photoAdvice'
 import { GENERATED_LABEL, VISUALIZE_MODES, humanError, noticeFor, photoToBase64, type VisualizeMode } from '@/lib/photoVisualize'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 interface Rec { title: string; description: string; estimatedCostMin: number; estimatedCostMax: number; timeWeeks: number; impact: string }
 interface Result { roomType: string; currentState: string; recommendations: Rec[]; transformedImageUrl: string; editMethod?: 'edit' | 'generated' | 'none'; imageNote?: string }
@@ -56,6 +57,7 @@ export default function FotosVentaPage() {
       if (!res.ok) { setError(humanError(res.status, data?.error)); return }
       const modeLabel = VISUALIZE_MODES.find(m => m.id === mode)?.label ?? mode
       setTurns(prev => [...prev, { id: Date.now(), modeLabel, instruction: asked, result: data as Result }])
+      markJourneyStepDone('sell-photos')
       setInstruction('')
     } catch (e) {
       setError(e instanceof Error ? e.message : humanError(500))
