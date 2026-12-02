@@ -82,8 +82,38 @@ export function markJourneyStepDone(...stepIds: string[]) {
   } catch { /* un aviso del recorrido nunca debe romper la pantalla donde se hizo la acción */ }
 }
 
+const OFFER_PENDING_KEY = 'vara_guided_offer_pending'
+const OFFER_DONE_KEY = 'vara_guided_offered'
+
+/** ¿Hay un recorrido guardado en este navegador? (lectura directa: sirve antes de que la pantalla hidrate). */
+export function hasGuidedJourney(): boolean { return load() !== null }
+
+/** Anota que, al llegar a la plataforma, hay que ofrecer el recorrido. Lo llama el final del alta. No hace nada si ya lo tiene o ya se ofreció. */
+export function queueGuidedOffer() {
+  try {
+    if (localStorage.getItem(OFFER_DONE_KEY) || load() !== null) return
+    localStorage.setItem(OFFER_PENDING_KEY, '1')
+  } catch { /* sin storage: no se ofrece, y no pasa nada */ }
+}
+
+/** Lee las marcas de la oferta. */
+export function readGuidedOffer(): { pending: boolean; alreadyOffered: boolean } {
+  try {
+    return { pending: localStorage.getItem(OFFER_PENDING_KEY) === '1', alreadyOffered: !!localStorage.getItem(OFFER_DONE_KEY) }
+  } catch { return { pending: false, alreadyOffered: true } }
+}
+
+/** Marca la oferta como hecha: no vuelve a aparecer. */
+export function consumeGuidedOffer() {
+  try {
+    localStorage.removeItem(OFFER_PENDING_KEY)
+    localStorage.setItem(OFFER_DONE_KEY, '1')
+  } catch {}
+}
+
 /** Borra el recorrido de este navegador y avisa a toda la pantalla. Se usa al cerrar sesión: no debe pasar a la persona que entre después. */
 export function clearGuidedJourney() {
+  try { localStorage.removeItem(OFFER_PENDING_KEY) } catch {}
   cancelPending()
   runId++
   owner = null

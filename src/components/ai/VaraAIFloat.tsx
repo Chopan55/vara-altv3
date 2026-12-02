@@ -19,8 +19,13 @@ import { useRealtimeVoice } from '@/hooks/useRealtimeVoice'
 import { isErrorMessage } from '@/lib/assistant/voice'
 import { liveErrorMessage, liveLabel } from '@/lib/assistant/realtime'
 import { getPageContext } from '@/lib/assistant/pageContext'
+import { useJourneyAction } from '@/hooks/useJourneyAction'
+import { sanitizeJourneyAction } from '@/lib/assistant/guidedJourney'
+import type { FinalPayload } from '@/lib/assistant/chatStream'
 
 interface Message {
+  /** Botón que ofrece el asistente (empezar o retomar el recorrido). */
+  journeyAction?: FinalPayload['journeyAction']
   role: 'user' | 'assistant'
   content: string
 }
@@ -39,6 +44,7 @@ const QUICK_QUESTIONS = [
 
 export function VaraAIFloat() {
   const pathname = usePathname()
+  const journey = useJourneyAction()
   const vara = useVaraState()
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
@@ -111,11 +117,12 @@ export function VaraAIFloat() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: next, context }),
+        // El estado del recorrido viaja para que el asistente sepa en qué paso está; el servidor lo valida como dato sin verificar.
+        body: JSON.stringify({ messages: next, context, journey: journey.journeyState ?? undefined }),
       })
-      const data = await res.json() as { message?: string; reply?: string; content?: string }
+      const data = await res.json() as { message?: string; reply?: string; content?: string; journeyAction?: FinalPayload['journeyAction'] }
       const reply = data.message ?? data.reply ?? data.content ?? 'Sin respuesta.'
-      setMessages(prev => [...prev, { role: 'assistant', content: reply }])
+      setMessages(prev => [...prev, { role: 'assistant', content: reply, journeyAction: sanitizeJourneyAction(data.journeyAction) ?? undefined }])
     } catch {
       setMessages(prev => [...prev, { role: 'assistant', content: 'No pude conectarme ahora. Probá de nuevo.' }])
     } finally {
@@ -181,6 +188,15 @@ export function VaraAIFloat() {
                       : 'bg-slate-100 text-slate-800 rounded-bl-sm'
                   )}>
                     {m.content}
+                    {m.journeyAction && (
+                      <button
+                        type="button"
+                        onClick={() => journey.run(m.journeyAction!, () => setOpen(false))}
+                        className="mt-2 block min-h-11 w-full rounded-xl bg-brand-600 px-3 py-2 text-left text-xs font-bold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                      >
+                        {m.journeyAction.label}
+                      </button>
+                    )}
                   </div>
                 </div>
               ))

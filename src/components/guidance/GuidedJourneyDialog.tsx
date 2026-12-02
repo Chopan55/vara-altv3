@@ -21,6 +21,19 @@ const VISITS: { id: VisitChoice; title: string; hint: string }[] = [
 
 const HOW = ['Elegís qué querés hacer', 'Te llevo a cada pantalla y te marco qué tocar', 'Seguís cuando quieras']
 
+/** Teclado de un grupo de opciones (ARIA radiogroup): flechas mueven y eligen, un solo punto de tabulación. */
+function radioKeys<T extends string>(e: React.KeyboardEvent<HTMLElement>, ids: readonly T[], current: T | null, choose: (id: T) => void) {
+  const forward = e.key === 'ArrowDown' || e.key === 'ArrowRight'
+  const back = e.key === 'ArrowUp' || e.key === 'ArrowLeft'
+  if (!forward && !back && e.key !== 'Home' && e.key !== 'End') return
+  e.preventDefault()
+  const at = current ? ids.indexOf(current) : -1
+  const next = e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1
+    : forward ? (at + 1) % ids.length : (at <= 0 ? ids.length - 1 : at - 1)
+  choose(ids[next])
+  requestAnimationFrame(() => e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus())
+}
+
 interface Props {
   open: boolean
   state: GuidedState | null
@@ -133,13 +146,14 @@ export function GuidedJourneyDialog({ open, state, onClose, onStart, onNext, onP
                 </ol>
               </div>
               <p className="text-sm font-bold text-slate-900">¿Qué querés hacer?</p>
-              <div className="space-y-2.5" role="radiogroup" aria-label="Qué querés hacer">
+              <div className="space-y-2.5" role="radiogroup" aria-label="Qué querés hacer" onKeyDown={e => radioKeys(e, GOALS.map(g => g.id), goal, setGoal)}>
                 {GOALS.map(({ id, title, hint, Icon }) => (
                   <button
                     key={id}
                     type="button"
                     role="radio"
                     aria-checked={goal === id}
+                    tabIndex={goal === id || (!goal && id === GOALS[0].id) ? 0 : -1}
                     onClick={() => setGoal(id)}
                     className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition-all active:scale-[0.99] ${goal === id ? 'border-brand-500 bg-brand-50 shadow-sm' : 'border-slate-100 hover:border-brand-200'}`}
                   >
@@ -156,13 +170,14 @@ export function GuidedJourneyDialog({ open, state, onClose, onStart, onNext, onP
               {goal && (
                 <div>
                   <p className="mb-2 text-sm font-bold text-slate-900">¿Querés que una persona verificada visite por vos? <span className="font-normal text-slate-500">(VARA Visit, servicio pago)</span></p>
-                  <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="VARA Visit">
+                  <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="VARA Visit" onKeyDown={e => radioKeys(e, VISITS.map(v => v.id), visit, setVisit)}>
                     {VISITS.map(v => (
                       <button
                         key={v.id}
                         type="button"
                         role="radio"
                         aria-checked={visit === v.id}
+                        tabIndex={visit === v.id ? 0 : -1}
                         onClick={() => setVisit(v.id)}
                         className={`rounded-xl border-2 px-2 py-2.5 text-center transition-all ${visit === v.id ? 'border-brand-500 bg-brand-50' : 'border-slate-100 hover:border-brand-200'}`}
                       >

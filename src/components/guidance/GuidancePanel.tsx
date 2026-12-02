@@ -56,6 +56,7 @@ export function GuidancePanel({ open, onClose }: GuidancePanelProps) {
         role="dialog"
         aria-modal={open}
         aria-hidden={!open}
+        inert={!open}
         aria-label="Tu camino con VARA"
         className={cn(
           'fixed right-0 top-0 bottom-0 z-50 flex w-[380px] max-w-[100vw] flex-col bg-slate-50 shadow-2xl transition-transform duration-300',
