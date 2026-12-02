@@ -11,6 +11,7 @@ import { getProfessionalLabel } from '@/lib/utils'
 import { useJurisdiction } from '@/hooks/useJurisdiction'
 import { tryCreateClient } from '@/lib/supabase/client'
 import type { ParticipantRoleDb } from '@/lib/supabase/types'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 interface Participant {
   id: string
@@ -63,7 +64,7 @@ function useParticipants(operationId: string | null) {
       operation_id: operationId, user_id: userId,
       name, role, phone: phone || null, email: email || null, notes: notes || null,
     })
-    if (!error) { reload(); return true }
+    if (!error) { markJourneyStepDone('buy-notary', 'sell-notary'); reload(); return true }
     return false
   }, [operationId, userId, reload])
 

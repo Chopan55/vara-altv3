@@ -78,4 +78,21 @@ describe('spotlight del recorrido', () => {
     walk(join(process.cwd(), 'src'))
     for (const s of stepsFor('BOTH', 'yes')) expect(tokens.has(s.id), `falta data-tour para ${s.id}`).toBe(true)
   })
+
+  it('cada paso tiene su acción real que lo completa (markJourneyStepDone) en alguna pantalla', () => {
+    const ids = new Set<string>()
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const full = join(dir, name)
+        if (statSync(full).isDirectory()) walk(full)
+        else if (/\.(tsx|ts)$/.test(full)) {
+          for (const m of readFileSync(full, 'utf8').matchAll(/markJourneyStepDone\(([^)]*)\)/g)) {
+            for (const t of m[1].matchAll(/'([a-z-]+)'/g)) ids.add(t[1])
+          }
+        }
+      }
+    }
+    walk(join(process.cwd(), 'src'))
+    for (const s of stepsFor('BOTH', 'yes')) expect(ids.has(s.id), `ninguna acción real completa el paso ${s.id}`).toBe(true)
+  })
 })

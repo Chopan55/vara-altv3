@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react'
 import { useSellOperation } from '@/hooks/useSellOperation'
 import { newOperationHref } from '@/lib/newOperation'
 import { planPricing, readListing } from '@/lib/sellPricing'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 const KEY = 'vara_sellprice_'
 const usd = (n: number) => `USD ${n.toLocaleString('es-AR')}`
@@ -24,6 +25,7 @@ export default function PrecioVentaPage() {
   const set = (k: keyof Saved, v: string) => {
     const next = { ...f, [k]: digits(v) }
     setF(next)
+    if (k === 'desired' && Number(next.desired) > 0) markJourneyStepDone('sell-price') // eligió un precio para probar
     if (op) { try { localStorage.setItem(KEY + op.id, JSON.stringify(next)) } catch {} }
   }
 

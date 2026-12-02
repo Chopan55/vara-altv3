@@ -7,6 +7,7 @@ import { useOperations } from '@/hooks/useOperations'
 import { useJurisdiction } from '@/hooks/useJurisdiction'
 import { generateChecklist, formatPercent, getProvinceListGrouped, resolveProvinceCode } from '@/lib/regulations'
 import type { ProvinceCode } from '@/data/regulations/types'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 const PROVINCE_GROUPS = getProvinceListGrouped()
 
@@ -103,7 +104,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
             min={0}
             step={1000}
             value={hasPrice ? propertyPrice : ''}
-            onChange={e => setPropertyPrice(Number(e.target.value) || 0)}
+            onChange={e => { const v = Number(e.target.value) || 0; setPropertyPrice(v); if (v > 0) markJourneyStepDone('buy-money') }}
             className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-brand-400"
             placeholder="Ej: 185000"
           />

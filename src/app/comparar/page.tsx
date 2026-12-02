@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useBrowserState, useBrowserValue } from '@/hooks/useHydrated'
 import Link from 'next/link'
 import type { LucideIcon } from 'lucide-react'
@@ -18,6 +18,7 @@ import {
   type ScoringCriterion, type ScoringWeight, type ManualAttrs, type LightLevel, type ConditionLevel,
 } from '@/lib/candidates/model'
 import { loadProfile, profileToImportance } from '@/lib/buyerProfile'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 const MAX_COMPARE = 3
 const WEIGHTS_KEY = 'vara_compare_weights'
@@ -268,10 +269,13 @@ export default function CompararPage() {
     })
   }
 
+  // Elecciones hechas por la persona (la selección inicial automática no cuenta).
+  const manualPicks = useRef(0)
   const toggle = (id: string) => {
-    setSelected(prev =>
-      prev.includes(id) ? prev.filter(x => x !== id) : prev.length < MAX_COMPARE ? [...prev, id] : prev,
-    )
+    const next = selected.includes(id) ? selected.filter(x => x !== id) : selected.length < MAX_COMPARE ? [...selected, id] : selected
+    manualPicks.current += 1
+    if (manualPicks.current >= 2 && next.length >= 2) markJourneyStepDone('buy-compare')
+    setSelected(next)
   }
 
   const compared = useMemo(

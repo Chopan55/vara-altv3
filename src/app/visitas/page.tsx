@@ -10,6 +10,7 @@ import { mockVisitChecklist } from '@/data/mock'
 import { cn } from '@/lib/utils'
 import { useOperations } from '@/hooks/useOperations'
 import { fetchVisitChecklist, saveVisitChecklist, pickNewer, type SavedVisitChecklist } from '@/lib/supabase/visitChecklist'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 type ChecklistItem = { id: string; section: string; label: string; checked: boolean; note?: string }
 type UserNotes = Record<string, string>
@@ -144,8 +145,12 @@ export default function VisitasPage() {
 
   useEffect(() => () => { if (saveTimer.current) clearTimeout(saveTimer.current) }, [])
 
-  const toggle = (id: string) =>
-    commit(items.map(i => i.id === id ? { ...i, checked: !i.checked } : i), notes)
+  const toggle = (id: string) => {
+    const nextItems = items.map(i => i.id === id ? { ...i, checked: !i.checked } : i)
+    // Usar el checklist de verdad = haber tildado al menos tres puntos.
+    if (nextItems.filter(i => i.checked).length >= 3) markJourneyStepDone('buy-visit')
+    commit(nextItems, notes)
+  }
 
   const toggleSection = (s: string) =>
     setOpenSections(prev => {

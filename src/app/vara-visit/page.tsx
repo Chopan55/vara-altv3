@@ -17,6 +17,7 @@ import { PartnerCard } from '@/components/visit/PartnerCard'
 import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations } from '@/hooks/useOperations'
 import { cn } from '@/lib/utils'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 /**
  * VARA Visit — la capa humana del producto.
@@ -210,6 +211,7 @@ export default function VaraVisitPage() {
             <Link
               key={st}
               href={`/vara-visit/solicitar?servicio=${st}`}
+              onClick={() => markJourneyStepDone('buy-visit-vara', 'sell-visit-vara')}
               className={
                 i === 0 && !emptyNetwork
                   ? 'rounded-2xl bg-brand-600 hover:bg-brand-700 p-5 text-white transition-colors'
