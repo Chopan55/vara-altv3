@@ -7,7 +7,7 @@ import { GuidedSpotlight } from './GuidedSpotlight'
 import { hrefAfterNext, hrefAfterPrev } from '@/lib/onboarding/spotlight'
 import { FIRST_LEG, isFinished, progress, stepsFor, type GuidedGoal, type VisitChoice } from '@/lib/onboarding/guidedJourney'
 import { celebrate } from '@/lib/onboarding/celebrate'
-import { OPEN_GUIDED_EVENT, useGuidedJourney } from '@/hooks/useGuidedJourney'
+import { OPEN_GUIDED_EVENT, useGuidedJourney, useGuidedJourneySync } from '@/hooks/useGuidedJourney'
 
 /**
  * Recorrido guiado en TODA la plataforma (también en las páginas públicas que no tienen
@@ -19,6 +19,7 @@ export function GuidedJourneyDock() {
   const [spotOn, setSpotOn] = useState(false)
   const [milestone, setMilestone] = useState(false)
   const guided = useGuidedJourney()
+  useGuidedJourneySync()
   const router = useRouter()
   // Si la ruta cambia (atrás/adelante, enlaces), el cartel no se queda abierto sobre otra pantalla.
   const pathname = usePathname()

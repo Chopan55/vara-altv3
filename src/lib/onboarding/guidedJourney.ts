@@ -56,6 +56,10 @@ export interface GuidedState {
   index: number
   completed: string[]
   dismissed: boolean
+  /** Cuándo se guardó por última vez (ms). Sirve para quedarse con la copia más nueva entre dispositivos. */
+  updatedAt?: number
+  /** Id de la cuenta a la que pertenece este avance: otra persona en el mismo navegador no lo hereda. */
+  owner?: string
 }
 
 const GOALS: readonly GuidedGoal[] = ['BUY', 'SELL', 'BOTH']
@@ -144,7 +148,25 @@ export function parseGuidedState(raw: unknown): GuidedState | null {
     index: Math.min(v.index, valid.size),
     completed: (v.completed as string[]).filter(id => valid.has(id)),
     dismissed: v.dismissed === true,
+    ...(typeof v.updatedAt === 'number' && Number.isFinite(v.updatedAt) && v.updatedAt > 0 ? { updatedAt: v.updatedAt } : {}),
+    ...(typeof v.owner === 'string' && v.owner.length > 0 && v.owner.length <= 64 ? { owner: v.owner } : {}),
   }
+}
+
+/**
+ * Une el avance guardado en este navegador con el de la cuenta. Reglas:
+ *  - Lo del navegador que pertenece a OTRA cuenta se descarta (navegador compartido).
+ *  - Si solo hay uno, se usa ese.
+ *  - Si hay los dos, gana el más reciente; si empatan, el que tiene más pasos hechos.
+ */
+export function mergeJourneys(local: GuidedState | null, remote: GuidedState | null, userId: string): GuidedState | null {
+  const mine = local && local.owner && local.owner !== userId ? null : local
+  if (!mine) return remote
+  if (!remote) return mine
+  const a = mine.updatedAt ?? 0
+  const b = remote.updatedAt ?? 0
+  if (a !== b) return a > b ? mine : remote
+  return mine.completed.length >= remote.completed.length ? mine : remote
 }
 
 /** Resumen estructurado para el asistente VARA. Solo datos del recorrido, nada personal. */

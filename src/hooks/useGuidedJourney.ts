@@ -1,8 +1,11 @@
 'use client'
 import { useCallback, useEffect, useRef } from 'react'
 import { useBrowserState } from '@/hooks/useHydrated'
+import { tryCreateClient } from '@/lib/supabase/client'
+import { currentUserId } from '@/lib/supabase/comparables'
+import { fetchRemoteJourney, saveRemoteJourney, deleteRemoteJourney } from '@/lib/supabase/guidedJourney'
 import {
-  parseGuidedState, startJourney, nextStep, prevStep, goToStep, dismiss, reopen, changeChoice,
+  mergeJourneys, parseGuidedState, startJourney, nextStep, prevStep, goToStep, dismiss, reopen, changeChoice,
   type GuidedState, type GuidedGoal, type VisitChoice,
 } from '@/lib/onboarding/guidedJourney'
 
@@ -20,18 +23,33 @@ function load(): GuidedState | null {
   try { return parseGuidedState(localStorage.getItem(GUIDED_STORAGE_KEY)) } catch { return memory ?? null }
 }
 
-function save(state: GuidedState | null) {
-  memory = state
+/** Cuenta con sesión cuyo avance está en este navegador (null = sin sesión o todavía no se sabe). */
+let owner: string | null = null
+let pushTimer: ReturnType<typeof setTimeout> | null = null
+
+/** Guarda en la cuenta con una pequeña demora, para no escribir en cada clic. Falla en silencio: el navegador sigue siendo la copia de trabajo. */
+function scheduleRemote(state: GuidedState | null) {
+  if (pushTimer) clearTimeout(pushTimer)
+  pushTimer = setTimeout(() => { void (state ? saveRemoteJourney(state) : deleteRemoteJourney()) }, 800)
+}
+
+function save(state: GuidedState | null, opts: { skipRemote?: boolean; keepStamp?: boolean } = {}) {
+  const stamped: GuidedState | null = state
+    ? { ...state, updatedAt: opts.keepStamp && state.updatedAt ? state.updatedAt : Date.now(), ...(owner ? { owner } : {}) }
+    : null
+  memory = stamped
   try {
-    if (state) localStorage.setItem(GUIDED_STORAGE_KEY, JSON.stringify(state))
+    if (stamped) localStorage.setItem(GUIDED_STORAGE_KEY, JSON.stringify(stamped))
     else localStorage.removeItem(GUIDED_STORAGE_KEY)
   } catch { /* sin storage: el recorrido sigue funcionando en esta pestaña */ }
   try { window.dispatchEvent(new Event(CHANGE_EVENT)) } catch {}
+  if (owner && !opts.skipRemote) scheduleRemote(stamped)
 }
 
 /** Borra el recorrido de este navegador y avisa a toda la pantalla. Se usa al cerrar sesión: no debe pasar a la persona que entre después. */
 export function clearGuidedJourney() {
-  save(null)
+  owner = null
+  save(null, { skipRemote: true })
   try { sessionStorage.removeItem('vara_spotlight_paused') } catch {}
 }
 
@@ -81,4 +99,44 @@ export function useGuidedJourney() {
     reopen: useCallback(() => apply(reopen), [apply]),
     change: useCallback((goal: GuidedGoal, visit: VisitChoice) => apply(s => changeChoice(s, goal, visit)), [apply]),
   }
+}
+
+/**
+ * Mantiene el avance sincronizado con la cuenta. Se monta una sola vez (en GuidedJourneyDock).
+ *  - Con sesión: trae lo guardado en la cuenta y lo une con lo del navegador (gana lo más reciente).
+ *  - Al cerrar sesión: borra lo del navegador (no lo hereda quien entre después), pero NO lo de la cuenta.
+ *  - Sin sesión o sin la tabla: sigue funcionando solo con el navegador.
+ */
+export function useGuidedJourneySync() {
+  useEffect(() => {
+    const supabase = tryCreateClient()
+    if (!supabase) return
+    let cancelled = false
+
+    const run = async () => {
+      const uid = await currentUserId()
+      if (cancelled) return
+      owner = uid
+      if (!uid) return
+      const res = await fetchRemoteJourney()
+      if (cancelled || !res.ok) return
+      const local = load()
+      const merged = mergeJourneys(local, res.state, uid)
+      if (!merged) return
+      if (merged === res.state) {
+        // Lo de la cuenta es más nuevo (o no había nada local): se copia al navegador sin tocar la fecha.
+        save({ ...merged, owner: uid }, { skipRemote: true, keepStamp: true })
+      } else if (!res.state || (local?.updatedAt ?? 0) !== (res.state.updatedAt ?? 0) || local?.owner !== uid) {
+        // Lo del navegador es más nuevo (o todavía no era de esta cuenta): se sube.
+        save(merged)
+      }
+    }
+
+    void run()
+    const { data } = supabase.auth.onAuthStateChange(event => {
+      if (event === 'SIGNED_OUT') clearGuidedJourney()
+      else if (event === 'SIGNED_IN') setTimeout(() => { void run() }, 0)
+    })
+    return () => { cancelled = true; data.subscription.unsubscribe() }
+  }, [])
 }
