@@ -18,7 +18,9 @@ drop policy if exists "user_guided_journey_own" on user_guided_journey;
 create policy "user_guided_journey_own" on user_guided_journey
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
-revoke all on user_guided_journey from public, anon;
+-- Supabase da por defecto TODOS los permisos a «authenticated» en tablas nuevas (incluido TRUNCATE, que se saltea RLS):
+-- se quitan todos y se devuelven solo los cuatro que la app necesita.
+revoke all on user_guided_journey from public, anon, authenticated;
 grant select, insert, update, delete on user_guided_journey to authenticated;
 
 -- El servidor decide la fecha de guardado y descarta una escritura más vieja que la que ya hay

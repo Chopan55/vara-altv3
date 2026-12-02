@@ -114,6 +114,17 @@ describe('user_guided_journey', () => {
     expect((await read(a))[0].state.updatedAt).toBe(10)
   })
 
+  it('la gente logueada solo tiene los cuatro permisos que la app necesita (sin TRUNCATE, que se saltea la protección)', async () => {
+    const a = await newUser(db, 'a')
+    await as(db, a)
+    await rejects(db.query(`truncate user_guided_journey`), /permission denied/i)
+    await asSystem(db)
+    const r = await db.query<{ privilege_type: string }>(
+      `select privilege_type from information_schema.role_table_grants
+        where table_name = 'user_guided_journey' and grantee = 'authenticated' order by 1`)
+    expect(r.rows.map(x => x.privilege_type)).toEqual(['DELETE', 'INSERT', 'SELECT', 'UPDATE'])
+  })
+
   it('correr el SQL dos veces no falla ni borra datos', async () => {
     const a = await newUser(db, 'a')
     await save(a, 321)
