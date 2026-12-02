@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useBrowserState } from '@/hooks/useHydrated'
 import { ArrowLeft, CheckCircle2, Circle } from 'lucide-react'
 import { useSellOperation } from '@/hooks/useSellOperation'
+import { newOperationHref } from '@/lib/newOperation'
 import { readHave, sellDocumentsFromTxn, sellReadiness, toggleHave } from '@/lib/sellPrep'
 
 export default function PrepararVentaPage() {
@@ -23,7 +24,7 @@ export default function PrepararVentaPage() {
         {loaded && !op && (
           <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-6">
             <p className="text-sm text-slate-700">Todavía no tenés una venta en VARA. Creala y te armo la lista de papeles según tu provincia.</p>
-            <Link href="/empezar?nuevo=1" className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Empezar una venta</Link>
+            <Link href={newOperationHref()} className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Empezar una venta</Link>
           </div>
         )}
 

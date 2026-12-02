@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useBrowserState } from '@/hooks/useHydrated'
 import { ArrowLeft, Trash2 } from 'lucide-react'
 import { useSellOperation } from '@/hooks/useSellOperation'
+import { newOperationHref } from '@/lib/newOperation'
 import { LEAD_SOURCES, LEAD_STATUSES, addLead, leadCounts, loadLeads, removeLead, setLeadStatus, type Lead, type LeadStatus } from '@/lib/sellerLeads'
 
 const field = 'mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-800'
@@ -29,7 +30,7 @@ export default function InteresadosPage() {
         {loaded && !op && (
           <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-6">
             <p className="text-sm text-slate-700">Primero necesitás una venta en VARA.</p>
-            <Link href="/empezar?nuevo=1" className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Empezar una venta</Link>
+            <Link href={newOperationHref()} className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Empezar una venta</Link>
           </div>
         )}
 
