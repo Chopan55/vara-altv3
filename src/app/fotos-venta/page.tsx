@@ -101,7 +101,7 @@ export default function FotosVentaPage() {
             </section>
 
             <h2 className="mt-8 text-sm font-bold text-slate-900">1. Elegí una foto</h2>
-            <ul className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
+            <ul data-tour="sell-photos" className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
               {photos.map(p => (
                 <li key={p.id}>
                   <button type="button" onClick={() => { setSelected(p.id); setTurns([]); setError(null) }} aria-pressed={selected === p.id} className={`block w-full overflow-hidden rounded-xl border-2 ${selected === p.id ? 'border-brand-500' : 'border-transparent'}`}>

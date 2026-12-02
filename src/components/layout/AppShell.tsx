@@ -22,6 +22,7 @@ import { journeyToStored } from '@/lib/journey'
 import { forcedJourney } from '@/lib/routeContext'
 import { searchApp } from '@/lib/search/appSearch'
 import { clearAllAssistantMemories } from '@/lib/assistant/memory'
+import { clearGuidedJourney } from '@/hooks/useGuidedJourney'
 import { GuiameButton, GuiameTrigger } from '@/components/guidance/GuiameButton'
 import { VaraAIFloat } from '@/components/ai/VaraAIFloat'
 
@@ -379,6 +380,7 @@ function AuthFooter({ collapsed, userName }: { collapsed: boolean; userName: str
       ]
       keysToRemove.forEach(k => localStorage.removeItem(k))
       clearAllAssistantMemories()
+      clearGuidedJourney()
     } catch {}
     setEmail(null)
     router.push('/')

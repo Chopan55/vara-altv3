@@ -1,8 +1,11 @@
 'use client'
 import { useCallback, useEffect, useRef } from 'react'
 import { useBrowserState } from '@/hooks/useHydrated'
+import { tryCreateClient } from '@/lib/supabase/client'
+import { currentUserId } from '@/lib/supabase/comparables'
+import { fetchRemoteJourney, saveRemoteJourney, deleteRemoteJourney } from '@/lib/supabase/guidedJourney'
 import {
-  parseGuidedState, startJourney, nextStep, prevStep, goToStep, dismiss, reopen, changeChoice,
+  mergeJourneys, parseGuidedState, startJourney, nextStep, prevStep, goToStep, dismiss, reopen, changeChoice,
   type GuidedState, type GuidedGoal, type VisitChoice,
 } from '@/lib/onboarding/guidedJourney'
 
@@ -20,13 +23,56 @@ function load(): GuidedState | null {
   try { return parseGuidedState(localStorage.getItem(GUIDED_STORAGE_KEY)) } catch { return memory ?? null }
 }
 
-function save(state: GuidedState | null) {
-  memory = state
+/** Cuenta con sesión cuyo avance está en este navegador (null = sin sesión o todavía no se sabe). */
+let owner: string | null = null
+/** Cuenta en uso: cada sincronización lleva su número y si cambió (salida, otro ingreso) se descarta lo que traiga. */
+let runId = 0
+let pushTimer: ReturnType<typeof setTimeout> | null = null
+/** Lo que está esperando para subirse, y a qué cuenta pertenece: nunca se sube con la sesión de otra persona. */
+let pending: { state: GuidedState | null; uid: string } | null = null
+
+function pushNow() {
+  if (pushTimer) { clearTimeout(pushTimer); pushTimer = null }
+  const job = pending
+  pending = null
+  // Si la cuenta cambió mientras esperaba, se descarta: no se escribe con la sesión de otra persona.
+  if (!job || owner !== job.uid) return
+  void (job.state ? saveRemoteJourney(job.state) : deleteRemoteJourney(job.uid))
+}
+
+/** Guarda en la cuenta con una pequeña demora, para no escribir en cada clic. Falla en silencio: el navegador sigue siendo la copia de trabajo. */
+function scheduleRemote(state: GuidedState | null, uid: string) {
+  if (pushTimer) clearTimeout(pushTimer)
+  pending = { state, uid }
+  pushTimer = setTimeout(pushNow, 800)
+}
+
+/** Descarta cualquier guardado pendiente (cierre de sesión o cambio de cuenta). */
+function cancelPending() {
+  if (pushTimer) { clearTimeout(pushTimer); pushTimer = null }
+  pending = null
+}
+
+function save(state: GuidedState | null, opts: { skipRemote?: boolean; keepStamp?: boolean } = {}) {
+  const stamped: GuidedState | null = state
+    ? { ...state, updatedAt: opts.keepStamp && state.updatedAt ? state.updatedAt : Date.now(), ...(owner ? { owner } : {}) }
+    : null
+  memory = stamped
   try {
-    if (state) localStorage.setItem(GUIDED_STORAGE_KEY, JSON.stringify(state))
+    if (stamped) localStorage.setItem(GUIDED_STORAGE_KEY, JSON.stringify(stamped))
     else localStorage.removeItem(GUIDED_STORAGE_KEY)
   } catch { /* sin storage: el recorrido sigue funcionando en esta pestaña */ }
   try { window.dispatchEvent(new Event(CHANGE_EVENT)) } catch {}
+  if (owner && !opts.skipRemote) scheduleRemote(stamped, owner)
+}
+
+/** Borra el recorrido de este navegador y avisa a toda la pantalla. Se usa al cerrar sesión: no debe pasar a la persona que entre después. */
+export function clearGuidedJourney() {
+  cancelPending()
+  runId++
+  owner = null
+  save(null, { skipRemote: true })
+  try { sessionStorage.removeItem('vara_spotlight_paused') } catch {}
 }
 
 /** Estado del recorrido guiado, guardado en este navegador. Lógica en lib/onboarding/guidedJourney. */
@@ -75,4 +121,62 @@ export function useGuidedJourney() {
     reopen: useCallback(() => apply(reopen), [apply]),
     change: useCallback((goal: GuidedGoal, visit: VisitChoice) => apply(s => changeChoice(s, goal, visit)), [apply]),
   }
+}
+
+/**
+ * Mantiene el avance sincronizado con la cuenta. Se monta una sola vez (en GuidedJourneyDock).
+ *  - Con sesión: trae lo guardado en la cuenta y lo une con lo del navegador (gana lo más reciente).
+ *  - Al cerrar sesión: borra lo del navegador (no lo hereda quien entre después), pero NO lo de la cuenta.
+ *  - Sin sesión o sin la tabla: sigue funcionando solo con el navegador.
+ */
+export function useGuidedJourneySync() {
+  useEffect(() => {
+    const supabase = tryCreateClient()
+    if (!supabase) return
+    let cancelled = false
+
+    const run = async () => {
+      const mine = ++runId
+      const uid = await currentUserId()
+      if (cancelled || mine !== runId) return
+      if (!uid) {
+        // Sin sesión. Si lo guardado en el navegador era de una cuenta (sesión vencida sin cerrar), no se deja a la vista.
+        owner = null
+        if (load()?.owner) clearGuidedJourney()
+        return
+      }
+      if (owner && owner !== uid) cancelPending()
+      owner = uid
+      const res = await fetchRemoteJourney()
+      // La respuesta es de la cuenta que preguntó: si mientras tanto cambió la sesión, se ignora.
+      if (cancelled || mine !== runId || owner !== uid) return
+      if (!res.ok) return
+      const local = load()
+      const merged = mergeJourneys(local, res.state, uid)
+      if (!merged) return
+      if (merged === res.state) {
+        // Lo de la cuenta es más nuevo (o no había nada local): se copia al navegador sin tocar la fecha.
+        save({ ...merged, owner: uid }, { skipRemote: true, keepStamp: true })
+      } else if (!res.state || (local?.updatedAt ?? 0) !== (res.state.updatedAt ?? 0) || local?.owner !== uid) {
+        // Lo del navegador es más nuevo (o todavía no era de esta cuenta): se sube.
+        save(merged)
+      }
+    }
+
+    void run()
+    const { data } = supabase.auth.onAuthStateChange(event => {
+      if (event === 'SIGNED_OUT') clearGuidedJourney()
+      else if (event === 'SIGNED_IN') setTimeout(() => { void run() }, 0)
+    })
+    // Al cambiar de pestaña o cerrar, lo pendiente se sube enseguida (no se pierde el último paso).
+    const onHide = () => { if (document.visibilityState === 'hidden') pushNow() }
+    document.addEventListener('visibilitychange', onHide)
+    window.addEventListener('pagehide', pushNow)
+    return () => {
+      cancelled = true
+      data.subscription.unsubscribe()
+      document.removeEventListener('visibilitychange', onHide)
+      window.removeEventListener('pagehide', pushNow)
+    }
+  }, [])
 }

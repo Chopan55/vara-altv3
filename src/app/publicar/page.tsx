@@ -126,7 +126,7 @@ export default function PublicarPage() {
         </p>
 
         {/* Pasos numerados */}
-        <ol className="flex items-center gap-2 sm:gap-3 my-6">
+        <ol data-tour="sell-property" className="flex items-center gap-2 sm:gap-3 my-6">
           {steps.map((s, i) => {
             const done = i < currentStep
             const current = i === currentStep

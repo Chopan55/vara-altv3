@@ -47,7 +47,7 @@ export default function PrecioVentaPage() {
 
         {op && (
           <>
-            <section className="mt-6 grid gap-4 rounded-2xl border border-slate-100 bg-white p-5 sm:grid-cols-2">
+            <section data-tour="sell-price" className="mt-6 grid gap-4 rounded-2xl border border-slate-100 bg-white p-5 sm:grid-cols-2">
               <label className="text-sm font-medium text-slate-700">Superficie cubierta (m²)<input className={field} inputMode="numeric" value={f.surface} onChange={e => set('surface', e.target.value)} /></label>
               <label className="text-sm font-medium text-slate-700">Precio que te gustaría (USD, opcional)<input className={field} inputMode="numeric" value={f.desired} onChange={e => set('desired', e.target.value)} /></label>
             </section>

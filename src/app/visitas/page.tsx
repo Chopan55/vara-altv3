@@ -213,7 +213,7 @@ export default function VisitasPage() {
       <div className="max-w-4xl mx-auto px-4 py-5 space-y-4 pb-20">
 
         {/* Score global */}
-        <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-5">
+        <div data-tour="buy-visit" className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-5">
           <div className="flex items-end justify-between mb-3">
             <div>
               <p className="text-xs font-bold text-slate-400 uppercase tracking-wide">Score de visita</p>

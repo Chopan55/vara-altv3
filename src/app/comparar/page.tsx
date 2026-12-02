@@ -346,7 +346,7 @@ export default function CompararPage() {
         )}
 
         {properties.length > 0 && (
-          <div className="mb-5 space-y-2">
+          <div data-tour="buy-compare" className="mb-5 space-y-2">
             {properties.map(p => {
               const isSelected = selected.includes(p.id)
               const disabled = !isSelected && selected.length >= MAX_COMPARE

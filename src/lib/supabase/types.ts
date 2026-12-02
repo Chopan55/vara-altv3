@@ -408,6 +408,13 @@ export type UserComparableRow = {
   created_at: string
 }
 
+/** Avance del recorrido guiado, una fila por persona; la tabla se crea con supabase/migrations/20261202000000_user_guided_journey.sql. */
+export type UserGuidedJourneyRow = {
+  user_id: string
+  state: unknown
+  updated_at: string
+}
+
 /** Resumen diario por email (opt-in). El usuario solo escribe `email_digest`. */
 export type AlertPreferencesRow = {
   user_id: string
@@ -482,6 +489,7 @@ export type Database = {
       webhook_endpoints: Tbl<WebhookEndpointRow, 'user_id' | 'url' | 'secret'>
       alert_preferences: Tbl<AlertPreferencesRow, 'user_id'>
       user_comparables: Tbl<UserComparableRow, 'listing_id' | 'listing'>
+      user_guided_journey: Tbl<UserGuidedJourneyRow, 'state'>
       operation_risks: Tbl<OperationRiskRow, 'user_id' | 'operation_id' | 'severity' | 'category' | 'label'>
       operation_relations: Tbl<OperationRelationRow, 'user_id' | 'from_operation_id' | 'to_operation_id' | 'type'>
       visit_requests: Tbl<VisitRequestRow, 'user_id' | 'buyer_name' | 'visit_date'>

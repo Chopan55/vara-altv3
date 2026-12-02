@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import {
   stepsFor, startJourney, currentStep, nextStep, prevStep, goToStep, dismiss, reopen,
-  changeChoice, parseGuidedState, assistantContext, progress, isFinished, GUIDED_VERSION,
+  changeChoice, parseGuidedState, mergeJourneys, assistantContext, progress, isFinished, GUIDED_VERSION,
   type GuidedGoal, type VisitChoice,
 } from '@/lib/onboarding/guidedJourney'
 
@@ -92,5 +93,68 @@ describe('guidedJourney: contenido y asistente', () => {
     expect(Object.keys(ctx!).sort()).toEqual(['done', 'finished', 'goal', 'step', 'total', 'varaVisit'])
     expect(assistantContext(null)).toBeNull()
     expect(GUIDED_VERSION).toBe(1)
+  })
+})
+
+describe('guidedJourney: unión con la cuenta', () => {
+  const base = startJourney('BUY', 'no')
+  const at = (n: number, extra: Partial<typeof base> = {}) => ({ ...nextStep(base), ...extra, updatedAt: n })
+
+  it('sin nada local se usa lo de la cuenta, y al revés', () => {
+    const remote = at(10)
+    expect(mergeJourneys(null, remote, 'u1')).toBe(remote)
+    expect(mergeJourneys(remote, null, 'u1')).toBe(remote)
+    expect(mergeJourneys(null, null, 'u1')).toBeNull()
+  })
+
+  it('gana el más reciente; si empatan, el que tiene más pasos hechos', () => {
+    const viejo = at(10)
+    const nuevo = { ...nextStep(nextStep(base)), updatedAt: 20 }
+    expect(mergeJourneys(viejo, nuevo, 'u1')).toBe(nuevo)
+    expect(mergeJourneys(nuevo, viejo, 'u1')).toBe(nuevo)
+    const igualFecha = { ...nextStep(nextStep(base)), updatedAt: 10 }
+    expect(mergeJourneys(viejo, igualFecha, 'u1')).toBe(igualFecha)
+  })
+
+  it('lo del navegador que es de OTRA cuenta se descarta (navegador compartido)', () => {
+    const deOtro = at(99, { owner: 'otro' })
+    const mio = at(1)
+    expect(mergeJourneys(deOtro, mio, 'u1')).toBe(mio)
+    expect(mergeJourneys(deOtro, null, 'u1')).toBeNull()
+  })
+
+  it('lo de un invitado (sin dueño) se conserva al iniciar sesión', () => {
+    const invitado = at(5)
+    expect(mergeJourneys(invitado, null, 'u1')).toBe(invitado)
+  })
+
+  it('al leer, conserva fecha y dueño válidos y descarta los inválidos', () => {
+    const ok = parseGuidedState({ ...startJourney('SELL', 'yes'), updatedAt: 123, owner: 'abc' })
+    expect(ok?.updatedAt).toBe(123)
+    expect(ok?.owner).toBe('abc')
+    const raro = parseGuidedState({ ...startJourney('SELL', 'yes'), updatedAt: 'x', owner: 42 })
+    expect(raro).not.toBeNull()
+    expect(raro).not.toHaveProperty('updatedAt')
+    expect(raro).not.toHaveProperty('owner')
+    expect(parseGuidedState(startJourney('SELL', 'yes'))).toEqual(startJourney('SELL', 'yes'))
+  })
+})
+
+describe('migración del recorrido guiado', () => {
+  const sql = readFileSync(join(process.cwd(), 'supabase/migrations/20261202000000_user_guided_journey.sql'), 'utf8')
+  it('cada persona ve solo su fila y anónimos no acceden', () => {
+    expect(sql).toMatch(/enable row level security/i)
+    expect(sql).toMatch(/auth\.uid\(\) = user_id/)
+    expect(sql).toMatch(/revoke all on user_guided_journey from public, anon, authenticated/i)
+    expect(sql).toMatch(/pg_column_size\(state\) <= 4000/)
+  })
+  it('el servidor descarta escrituras viejas y decide la fecha', () => {
+    expect(sql).toMatch(/create trigger user_guided_journey_guard/i)
+    expect(sql).toMatch(/new_ts < old_ts/)
+    expect(sql).toMatch(/revoke all on user_guided_journey from public, anon, authenticated/i)
+  })
+  it('no borra ni modifica datos existentes', () => {
+    const code = sql.split('\n').filter(l => !l.trim().startsWith('--')).join('\n')
+    expect(code).not.toMatch(/drop table|truncate|delete from|alter table (?!user_guided_journey)/i)
   })
 })

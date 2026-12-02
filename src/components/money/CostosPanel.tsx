@@ -96,7 +96,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
       <div className="max-w-4xl mx-auto px-4 py-4 space-y-4">
 
         {/* Precio de la propiedad */}
-        <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-4">
+        <div data-tour="buy-money" className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-4">
           <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Valor de la propiedad (USD)</p>
           <input
             type="number"

@@ -19,6 +19,8 @@ const VISITS: { id: VisitChoice; title: string; hint: string }[] = [
   { id: 'no', title: 'No, voy yo', hint: 'Sin VARA Visit' },
 ]
 
+const HOW = ['Elegís qué querés hacer', 'Te llevo a cada pantalla y te marco qué tocar', 'Seguís cuando quieras']
+
 interface Props {
   open: boolean
   state: GuidedState | null
@@ -89,17 +91,17 @@ export function GuidedJourneyDialog({ open, state, onClose, onStart, onNext, onP
         role="dialog"
         aria-modal="true"
         aria-labelledby="guided-title"
-        className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl outline-none sm:max-w-lg sm:rounded-3xl"
+        className="vara-dialog-in relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl outline-none sm:max-w-lg sm:rounded-3xl"
       >
         <div className="relative px-6 pb-5 pt-6 text-white" style={{ background: 'linear-gradient(155deg, #0a45d6 0%, #1357ec 55%, #2a6df5 100%)' }}>
-          <button type="button" onClick={onClose} aria-label="Cerrar recorrido" className="absolute right-3 top-3 rounded-full p-2 text-white/80 hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-white">
+          <button type="button" onClick={onClose} aria-label="Cerrar recorrido" className="absolute right-2 top-2 rounded-full p-3 text-white/80 hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-white">
             <X size={18} aria-hidden="true" />
           </button>
           <p className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-white/80">
             <Sparkles size={13} aria-hidden="true" /> Recorrido VARA
           </p>
           <h2 id="guided-title" className="text-xl font-extrabold leading-tight">
-            {choosing ? '¿Qué querés hacer?' : finished ? '¡Recorrido completo!' : step?.title}
+            {choosing ? 'Te acompañamos, paso a paso' : finished ? '¡Recorrido completo!' : step?.title}
           </h2>
           {!choosing && (
             <div className="mt-3" aria-label={`Avance: ${done} de ${total} pasos`}>
@@ -114,6 +116,23 @@ export function GuidedJourneyDialog({ open, state, onClose, onStart, onNext, onP
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {choosing ? (
             <div className="space-y-5">
+              <div>
+                <p className="text-sm leading-relaxed text-slate-600">
+                  No hace falta saber de propiedades. Te mostramos qué mirar, qué preguntar y qué dejar en manos de tu escribano.
+                </p>
+                <ol className="mt-4 grid grid-cols-3 gap-2" aria-label="Cómo funciona">
+                  {HOW.map((h, i) => (
+                    <li key={h} className="vara-node text-center" style={{ animationDelay: `${180 + i * 160}ms` }}>
+                      <span className="relative mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-sm font-extrabold text-white shadow-sm">
+                        {i + 1}
+                        {i < HOW.length - 1 && <span aria-hidden="true" className="vara-line absolute left-full top-1/2 h-0.5 w-[calc(100%+0.5rem)] -translate-y-1/2 bg-brand-200" style={{ animationDelay: `${300 + i * 160}ms` }} />}
+                      </span>
+                      <span className="mt-1.5 block text-xs font-semibold leading-tight text-slate-600">{h}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <p className="text-sm font-bold text-slate-900">¿Qué querés hacer?</p>
               <div className="space-y-2.5" role="radiogroup" aria-label="Qué querés hacer">
                 {GOALS.map(({ id, title, hint, Icon }) => (
                   <button
@@ -174,7 +193,7 @@ export function GuidedJourneyDialog({ open, state, onClose, onStart, onNext, onP
                         type="button"
                         onClick={() => onGoTo(s.id)}
                         aria-current={isCurrent ? 'step' : undefined}
-                        className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${isCurrent ? 'bg-brand-50 font-bold text-brand-700' : 'text-slate-500 hover:bg-slate-50'}`}
+                        className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-3 text-left text-xs sm:py-1.5 transition-colors ${isCurrent ? 'bg-brand-50 font-bold text-brand-700' : 'text-slate-500 hover:bg-slate-50'}`}
                       >
                         <span className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[10px] ${isDone ? 'bg-emerald-500 text-white' : isCurrent ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-400'}`}>
                           {isDone ? <Check size={11} aria-hidden="true" /> : steps.indexOf(s) + 1}
@@ -202,8 +221,8 @@ export function GuidedJourneyDialog({ open, state, onClose, onStart, onNext, onP
               <button type="button" onClick={onPrev} aria-label="Paso anterior" className="rounded-xl p-2.5 text-slate-500 hover:bg-slate-50 disabled:opacity-30" disabled={!state || state.index === 0}>
                 <ChevronLeft size={18} aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => { setGoal(state!.goal); setVisit(state!.visit); setChanging(true) }} className="rounded-xl px-2 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50">Cambiar objetivo</button>
-              <button type="button" onClick={() => { onReset(); setGoal(null); onClose() }} className="rounded-xl px-2 py-2 text-xs font-semibold text-slate-400 hover:bg-slate-50">Reiniciar</button>
+              <button type="button" onClick={() => { setGoal(state!.goal); setVisit(state!.visit); setChanging(true) }} className="rounded-xl px-3 py-3 text-xs font-semibold text-slate-500 hover:bg-slate-50 sm:px-2 sm:py-2">Cambiar objetivo</button>
+              <button type="button" onClick={() => { onReset(); setGoal(null); onClose() }} className="rounded-xl px-3 py-3 text-xs font-semibold text-slate-500 hover:bg-slate-50 sm:px-2 sm:py-2">Reiniciar</button>
               {step && !finished && (
                 <div className="ml-auto flex gap-2">
                   <Link href={step.href} onClick={onClose} className="inline-flex items-center rounded-xl border-2 border-brand-100 px-4 py-2.5 text-sm font-bold text-brand-700 hover:bg-brand-50">Ir a verlo</Link>

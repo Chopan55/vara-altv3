@@ -3,9 +3,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Sparkles, BookOpen, ListChecks, Compass } from 'lucide-react'
 import { useGuidance } from '@/hooks/useGuidance'
-import { useTour } from '@/hooks/useTour'
 import { GuidancePanel } from './GuidancePanel'
-import { TourOverlay } from './TourOverlay'
 import { useGuidedJourney, openGuidedJourney } from '@/hooks/useGuidedJourney'
 
 /**
@@ -56,7 +54,6 @@ export function GuiameButton({ menuOpen, onMenuOpenChange }: GuiameHostProps) {
   const [panelOpen, setPanelOpen] = useState(false)
   const guided = useGuidedJourney()
   const { allSteps } = useGuidance()
-  const { activeTour, stepIndex, isActive, next, prev, close } = useTour()
   const count = allSteps.length
 
   useEffect(() => {
@@ -68,19 +65,7 @@ export function GuiameButton({ menuOpen, onMenuOpenChange }: GuiameHostProps) {
 
   return (
     <>
-      {isActive && activeTour && (
-        <TourOverlay
-          step={activeTour.pasos[stepIndex]}
-          stepIndex={stepIndex}
-          totalSteps={activeTour.pasos.length}
-          tourName={activeTour.nombre}
-          onNext={next}
-          onPrev={prev}
-          onClose={close}
-        />
-      )}
-
-      {menuOpen && !isActive && (
+      {menuOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => onMenuOpenChange(false)} aria-hidden="true" />
           <div

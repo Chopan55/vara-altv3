@@ -1,9 +1,13 @@
 'use client'
-import { useEffect, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import { GuidedJourneyBar } from './GuidedJourneyBar'
 import { GuidedJourneyDialog } from './GuidedJourneyDialog'
-import { OPEN_GUIDED_EVENT, useGuidedJourney } from '@/hooks/useGuidedJourney'
+import { GuidedSpotlight } from './GuidedSpotlight'
+import { hrefAfterNext, hrefAfterPrev } from '@/lib/onboarding/spotlight'
+import { FIRST_LEG, isFinished, progress, stepsFor, type GuidedGoal, type VisitChoice } from '@/lib/onboarding/guidedJourney'
+import { celebrate } from '@/lib/onboarding/celebrate'
+import { OPEN_GUIDED_EVENT, useGuidedJourney, useGuidedJourneySync } from '@/hooks/useGuidedJourney'
 
 /**
  * Recorrido guiado en TODA la plataforma (también en las páginas públicas que no tienen
@@ -12,7 +16,11 @@ import { OPEN_GUIDED_EVENT, useGuidedJourney } from '@/hooks/useGuidedJourney'
  */
 export function GuidedJourneyDock() {
   const [open, setOpen] = useState(false)
+  const [spotOn, setSpotOn] = useState(false)
+  const [milestone, setMilestone] = useState(false)
   const guided = useGuidedJourney()
+  useGuidedJourneySync()
+  const router = useRouter()
   // Si la ruta cambia (atrás/adelante, enlaces), el cartel no se queda abierto sobre otra pantalla.
   const pathname = usePathname()
   const [seenPath, setSeenPath] = useState(pathname)
@@ -24,18 +32,71 @@ export function GuidedJourneyDock() {
     return () => window.removeEventListener(OPEN_GUIDED_EVENT, onOpen)
   }, [])
 
+  // Al completar el último paso: confeti y el cartel de «¡Recorrido completo!».
+  // Solo cuando se ve la transición (de «en curso» a «terminado»), no al recargar un recorrido ya terminado.
+  const wasRunning = useRef(false)
+  const finishedNow = !!guided.state && isFinished(guided.state)
+  useEffect(() => {
+    if (finishedNow && wasRunning.current) { void celebrate(); setOpen(true) }
+    wasRunning.current = !!guided.state && !finishedNow
+  }, [finishedNow, guided.state])
+
+  // Al empezar, la persona va directo a la primera pantalla y ahí aparece el foco.
+  const startAndGo = (goal: GuidedGoal, visit: VisitChoice) => {
+    guided.start(goal, visit)
+    setOpen(false)
+    const first = stepsFor(goal, visit)[0]
+    if (first) router.push(first.href)
+  }
+
+  // La barra avanza/retrocede y lleva a la pantalla del paso (igual que el cartel).
+  const nextAndGo = () => {
+    const href = guided.state ? hrefAfterNext(guided.state) : null
+    guided.next()
+    if (href) router.push(href)
+  }
+  const prevAndGo = () => {
+    const href = guided.state ? hrefAfterPrev(guided.state) : null
+    guided.prev()
+    if (href) router.push(href)
+  }
+
+  // Primer hito: al completar «lo básico» se festeja, pero el recorrido sigue a gusto de la persona.
+  const prevDone = useRef<number | null>(null)
+  const doneNow = guided.state ? progress(guided.state).done : null
+  const totalNow = guided.state ? progress(guided.state).total : 0
+  useEffect(() => {
+    if (doneNow === null) { prevDone.current = null; return }
+    if (prevDone.current !== null && prevDone.current < FIRST_LEG && doneNow >= FIRST_LEG && totalNow > FIRST_LEG && doneNow < totalNow) {
+      void celebrate()
+      setMilestone(true)
+      const t = setTimeout(() => setMilestone(false), 7000)
+      prevDone.current = doneNow
+      return () => clearTimeout(t)
+    }
+    prevDone.current = doneNow
+  }, [doneNow, totalNow])
+
   return (
     <>
-      {!open && (
-        <GuidedJourneyBar state={guided.state} onNext={guided.next} onPrev={guided.prev} onOpen={() => setOpen(true)} onDismiss={guided.close} />
+      <div aria-live="polite" role="status">
+        {milestone && (
+          <p className="vara-rise fixed bottom-24 left-4 right-4 z-[10002] mx-auto max-w-sm rounded-2xl bg-emerald-600 px-4 py-3 text-center text-sm font-bold text-white shadow-xl sm:bottom-28">
+            ¡Ya hiciste lo básico! El resto lo seguís cuando quieras.
+          </p>
+        )}
+      </div>
+      <GuidedSpotlight state={guided.state} suspended={open} onNext={guided.next} onPrev={guided.prev} onVisibleChange={setSpotOn} />
+      {!open && !spotOn && (
+        <GuidedJourneyBar state={guided.state} onNext={nextAndGo} onPrev={prevAndGo} onOpen={() => setOpen(true)} onDismiss={guided.close} />
       )}
       <GuidedJourneyDialog
         open={open}
         state={guided.state}
         onClose={() => setOpen(false)}
-        onStart={guided.start}
-        onNext={guided.next}
-        onPrev={guided.prev}
+        onStart={startAndGo}
+        onNext={nextAndGo}
+        onPrev={prevAndGo}
         onGoTo={guided.goTo}
         onChange={guided.change}
         onReset={guided.reset}
