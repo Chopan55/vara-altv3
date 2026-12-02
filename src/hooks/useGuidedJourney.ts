@@ -124,7 +124,7 @@ export function useGuidedJourney() {
     setState(next)
   }, [setState])
 
-  const reset = useCallback(() => { ref.current = null; save(null); setState(null) }, [setState])
+  const reset = useCallback(() => { runId++; ref.current = null; save(null); setState(null) }, [setState])
 
   return {
     state,

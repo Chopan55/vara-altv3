@@ -103,8 +103,8 @@ export default function PublicarPage() {
   }, [form])
 
   const formComplete = Boolean(form.title && form.price && form.address && form.description)
-  // Cargar los datos del aviso de verdad = tener título, precio, dirección y descripción.
-  useEffect(() => { if (formComplete) markJourneyStepDone('sell-property') }, [formComplete])
+  // Cargar los datos del aviso de verdad = tenerlos completos Y avanzar a «Revisión» (un borrador precargado no cuenta).
+  useEffect(() => { if (formComplete && activeTab !== 'datos') markJourneyStepDone('sell-property') }, [formComplete, activeTab])
   const coverPhoto = photos.find(p => p.isCover) ?? photos[0] ?? null
 
   // Publicar es una secuencia, no tres secciones sueltas: primero cargás,

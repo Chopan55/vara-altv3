@@ -188,8 +188,13 @@ export function mergeJourneys(local: GuidedState | null, remote: GuidedState | n
   if (!remote) return mine
   const a = mine.updatedAt ?? 0
   const b = remote.updatedAt ?? 0
-  if (a !== b) return a > b ? mine : remote
-  return mine.completed.length >= remote.completed.length ? mine : remote
+  const winner = a !== b ? (a > b ? mine : remote) : (mine.completed.length >= remote.completed.length ? mine : remote)
+  const loser = winner === mine ? remote : mine
+  // Lo HECHO solo crece: si dos pestañas o dispositivos completaron cosas distintas, se queda todo
+  // (limitado a los pasos del camino ganador). Lo demás (paso actual, elección) es del más reciente.
+  const valid = new Set(stepsFor(winner.goal, winner.visit).map(s => s.id))
+  const union = [...winner.completed, ...loser.completed.filter(id => !winner.completed.includes(id) && valid.has(id))]
+  return union.length === winner.completed.length ? winner : { ...winner, completed: union }
 }
 
 /** Resumen estructurado para el asistente VARA. Solo datos del recorrido, nada personal. */

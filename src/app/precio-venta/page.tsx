@@ -25,7 +25,7 @@ export default function PrecioVentaPage() {
   const set = (k: keyof Saved, v: string) => {
     const next = { ...f, [k]: digits(v) }
     setF(next)
-    if (k === 'surface' && Number(next.surface) > 0) markJourneyStepDone('sell-price')
+    if (k === 'desired' && Number(next.desired) > 0) markJourneyStepDone('sell-price') // eligió un precio para probar
     if (op) { try { localStorage.setItem(KEY + op.id, JSON.stringify(next)) } catch {} }
   }
 

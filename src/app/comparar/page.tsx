@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useBrowserState, useBrowserValue } from '@/hooks/useHydrated'
 import Link from 'next/link'
 import type { LucideIcon } from 'lucide-react'
@@ -269,10 +269,12 @@ export default function CompararPage() {
     })
   }
 
+  // Elecciones hechas por la persona (la selección inicial automática no cuenta).
+  const manualPicks = useRef(0)
   const toggle = (id: string) => {
-    // Comparar de verdad = tener al menos dos elegidas por la persona (la selección inicial automática no cuenta).
     const next = selected.includes(id) ? selected.filter(x => x !== id) : selected.length < MAX_COMPARE ? [...selected, id] : selected
-    if (next.length >= 2) markJourneyStepDone('buy-compare')
+    manualPicks.current += 1
+    if (manualPicks.current >= 2 && next.length >= 2) markJourneyStepDone('buy-compare')
     setSelected(next)
   }
 

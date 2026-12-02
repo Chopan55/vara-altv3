@@ -139,6 +139,23 @@ describe('guidedJourney: unión con la cuenta', () => {
     expect(mergeJourneys(viejo, igualFecha, 'u1')).toBe(igualFecha)
   })
 
+  it('lo hecho en cualquiera de los dos lados se conserva (solo crece)', () => {
+    const base2 = startJourney('BUY', 'no')
+    const pestanaA = { ...markDone(base2, 'buy-search'), updatedAt: 10 }
+    const pestanaB = { ...markDone(base2, 'buy-analyze'), updatedAt: 20 }
+    const m = mergeJourneys(pestanaA, pestanaB, 'u1')!
+    expect([...m.completed].sort()).toEqual(['buy-analyze', 'buy-search'])
+    expect(m.updatedAt).toBe(20) // el resto (paso actual) es del más reciente
+    const m2 = mergeJourneys(pestanaB, pestanaA, 'u1')!
+    expect([...m2.completed].sort()).toEqual(['buy-analyze', 'buy-search'])
+  })
+
+  it('al unir no se cuelan pasos de otro camino', () => {
+    const compra = { ...markDone(startJourney('BUY', 'no'), 'buy-search'), updatedAt: 5 }
+    const venta = { ...markDone(startJourney('SELL', 'no'), 'sell-price'), updatedAt: 9 }
+    expect(mergeJourneys(compra, venta, 'u1')!.completed).toEqual(['sell-price'])
+  })
+
   it('lo del navegador que es de OTRA cuenta se descarta (navegador compartido)', () => {
     const deOtro = at(99, { owner: 'otro' })
     const mio = at(1)

@@ -26,6 +26,7 @@ import {
 import {
   hasOfferSession, fetchOffers, createOffer, setOfferStatus, counterOffer,
 } from '@/lib/supabase/offers'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 const TONE: Record<OfferStatus, string> = {
   DRAFT: 'bg-slate-50 text-slate-500 border-slate-200',
@@ -293,7 +294,7 @@ export function OperationOffers({ operationId, propertyId, askingPrice, currency
     setBusy(true); setError(null)
     const r = await createOffer({ operationId, propertyId, currency, send: true, ...v })
     if (!r.ok) setError(r.error ?? 'No pudimos guardar la oferta.')
-    else setCreating(false)
+    else { setCreating(false); markJourneyStepDone('sell-offers') }
     await refresh()
     setBusy(false)
   }
@@ -303,7 +304,7 @@ export function OperationOffers({ operationId, propertyId, askingPrice, currency
     setBusy(true); setError(null)
     const r = await counterOffer({ parent: counteringOf, ...v })
     if (!r.ok) setError(r.error ?? 'No pudimos registrar la contraoferta.')
-    else setCounteringOf(null)
+    else { setCounteringOf(null); markJourneyStepDone('sell-offers') }
     await refresh()
     setBusy(false)
   }

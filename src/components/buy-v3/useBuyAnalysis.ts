@@ -138,7 +138,7 @@ export function useBuyAnalysis() {
                 confidence: e.analysis.pricePositioning.confidence,
                 has_total: e.analysis.estimatedTransactionCost.totalRange !== null,
               })
-              markJourneyStepDone('buy-analyze') // la persona recibió un análisis de verdad
+              if (!refresh && !isExampleRef.current) markJourneyStepDone('buy-analyze') // un análisis de VERDAD, no el ejemplo ni una actualización
               ev('analysis_completed', {
                 ms: Date.now() - t0,
                 confidence: e.analysis.pricePositioning.confidence,
