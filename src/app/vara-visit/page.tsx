@@ -205,7 +205,7 @@ export default function VaraVisitPage() {
         </div>
 
         {/* Las dos entradas al servicio, la sugerida primero según el journey. */}
-        <div className="grid sm:grid-cols-2 gap-3 mt-4">
+        <div data-tour="buy-visit-vara sell-visit-vara" className="grid sm:grid-cols-2 gap-3 mt-4">
           {[suggested, other].map((st, i) => (
             <Link
               key={st}

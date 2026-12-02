@@ -41,7 +41,7 @@ export default function InteresadosPage() {
             </p>
             <p className="mt-1 text-xs text-slate-500">Estos números te sirven para cargar el <Link href="/precio-venta" className="underline">seguimiento de tu publicación</Link>.</p>
 
-            <form className="mt-5 grid gap-4 rounded-2xl border border-slate-100 bg-white p-5 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); setLeads(addLead(op.id, { name, source, note })); setName(''); setNote('') }}>
+            <form data-tour="sell-leads" className="mt-5 grid gap-4 rounded-2xl border border-slate-100 bg-white p-5 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); setLeads(addLead(op.id, { name, source, note })); setName(''); setNote('') }}>
               <label className="text-sm font-medium text-slate-700">Nombre<input className={field} value={name} maxLength={80} onChange={e => setName(e.target.value)} /></label>
               <label className="text-sm font-medium text-slate-700">Cómo llegó
                 <select className={field} value={source} onChange={e => setSource(e.target.value)}>{LEAD_SOURCES.map(s => <option key={s}>{s}</option>)}</select>

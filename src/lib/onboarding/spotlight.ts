@@ -10,7 +10,7 @@ export function onStepRoute(pathname: string, step: Pick<GuidedStep, 'href'>): b
  * Si no hay ninguno, el cartel sale centrado (nunca se resalta toda la columna).
  */
 export function targetSelectors(step: Pick<GuidedStep, 'id'>): string[] {
-  return [`[data-tour="${step.id}"]`, 'main h1', 'h1']
+  return [`[data-tour~="${step.id}"]`, 'main h1', 'h1']
 }
 
 export interface SpotlightCopy {

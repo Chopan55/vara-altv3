@@ -39,7 +39,7 @@ export const BUY_STEPS: GuidedStep[] = [
 ]
 
 export const SELL_STEPS: GuidedStep[] = [
-  { id: 'sell-property', line: 'SELL', title: 'Armá la ficha de tu propiedad', body: 'Los datos básicos y los papeles que tengas. VARA te ayuda a ordenar lo que falta revisar.', action: 'Cargá la dirección, los datos básicos y los papeles que tengas.', href: '/preparar-venta' },
+  { id: 'sell-property', line: 'SELL', title: 'Cargá los datos de tu propiedad', body: 'Los datos básicos del aviso. VARA te ayuda a ordenar lo que falta revisar.', action: 'Cargá los datos de tu aviso y revisá cómo queda.', href: '/publicar' },
   { id: 'sell-price', line: 'SELL', title: 'Elegí un precio de referencia', body: 'VARA te muestra una banda de precios pedidos de la zona. Es una referencia, no una tasación.', action: 'Mirá los precios publicados comparables y elegí un valor para probar.', href: '/precio-venta' },
   { id: 'sell-photos', line: 'SELL', title: 'Prepará fotos y aviso', body: 'Mejorá las fotos, redactá el aviso con IA y publicalo en los portales.', action: 'Subí tus fotos, mejorá el texto si querés y elegí dónde publicar.', href: '/fotos-venta' },
   { id: 'sell-leads', line: 'SELL', title: 'Ordená consultas y visitas', body: 'Ordená a quienes consultan y coordiná las visitas.', action: 'Registrá quién consulta y coordiná las visitas con la información a mano.', href: '/interesados' },

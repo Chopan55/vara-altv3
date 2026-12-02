@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
 import { startJourney, stepsFor, currentStep, nextStep, FIRST_LEG } from '@/lib/onboarding/guidedJourney'
 import { onStepRoute, targetSelectors, spotlightCopy, hrefAfterNext, hrefAfterPrev } from '@/lib/onboarding/spotlight'
 
@@ -15,7 +17,7 @@ describe('spotlight del recorrido', () => {
 
   it('apunta primero a un data-tour propio y cae al título de la pantalla', () => {
     const sel = targetSelectors({ id: 'buy-search' })
-    expect(sel[0]).toBe('[data-tour="buy-search"]')
+    expect(sel[0]).toBe('[data-tour~="buy-search"]')
     expect(sel).toContain('main h1')
   })
 
@@ -60,5 +62,20 @@ describe('spotlight del recorrido', () => {
         expect(FIRST_LEG).toBeLessThan(stepsFor(goal, visit).length)
       }
     }
+  })
+
+  it('cada paso tiene su marca data-tour en alguna pantalla (no cae al título sin querer)', () => {
+    const tokens = new Set<string>()
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const full = join(dir, name)
+        if (statSync(full).isDirectory()) walk(full)
+        else if (full.endsWith('.tsx')) {
+          for (const m of readFileSync(full, 'utf8').matchAll(/data-tour="([^"]+)"/g)) m[1].split(/\s+/).forEach(t => tokens.add(t))
+        }
+      }
+    }
+    walk(join(process.cwd(), 'src'))
+    for (const s of stepsFor('BOTH', 'yes')) expect(tokens.has(s.id), `falta data-tour para ${s.id}`).toBe(true)
   })
 })

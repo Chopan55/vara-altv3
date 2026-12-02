@@ -185,7 +185,7 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #94a3b8;
+  color: #64748b;
 }
 .vara-driver .vara-driver-bar {
   flex: 1;
@@ -221,10 +221,16 @@
 .driver-popover.vara-driver .driver-popover-footer .vara-driver-later { margin-right: auto; background: transparent; color: #64748b; }
 .driver-popover.vara-driver .driver-popover-footer .vara-driver-later:hover,
 .driver-popover.vara-driver .driver-popover-footer .vara-driver-later:focus { background: #f1f5f9; color: #64748b; }
-.vara-driver .driver-popover-close-btn { color: #94a3b8; }
+.vara-driver .driver-popover-close-btn { color: #64748b; }
 .vara-driver button:focus-visible { outline: 2px solid #1357ec; outline-offset: 2px; }
 .driver-popover.vara-driver .driver-popover-arrow-side-bottom.driver-popover-arrow-align-start { border-bottom-color: #fff; }
 .driver-popover.vara-driver .driver-popover-arrow-side-top.driver-popover-arrow-align-start { border-top-color: #fff; }
+
+/* Toque cómodo: botones de al menos 44 px de alto en pantallas táctiles. */
+@media (pointer: coarse) {
+  .driver-popover.vara-driver .driver-popover-footer button { min-height: 44px; padding-inline: 14px; }
+  .driver-popover.vara-driver .driver-popover-close-btn { width: 44px; height: 44px; top: 4px; right: 4px; font-size: 20px; }
+}
 
 /* Celular: el cartel es una hoja pegada abajo (más fácil de tocar con el pulgar). */
 @media (max-width: 640px) {

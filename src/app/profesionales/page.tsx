@@ -191,7 +191,7 @@ export default function ProfesionalesPage() {
       <div className="max-w-4xl mx-auto px-4 py-5 space-y-4 pb-10">
 
         {/* Estado honesto de la feature */}
-        <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-5">
+        <div data-tour="buy-notary sell-notary" className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-5">
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-xl bg-slate-50 flex items-center justify-center flex-shrink-0">
               <Info size={16} className="text-slate-400" />

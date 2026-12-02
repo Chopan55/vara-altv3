@@ -186,7 +186,7 @@ export default function OfertasPage() {
           <p className="text-xs text-slate-400 text-center mb-3">Seleccioná 1 oferta más para comparar</p>
         )}
 
-        <div className="space-y-3 pb-20">
+        <div data-tour="sell-offers" className="space-y-3 pb-20">
           {ofertas.map((oferta, idx) => {
             const isTop = idx === 0
             const isExpanded = expanded === oferta.id

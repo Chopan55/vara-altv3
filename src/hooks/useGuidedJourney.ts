@@ -29,6 +29,12 @@ function save(state: GuidedState | null) {
   try { window.dispatchEvent(new Event(CHANGE_EVENT)) } catch {}
 }
 
+/** Borra el recorrido de este navegador y avisa a toda la pantalla. Se usa al cerrar sesión: no debe pasar a la persona que entre después. */
+export function clearGuidedJourney() {
+  save(null)
+  try { sessionStorage.removeItem('vara_spotlight_paused') } catch {}
+}
+
 /** Estado del recorrido guiado, guardado en este navegador. Lógica en lib/onboarding/guidedJourney. */
 export function useGuidedJourney() {
   const [state, setState] = useBrowserState<GuidedState | null>(load, null)
