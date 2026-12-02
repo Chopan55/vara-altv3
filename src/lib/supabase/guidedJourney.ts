@@ -30,9 +30,10 @@ export async function saveRemoteJourney(state: GuidedState): Promise<boolean> {
   return !error
 }
 
-export async function deleteRemoteJourney(): Promise<boolean> {
+/** Borra la fila de ESA cuenta (además de la protección por usuario de la base). */
+export async function deleteRemoteJourney(userId: string): Promise<boolean> {
   const supabase = tryCreateClient()
   if (!supabase) return false
-  const { error } = await supabase.from('user_guided_journey').delete().not('user_id', 'is', null)
+  const { error } = await supabase.from('user_guided_journey').delete().eq('user_id', userId)
   return !error
 }

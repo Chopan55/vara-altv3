@@ -145,8 +145,13 @@ describe('migración del recorrido guiado', () => {
   it('cada persona ve solo su fila y anónimos no acceden', () => {
     expect(sql).toMatch(/enable row level security/i)
     expect(sql).toMatch(/auth\.uid\(\) = user_id/)
-    expect(sql).toMatch(/revoke all on user_guided_journey from anon/i)
+    expect(sql).toMatch(/revoke all on user_guided_journey from public, anon/i)
     expect(sql).toMatch(/pg_column_size\(state\) <= 4000/)
+  })
+  it('el servidor descarta escrituras viejas y decide la fecha', () => {
+    expect(sql).toMatch(/create trigger user_guided_journey_guard/i)
+    expect(sql).toMatch(/new_ts < old_ts/)
+    expect(sql).toMatch(/revoke all on user_guided_journey from public, anon/i)
   })
   it('no borra ni modifica datos existentes', () => {
     expect(sql).not.toMatch(/drop table|truncate|delete from|alter table (?!user_guided_journey)/i)

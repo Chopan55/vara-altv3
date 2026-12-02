@@ -25,12 +25,32 @@ function load(): GuidedState | null {
 
 /** Cuenta con sesión cuyo avance está en este navegador (null = sin sesión o todavía no se sabe). */
 let owner: string | null = null
+/** Cuenta en uso: cada sincronización lleva su número y si cambió (salida, otro ingreso) se descarta lo que traiga. */
+let runId = 0
 let pushTimer: ReturnType<typeof setTimeout> | null = null
+/** Lo que está esperando para subirse, y a qué cuenta pertenece: nunca se sube con la sesión de otra persona. */
+let pending: { state: GuidedState | null; uid: string } | null = null
+
+function pushNow() {
+  if (pushTimer) { clearTimeout(pushTimer); pushTimer = null }
+  const job = pending
+  pending = null
+  // Si la cuenta cambió mientras esperaba, se descarta: no se escribe con la sesión de otra persona.
+  if (!job || owner !== job.uid) return
+  void (job.state ? saveRemoteJourney(job.state) : deleteRemoteJourney(job.uid))
+}
 
 /** Guarda en la cuenta con una pequeña demora, para no escribir en cada clic. Falla en silencio: el navegador sigue siendo la copia de trabajo. */
-function scheduleRemote(state: GuidedState | null) {
+function scheduleRemote(state: GuidedState | null, uid: string) {
   if (pushTimer) clearTimeout(pushTimer)
-  pushTimer = setTimeout(() => { void (state ? saveRemoteJourney(state) : deleteRemoteJourney()) }, 800)
+  pending = { state, uid }
+  pushTimer = setTimeout(pushNow, 800)
+}
+
+/** Descarta cualquier guardado pendiente (cierre de sesión o cambio de cuenta). */
+function cancelPending() {
+  if (pushTimer) { clearTimeout(pushTimer); pushTimer = null }
+  pending = null
 }
 
 function save(state: GuidedState | null, opts: { skipRemote?: boolean; keepStamp?: boolean } = {}) {
@@ -43,11 +63,13 @@ function save(state: GuidedState | null, opts: { skipRemote?: boolean; keepStamp
     else localStorage.removeItem(GUIDED_STORAGE_KEY)
   } catch { /* sin storage: el recorrido sigue funcionando en esta pestaña */ }
   try { window.dispatchEvent(new Event(CHANGE_EVENT)) } catch {}
-  if (owner && !opts.skipRemote) scheduleRemote(stamped)
+  if (owner && !opts.skipRemote) scheduleRemote(stamped, owner)
 }
 
 /** Borra el recorrido de este navegador y avisa a toda la pantalla. Se usa al cerrar sesión: no debe pasar a la persona que entre después. */
 export function clearGuidedJourney() {
+  cancelPending()
+  runId++
   owner = null
   save(null, { skipRemote: true })
   try { sessionStorage.removeItem('vara_spotlight_paused') } catch {}
@@ -114,12 +136,21 @@ export function useGuidedJourneySync() {
     let cancelled = false
 
     const run = async () => {
+      const mine = ++runId
       const uid = await currentUserId()
-      if (cancelled) return
+      if (cancelled || mine !== runId) return
+      if (!uid) {
+        // Sin sesión. Si lo guardado en el navegador era de una cuenta (sesión vencida sin cerrar), no se deja a la vista.
+        owner = null
+        if (load()?.owner) clearGuidedJourney()
+        return
+      }
+      if (owner && owner !== uid) cancelPending()
       owner = uid
-      if (!uid) return
       const res = await fetchRemoteJourney()
-      if (cancelled || !res.ok) return
+      // La respuesta es de la cuenta que preguntó: si mientras tanto cambió la sesión, se ignora.
+      if (cancelled || mine !== runId || owner !== uid) return
+      if (!res.ok) return
       const local = load()
       const merged = mergeJourneys(local, res.state, uid)
       if (!merged) return
@@ -137,6 +168,15 @@ export function useGuidedJourneySync() {
       if (event === 'SIGNED_OUT') clearGuidedJourney()
       else if (event === 'SIGNED_IN') setTimeout(() => { void run() }, 0)
     })
-    return () => { cancelled = true; data.subscription.unsubscribe() }
+    // Al cambiar de pestaña o cerrar, lo pendiente se sube enseguida (no se pierde el último paso).
+    const onHide = () => { if (document.visibilityState === 'hidden') pushNow() }
+    document.addEventListener('visibilitychange', onHide)
+    window.addEventListener('pagehide', pushNow)
+    return () => {
+      cancelled = true
+      data.subscription.unsubscribe()
+      document.removeEventListener('visibilitychange', onHide)
+      window.removeEventListener('pagehide', pushNow)
+    }
   }, [])
 }
