@@ -56,6 +56,7 @@ export function EntryForm({
           Pegá el link del aviso y mirá cuánto te costaría avanzar, dónde cae el precio y qué preguntar antes de visitar.
         </p>
         <form
+          data-tour="buy-analyze"
           className="relative mt-6 flex flex-col gap-3 sm:flex-row"
           onSubmit={e => { e.preventDefault(); if (url.trim() && !busy) onSubmit(url) }}
         >

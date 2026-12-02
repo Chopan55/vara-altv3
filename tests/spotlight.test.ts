@@ -1,0 +1,56 @@
+import { describe, it, expect } from 'vitest'
+import { startJourney, stepsFor, currentStep, nextStep } from '@/lib/onboarding/guidedJourney'
+import { onStepRoute, targetSelectors, spotlightCopy, hrefAfterNext, hrefAfterPrev } from '@/lib/onboarding/spotlight'
+
+describe('spotlight del recorrido', () => {
+  const state = startJourney('BUY', 'no')
+
+  it('reconoce la pantalla del paso y sus subrutas, pero no rutas parecidas', () => {
+    const step = currentStep(state)!
+    expect(onStepRoute(step.href, step)).toBe(true)
+    expect(onStepRoute(step.href + '/123', step)).toBe(true)
+    expect(onStepRoute(step.href + '-otra', step)).toBe(false)
+    expect(onStepRoute('/', step)).toBe(false)
+  })
+
+  it('apunta primero a un data-tour propio y cae al título de la pantalla', () => {
+    const sel = targetSelectors({ id: 'buy-search' })
+    expect(sel[0]).toBe('[data-tour="buy-search"]')
+    expect(sel).toContain('main h1')
+  })
+
+  it('cada paso tiene una acción corta y concreta', () => {
+    for (const goal of ['BUY', 'SELL', 'BOTH'] as const) {
+      for (const s of stepsFor(goal, 'yes')) {
+        expect(s.action.length, s.id).toBeGreaterThan(10)
+        expect(s.action.length, s.id).toBeLessThanOrEqual(140)
+      }
+    }
+  })
+
+  it('el texto del cartel dice qué es, qué hacer y en qué paso va', () => {
+    const copy = spotlightCopy(state, currentStep(state)!)
+    expect(copy.progressLabel).toBe('Paso 1 de 6')
+    expect(copy.description).toContain('Ahora:')
+    expect(copy.title).toBe(currentStep(state)!.title)
+  })
+
+  it('no promete garantías en ningún texto del cartel', () => {
+    for (const s of stepsFor('BOTH', 'yes')) {
+      const text = `${s.title} ${s.body} ${s.action}`.toLowerCase()
+      expect(text, s.id).not.toMatch(/garant/)
+    }
+  })
+
+  it('siguiente y anterior llevan a la pantalla del paso que corresponde', () => {
+    const steps = stepsFor('BUY', 'no')
+    expect(hrefAfterNext(state)).toBe(steps[1].href)
+    expect(hrefAfterPrev(nextStep(state))).toBe(steps[0].href)
+  })
+
+  it('al terminar no hay pantalla siguiente', () => {
+    let s = state
+    for (let i = 0; i < stepsFor('BUY', 'no').length; i++) s = nextStep(s)
+    expect(hrefAfterNext(s)).toBeNull()
+  })
+})

@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ChevronLeft, ChevronRight, Compass, X } from 'lucide-react'
 import { currentStep, isFinished, progress, type GuidedState } from '@/lib/onboarding/guidedJourney'
+import { onStepRoute } from '@/lib/onboarding/spotlight'
+import { replaySpotlight } from './GuidedSpotlight'
 
 interface Props {
   state: GuidedState | null
@@ -23,7 +25,7 @@ export function GuidedJourneyBar({ state, onNext, onPrev, onOpen, onDismiss }: P
   const step = currentStep(state)
   if (!step) return null
   const { done, total } = progress(state)
-  const onStepPage = pathname === step.href || pathname.startsWith(step.href + '/')
+  const onStepPage = onStepRoute(pathname, step)
 
   return (
     <div
@@ -36,7 +38,7 @@ export function GuidedJourneyBar({ state, onNext, onPrev, onOpen, onDismiss }: P
           <Compass size={15} aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Recorrido guiado · {done} de {total}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Recorrido guiado · Paso {Math.min(state.index + 1, total)} de {total}</p>
           <p className="truncate text-sm font-bold text-slate-900">{step.title}</p>
           <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
             <div className="h-full rounded-full bg-brand-500" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
@@ -52,6 +54,9 @@ export function GuidedJourneyBar({ state, onNext, onPrev, onOpen, onDismiss }: P
         </button>
         {!onStepPage && (
           <Link href={step.href} className="rounded-lg border border-brand-200 px-2.5 py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-50">Ir a este paso</Link>
+        )}
+        {onStepPage && (
+          <button type="button" onClick={replaySpotlight} className="rounded-lg border border-brand-200 px-2.5 py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-50">Mostrarme</button>
         )}
         <button type="button" onClick={onOpen} className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Ver recorrido</button>
         <button type="button" onClick={onNext} className="ml-auto inline-flex items-center gap-0.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-700">

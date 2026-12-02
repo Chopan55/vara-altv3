@@ -1,8 +1,11 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { GuidedJourneyBar } from './GuidedJourneyBar'
 import { GuidedJourneyDialog } from './GuidedJourneyDialog'
+import { GuidedSpotlight } from './GuidedSpotlight'
+import { isFinished } from '@/lib/onboarding/guidedJourney'
+import { celebrate } from '@/lib/onboarding/celebrate'
 import { OPEN_GUIDED_EVENT, useGuidedJourney } from '@/hooks/useGuidedJourney'
 
 /**
@@ -24,8 +27,18 @@ export function GuidedJourneyDock() {
     return () => window.removeEventListener(OPEN_GUIDED_EVENT, onOpen)
   }, [])
 
+  // Al completar el último paso: confeti y el cartel de «¡Recorrido completo!».
+  // Solo cuando se ve la transición (de «en curso» a «terminado»), no al recargar un recorrido ya terminado.
+  const wasRunning = useRef(false)
+  const finishedNow = !!guided.state && isFinished(guided.state)
+  useEffect(() => {
+    if (finishedNow && wasRunning.current) { void celebrate(); setOpen(true) }
+    wasRunning.current = !!guided.state && !finishedNow
+  }, [finishedNow, guided.state])
+
   return (
     <>
+      <GuidedSpotlight state={guided.state} suspended={open} onNext={guided.next} onPrev={guided.prev} />
       {!open && (
         <GuidedJourneyBar state={guided.state} onNext={guided.next} onPrev={guided.prev} onOpen={() => setOpen(true)} onDismiss={guided.close} />
       )}

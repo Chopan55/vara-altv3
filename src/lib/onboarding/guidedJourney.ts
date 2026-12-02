@@ -17,6 +17,8 @@ export interface GuidedStep {
   line: 'BUY' | 'SELL'
   title: string
   body: string
+  /** Qué hacer en esa pantalla, en una frase (lo muestra el spotlight). */
+  action: string
   /** Ruta de la plataforma donde se hace este paso. */
   href: string
   /** Solo se muestra si la persona eligió VARA Visit (yes) o no decidió. */
@@ -24,23 +26,23 @@ export interface GuidedStep {
 }
 
 export const BUY_STEPS: GuidedStep[] = [
-  { id: 'buy-search', line: 'BUY', title: 'Contanos qué buscás', body: 'Zona, presupuesto y qué no puede faltar. Con eso VARA filtra y compara por vos.', href: '/mi-busqueda' },
-  { id: 'buy-analyze', line: 'BUY', title: 'Analizá una propiedad', body: 'Pegá el link de un aviso: VARA lo compara con precios pedidos de la zona. Son precios pedidos, no de cierre.', href: '/analizar' },
-  { id: 'buy-compare', line: 'BUY', title: 'Compará y revisá riesgos', body: 'Ponés dos o tres opciones lado a lado y ves qué conviene revisar de cada una.', href: '/comparar' },
-  { id: 'buy-visit', line: 'BUY', title: 'Visitá con checklist', body: 'Una lista de qué mirar en la visita, para no olvidarte de nada.', href: '/visitas' },
-  { id: 'buy-visit-vara', line: 'BUY', title: 'VARA Visit: que otro la visite por vos', body: 'Una persona verificada recorre la propiedad y te entrega un reporte con fotos. Es un servicio pago y elegirlo acá no lo contrata.', href: '/vara-visit', visitOnly: true },
-  { id: 'buy-money', line: 'BUY', title: 'Costos y financiamiento', body: 'Gastos de la operación y cuánto necesitás tener, con números claros.', href: '/dinero' },
-  { id: 'buy-notary', line: 'BUY', title: 'Documentos y escribano', body: 'VARA lee los documentos y arma preguntas para tu escribano. La revisión y la firma son del escribano.', href: '/profesionales' },
+  { id: 'buy-search', line: 'BUY', title: 'Contanos qué buscás', body: 'Zona, presupuesto y qué no puede faltar. Con eso VARA filtra y compara por vos.', action: 'Completá zona y presupuesto, y marcá lo que no puede faltar.', href: '/mi-busqueda' },
+  { id: 'buy-analyze', line: 'BUY', title: 'Analizá una propiedad', body: 'Pegá el link de un aviso: VARA lo compara con precios pedidos de la zona. Son precios pedidos, no de cierre.', action: 'Pegá el link de un aviso y tocá Analizar.', href: '/analizar' },
+  { id: 'buy-compare', line: 'BUY', title: 'Compará y revisá riesgos', body: 'Ponés dos o tres opciones lado a lado y ves qué conviene revisar de cada una.', action: 'Elegí 2 o 3 propiedades para verlas lado a lado.', href: '/comparar' },
+  { id: 'buy-visit', line: 'BUY', title: 'Visitá con checklist', body: 'Una lista de qué mirar en la visita, para no olvidarte de nada.', action: 'Abrí el checklist y tildá lo que mires durante la visita.', href: '/visitas' },
+  { id: 'buy-visit-vara', line: 'BUY', title: 'VARA Visit: que otro la visite por vos', body: 'Una persona verificada recorre la propiedad y te entrega un reporte con fotos. Es un servicio pago y elegirlo acá no lo contrata.', action: 'Mirá cómo funciona. Elegirlo acá no lo contrata.', href: '/vara-visit', visitOnly: true },
+  { id: 'buy-money', line: 'BUY', title: 'Costos y financiamiento', body: 'Gastos de la operación y cuánto necesitás tener, con números claros.', action: 'Poné el precio y mirá los gastos de la operación.', href: '/dinero' },
+  { id: 'buy-notary', line: 'BUY', title: 'Documentos y escribano', body: 'VARA lee los documentos y arma preguntas para tu escribano. La revisión y la firma son del escribano.', action: 'Mirá los profesionales y subí los documentos para tu escribano.', href: '/profesionales' },
 ]
 
 export const SELL_STEPS: GuidedStep[] = [
-  { id: 'sell-property', line: 'SELL', title: 'Cargá tu propiedad', body: 'Los datos básicos y los papeles que tengas. Lo que falte, VARA te lo señala.', href: '/preparar-venta' },
-  { id: 'sell-price', line: 'SELL', title: 'Definí el precio', body: 'VARA te muestra una banda de precios pedidos de la zona. Es una referencia, no una tasación.', href: '/precio-venta' },
-  { id: 'sell-photos', line: 'SELL', title: 'Fotos y publicación', body: 'Mejorá las fotos, redactá el aviso con IA y publicalo en los portales.', href: '/fotos-venta' },
-  { id: 'sell-leads', line: 'SELL', title: 'Interesados y visitas', body: 'Ordená a quienes consultan y coordiná las visitas.', href: '/interesados' },
-  { id: 'sell-visit-vara', line: 'SELL', title: 'VARA Visit: que otro atienda las visitas', body: 'Una persona verificada puede mostrar la propiedad por vos. Es un servicio pago y elegirlo acá no lo contrata.', href: '/vara-visit', visitOnly: true },
-  { id: 'sell-offers', line: 'SELL', title: 'Ofertas y negociación', body: 'VARA compara cada oferta. Vos decidís.', href: '/ofertas' },
-  { id: 'sell-notary', line: 'SELL', title: 'Escribano y cierre', body: 'Podés usar el escribano que ofrece VARA o el tuyo. La escritura y la firma son del escribano.', href: '/profesionales' },
+  { id: 'sell-property', line: 'SELL', title: 'Cargá tu propiedad', body: 'Los datos básicos y los papeles que tengas. Lo que falte, VARA te lo señala.', action: 'Cargá la dirección y los datos básicos; subí los papeles que tengas.', href: '/preparar-venta' },
+  { id: 'sell-price', line: 'SELL', title: 'Definí el precio', body: 'VARA te muestra una banda de precios pedidos de la zona. Es una referencia, no una tasación.', action: 'Mirá la banda de precios pedidos de la zona y elegí el tuyo.', href: '/precio-venta' },
+  { id: 'sell-photos', line: 'SELL', title: 'Fotos y publicación', body: 'Mejorá las fotos, redactá el aviso con IA y publicalo en los portales.', action: 'Subí tus fotos y mirá las mejoras que sugiere VARA.', href: '/fotos-venta' },
+  { id: 'sell-leads', line: 'SELL', title: 'Interesados y visitas', body: 'Ordená a quienes consultan y coordiná las visitas.', action: 'Cargá a quienes consultan y coordiná las visitas.', href: '/interesados' },
+  { id: 'sell-visit-vara', line: 'SELL', title: 'VARA Visit: que otro atienda las visitas', body: 'Una persona verificada puede mostrar la propiedad por vos. Es un servicio pago y elegirlo acá no lo contrata.', action: 'Mirá cómo funciona. Elegirlo acá no lo contrata.', href: '/vara-visit', visitOnly: true },
+  { id: 'sell-offers', line: 'SELL', title: 'Ofertas y negociación', body: 'VARA compara cada oferta. Vos decidís.', action: 'Cargá cada oferta y compará. La decisión es tuya.', href: '/ofertas' },
+  { id: 'sell-notary', line: 'SELL', title: 'Escribano y cierre', body: 'Podés usar el escribano que ofrece VARA o el tuyo. La escritura y la firma son del escribano.', action: 'Elegí el escribano de VARA o el tuyo.', href: '/profesionales' },
 ]
 
 export interface GuidedState {
