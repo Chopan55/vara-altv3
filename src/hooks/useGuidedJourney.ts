@@ -1,5 +1,5 @@
 'use client'
-import { useCallback } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useBrowserState } from '@/hooks/useHydrated'
 import {
   parseGuidedState, startJourney, nextStep, prevStep, goToStep, dismiss, reopen, changeChoice,
@@ -23,22 +23,28 @@ function save(state: GuidedState | null) {
 export function useGuidedJourney() {
   const [state, setState] = useBrowserState<GuidedState | null>(load, null)
 
-  const apply = useCallback((fn: (s: GuidedState) => GuidedState) => {
-    setState(prev => {
-      if (!prev) return prev
-      const next = fn(prev)
-      save(next)
-      return next
-    })
-  }, [setState])
+  // El estado actual vive también en una ref: guardar en localStorage es un efecto
+  // secundario y no puede ir dentro del updater de setState (React lo puede correr dos veces).
+  const ref = useRef<GuidedState | null>(state)
+  useEffect(() => { ref.current = state }, [state])
 
-  const start = useCallback((goal: GuidedGoal, visit: VisitChoice) => {
-    const next = startJourney(goal, visit)
+  const apply = useCallback((fn: (s: GuidedState) => GuidedState) => {
+    const prev = ref.current
+    if (!prev) return
+    const next = fn(prev)
+    ref.current = next
     save(next)
     setState(next)
   }, [setState])
 
-  const reset = useCallback(() => { save(null); setState(null) }, [setState])
+  const start = useCallback((goal: GuidedGoal, visit: VisitChoice) => {
+    const next = startJourney(goal, visit)
+    ref.current = next
+    save(next)
+    setState(next)
+  }, [setState])
+
+  const reset = useCallback(() => { ref.current = null; save(null); setState(null) }, [setState])
 
   return {
     state,

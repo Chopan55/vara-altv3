@@ -141,7 +141,7 @@ export function GuiameButton({ menuOpen, onMenuOpenChange }: GuiameHostProps) {
       )}
 
       <GuidedJourneyDialog
-        open={guidedOpen}
+        open={guidedOpen && !isActive}
         state={guided.state}
         onClose={() => setGuidedOpen(false)}
         onStart={guided.start}
