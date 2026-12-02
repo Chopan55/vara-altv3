@@ -80,7 +80,7 @@ export function GuidedJourneyDock() {
     <>
       <div aria-live="polite" role="status">
         {milestone && (
-          <p className="vara-rise fixed bottom-24 left-4 right-4 z-30 mx-auto max-w-sm rounded-2xl bg-emerald-600 px-4 py-3 text-center text-sm font-bold text-white shadow-xl sm:bottom-28">
+          <p className="vara-rise fixed bottom-24 left-4 right-4 z-[10002] mx-auto max-w-sm rounded-2xl bg-emerald-600 px-4 py-3 text-center text-sm font-bold text-white shadow-xl sm:bottom-28">
             ¡Ya hiciste lo básico! El resto lo seguís cuando quieras.
           </p>
         )}
