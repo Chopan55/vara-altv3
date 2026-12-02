@@ -6,8 +6,7 @@ import { useGuidance } from '@/hooks/useGuidance'
 import { useTour } from '@/hooks/useTour'
 import { GuidancePanel } from './GuidancePanel'
 import { TourOverlay } from './TourOverlay'
-import { GuidedJourneyDialog } from './GuidedJourneyDialog'
-import { useGuidedJourney } from '@/hooks/useGuidedJourney'
+import { useGuidedJourney, openGuidedJourney } from '@/hooks/useGuidedJourney'
 
 /**
  * Guíame vive en dos piezas a propósito:
@@ -55,7 +54,6 @@ interface GuiameHostProps {
 
 export function GuiameButton({ menuOpen, onMenuOpenChange }: GuiameHostProps) {
   const [panelOpen, setPanelOpen] = useState(false)
-  const [guidedOpen, setGuidedOpen] = useState(false)
   const guided = useGuidedJourney()
   const { allSteps } = useGuidance()
   const { activeTour, stepIndex, isActive, next, prev, close } = useTour()
@@ -95,7 +93,7 @@ export function GuiameButton({ menuOpen, onMenuOpenChange }: GuiameHostProps) {
             <button
               type="button"
               role="menuitem"
-              onClick={() => { onMenuOpenChange(false); if (guided.state) guided.reopen(); setGuidedOpen(true) }}
+              onClick={() => { onMenuOpenChange(false); if (guided.state) guided.reopen(); openGuidedJourney() }}
               className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-slate-50"
             >
               <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
@@ -140,17 +138,6 @@ export function GuiameButton({ menuOpen, onMenuOpenChange }: GuiameHostProps) {
         </>
       )}
 
-      <GuidedJourneyDialog
-        open={guidedOpen && !isActive}
-        state={guided.state}
-        onClose={() => setGuidedOpen(false)}
-        onStart={guided.start}
-        onNext={guided.next}
-        onPrev={guided.prev}
-        onGoTo={guided.goTo}
-        onChange={guided.change}
-        onReset={guided.reset}
-      />
       <GuidancePanel open={panelOpen} onClose={() => setPanelOpen(false)} />
     </>
   )

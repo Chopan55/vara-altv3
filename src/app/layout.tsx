@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import './globals.css'
 import { AppShell } from '@/components/layout/AppShell'
 import { FunnelBeacon } from '@/components/layout/FunnelBeacon'
+import { GuidedJourneyDock } from '@/components/guidance/GuidedJourneyDock'
 
 const description = 'Comprá o vendé tu propiedad sin inmobiliaria y sin pagar comisión: costo total con gastos, precio frente a avisos parecidos, qué preguntar y cada paso hasta la escritura, con tu escribano o uno que te recomendemos.'
 
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AppShell>
           {children}
         </AppShell>
+        <GuidedJourneyDock />
       </body>
     </html>
   )
