@@ -1,10 +1,10 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { GuidedJourneyBar } from './GuidedJourneyBar'
 import { GuidedJourneyDialog } from './GuidedJourneyDialog'
 import { GuidedSpotlight } from './GuidedSpotlight'
-import { isFinished } from '@/lib/onboarding/guidedJourney'
+import { isFinished, stepsFor, type GuidedGoal, type VisitChoice } from '@/lib/onboarding/guidedJourney'
 import { celebrate } from '@/lib/onboarding/celebrate'
 import { OPEN_GUIDED_EVENT, useGuidedJourney } from '@/hooks/useGuidedJourney'
 
@@ -16,6 +16,7 @@ import { OPEN_GUIDED_EVENT, useGuidedJourney } from '@/hooks/useGuidedJourney'
 export function GuidedJourneyDock() {
   const [open, setOpen] = useState(false)
   const guided = useGuidedJourney()
+  const router = useRouter()
   // Si la ruta cambia (atrás/adelante, enlaces), el cartel no se queda abierto sobre otra pantalla.
   const pathname = usePathname()
   const [seenPath, setSeenPath] = useState(pathname)
@@ -36,6 +37,14 @@ export function GuidedJourneyDock() {
     wasRunning.current = !!guided.state && !finishedNow
   }, [finishedNow, guided.state])
 
+  // Al empezar, la persona va directo a la primera pantalla y ahí aparece el foco.
+  const startAndGo = (goal: GuidedGoal, visit: VisitChoice) => {
+    guided.start(goal, visit)
+    setOpen(false)
+    const first = stepsFor(goal, visit)[0]
+    if (first) router.push(first.href)
+  }
+
   return (
     <>
       <GuidedSpotlight state={guided.state} suspended={open} onNext={guided.next} onPrev={guided.prev} />
@@ -46,7 +55,7 @@ export function GuidedJourneyDock() {
         open={open}
         state={guided.state}
         onClose={() => setOpen(false)}
-        onStart={guided.start}
+        onStart={startAndGo}
         onNext={guided.next}
         onPrev={guided.prev}
         onGoTo={guided.goTo}
