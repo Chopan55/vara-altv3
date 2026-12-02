@@ -297,7 +297,7 @@ describe('cliente de Bright Data: protege el crédito y la clave', () => {
     const calls: string[] = []
     const spy = async (input: RequestInfo | URL) => { calls.push(String(input)); return json({}) }
     const [prefix, payload, sig] = started.jobId!.split('.')
-    for (const bad of [`${prefix}.${payload}.${sig.slice(0, -1)}x`, `${prefix}.${Buffer.from('{"snapshotId":"sd_otro"}').toString('base64url')}.${sig}`, 'bd_abc123', 'x', '']) {
+    for (const bad of [`${prefix}.${payload}.${sig.slice(0, -1)}${sig.endsWith('x') ? 'y' : 'x'}`, `${prefix}.${Buffer.from('{"snapshotId":"sd_otro"}').toString('base64url')}.${sig}`, 'bd_abc123', 'x', '']) {
       expect((await brightDataListingStatus({ apiKey: KEY, fetchImpl: spy }, bad)).state, bad).toBe('expired')
     }
     expect((await brightDataListingStatus({ apiKey: 'otra-clave', fetchImpl: spy }, started.jobId!)).state).toBe('expired')

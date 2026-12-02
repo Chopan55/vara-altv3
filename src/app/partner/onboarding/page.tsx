@@ -704,12 +704,27 @@ function TrainingStep({
         </ul>
       </Card>
 
-      {!certified && (
-        <button onClick={() => setQuizOpen(true)} disabled={!allDone || attemptsLeft <= 0}
+      {!certified && attemptsLeft <= 0 && allDone && (
+        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p className="font-semibold">Usaste todos los intentos del examen.</p>
+          <p className="mt-1 text-xs">
+            Para habilitar uno nuevo, VARA tiene que aprobarlo a mano. Todavía no hay un botón para pedirlo desde acá:
+            escribile a VARA por el mismo medio por el que te invitamos al programa y decile que querés otro intento.
+          </p>
+        </div>
+      )}
+
+      {!certified && attemptsLeft > 0 && (
+        <button onClick={() => setQuizOpen(true)} disabled={!allDone}
           className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors">
           {!allDone ? 'Leé todos los módulos para rendir'
-            : attemptsLeft <= 0 ? 'Sin intentos disponibles — contactá a VARA'
             : `Rendir el examen (${attemptsLeft} intento${attemptsLeft > 1 ? 's' : ''})`}
+        </button>
+      )}
+
+      {!certified && attemptsLeft <= 0 && !allDone && (
+        <button disabled className="w-full rounded-xl bg-brand-600 disabled:opacity-40 py-3 text-sm font-semibold text-white">
+          Leé todos los módulos para rendir
         </button>
       )}
 
