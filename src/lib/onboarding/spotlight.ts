@@ -32,7 +32,7 @@ export function spotlightCopy(state: GuidedState, step: GuidedStep): SpotlightCo
   }
 }
 
-/** Ruta a la que hay que ir después de «Hecho, siguiente»; null si el recorrido terminó. */
+/** Ruta a la que hay que ir después de «Entendido, seguir»; null si el recorrido terminó. */
 export function hrefAfterNext(state: GuidedState): string | null {
   const next = nextStep(state)
   return currentStep(next)?.href ?? null

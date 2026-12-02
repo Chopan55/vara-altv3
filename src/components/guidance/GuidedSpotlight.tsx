@@ -46,15 +46,17 @@ interface Props {
   suspended: boolean
   onNext: () => void
   onPrev: () => void
+  /** Avisa si el cartel está en pantalla (la barra de abajo se esconde mientras tanto). */
+  onVisibleChange?: (visible: boolean) => void
 }
 
 /**
  * Cuando la persona está en la pantalla del paso, oscurece el resto y marca dónde mirar,
- * con un cartel que explica el paso y dice qué hacer. «Hecho, siguiente» la lleva sola a la
+ * con un cartel que explica el paso y dice qué hacer. «Entendido, seguir» la lleva sola a la
  * pantalla del paso siguiente. «Seguir después» pausa sin perder el avance.
  * Motor visual: Driver.js (MIT). El estado del recorrido es el propio de VARA.
  */
-export function GuidedSpotlight({ state, suspended, onNext, onPrev }: Props) {
+export function GuidedSpotlight({ state, suspended, onNext, onPrev, onVisibleChange }: Props) {
   const pathname = usePathname()
   const router = useRouter()
   const stateRef = useRef(state)
@@ -123,11 +125,11 @@ export function GuidedSpotlight({ state, suspended, onNext, onPrev }: Props) {
         popoverClass: 'vara-driver',
         showProgress: true,
         showButtons: ['previous', 'next', 'close'],
-        nextBtnText: 'Hecho, siguiente',
+        nextBtnText: 'Entendido, seguir',
         prevBtnText: 'Anterior',
-        doneBtnText: 'Hecho, siguiente',
+        doneBtnText: 'Entendido, seguir',
         allowKeyboardControl: false,
-        onDestroyed: () => window.removeEventListener('keydown', onKey),
+        onDestroyed: () => { window.removeEventListener('keydown', onKey); onVisibleChange?.(false) },
         onPopoverRender: (popover) => {
           popover.progress.textContent = ''
           const label = document.createElement('span')
@@ -173,10 +175,11 @@ export function GuidedSpotlight({ state, suspended, onNext, onPrev }: Props) {
       }
       window.addEventListener('keydown', onKey)
       d.drive()
+      onVisibleChange?.(true)
     })()
 
-    return () => { cancelled = true; destroy?.() }
-  }, [active, stepId, pathname, replayTick, router, onNext, onPrev])
+    return () => { cancelled = true; destroy?.(); onVisibleChange?.(false) }
+  }, [active, stepId, pathname, replayTick, router, onNext, onPrev, onVisibleChange])
 
   return null
 }

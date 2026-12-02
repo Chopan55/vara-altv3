@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { startJourney, stepsFor, currentStep, nextStep } from '@/lib/onboarding/guidedJourney'
+import { startJourney, stepsFor, currentStep, nextStep, FIRST_LEG } from '@/lib/onboarding/guidedJourney'
 import { onStepRoute, targetSelectors, spotlightCopy, hrefAfterNext, hrefAfterPrev } from '@/lib/onboarding/spotlight'
 
 describe('spotlight del recorrido', () => {
@@ -52,5 +52,13 @@ describe('spotlight del recorrido', () => {
     let s = state
     for (let i = 0; i < stepsFor('BUY', 'no').length; i++) s = nextStep(s)
     expect(hrefAfterNext(s)).toBeNull()
+  })
+
+  it('el primer hito es más corto que cualquier camino', () => {
+    for (const goal of ['BUY', 'SELL', 'BOTH'] as const) {
+      for (const visit of ['yes', 'no', 'undecided'] as const) {
+        expect(FIRST_LEG).toBeLessThan(stepsFor(goal, visit).length)
+      }
+    }
   })
 })

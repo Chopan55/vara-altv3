@@ -60,7 +60,7 @@ export function GuidedJourneyBar({ state, onNext, onPrev, onOpen, onDismiss }: P
         )}
         <button type="button" onClick={onOpen} className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Ver recorrido</button>
         <button type="button" onClick={onNext} className="ml-auto inline-flex items-center gap-0.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-700">
-          Hecho, siguiente<ChevronRight size={14} aria-hidden="true" />
+          Entendido, seguir<ChevronRight size={14} aria-hidden="true" />
         </button>
       </div>
     </div>
