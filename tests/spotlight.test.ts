@@ -96,3 +96,24 @@ describe('spotlight del recorrido', () => {
     for (const s of stepsFor('BOTH', 'yes')) expect(ids.has(s.id), `ninguna acción real completa el paso ${s.id}`).toBe(true)
   })
 })
+
+import { shouldOfferJourney } from '@/lib/onboarding/offer'
+
+describe('oferta del recorrido al terminar el alta', () => {
+  const base = { pending: true, alreadyOffered: false, hasJourney: false, pathname: '/dashboard' }
+  it('se ofrece al llegar a la plataforma después del alta', () => {
+    expect(shouldOfferJourney(base)).toBe(true)
+    expect(shouldOfferJourney({ ...base, pathname: '/analizar' })).toBe(true)
+    expect(shouldOfferJourney({ ...base, pathname: '/dashboard/algo' })).toBe(true)
+  })
+  it('no se ofrece si no hay alta reciente, si ya se ofreció o si ya tiene recorrido', () => {
+    expect(shouldOfferJourney({ ...base, pending: false })).toBe(false)
+    expect(shouldOfferJourney({ ...base, alreadyOffered: true })).toBe(false)
+    expect(shouldOfferJourney({ ...base, hasJourney: true })).toBe(false)
+  })
+  it('no se ofrece mientras crea la cuenta o inicia sesión', () => {
+    for (const p of ['/', '/empezar', '/onboarding', '/auth', '/login', '/registro', '/dashboardx']) {
+      expect(shouldOfferJourney({ ...base, pathname: p }), p).toBe(false)
+    }
+  })
+})

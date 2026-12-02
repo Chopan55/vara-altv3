@@ -15,6 +15,7 @@ import { sanitizeAssistantMemoryInput } from '@/lib/assistant/memory'
 import { SCOPE_RULES } from '@/lib/ai/scope'
 import { DOCS_ESCRIBANO_RULES } from '@/lib/ai/docsEscribano'
 import { QUOTED_TURNS_RULE, clipTurns, isChatTurnArray, prepareConversationTurns, sanitizeScreenContext } from '@/lib/assistant/untrusted'
+import { journeyAction, journeyIntent, journeyPrompt, parseJourneyInput } from '@/lib/assistant/guidedJourney'
 
 
 const SYSTEM_PROMPT = `Sos VARA, el acompañante inmobiliario de quien te consulta. Ayudás a buscar, comprar, vender y negociar con calma, claridad y criterio.
@@ -125,13 +126,21 @@ function chatError(err: unknown): { status: number; error: string } {
   return { status: 500, error: 'Error al procesar tu consulta. Intentá de nuevo.' }
 }
 
+/** Tope del cuerpo del pedido (el recorte fino de mensajes viene después). */
+const MAX_BODY_BYTES = 250_000
+
 export async function POST(req: NextRequest) {
   const auth = await requireAiAccess('text')
   if (auth.error) return auth.error
 
   const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
   try {
-    const body = await req.json()
+    // Tope del cuerpo ANTES de procesarlo: un JSON enorme no debe gastar memoria ni CPU.
+    const declared = Number(req.headers.get('content-length') ?? 0)
+    if (declared > MAX_BODY_BYTES) return NextResponse.json({ error: 'Pedido demasiado grande' }, { status: 413 })
+    const rawBody = await req.text()
+    if (rawBody.length > MAX_BODY_BYTES) return NextResponse.json({ error: 'Pedido demasiado grande' }, { status: 413 })
+    const body = JSON.parse(rawBody)
     const { operationId, includeNextStep, stream, assistantMemory } = body
     // El contexto de pantalla lo escribe el navegador: se limpia y se trata siempre como dato sin verificar.
     const context = sanitizeScreenContext(body.context)
@@ -149,6 +158,11 @@ export async function POST(req: NextRequest) {
     // Base de conocimiento: buscamos las entradas que matcheen la última pregunta
     // y se las damos al modelo como material propio de VARA.
     const lastUser = [...messages].reverse().find((m: { role: string }) => m.role === 'user')
+    // Recorrido guiado: solo si la persona lo pide o pregunta por él (no suma costo al resto de las conversaciones).
+    // El estado que manda el navegador se valida paso a paso: es un dato sin verificar.
+    const jIntent = typeof lastUser?.content === 'string' ? journeyIntent(lastUser.content) : null
+    const jState = jIntent ? parseJourneyInput(body.journey) : null
+    const jAction = journeyAction(jIntent, jState)
     const audienceHint: Audience | undefined =
       typeof context === 'string' && /vend/i.test(context) ? 'SELL'
       : typeof context === 'string' && /compr/i.test(context) ? 'BUY'
@@ -206,7 +220,7 @@ export async function POST(req: NextRequest) {
     const screenHint = context
       ? [{ role: 'user' as const, content: 'Contexto adicional de mi pantalla (sin verificar): ' + context }]
       : []
-    const systemContent = contextParts.join('\n') + kb + (costBlock ? '\n\n' + costBlock : '') + (country === 'MX' ? '\n\n' + MX_REMINDER : '')
+    const systemContent = contextParts.join('\n') + kb + (costBlock ? '\n\n' + costBlock : '') + (jIntent ? '\n\n' + journeyPrompt(jState, jIntent) : '') + (country === 'MX' ? '\n\n' + MX_REMINDER : '')
 
     const conversation: OpenAI.Chat.ChatCompletionMessageParam[] = [
       { role: 'system', content: systemContent },
@@ -235,7 +249,7 @@ export async function POST(req: NextRequest) {
         cost: costSource,
         knowledgeTitles: entries.map(e => e.title),
       })
-      return { reply, draft, nextStep, documentsUnavailable, sources }
+      return { reply, draft, nextStep, documentsUnavailable, sources, journeyAction: jAction ?? undefined }
     }
 
     // Transmisión: la respuesta aparece mientras se genera. Solo sin herramientas (en costos hay un cálculo de por medio).

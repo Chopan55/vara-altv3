@@ -8,6 +8,7 @@ import { COUNTRIES, PROVINCES_BY_COUNTRY } from '@/lib/onboarding/options'
 import { PROPERTY_TYPES, destination, nextStep, operationTitle, question, type Answers, type Step } from '@/lib/onboarding/flow'
 import { resolveProvinceCode } from '@/lib/regulations'
 import { createOperationAnywhere, hasRealOperations } from '@/lib/userOperations'
+import { queueGuidedOffer } from '@/hooks/useGuidedJourney'
 
 type Bubble = { from: 'vara' | 'user'; text: string }
 
@@ -84,6 +85,7 @@ function Conversation() {
       })
       // El menú lee este valor para mostrar el recorrido de compra o de venta.
       try { localStorage.setItem('vara_operation_id', op.id); localStorage.setItem('vara_journey_type', a.intent === 'SELL' ? 'SELL_PROPERTY' : 'BUY_PROPERTY'); localStorage.removeItem(KEY) } catch {}
+      queueGuidedOffer()
       router.push(destination(a))
     } catch (err) {
       console.error('No se pudo crear la operación', err)

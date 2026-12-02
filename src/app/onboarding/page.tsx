@@ -16,6 +16,7 @@ import { accountUrl } from '@/lib/auth/entryJourney'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import type { OperationType, CountryCode } from '@/types'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
+import { queueGuidedOffer } from '@/hooks/useGuidedJourney'
 
 const TOTAL_STEPS = 4
 
@@ -300,6 +301,7 @@ function OnboardingInner() {
       return
     }
     try { localStorage.setItem('vara_operation_id', op.id) } catch {}
+    queueGuidedOffer()
 
     // Sin cuenta no se entra a la plataforma: la operación queda guardada en este dispositivo
     // y se sube sola al crear la cuenta (createOperationAnywhere + migración al volver con sesión).

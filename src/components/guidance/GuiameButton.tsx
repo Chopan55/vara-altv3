@@ -58,9 +58,26 @@ export function GuiameButton({ menuOpen, onMenuOpenChange }: GuiameHostProps) {
 
   useEffect(() => {
     if (!menuOpen) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onMenuOpenChange(false) }
+    // Al abrir, el foco entra al primer ítem; al cerrar, vuelve a quien lo abrió (teclado y lector de pantalla).
+    const opener = document.activeElement as HTMLElement | null
+    const items = () => Array.from(document.querySelectorAll<HTMLElement>('[role="menu"][aria-label="Guíame"] [role="menuitem"]'))
+    requestAnimationFrame(() => items()[0]?.focus())
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Tab') { onMenuOpenChange(false); return }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
+      const list = items()
+      if (list.length === 0) return
+      e.preventDefault()
+      const at = list.indexOf(document.activeElement as HTMLElement)
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1
+        : e.key === 'ArrowDown' ? (at + 1) % list.length : (at <= 0 ? list.length - 1 : at - 1)
+      list[next].focus()
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (opener && document.contains(opener)) opener.focus()
+    }
   }, [menuOpen, onMenuOpenChange])
 
   return (
