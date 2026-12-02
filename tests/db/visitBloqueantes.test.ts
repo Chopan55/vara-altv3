@@ -155,6 +155,32 @@ describe('«cómo entrar» solo con la visita confirmada', () => {
     await rejects(db.query(`update visit_booking_access set access_instructions = 'x'`), /permission denied/i)
   })
 
+  it('si la persona borra las instrucciones, se borran de verdad', async () => {
+    const pu = await newUser(db, 'p')
+    const partner = await newPartner(db, pu)
+    const u = await newUser(db, 'c')
+    const id = await book(u, partner, { access: 'Código viejo 9999' })
+    await as(db, u)
+    await db.query(`update visit_bookings set access_instructions = null where id = $1`, [id])
+    expect(await accessRows(u, id)).toHaveLength(0)
+    await setStatus(id, 'CONFIRMED')
+    expect(await accessRows(pu, id)).toHaveLength(0) // el partner no ve un dato que ya no existe
+  })
+
+  it('no recorta instrucciones largas (hasta 2000 caracteres)', async () => {
+    const u = await newUser(db, 'c')
+    const largo = 'a'.repeat(1500)
+    const id = await book(u, null, { access: largo })
+    expect((await accessRows(u, id))[0].access_instructions).toHaveLength(1500)
+  })
+
+  it('la API no puede llamar a la función de recuento de contadores', async () => {
+    const pu = await newUser(db, 'p')
+    const partner = await newPartner(db, pu)
+    await as(db, pu)
+    await rejects(db.query(`select private.refresh_partner_counters($1)`, [partner]), /permission denied/i)
+  })
+
   it('editar las instrucciones desde la reserva actualiza el dato aparte', async () => {
     const u = await newUser(db, 'c')
     const id = await book(u, null, { access: 'Primera versión' })
@@ -267,6 +293,23 @@ describe('fotos de la visita: el cliente las ve', () => {
     expect(await photoSeenBy(u)).toBe(1)
     expect(await photoSeenBy(pu)).toBe(1)
     expect(await photoSeenBy(otro)).toBe(0)
+  })
+
+  it('un partner NO asignado no puede «colar» fotos en la reserva de otra persona', async () => {
+    const asignadoU = await newUser(pdb, 'p1')
+    const asignado = await newPartner(pdb, asignadoU)
+    const intrusoU = await newUser(pdb, 'p2')
+    const u = await newUser(pdb, 'c')
+    await as(pdb, u)
+    const b = (await pdb.query<{ id: string }>(
+      `insert into visit_bookings (visit_code, requester_user_id, service_type, requested_date, requested_time,
+         duration_minutes, location_label, price, currency, assignment_mode, assigned_partner_id, status)
+       values ($1, $2, 'SHOW_PROPERTY', '2026-12-01', '15:00', 60, 'Pilar', 42, 'USD', 'VARA_MATCH', $3, 'ASSIGNED') returning id`,
+      [code(), u, asignado])).rows[0].id
+    await asSystem(pdb)
+    // El intruso sube a SU carpeta con el id de la reserva ajena.
+    await pdb.query(`insert into storage.objects (bucket_id, name) values ('visit-photos', $1)`, [`${intrusoU}/${b}/colada.jpg`])
+    expect(await photoSeenBy(u)).toBe(0)
   })
 
   it('no ve las fotos de la visita de otra persona', async () => {
