@@ -51,7 +51,7 @@ function Conversation() {
   const [answers, setAnswers] = useBrowserState<Answers>(load, {})
   const [bubbles, setBubbles] = useBrowserState<Bubble[]>(() => replay(load()), [{ from: 'vara', text: GREETING }])
   const [city, setCity] = useState('')
-  const [busy, setBusy] = useState(false)
+  const finishingRef = useRef(false)
 
   // Quien ya tiene operaciones va directo a lo suyo; se puede forzar con ?nuevo=1.
   // Hasta hidratar no se sabe (vale true): no se muestra nada ni se redirige.
@@ -70,20 +70,25 @@ function Conversation() {
   const step: Step | 'intent' = answers.intent ? nextStep(answers) : 'intent'
 
   const finish = async (a: Answers) => {
-    if (busy || !a.intent || !a.country || !a.province) return
-    setBusy(true)
+    if (finishingRef.current || !a.intent || !a.country || !a.province) return
+    finishingRef.current = true
     try { localStorage.setItem('vara_country', a.country) } catch {}
-    const op = await createOperationAnywhere({
-      type: a.intent,
-      province: a.province,
-      provinceCode: resolveProvinceCode(a.province, a.country as 'AR' | 'MX'),
-      city: a.city || undefined,
-      title: operationTitle(a),
-      country: a.country as 'AR' | 'MX',
-    })
-    // El menú lee este valor para mostrar el recorrido de compra o de venta.
-    try { localStorage.setItem('vara_operation_id', op.id); localStorage.setItem('vara_journey_type', a.intent === 'SELL' ? 'SELL_PROPERTY' : 'BUY_PROPERTY'); localStorage.removeItem(KEY) } catch {}
-    router.push(destination(a))
+    try {
+      const op = await createOperationAnywhere({
+        type: a.intent,
+        province: a.province,
+        provinceCode: resolveProvinceCode(a.province, a.country as 'AR' | 'MX'),
+        city: a.city || undefined,
+        title: operationTitle(a),
+        country: a.country as 'AR' | 'MX',
+      })
+      // El menú lee este valor para mostrar el recorrido de compra o de venta.
+      try { localStorage.setItem('vara_operation_id', op.id); localStorage.setItem('vara_journey_type', a.intent === 'SELL' ? 'SELL_PROPERTY' : 'BUY_PROPERTY'); localStorage.removeItem(KEY) } catch {}
+      router.push(destination(a))
+    } catch (err) {
+      console.error('No se pudo crear la operación', err)
+      finishingRef.current = false
+    }
   }
 
   /** Guarda la respuesta, la muestra y hace la pregunta siguiente. */
