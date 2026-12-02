@@ -7,7 +7,7 @@ import { GuidedSpotlight } from './GuidedSpotlight'
 import { hrefAfterNext, hrefAfterPrev } from '@/lib/onboarding/spotlight'
 import { FIRST_LEG, allDone, progress, stepsFor, type GuidedGoal, type VisitChoice } from '@/lib/onboarding/guidedJourney'
 import { celebrate } from '@/lib/onboarding/celebrate'
-import { OPEN_GUIDED_EVENT, consumeGuidedOffer, openGuidedJourney, hasGuidedJourney, readGuidedOffer, useGuidedJourney, useGuidedJourneySync } from '@/hooks/useGuidedJourney'
+import { OPEN_GUIDED_EVENT, claimGuidedOffer, openGuidedJourney, hasGuidedJourney, readGuidedOffer, useGuidedJourney, useGuidedJourneySync } from '@/hooks/useGuidedJourney'
 import { shouldOfferJourney } from '@/lib/onboarding/offer'
 
 /**
@@ -35,11 +35,10 @@ export function GuidedJourneyDock() {
 
   // Al terminar el alta se ofrece el recorrido, una sola vez, cuando la persona ya está dentro de la plataforma.
   useEffect(() => {
-    const offer = readGuidedOffer()
-    if (shouldOfferJourney({ ...offer, hasJourney: hasGuidedJourney(), pathname })) {
-      consumeGuidedOffer()
-      openGuidedJourney() // mismo camino que el menú Guíame: abre el recorrido por el evento
-    }
+    if (!shouldOfferJourney({ ...readGuidedOffer(), hasJourney: hasGuidedJourney(), pathname })) return
+    // Si hay otro diálogo abierto no se le pone encima: se vuelve a intentar en la próxima pantalla.
+    if (document.querySelector('[aria-modal="true"]:not([aria-hidden="true"])')) return
+    void claimGuidedOffer().then(ok => { if (ok) openGuidedJourney() }) // mismo camino que el menú Guíame
   }, [pathname])
 
   // Al HACER todas las misiones (no solo recorrerlas): confeti y el cartel de «¡Recorrido completo!».

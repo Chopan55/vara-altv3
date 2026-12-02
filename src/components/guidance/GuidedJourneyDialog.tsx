@@ -31,7 +31,8 @@ function radioKeys<T extends string>(e: React.KeyboardEvent<HTMLElement>, ids: r
   const next = e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1
     : forward ? (at + 1) % ids.length : (at <= 0 ? ids.length - 1 : at - 1)
   choose(ids[next])
-  requestAnimationFrame(() => e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus())
+  const group = e.currentTarget // el evento de React ya no existe dentro del callback
+  requestAnimationFrame(() => group.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus())
 }
 
 interface Props {

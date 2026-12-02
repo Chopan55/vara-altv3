@@ -126,13 +126,21 @@ function chatError(err: unknown): { status: number; error: string } {
   return { status: 500, error: 'Error al procesar tu consulta. Intentá de nuevo.' }
 }
 
+/** Tope del cuerpo del pedido (el recorte fino de mensajes viene después). */
+const MAX_BODY_BYTES = 250_000
+
 export async function POST(req: NextRequest) {
   const auth = await requireAiAccess('text')
   if (auth.error) return auth.error
 
   const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
   try {
-    const body = await req.json()
+    // Tope del cuerpo ANTES de procesarlo: un JSON enorme no debe gastar memoria ni CPU.
+    const declared = Number(req.headers.get('content-length') ?? 0)
+    if (declared > MAX_BODY_BYTES) return NextResponse.json({ error: 'Pedido demasiado grande' }, { status: 413 })
+    const rawBody = await req.text()
+    if (rawBody.length > MAX_BODY_BYTES) return NextResponse.json({ error: 'Pedido demasiado grande' }, { status: 413 })
+    const body = JSON.parse(rawBody)
     const { operationId, includeNextStep, stream, assistantMemory } = body
     // El contexto de pantalla lo escribe el navegador: se limpia y se trata siempre como dato sin verificar.
     const context = sanitizeScreenContext(body.context)

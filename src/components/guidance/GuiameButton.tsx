@@ -63,7 +63,7 @@ export function GuiameButton({ menuOpen, onMenuOpenChange }: GuiameHostProps) {
     const items = () => Array.from(document.querySelectorAll<HTMLElement>('[role="menu"][aria-label="Guíame"] [role="menuitem"]'))
     requestAnimationFrame(() => items()[0]?.focus())
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { onMenuOpenChange(false); return }
+      if (e.key === 'Escape' || e.key === 'Tab') { onMenuOpenChange(false); return }
       if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
       const list = items()
       if (list.length === 0) return

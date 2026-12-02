@@ -103,6 +103,32 @@ export function readGuidedOffer(): { pending: boolean; alreadyOffered: boolean }
   } catch { return { pending: false, alreadyOffered: true } }
 }
 
+/**
+ * Reclama la oferta. Devuelve true para UNA sola pestaña y solo si ni este navegador ni la cuenta tienen ya
+ * un recorrido (la cuenta se consulta antes: sin esto, quien ya empezó en otro dispositivo la vería igual).
+ * Siempre consume la marca, así no se vuelve a intentar.
+ */
+export async function claimGuidedOffer(): Promise<boolean> {
+  let hasRemote = false
+  try {
+    if (await currentUserId()) {
+      const r = await fetchRemoteJourney()
+      hasRemote = r.ok && r.state !== null
+    }
+  } catch { /* sin red: se decide con lo que hay en este navegador */ }
+  const claim = () => {
+    const o = readGuidedOffer()
+    if (!o.pending || o.alreadyOffered) return false
+    consumeGuidedOffer()
+    return !hasRemote && !hasGuidedJourney()
+  }
+  try {
+    // El cerrojo entre pestañas evita que dos la lean a la vez y la muestren las dos.
+    if (typeof navigator !== 'undefined' && navigator.locks) return await navigator.locks.request('vara-guided-offer', claim)
+  } catch { /* sin cerrojo: igual se reclama */ }
+  return claim()
+}
+
 /** Marca la oferta como hecha: no vuelve a aparecer. */
 export function consumeGuidedOffer() {
   try {
@@ -113,7 +139,7 @@ export function consumeGuidedOffer() {
 
 /** Borra el recorrido de este navegador y avisa a toda la pantalla. Se usa al cerrar sesión: no debe pasar a la persona que entre después. */
 export function clearGuidedJourney() {
-  try { localStorage.removeItem(OFFER_PENDING_KEY) } catch {}
+  try { localStorage.removeItem(OFFER_PENDING_KEY); localStorage.removeItem(OFFER_DONE_KEY) } catch {}
   cancelPending()
   runId++
   owner = null

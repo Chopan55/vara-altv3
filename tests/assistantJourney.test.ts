@@ -13,7 +13,21 @@ describe('asistente: qué pide la persona sobre el recorrido', () => {
     expect(journeyIntent('seguir con el recorrido')).toEqual({ kind: 'resume' })
     expect(journeyIntent('¿en qué paso del recorrido estoy?')).toEqual({ kind: 'explain' })
     expect(journeyIntent('¿qué me falta del recorrido?')).toEqual({ kind: 'explain' })
-    expect(journeyIntent('¿para qué sirve la guía?')).toEqual({ kind: 'explain' })
+    expect(journeyIntent('¿para qué sirve el recorrido?')).toEqual({ kind: 'explain' })
+  })
+  it('«guía» o «paso a paso» sueltos no lo activan (guía de documentos, negociar paso a paso)', () => {
+    expect(journeyIntent('quiero la guía de usuario')).toBeNull()
+    expect(journeyIntent('explicame paso a paso cómo negociar')).toBeNull()
+    expect(journeyIntent('¿qué significa la guía de documentos?')).toBeNull()
+    expect(journeyIntent('¿para qué sirve la guía?')).toBeNull()
+  })
+  it('sí entiende pedidos naturales con sus palabras', () => {
+    expect(journeyIntent('llevame paso a paso, quiero comprar')).toEqual({ kind: 'start', goal: 'BUY' })
+    expect(journeyIntent('mostrame la guía de VARA')).toEqual({ kind: 'start', goal: null })
+    expect(journeyIntent('empezar los primeros pasos')).toEqual({ kind: 'start', goal: null })
+  })
+  it('si pide seguir, se retoma (aunque nombre otro objetivo; cambiarlo se hace desde el recorrido)', () => {
+    expect(journeyIntent('seguí con el recorrido, ahora quiero vender')).toEqual({ kind: 'resume' })
   })
   it('no se activa con preguntas que no son del recorrido', () => {
     expect(journeyIntent('¿cuánto tarda una escritura?')).toBeNull()
@@ -48,6 +62,13 @@ describe('asistente: explica con el contenido real y sin promesas', () => {
     expect(text).toContain('escribano')
     expect(text).toContain('servicio pago')
     expect(text).not.toMatch(/garantiz|te garantiz|100%/)
+  })
+  it('sin recorrido empezado, muestra los pasos del objetivo que pidió', () => {
+    const venta = journeyPrompt(null, { kind: 'start', goal: 'SELL' })
+    for (const st of stepsFor('SELL', 'undecided')) expect(venta).toContain(st.title)
+    expect(venta).toContain('venta')
+    const ambas = journeyPrompt(null, { kind: 'start', goal: 'BOTH' })
+    for (const st of stepsFor('BOTH', 'undecided')) expect(ambas).toContain(st.title)
   })
   it('para empezar, le indica al modelo que NO diga que ya lo inició', () => {
     expect(journeyPrompt(null, { kind: 'start', goal: null })).toMatch(/NO digas que ya lo iniciaste/)

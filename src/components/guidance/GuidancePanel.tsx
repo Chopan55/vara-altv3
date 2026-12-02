@@ -1,5 +1,5 @@
 'use client'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { X, CheckCircle2, Circle, ChevronRight, RotateCcw, Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -18,6 +18,14 @@ interface GuidancePanelProps {
  * texto con contraste suficiente: antes era gris sobre casi negro y costaba leerlo.
  */
 export function GuidancePanel({ open, onClose }: GuidancePanelProps) {
+  const asideRef = useRef<HTMLElement>(null)
+  // Al abrir, el foco entra al panel; al cerrar, vuelve a quien lo abrió.
+  useEffect(() => {
+    if (!open) return
+    const opener = document.activeElement as HTMLElement | null
+    requestAnimationFrame(() => asideRef.current?.focus())
+    return () => { if (opener && document.contains(opener)) opener.focus() }
+  }, [open])
   const { summary, allSteps, dismiss, resetAll } = useGuidance()
   const router = useRouter()
 
@@ -53,6 +61,8 @@ export function GuidancePanel({ open, onClose }: GuidancePanelProps) {
       )}
 
       <aside
+        ref={asideRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal={open}
         aria-hidden={!open}

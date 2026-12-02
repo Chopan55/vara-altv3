@@ -26,7 +26,9 @@ const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 /** Qué quiere la persona con el recorrido, según lo que escribió. Solo mira el último mensaje. */
 export function journeyIntent(text: string): JourneyIntent {
   const t = norm(text).slice(0, 400)
-  const mentions = /recorrido|guia(do|me|rme)?|tour|paso a paso|primeros pasos/.test(t)
+  // Solo palabras propias del recorrido: «guía» o «paso a paso» sueltas son demasiado comunes
+  // («guía de documentos», «explicame paso a paso cómo negociar») y no deben activarlo.
+  const mentions = /recorrido|\btour\b|guiame|guiarme|primeros pasos|(llevame|ayudame|acompaname).{0,25}paso a paso|guia (de |del )?(vara|la plataforma|inicial)/.test(t)
   if (!mentions) return null
   if (/(segui|seguir|continu|retom|reanud|donde (me )?qued)/.test(t)) return { kind: 'resume' }
   if (/(empez|inici|arranc|comenz|abri|activ|quiero|necesito|llevame|guiame|ayudame|hace(r)? el|mostrame)/.test(t)) {
@@ -50,10 +52,11 @@ export function journeyPrompt(state: GuidedState | null, intent: Exclude<Journey
     'RECORRIDO GUIADO DE VARA (contenido propio de VARA, usalo para explicar):',
     'Es una guía paso a paso por la plataforma, según lo que la persona quiere hacer. En cada pantalla VARA marca dónde mirar y qué hacer. Se puede pausar, retomar y cambiar el objetivo cuando quiera.',
   ]
-  const goal: GuidedGoal = state?.goal ?? 'BUY'
+  // Sin recorrido empezado, se muestran los pasos del objetivo que pidió (compra por defecto).
+  const goal: GuidedGoal = state?.goal ?? (intent.kind === 'start' && intent.goal ? intent.goal : 'BUY')
   const visit = state?.visit ?? 'undecided'
   const steps = state ? stepsFor(state.goal, state.visit) : stepsFor(goal, visit)
-  lines.push('', state ? 'Pasos de ESTA persona:' : 'Ejemplo de pasos (si quiere comprar; para vender son otros):')
+  lines.push('', state ? 'Pasos de ESTA persona:' : `Ejemplo de pasos (camino de ${goal === 'SELL' ? 'venta' : goal === 'BOTH' ? 'compra y venta' : 'compra'}; el otro camino tiene otros pasos):`)
   steps.forEach((s, i) => {
     const done = state && isStepDone(state, s.id) ? ' [hecho]' : ''
     lines.push(`${i + 1}. ${s.title}${done} — ${s.body} Qué hacer: ${s.action}`)

@@ -70,4 +70,11 @@ describe('el chat y el recorrido guiado', () => {
     const last = text.split('\n').filter(Boolean).map(l => JSON.parse(l)).find(e => e.t === 'f')
     expect(last.journeyAction).toEqual({ kind: 'start', goal: 'SELL', label: 'Empezar el recorrido de venta' })
   })
+
+  it('un cuerpo enorme se rechaza antes de procesarlo', async () => {
+    const big = 'a'.repeat(300_000)
+    const res = await ask('hola', { relleno: big })
+    expect(res.status).toBe(413)
+    expect(complete).not.toHaveBeenCalled()
+  })
 })
