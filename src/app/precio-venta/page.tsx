@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useBrowserState } from '@/hooks/useHydrated'
 import { ArrowLeft } from 'lucide-react'
 import { useSellOperation } from '@/hooks/useSellOperation'
+import { newOperationHref } from '@/lib/newOperation'
 import { planPricing, readListing } from '@/lib/sellPricing'
 
 const KEY = 'vara_sellprice_'
@@ -40,7 +41,7 @@ export default function PrecioVentaPage() {
         {loaded && !op && (
           <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-6">
             <p className="text-sm text-slate-700">Primero necesitás una venta en VARA para saber en qué provincia estás.</p>
-            <Link href="/empezar?nuevo=1" className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Empezar una venta</Link>
+            <Link href={newOperationHref()} className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Empezar una venta</Link>
           </div>
         )}
 
