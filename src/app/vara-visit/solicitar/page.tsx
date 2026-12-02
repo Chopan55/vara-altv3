@@ -857,6 +857,17 @@ function SolicitarInner() {
               </p>
             </div>
 
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+              <p className="text-xs font-semibold text-slate-700">Antes de confirmar</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] leading-relaxed text-slate-600">
+                <li>VARA Visit es un servicio pago e independiente. Ver cómo funciona no lo contrata.</li>
+                <li>El reporte describe lo que se observó; no garantiza el estado, la seguridad, el valor ni la documentación de la propiedad.</li>
+                <li>No reemplaza a un escribano, abogado, arquitecto, tasador ni inspector. El escribano decide sobre los documentos y la escritura.</li>
+                <li>El Visit Partner no es corredor ni representa a ninguna de las partes, y no negocia.</li>
+                <li>No le entregues llaves, señas ni dinero. Todo el contacto y el pago se mantienen dentro de VARA.</li>
+              </ul>
+            </div>
+
             <div className="flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2.5">
               <Shield size={14} className="text-brand-700 flex-shrink-0 mt-0.5" aria-hidden="true" />
               <p className="text-xs text-slate-700">

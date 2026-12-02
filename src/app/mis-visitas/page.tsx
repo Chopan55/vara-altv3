@@ -1,5 +1,5 @@
 'use client'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useLoad } from '@/hooks/useLoad'
 import Link from 'next/link'
 import {
@@ -18,6 +18,7 @@ import {
   submitPartnerReview, reportIncident,
 } from '@/lib/supabase/visits'
 import { tryCreateClient } from '@/lib/supabase/client'
+import { visitPhotoUrl } from '@/lib/supabase/visitPhotos'
 import { formatVisitPrice } from '@/lib/varaVisit/pricing'
 import { PartnerAvatar, TierBadge, VerificationList } from '@/components/visit/PartnerCard'
 
@@ -247,6 +248,38 @@ function ReportList({ title, items }: { title: string; items: string[] }) {
   )
 }
 
+/** Fotos del reporte, con enlace firmado que vence (el almacenamiento es privado). */
+function ReportPhotos({ paths }: { paths: string[] }) {
+  const [urls, setUrls] = useState<string[] | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    Promise.all(paths.slice(0, 12).map(visitPhotoUrl)).then(list => {
+      if (!cancelled) setUrls(list.filter((u): u is string => !!u))
+    })
+    return () => { cancelled = true }
+  }, [paths])
+  if (paths.length === 0) return null
+  return (
+    <div>
+      <p className="font-semibold text-slate-700 mb-1">Fotos</p>
+      {urls === null ? (
+        <p className="text-slate-500">Cargando fotos…</p>
+      ) : urls.length === 0 ? (
+        <p className="text-slate-500">No pudimos mostrar las fotos ahora. Probá de nuevo en un rato.</p>
+      ) : (
+        <ul className="grid grid-cols-3 gap-1.5">
+          {urls.map((u, i) => (
+            <li key={u}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={u} alt={`Foto ${i + 1} de la visita`} loading="lazy" className="aspect-square w-full rounded-lg object-cover" />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function ReportView({ report }: { report: VisitReport }) {
   return (
     <details className="mt-3 rounded-xl border border-slate-200 p-3">
@@ -261,6 +294,7 @@ function ReportView({ report }: { report: VisitReport }) {
         <ReportList title="Ambientes recorridos" items={report.roomsShown} />
         <ReportList title="Preguntas que hicieron" items={report.questionsAsked} />
         <ReportList title="Observaciones" items={report.observations} />
+        <ReportPhotos paths={report.photoPaths} />
         {report.issues.length > 0 && (
           <div>
             <p className="font-semibold text-slate-700 mb-1">Problemas detectados</p>
