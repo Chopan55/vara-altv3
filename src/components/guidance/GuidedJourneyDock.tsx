@@ -69,8 +69,8 @@ export function GuidedJourneyDock() {
         state={guided.state}
         onClose={() => setOpen(false)}
         onStart={startAndGo}
-        onNext={guided.next}
-        onPrev={guided.prev}
+        onNext={nextAndGo}
+        onPrev={prevAndGo}
         onGoTo={guided.goTo}
         onChange={guided.change}
         onReset={guided.reset}
