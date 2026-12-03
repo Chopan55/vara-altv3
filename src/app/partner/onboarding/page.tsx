@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 import {
   ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, REFERENCE_QUESTIONS,
   MIN_REFERENCES_REQUIRED, QUIZ_PASSING_SCORE, MAX_QUIZ_ATTEMPTS,
-  PRICE_BANDS, bandFor,
+  PRICE_BANDS, bandFor, maxRateFor, TIER_PRICE_PREMIUM, tierLabel,
   type PartnerOnboardingStep, type PartnerPublicProfile,
   type PartnerReference, type PartnerTraining, type PartnerVerification,
   type VisitServiceType,
@@ -194,7 +194,8 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
   const [error, setError] = useState<string | null>(null)
 
   const band = bandFor(duration)
-  const rateOk = isRateWithinBand(Number(rate), duration)
+  const topRate = maxRateFor(duration, partner.tier)
+  const rateOk = isRateWithinBand(Number(rate), duration, partner.tier)
 
   async function save() {
     setBusy(true)
@@ -298,7 +299,9 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
 
       <Card
         title="Tu precio"
-        hint="VARA define una banda por duración. Podés elegir dentro de ese rango."
+        hint={partner.tier === 'PRO' || partner.tier === 'EXPERT' || partner.tier === 'ELITE'
+          ? `VARA define una banda por duración. Por tu nivel (${tierLabel(partner.tier)}) podés cobrar hasta un ${Math.round((TIER_PRICE_PREMIUM[partner.tier] - 1) * 100)}% por encima del tope.`
+          : 'VARA define una banda por duración. Podés elegir dentro de ese rango. Al subir de nivel (PRO, EXPERT, ELITE) el tope sube.'}
       >
         <div className="flex gap-2 mb-3">
           {PRICE_BANDS.map(b => (
@@ -314,12 +317,12 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
             </button>
           ))}
         </div>
-        <Field id="rate" label={`Tu precio (${band.currency} ${band.minPrice}–${band.maxPrice})`}
-          type="number" min={band.minPrice} max={band.maxPrice}
+        <Field id="rate" label={`Tu precio (${band.currency} ${band.minPrice}–${topRate})`}
+          type="number" min={band.minPrice} max={topRate}
           value={rate} onChange={e => setRate(e.target.value)} />
         {!rateOk && (
           <p className="text-[11px] text-red-600 mt-1">
-            Tiene que estar entre {band.currency} {band.minPrice} y {band.maxPrice}.
+            Tiene que estar entre {band.currency} {band.minPrice} y {topRate}.
           </p>
         )}
       </Card>

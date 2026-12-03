@@ -15,7 +15,7 @@ import {
   formatVisitPrice, URGENCY_THRESHOLD_HOURS, DISTANCE_THRESHOLD_KM,
   type PriceContext,
 } from '@/lib/varaVisit/pricing'
-import { PRICE_BANDS, CANCELLATION_POLICY, bandFor, computePrice } from '@/types/varaVisit'
+import { PRICE_BANDS, CANCELLATION_POLICY, bandFor, computePrice, maxRateFor, TIER_PRICE_PREMIUM } from '@/types/varaVisit'
 
 const NOW = new Date('2026-10-10T12:00:00')
 
@@ -62,6 +62,31 @@ describe('el precio del partner se acota a la banda', () => {
 
   it('un precio dentro de la banda se respeta', () => {
     expect(quote(ctx({ partnerRate: 32 })).base).toBe(32)
+  })
+})
+
+describe('premium por nivel', () => {
+  it('los niveles de entrada cobran hasta el tope de la banda; los altos, un porcentaje más', () => {
+    expect(TIER_PRICE_PREMIUM).toEqual({ TRAINEE: 1, VERIFIED: 1, PRO: 1.10, EXPERT: 1.20, ELITE: 1.30 })
+    expect(maxRateFor(60)).toBe(50)
+    expect(maxRateFor(60, 'VERIFIED')).toBe(50)
+    expect(maxRateFor(60, 'PRO')).toBe(55)
+    expect(maxRateFor(60, 'EXPERT')).toBe(60)
+    expect(maxRateFor(60, 'ELITE')).toBe(65)
+    expect(maxRateFor(30, 'ELITE')).toBe(46) // 35 × 1,30 = 45,5 → 46
+  })
+  it('el precio de un partner de nivel alto se acota a SU tope, no al de la banda', () => {
+    expect(quote(ctx({ partnerRate: 500, durationMinutes: 60 })).base).toBe(50)
+    expect(quote(ctx({ partnerRate: 500, durationMinutes: 60, partnerTier: 'ELITE' })).base).toBe(65)
+    expect(quote(ctx({ partnerRate: 52, durationMinutes: 60, partnerTier: 'PRO' })).base).toBe(52)
+  })
+  it('nunca baja del mínimo de la banda, sea cual sea el nivel', () => {
+    expect(quote(ctx({ partnerRate: 1, durationMinutes: 60, partnerTier: 'ELITE' })).base).toBe(35)
+  })
+  it('un precio de nivel alto solo es válido para ese nivel', () => {
+    expect(isRateWithinBand(60, 60)).toBe(false)
+    expect(isRateWithinBand(60, 60, 'EXPERT')).toBe(true)
+    expect(isRateWithinBand(61, 60, 'EXPERT')).toBe(false)
   })
 })
 

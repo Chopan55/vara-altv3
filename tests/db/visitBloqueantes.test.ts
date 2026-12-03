@@ -105,6 +105,68 @@ describe('precio validado en el servidor', () => {
   })
 })
 
+describe('premium por nivel del partner', () => {
+  /** El nivel real lo recalcula la base sola (visitas, calificaciones…); en el test se fija a mano antes de cada reserva. */
+  async function setTier(partnerId: string, tier: string, rate = 500) {
+    await asSystem(db)
+    await db.query(`update visit_partners set tier = $2::partner_tier, rate_per_visit = $3 where id = $1`, [partnerId, tier, rate])
+  }
+  async function newTierPartner() {
+    const pu = await newUser(db, 'p')
+    return newPartner(db, pu)
+  }
+  async function bookAs(tier: string, partner: string, price: number, rate = 500) {
+    const u = await newUser(db, 'c')
+    await setTier(partner, tier, rate)
+    return book(u, partner, { price })
+  }
+  async function rejectsAs(tier: string, partner: string, price: number, rate = 500) {
+    const u = await newUser(db, 'c')
+    await setTier(partner, tier, rate)
+    await rejects(book(u, partner, { price }), /no coincide con la banda/i)
+  }
+
+  it('un partner ELITE puede cobrar hasta +30 % sobre el tope (60 min: tope USD 50 → 65)', async () => {
+    const p = await newTierPartner()
+    await bookAs('ELITE', p, 65)
+    await rejectsAs('ELITE', p, 64) // pagaría menos que su tarifa de nivel
+    await bookAs('ELITE', p, 99) // 65 con todos los suplementos
+    await rejectsAs('ELITE', p, 100)
+  })
+
+  it('PRO +10 % y EXPERT +20 % (60 min: 55 y 60)', async () => {
+    const p = await newTierPartner()
+    await bookAs('PRO', p, 55)
+    await rejectsAs('PRO', p, 54)
+    await bookAs('EXPERT', p, 60)
+    await rejectsAs('EXPERT', p, 59)
+  })
+
+  it('TRAINEE y VERIFIED siguen con el tope de la banda (60 min: 50)', async () => {
+    const p = await newTierPartner()
+    for (const tier of ['TRAINEE', 'VERIFIED']) {
+      await bookAs(tier, p, 50)
+      await rejectsAs(tier, p, 49)
+    }
+  })
+
+  it('una tarifa dentro del rango del nivel se respeta tal cual', async () => {
+    const p = await newTierPartner()
+    await bookAs('PRO', p, 52, 52)
+    await rejectsAs('PRO', p, 51, 52)
+  })
+
+  it('el nivel NO se puede inflar desde la API para cobrar más', async () => {
+    const p = await newTierPartner()
+    const pu = (await db.query<{ user_id: string }>(`select user_id from visit_partners where id = $1`, [p])).rows[0].user_id
+    await as(db, pu)
+    await db.query(`update visit_partners set tier = 'ELITE' where id = $1`, [p]).catch(() => {})
+    await asSystem(db)
+    const t = (await db.query<{ tier: string }>(`select tier from visit_partners where id = $1`, [p])).rows[0].tier
+    expect(t).not.toBe('ELITE')
+  })
+})
+
 describe('«cómo entrar» solo con la visita confirmada', () => {
   async function accessRows(uid: string, bookingId: string) {
     await as(db, uid)

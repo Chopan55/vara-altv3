@@ -211,6 +211,7 @@ function SolicitarInner() {
     if (!selectedMatch || !date) return null
     return quote({
       partnerRate: selectedMatch.partner.ratePerVisit,
+      partnerTier: selectedMatch.partner.tier,
       currency: selectedMatch.partner.currency,
       durationMinutes: duration,
       date, time,
