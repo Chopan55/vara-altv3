@@ -2,10 +2,10 @@
 import { useState, useCallback, useEffect } from 'react'
 import { useLoad } from '@/hooks/useLoad'
 import Link from 'next/link'
+import { EmptyState } from '@/components/ui/EmptyState'
 import {
   MapPin, Clock, KeyRound, Eye, EyeOff, Star, ShieldAlert,
-  FileText, Loader2, Plus, Check, AlertTriangle,
-} from 'lucide-react'
+  FileText, Loader2, Plus, Check, AlertTriangle, CalendarCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   SERVICE_LABELS, VISIT_STATUS_LABELS, ACTIVE_VISIT_STATUSES,
@@ -497,16 +497,13 @@ export default function MisVisitasPage() {
         </p>
 
         {items.length === 0 ? (
-          <div className="mt-6 bg-white rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center">
-            <p className="font-semibold text-slate-700">Todavía no pediste ninguna visita</p>
-            <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
-              Un Visit Partner verificado puede mostrar tu propiedad o acompañarte a conocer una.
-            </p>
-            <Link href="/vara-visit/solicitar"
-              className="inline-flex items-center gap-1.5 mt-5 rounded-xl bg-brand-600 hover:bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors">
-              <Plus size={15} aria-hidden="true" /> Pedir una visita
-            </Link>
-          </div>
+          <EmptyState
+            icon={CalendarCheck}
+            title="Todavía no pediste ninguna visita"
+            description="Un Visit Partner verificado puede mostrar tu propiedad o acompañarte a conocer una. Es un servicio pago, con el precio completo a la vista antes de confirmar."
+            primary={{ label: 'Pedir una visita', href: '/vara-visit/solicitar' }}
+            className="mt-6"
+          />
         ) : (
           <>
             <div className="flex justify-end mt-4">
