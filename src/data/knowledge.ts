@@ -9,22 +9,14 @@
  * regulatorio (src/lib/regulations.ts) porque cambian; si se duplican, quedan viejos.
  */
 
-export type Audience = 'BUY' | 'SELL' | 'BOTH'
+import type { Audience, KnowledgeCountry, KnowledgeEntry, KnowledgeStage } from './knowledgeTypes'
+import { PRODUCT_KNOWLEDGE } from './knowledge/product'
+import { RISK_AR_KNOWLEDGE } from './knowledge/riskAr'
+import { RISK_MX_KNOWLEDGE } from './knowledge/riskMx'
+import { ARCHITECT_KNOWLEDGE } from './knowledge/architect'
+import { DECOR_KNOWLEDGE } from './knowledge/decor'
 
-export type KnowledgeCountry = 'AR' | 'MX'
-
-export type KnowledgeStage =
-  | 'Reserva'
-  | 'Documentación del vendedor'
-  | 'Documentación del comprador'
-  | 'Estudio de títulos y certificaciones'
-  | 'Boleto de compraventa'
-  | 'Escrituración'
-  // México
-  | 'Apartado'
-  | 'Certificados y avalúo'
-  | 'Promesa de compraventa'
-  | 'Firma ante notario'
+export type { Audience, KnowledgeCountry, KnowledgeEntry, KnowledgeStage, KnowledgeKind, Confidence } from './knowledgeTypes'
 
 /** Etapas en el orden en que se viven, por país (coinciden con generateChecklist). */
 export const STAGES_BY_COUNTRY: Record<KnowledgeCountry, KnowledgeStage[]> = {
@@ -32,21 +24,7 @@ export const STAGES_BY_COUNTRY: Record<KnowledgeCountry, KnowledgeStage[]> = {
   MX: ['Apartado', 'Documentación del vendedor', 'Documentación del comprador', 'Certificados y avalúo', 'Promesa de compraventa', 'Firma ante notario'],
 }
 
-export interface KnowledgeEntry {
-  id: string
-  title: string
-  /** Palabras con las que se busca esta entrada. En minúscula y sin tildes. */
-  terms: string[]
-  audience: Audience
-  /** País al que aplica. Sin valor: Argentina (el contenido original). */
-  country?: KnowledgeCountry
-  stage?: KnowledgeStage
-  summary: string
-  body: string
-  watchOut?: string[]
-}
-
-export const KNOWLEDGE: KnowledgeEntry[] = [
+const PROCESS_KNOWLEDGE: KnowledgeEntry[] = [
   {
     id: 'sena',
     title: 'Seña y reserva',
@@ -497,6 +475,20 @@ Eso suma tiempo. Conviene tener la precalificación antes del apartado y que la 
   },
 ]
 
+/**
+ * Todo el conocimiento del asistente: el proceso de compraventa (visible en /guia) más las fichas
+ * «solo asistente» (funciones de VARA, riesgos legales y prácticos, mirada de arquitecto, decoración).
+ */
+export const KNOWLEDGE: KnowledgeEntry[] = [
+  ...PROCESS_KNOWLEDGE,
+  ...PRODUCT_KNOWLEDGE,
+  ...RISK_AR_KNOWLEDGE,
+  ...RISK_MX_KNOWLEDGE,
+  ...ARCHITECT_KNOWLEDGE,
+  ...DECOR_KNOWLEDGE,
+]
+
+
 /** Normaliza para comparar: minúsculas y sin tildes. */
 function norm(s: string): string {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -508,7 +500,7 @@ export function entryCountry(e: KnowledgeEntry): KnowledgeCountry {
 
 /** Las entradas de un país. */
 export function knowledgeFor(country: KnowledgeCountry): KnowledgeEntry[] {
-  return KNOWLEDGE.filter(e => entryCountry(e) === country)
+  return KNOWLEDGE.filter(e => entryCountry(e) === country && !e.botOnly)
 }
 
 /** Busca entradas relevantes a una consulta, solo del país de la operación. */
@@ -538,5 +530,5 @@ export function getKnowledge(id: string): KnowledgeEntry | undefined {
 }
 
 export function knowledgeForStage(stage: string, country: KnowledgeCountry = 'AR'): KnowledgeEntry[] {
-  return KNOWLEDGE.filter(e => e.stage === stage && entryCountry(e) === country)
+  return KNOWLEDGE.filter(e => e.stage === stage && entryCountry(e) === country && !e.botOnly)
 }

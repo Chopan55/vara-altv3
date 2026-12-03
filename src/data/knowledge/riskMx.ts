@@ -1,0 +1,4 @@
+import type { KnowledgeEntry } from '../knowledgeTypes'
+
+/** Se completa en la rama feature/bot-experto. */
+export const RISK_MX_KNOWLEDGE: KnowledgeEntry[] = []
