@@ -51,9 +51,10 @@ begin
     -- Techo: el precio base más todos los suplementos juntos (1,20 × 1,15 × 1,10 = 1,518).
     v_ceiling := ceil(v_base * 1.518);
   else
-    -- Sin partner todavía: como mucho, el tope del nivel más alto con todos los suplementos.
+    -- Sin partner todavía: como mucho, el tope de la banda base con todos los suplementos
+    -- (el premium de nivel solo corresponde cuando ya hay un partner de ese nivel).
     v_base := v_min;
-    v_ceiling := ceil(round(v_max * private.tier_premium('ELITE')) * 1.518);
+    v_ceiling := ceil(v_max * 1.518);
   end if;
 
   if new.price < floor(v_base) or new.price > v_ceiling then
@@ -61,5 +62,31 @@ begin
   end if;
   return new;
 end $$;
+
+-- La tarifa del partner también se acota en el servidor: antes un partner podía guardar USD 500 por la API
+-- y la tarjeta pública lo mostraba aunque la reserva se cotizara con el tope de su nivel.
+-- Tope = el máximo de la banda más larga (90 min) multiplicado por el premium de SU nivel.
+create or replace function private.visit_partners_rate_guard()
+returns trigger language plpgsql as $$
+declare
+  v_top numeric;
+begin
+  if not private.is_external() then return new; end if;
+  if is_admin() then return new; end if;
+  if tg_op = 'UPDATE' and new.rate_per_visit is not distinct from old.rate_per_visit then return new; end if;
+
+  select max(max_price) into v_top from (
+    select (private.visit_price_band(m)).max_price from unnest(array[30, 60, 90]) as m
+  ) b;
+  v_top := round(v_top * private.tier_premium(new.tier::text));
+  if new.rate_per_visit < 0 or new.rate_per_visit > v_top then
+    perform private.deny('La tarifa no puede superar el tope de tu nivel');
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists visit_partners_b_rate on visit_partners;
+create trigger visit_partners_b_rate before insert or update of rate_per_visit on visit_partners
+  for each row execute function private.visit_partners_rate_guard();
 
 notify pgrst, 'reload schema';

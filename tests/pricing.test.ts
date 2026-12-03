@@ -15,7 +15,7 @@ import {
   formatVisitPrice, URGENCY_THRESHOLD_HOURS, DISTANCE_THRESHOLD_KM,
   type PriceContext,
 } from '@/lib/varaVisit/pricing'
-import { PRICE_BANDS, CANCELLATION_POLICY, bandFor, computePrice, maxRateFor, TIER_PRICE_PREMIUM } from '@/types/varaVisit'
+import { PRICE_BANDS, PRICE_SURCHARGES, CANCELLATION_POLICY, bandFor, computePrice, maxRateFor, TIER_PRICE_PREMIUM } from '@/types/varaVisit'
 
 const NOW = new Date('2026-10-10T12:00:00')
 
@@ -62,6 +62,16 @@ describe('el precio del partner se acota a la banda', () => {
 
   it('un precio dentro de la banda se respeta', () => {
     expect(quote(ctx({ partnerRate: 32 })).base).toBe(32)
+  })
+})
+
+describe('paridad con la base (la guarda de precio usa el techo 1,518 y las bandas 25-35, 35-50, 50-70)', () => {
+  it('todos los suplementos juntos dan 1,518 (el mismo número que el SQL)', () => {
+    const juntos = PRICE_SURCHARGES.reduce((acc, s) => acc * s.multiplier, 1)
+    expect(juntos).toBeCloseTo(1.518, 10)
+  })
+  it('las bandas coinciden con las de la base', () => {
+    expect(PRICE_BANDS.map(b => [b.durationMinutes, b.minPrice, b.maxPrice])).toEqual([[30, 25, 35], [60, 35, 50], [90, 50, 70]])
   })
 })
 
