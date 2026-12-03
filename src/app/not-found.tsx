@@ -7,6 +7,7 @@ export default function NotFound() {
     <div className="min-h-screen bg-[#fdfaf4] flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         <EmptyState
+          as="h1"
           icon={Search}
           title="Esta página no está disponible"
           description="Puede que la dirección esté mal escrita o que la página se haya movido. Mientras tanto, podés seguir por acá."

@@ -6,20 +6,22 @@ import { cn } from '@/lib/utils'
  * Estado vacío que enseña: ícono en un círculo suave, un título, qué va a pasar acá y UNA acción principal
  * (más un enlace alternativo). Mismo patrón en todas las pantallas para que se sienta un solo producto.
  */
-export function EmptyState({ icon: Icon, title, description, primary, secondary, className }: {
+export function EmptyState({ icon: Icon, title, description, primary, secondary, className, as: Heading = 'h2' }: {
   icon: LucideIcon
   title: string
   description: string
   primary?: { label: string; href: string }
   secondary?: { label: string; href: string }
   className?: string
+  /** Nivel del título: h1 solo cuando la pantalla no tiene otro (por ejemplo, la 404). */
+  as?: 'h1' | 'h2'
 }) {
   return (
     <div className={cn('rounded-3xl border border-[#eadfc8] bg-white p-8 text-center', className)}>
       <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand-50">
         <Icon size={26} strokeWidth={1.75} className="text-brand-600" aria-hidden="true" />
       </div>
-      <h2 className="text-xl font-bold text-slate-900 [font-family:var(--font-family-serif)]">{title}</h2>
+      <Heading className="text-xl font-bold text-slate-900 [font-family:var(--font-family-serif)]">{title}</Heading>
       <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-slate-600">{description}</p>
       {(primary || secondary) && (
         <div className="mt-5 flex flex-col items-center justify-center gap-2 sm:flex-row">
