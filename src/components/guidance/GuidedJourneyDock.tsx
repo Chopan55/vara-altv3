@@ -58,6 +58,7 @@ export function GuidedJourneyDock() {
     if (first) router.push(first.href)
   }
 
+  // En la portada pública la barra no se muestra: taparía el botón principal (se retoma desde adentro de la plataforma).
   // La barra avanza/retrocede y lleva a la pantalla del paso (igual que el cartel).
   const nextAndGo = () => {
     const href = guided.state ? hrefAfterNext(guided.state) : null
@@ -96,7 +97,7 @@ export function GuidedJourneyDock() {
         )}
       </div>
       <GuidedSpotlight state={guided.state} suspended={open} onNext={guided.next} onPrev={guided.prev} onVisibleChange={setSpotOn} />
-      {!open && !spotOn && (
+      {!open && !spotOn && pathname !== '/' && (
         <GuidedJourneyBar state={guided.state} onNext={nextAndGo} onPrev={prevAndGo} onOpen={() => setOpen(true)} onDismiss={guided.close} />
       )}
       <GuidedJourneyDialog
