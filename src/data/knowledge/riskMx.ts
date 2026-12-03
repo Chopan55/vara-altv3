@@ -29,6 +29,7 @@ Cómo detectarlo: te muestran «certificado parcelario», «constancia del comis
 
 Qué hacer: no entregues dinero. Pide la constancia del RAN sobre la situación de la parcela y, si dicen que tiene dominio pleno, el título y su inscripción en el Registro Público. Consulta con un notario y con un abogado agrario antes de cualquier pago. Si ya pagaste, la Procuraduría Agraria orienta a quien tiene conflictos con tierra ejidal.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'Te ofrecen «cesión de derechos ejidales» o «constancia de posesión» en lugar de escritura pública.',
       'El vendedor dice que «ya casi sale el dominio pleno» y pide anticipo para «el trámite».',
       'No hay folio real en el Registro Público: solo papeles del comisariado o del RAN.',
@@ -75,7 +76,7 @@ Qué hacer: pide al vendedor la escritura con folio real y un certificado de lib
     title: '«Cesión de derechos» o «constancia de posesión»: ¿eso es escritura?',
     terms: ['cesion de derechos', 'constancia de posesion', 'contrato privado', 'carta de posesion', 'traspaso', 'posesion', 'sin escritura', 'documento privado'],
     audience: 'BUY',
-    summary: 'No. Una cesión de derechos o una constancia de posesión no te hacen dueño: la propiedad de un inmueble se transmite con escritura pública inscrita.',
+    summary: 'No. Una cesión de derechos o una constancia de posesión no te hacen dueño: la propiedad de un inmueble se transmite, según el estado, con escritura pública, y la inscripción en el registro suele ser lo que protege frente a terceros.',
     body: `En México la compraventa de un inmueble se formaliza en escritura pública ante notario y se inscribe en el Registro Público de la Propiedad (RPP) del estado. Solo así quedas como dueño frente a todos.
 
 La «cesión de derechos» suele aparecer cuando el vendedor no tiene escritura: derechos de un crédito, de un ejido, de una herencia sin terminar o de un lote irregular. La «constancia de posesión» la expiden a veces autoridades locales o comisariados, pero acredita que alguien ocupa, no que es dueño. Con esos papeles no te dan crédito hipotecario, no puedes vender formalmente y quedas expuesto a que aparezca el verdadero propietario o los herederos.
@@ -84,6 +85,7 @@ Existen caminos para convertir una posesión en propiedad (por ejemplo, un juici
 
 Qué hacer: si te ofrecen una cesión, pregunta por qué no hay escritura. Pide el folio real del inmueble y el certificado de libertad de gravamen. Si el vendedor heredó y la sucesión no terminó, la venta se hace dentro de la sucesión (ve esa ficha). Revisa el caso con un notario antes de entregar dinero.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'Precio «de oportunidad» porque «solo falta escriturar».',
       'El documento lo firma un tercero «que tiene los derechos», no el titular registral.',
       'Te piden pagar todo y prometen «hacer las escrituras después».',
@@ -113,13 +115,14 @@ Cómo se detecta: la escritura y el folio real dicen quiénes son los titulares 
 
 Qué hacer: confirma en el certificado del RPP quiénes son todos los titulares. Si alguno no puede firmar (vive lejos, está enfermo, falleció), resuélvelo antes de la promesa: poder notarial, sucesión o autorización judicial. Que el notario revise que firmen todos o que el derecho del tanto quedó cumplido.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'Solo uno de los dueños negocia y dice que «los otros están de acuerdo».',
       'Te ofrecen comprar «la mitad» de una casa.',
       'Uno de los copropietarios falleció o está fuera del país.',
       'Hay pleito familiar entre los titulares.',
     ],
     sources: ['Código Civil Federal, arts. 938 a 979 (copropiedad), art. 973 (derecho del tanto)', 'Códigos civiles estatales (reglas equivalentes)'],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['notario', 'abogado'],
     reviewed: R,
   },
@@ -140,6 +143,7 @@ Problemas típicos: el cajón que te muestran no es el que dice la escritura; la
 
 Qué hacer: pide la escritura constitutiva y el reglamento, la constancia de no adeudo y las últimas actas de asamblea. Compara cajones y bodegas con la escritura. Pregunta al administrador por cuotas extraordinarias aprobadas. El notario revisa el régimen; en VARA puedes guardar estos documentos en la ficha del inmueble.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'El cajón de estacionamiento «es tuyo» pero no aparece en la escritura.',
       'No existe escritura constitutiva del condominio o no está inscrita.',
       'Hay una cuota extraordinaria aprobada en asamblea que todavía no se cobra.',
@@ -167,6 +171,7 @@ Cómo se detecta: la escritura y el folio real (copropiedad), el tipo de tierra 
 
 Qué hacer: si el inmueble tiene varios dueños, está rentado o viene de tierra ejidal, pide al notario que revise si alguien tiene preferencia y cómo dejar constancia del aviso o de la renuncia. No pagues más que un anticipo pequeño hasta resolverlo.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'El inmueble está rentado y nadie le avisó al inquilino de la venta.',
       'Un copropietario vende «su mitad» sin avisar a los demás.',
       'La parcela viene de un ejido y es la primera venta tras el dominio pleno.',
@@ -200,7 +205,7 @@ Qué hacer: revisa el certificado del RPP buscando usufructo, uso o habitación.
       'El precio es bajo y nadie explica por qué.',
     ],
     sources: ['Código Civil Federal, título del usufructo, uso y habitación', 'Códigos civiles estatales'],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['notario'],
     reviewed: R,
   },
@@ -241,7 +246,7 @@ Qué hacer: pide copia de la escritura del vendedor con sus datos de inscripció
     title: 'El vendedor está casado: ¿tiene que firmar su cónyuge?',
     terms: ['casado', 'sociedad conyugal', 'bienes mancomunados', 'separacion de bienes', 'esposa', 'esposo', 'conyuge', 'regimen matrimonial', 'acta de matrimonio'],
     audience: 'BOTH',
-    summary: 'Depende del régimen matrimonial. En sociedad conyugal el inmueble suele ser de los dos y firman ambos; en separación de bienes firma el titular.',
+    summary: 'Depende del régimen matrimonial. En sociedad conyugal el inmueble puede ser de los dos, según las capitulaciones y el código del estado y firman ambos; en separación de bienes firma el titular.',
     body: `En México el matrimonio se celebra bajo sociedad conyugal (bienes mancomunados) o separación de bienes. El régimen consta en el acta de matrimonio y, si hubo capitulaciones, en ese documento.
 
 Con sociedad conyugal, el inmueble comprado durante el matrimonio suele formar parte de la sociedad aunque la escritura esté a nombre de uno solo; por eso el notario pide la firma o el consentimiento del otro cónyuge. Con separación de bienes, el titular vende solo. Las reglas exactas (qué bienes entran, qué pasa con lo comprado antes del matrimonio o heredado) cambian según el código civil del estado y lo pactado.
@@ -250,6 +255,7 @@ Si compras sin la firma del cónyuge que debía consentir, la venta puede impugn
 
 Qué hacer: pide al vendedor su acta de matrimonio y, si las hay, las capitulaciones. Si está en trámite de divorcio, ve la ficha de divorcio. Si el cónyuge no puede ir a la firma, que otorgue un poder notarial especial. El notario define quién firma.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'El vendedor dice que es soltero, pero la escritura indica que estaba casado al comprar.',
       'El cónyuge «no quiere enterarse» o «está de viaje» sin poder notarial.',
       'Se casó en el extranjero y no está claro el régimen.',
@@ -326,12 +332,13 @@ Cómo se detecta: aparece como anotación en el folio real y en el certificado d
 
 Qué hacer: pide al notario que revise el folio real. Si aparece patrimonio de familia, no firmes promesa con fecha corta: el trámite de cancelación puede tardar. Un abogado familiar lleva el procedimiento.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'El certificado del RPP menciona «patrimonio de familia».',
       'El vendedor no sabe explicar una anotación familiar en su escritura.',
       'Hay hijos menores que viven en la casa.',
     ],
     sources: ['Código Civil Federal, arts. 723 a 746 (patrimonio de la familia; art. 727 inalienabilidad)', 'Códigos civiles estatales'],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['notario', 'abogado familiar'],
     reviewed: R,
   },
@@ -352,12 +359,13 @@ Cómo se detecta: la escritura o la sucesión mencionan herederos menores; el ce
 
 Qué hacer: si hay menores o personas con tutela entre los dueños, pide la resolución judicial que autoriza la venta antes de la promesa, o pon como condición que se obtenga. Calcula tiempos holgados. El notario no firma sin esa autorización; un abogado familiar lleva el trámite.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'Te dicen que la mamá o el papá «firma por los niños».',
       'La herencia incluye hijos menores y nadie habla de juez.',
       'Un copropietario tiene una enfermedad que le impide decidir y no hay tutor designado.',
     ],
     sources: ['Código Civil Federal, art. 436 (bienes del hijo bajo patria potestad) y reglas de tutela', 'Códigos civiles y procedimientos familiares estatales'],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['notario', 'abogado familiar'],
     reviewed: R,
   },
@@ -378,6 +386,7 @@ En la sucesión se nombra un albacea, se hace inventario y avalúo y al final se
 
 Qué hacer: pide el acta de defunción, el testamento o la constancia de que no existe, y en qué etapa está la sucesión. No compres a «los hijos» sin sucesión. Si se vende dentro de la sucesión, el notario revisa que el albacea tenga facultades y que los herederos consientan.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'Los hijos venden «porque son los únicos herederos», sin sucesión abierta.',
       'Un heredero vive en el extranjero o no aparece.',
       'Hay hijos de otra relación o una pareja que no está en la negociación.',
@@ -407,6 +416,7 @@ Riesgos: un albacea sin facultades para vender, un heredero que cede más de lo 
 
 Qué hacer: pide la resolución que reconoce herederos y nombra albacea, y pregunta al notario qué autorizaciones faltan. Prefiere esperar la adjudicación o que la venta del albacea tenga todas las firmas. Si te proponen una cesión de derechos hereditarios, revísala con un abogado: no es lo mismo que comprar una casa.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'El albacea vende sin que los herederos firmen ni haya autorización judicial.',
       'Te ofrecen «la parte de un hermano» en una casa heredada.',
       'La sucesión está impugnada o hay un testamento en discusión.',
@@ -462,7 +472,7 @@ Qué hacer si te venden un inmueble de una persona fallecida: pide la constancia
       'Un familiar dice que «había un testamento» que nadie encuentra.',
     ],
     sources: ['Registro Nacional de Avisos de Testamento (Secretaría de Gobernación)', 'Leyes del notariado estatales', 'Código Nacional de Procedimientos Civiles y Familiares (informes de testamento en sucesiones)'],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['notario'],
     reviewed: R,
   },
@@ -511,13 +521,14 @@ Los notarios dan aviso de los poderes que otorgan y de sus revocaciones a regist
 
 Qué hacer: pide copia del poder desde el inicio. Pide al notario que verifique con la notaría de origen que el poder existe y no fue revocado. Paga el precio a una cuenta a nombre del propietario, no del apoderado, salvo que el poder lo autorice y el notario lo confirme. Si puedes, habla directamente con el dueño.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'El apoderado pide que le deposites a su cuenta personal.',
       'El poder es antiguo o del extranjero y nadie lo ha verificado.',
       'No puedes hablar nunca con el dueño.',
       'El poder dice «administración», no «actos de dominio».',
     ],
     sources: ['Código Civil Federal, art. 2554 (poderes generales) y arts. 2595 y 2596 (terminación del mandato)', 'Leyes del notariado estatales y registro de avisos de poderes notariales'],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['notario'],
     reviewed: R,
   },
@@ -540,13 +551,14 @@ Cómo detectarlo: el poder es muy reciente y el dueño no aparece; el dueño es 
 
 Qué hacer: que el notario de la operación verifique directamente con la notaría de origen y en el registro de avisos de poderes. Pide el acta de nacimiento o fe de vida del dueño si hay dudas. No pagues fuera de la notaría. Si sospechas fraude, ve la ficha de qué hacer si ya pagaste.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'El poder se otorgó días antes de la venta.',
       'El dueño es una persona mayor que «no puede hablar por teléfono».',
       'Te piden pagar antes de que el notario verifique el poder.',
       'La notaría del poder no responde o no existe.',
     ],
     sources: ['Código Civil Federal, arts. 2595 y 2596 (terminación del mandato)', 'Código Penal Federal, fraude y falsificación de documentos', 'Leyes del notariado estatales'],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['notario', 'abogado'],
     reviewed: R,
   },
@@ -621,12 +633,13 @@ Cómo se detecta: el certificado de libertad de gravamen muestra un aviso preven
 
 Qué hacer: pide al notario que revise el folio real justo antes de la firma y confirme que su aviso preventivo está inscrito. Después de firmar, pregunta cuándo se presenta la escritura al Registro. Si ya te pasó, ve con un abogado: hay acciones civiles y penales.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'El certificado muestra un aviso preventivo de otro notario.',
       'El vendedor quiere cobrar todo con una promesa privada.',
       'Otras personas dicen haber apartado el mismo inmueble.',
     ],
     sources: ['Código Civil Federal, arts. 2264 a 2266 (venta de una misma cosa a varias personas)', 'Código Penal Federal, art. 387 (fraude por enajenar sin derecho)', 'Leyes registrales estatales (aviso preventivo)'],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['notario', 'abogado'],
     reviewed: R,
   },
@@ -731,7 +744,7 @@ Prevención: visita y documenta la propiedad; mantén servicios y predial al cor
       'El vendedor no deja entrar a ver la casa por dentro.',
     ],
     sources: ['Código Penal Federal, arts. 395 y 396 (despojo de inmuebles)', 'Códigos penales y civiles estatales'],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['abogado', 'notario'],
     reviewed: R,
   },
@@ -778,6 +791,7 @@ Señales: piden dinero por adelantado; prometen aprobación segura; te piden tu 
 
 Qué hacer: haz los trámites tú mismo por los canales oficiales del instituto. No compartas contraseñas. Si ya pagaste o firmaste, repórtalo al instituto y presenta denuncia ante la fiscalía; un abogado puede orientarte sobre cómo recuperar lo pagado.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'Te cobran por un trámite que el instituto hace sin costo.',
       'Te piden tu contraseña de la cuenta del instituto.',
       'Te proponen escriturar por más del precio real para sacar más crédito.',
@@ -838,6 +852,7 @@ Riesgos: la casa se escritura y la hipoteca no se cancela nunca; el saldo real e
 
 Qué hacer: pide al vendedor el estado de cuenta de liquidación actualizado y revísalo con el notario. Que el pago al acreedor salga en la operación, no antes ni a una cuenta del vendedor. Después de la firma, pide al notario la constancia de que la cancelación se inscribió.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'El vendedor dice que «ya pagó» pero no tiene carta de cancelación.',
       'Te piden pagar el saldo al vendedor para que él liquide «después».',
       'Hay dos créditos sobre el mismo inmueble (cofinanciamiento).',
@@ -890,6 +905,7 @@ Riesgos: el vendedor muestra un certificado de hace meses «limpio»; se firma l
 
 Qué hacer: no aceptes como prueba un certificado que te entregue el vendedor sin fecha reciente. Pide que el notario lo solicite. Si la firma se retrasa, pregunta si hay que pedir uno nuevo o renovar el aviso. Después de la firma, pregunta cuándo se presenta la escritura al Registro para que no venza la protección. Los plazos exactos varían por estado.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'El certificado tiene más de algunas semanas y la firma todavía no tiene fecha.',
       'El vendedor ofrece «su» certificado para ahorrar trámite.',
       'La firma se pospone varias veces sin renovar el aviso preventivo.',
@@ -945,6 +961,7 @@ Cómo se detecta: compara la superficie construida de la escritura y la boleta p
 
 Qué hacer: si hay diferencias, pide a un arquitecto que evalúe qué se puede regularizar y cómo. Negocia el precio o quién paga la regularización y déjalo por escrito. El notario puede pedir que la escritura describa lo construido; un arquitecto o perito evalúa lo técnico.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'La boleta predial dice menos metros construidos que los que ves.',
       'No hay planos ni licencias de la ampliación.',
       'Piensas poner un negocio y no revisaste el uso de suelo.',
@@ -1054,6 +1071,7 @@ En terrenos y desarrollos nuevos: pide la factibilidad de servicios que emite el
 
 Qué hacer: pide recibos de varios meses y el número de contrato. Pregunta a vecinos cuántos días llega el agua. Si piensas usar crédito, el avalúo y el banco revisan servicios básicos. Deja por escrito en la promesa que el vendedor entrega tomas y medidores regulares y al corriente. Un arquitecto puede revisar instalaciones; el notario revisa los adeudos.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'No hay medidor de luz o el cable viene «del poste» sin contrato.',
       'El recibo de agua es por cuota fija o estimado desde hace años.',
       'En la zona el agua llega solo algunos días a la semana.',
@@ -1083,6 +1101,7 @@ Riesgos para el comprador: no poder mudarte cuando pensabas; un inquilino que de
 
 Qué hacer: pide copia del contrato de arrendamiento, los últimos recibos y la constancia del depósito. Decide si compras con el inquilino (y la renta) o si la entrega debe ser desocupada; en ese caso, que la promesa lo diga y el saldo se pague contra entrega. Pregunta al notario si hay que notificar al inquilino su preferencia y cómo dejarlo documentado.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'El vendedor dice que el inquilino «se va cuando sea» sin nada por escrito.',
       'El contrato vence después de la fecha en que pensabas mudarte.',
       'Nadie le avisó al inquilino de la venta.',
@@ -1167,6 +1186,7 @@ Riesgos: no presupuestar los gastos y no poder firmar; pactar «gastos por mitad
 
 Qué hacer: pide al notario una cotización por escrito con el desglose antes de firmar la promesa, y que la promesa diga quién paga cada concepto. En VARA puedes ver una estimación en la sección Costos, con el nivel de confianza del dato de tu estado; la cifra final la da el notario.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'La promesa dice «gastos por mitades» sin detallar.',
       'Nadie pidió cotización del notario y la firma es en pocos días.',
       'Te sugieren declarar menos precio para ahorrar impuestos.',
@@ -1193,6 +1213,7 @@ Problemas frecuentes: el registro rechaza la escritura por un dato mal escrito o
 
 Qué hacer: al firmar, pregunta al notario la fecha estimada de presentación y de entrega del testimonio, y pide el número de entrada o folio del trámite. Si pasa el plazo, pide una explicación por escrito. Guarda el testimonio en un lugar seguro y una copia digital en VARA.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'Pasaron varios meses y la notaría no informa avances.',
       'El registro rechazó la escritura y nadie te avisó.',
       'Te entregan una copia simple sin datos de inscripción.',
@@ -1221,6 +1242,7 @@ Además, el ISAI y otros impuestos suelen calcularse sobre el valor mayor entre 
 
 Qué hacer: escritura por el precio real y paga por transferencia o medios bancarios trazables, con comprobantes. Si te presionan para declarar menos, consulta con el notario y con un contador antes de aceptar.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'Te piden una parte del precio en efectivo «sin recibo».',
       'El vendedor condiciona la venta a declarar menos.',
       'La diferencia se documenta en un contrato privado aparte.',
@@ -1247,6 +1269,7 @@ Si no se cumplen, el notario calcula y retiene el ISR sobre la ganancia (precio 
 
 Qué hacer: antes de fijar el precio, pide al notario que revise si te alcanza la exención y qué documentos necesita. Junta escritura de compra, facturas de mejoras y comprobantes de domicilio. Para dudas, un contador.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'Tus comprobantes de domicilio no están a tu nombre ni en esa dirección.',
       'Usaste la exención en otra venta reciente.',
       'La casa estuvo rentada o se usó como negocio.',
@@ -1277,6 +1300,7 @@ Si la promesa no dice nada, el vendedor puede reclamar la pena convencional o qu
 
 Qué hacer: precalifícate antes de comprometerte. Pide que la promesa diga que el contrato queda sin efecto y el anticipo se devuelve si el crédito no se aprueba en un plazo razonable, o si el avalúo resulta menor y no se renegocia el precio. Pregunta al banco o al instituto qué documentos del inmueble revisan y pídeselos al vendedor desde el inicio. El notario de la institución revisa al final; un asesor de crédito o el propio banco te explican los requisitos.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'La promesa no tiene condición de crédito.',
       'Tienes un enganche justo y no consideraste un avalúo menor.',
       'El inmueble tiene ampliaciones sin licencia que el avalúo no reconoce.',
@@ -1305,13 +1329,14 @@ Cómo reducir el riesgo: verifica que el terreno sea del desarrollador o de un f
 
 Si hay atraso o incumplimiento: reclama por escrito según el contrato; puedes presentar queja ante PROFECO; si el desarrollador quiebra, un abogado evalúa tu posición frente a otros acreedores. El notario formaliza la escritura al final.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'El contrato no tiene número de registro ante PROFECO.',
       'No hay licencia de construcción o el terreno no está a nombre del desarrollador.',
       'Te piden pagar la mayor parte del precio antes de que la obra avance.',
       'No hay fecha de entrega concreta ni pena por retraso.',
     ],
     sources: ['Ley Federal de Protección al Consumidor, arts. 73 y 73 BIS (inmuebles)', 'NOM-247-SE-2021', 'PROFECO, Registro Público de Contratos de Adhesión'],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['notario', 'abogado', 'PROFECO'],
     reviewed: R,
   },
@@ -1332,12 +1357,13 @@ Cómo actuar: al recibir, haz una revisión detallada (idealmente con un arquite
 
 Qué hacer ahora: guarda contrato, acta de entrega, planos y la publicidad que te mostraron (lo ofrecido en publicidad obliga al proveedor). En VARA puedes registrar los defectos con fotos para armar el reclamo.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'Te piden firmar el acta de entrega «sin observaciones» con prisa.',
       'El contrato no dice cuánto duran las garantías ni cómo reclamarlas.',
       'Los acabados entregados no coinciden con la publicidad.',
     ],
     sources: ['Ley Federal de Protección al Consumidor, art. 73 QUÁTER (garantías de inmuebles)', 'NOM-247-SE-2021', 'Código Civil Federal, art. 2142 (vicios ocultos)'],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['arquitecto', 'abogado', 'PROFECO'],
     reviewed: R,
   },
@@ -1365,7 +1391,7 @@ Qué hacer: como comprador, revisa con un arquitecto antes de firmar y pide al v
       'Descubres el defecto meses después y no reclamaste a tiempo.',
     ],
     sources: ['Código Civil Federal, arts. 2119 a 2162 (evicción y saneamiento; art. 2142 vicios ocultos)', 'Códigos civiles estatales (plazos propios)'],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['abogado', 'arquitecto', 'notario'],
     reviewed: R,
   },
@@ -1390,6 +1416,7 @@ Qué hacer: como comprador, revisa con un arquitecto antes de firmar y pide al v
 
 Qué hacer: elige notario tú mismo, verifica que el inmueble tenga escritura y folio real, y tramita fideicomiso o permiso antes de pagar. Si no hablas bien español, pide traducción de lo que firmas. Consulta con un contador por la parte fiscal.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'Te proponen poner la propiedad a nombre de un mexicano para «ahorrarte» el fideicomiso.',
       'El terreno de playa tiene «certificado parcelario» o «cesión ejidal».',
       'Te venden derechos sobre la franja de playa como si fuera propiedad.',
@@ -1418,6 +1445,7 @@ Impuestos: la venta de construcciones no destinadas a casa habitación puede cau
 
 Qué hacer: pide el certificado de uso de suelo y la escritura antes de negociar. Si piensas construir o poner un negocio, consulta con un arquitecto qué permite el uso de suelo. Pide al notario y a un contador que revisen si aplica IVA y cómo se reparte el precio entre terreno y construcción.`,
     watchOut: [
+      'Varía según el estado: confírmalo con un notario de tu estado antes de firmar.',
       'El uso de suelo no permite el giro que piensas poner.',
       'Lote en fraccionamiento sin autorización ni clave catastral propia.',
       'Nadie aclaró si el precio incluye IVA sobre la construcción.',
