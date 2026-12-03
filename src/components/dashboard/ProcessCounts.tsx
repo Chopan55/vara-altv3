@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Home, CalendarCheck, Handshake, BadgeCheck, type LucideIcon } from 'lucide-react'
 import { loadUserProperties } from '@/lib/userProperties'
-import { fetchAllOffers } from '@/lib/supabase/offers'
+import { fetchAllOffers, hasOfferSession } from '@/lib/supabase/offers'
 import { listMyBookings } from '@/lib/supabase/visits'
 import { summarizeProcess, type ProcessCounts } from '@/lib/dashboard/processCounts'
 
@@ -20,8 +20,13 @@ export function ProcessCountsBar() {
 
   useEffect(() => {
     let alive = true
-    Promise.allSettled([loadUserProperties(), listMyBookings(), fetchAllOffers()]).then(([p, b, o]) => {
-      if (!alive) return
+    // Sin cuenta, visitas y ofertas devuelven vacío por falta de sesión (no porque no haya): mostrar ceros sería engañar.
+    hasOfferSession().then(logged => {
+      if (!logged || !alive) return
+      return Promise.allSettled([loadUserProperties(), listMyBookings(), fetchAllOffers()])
+    }).then(res => {
+      if (!res || !alive) return
+      const [p, b, o] = res
       // Si algo falló no mostramos números a medias: es mejor no mostrar el bloque que mostrar uno falso.
       if (p.status !== 'fulfilled' || b.status !== 'fulfilled' || o.status !== 'fulfilled') return
       setCounts(summarizeProcess({ propertyCount: p.value.length, bookings: b.value, offers: o.value }))
