@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -111,6 +111,20 @@
     background: linear-gradient(90deg, #e6e8f0 25%, #f5f6f8 37%, #e6e8f0 63%);
     background-size: 400% 100%;
     animation: vara-shimmer 1.4s ease-in-out infinite;
+  }
+
+  /* Portada cálida: toda la página en crema, con títulos de carácter (serif). Solo la portada. */
+  .home-warm {
+    --color-surface: #fbf7ee;
+    --color-surface-alt: #f4ecdb;
+    --color-line: #eadfc8;
+    --color-ink-soft: #6a6354;
+    background-color: #fbf7ee;
+  }
+  .home-warm .font-display {
+    font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+    letter-spacing: -0.015em;
+    font-weight: 700;
   }
 
   .text-balance {

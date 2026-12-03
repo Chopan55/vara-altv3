@@ -51,7 +51,7 @@ function HeroFeatures() {
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-surface text-ink">
+    <main className="home-warm min-h-screen bg-surface text-ink">
       {/* Navegación: agrupada por familia, un solo CTA. */}
       <header className="sticky top-0 z-50 border-b border-line/70 bg-surface/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
@@ -72,7 +72,7 @@ export default function LandingPage() {
 
       {/* 1 · Hero: la promesa y el producto real. */}
       <Section space="md" width="wide" className="pt-4 md:pt-8">
-        <div className="mx-auto max-w-6xl rounded-[2rem] border border-[#eadfc8] bg-[#fbf7ee] px-5 pb-10 pt-10 text-center shadow-[0_1px_0_rgba(0,0,0,0.02)] sm:px-10 md:pb-14 md:pt-14">
+        <div className="mx-auto max-w-6xl rounded-[2rem] border border-[#eadfc8] bg-[#fffdf8] px-5 pb-10 pt-10 text-center shadow-[0_1px_0_rgba(0,0,0,0.02)] sm:px-10 md:pb-14 md:pt-14">
           <Eyebrow>Argentina · México</Eyebrow>
           <h1 className="font-display mt-6 text-4xl font-black leading-[1.05] tracking-tight text-brand-900 text-balance sm:text-5xl lg:text-6xl">
             Comprá o vendé tu propiedad <span className="text-brand-gradient">sin inmobiliaria</span> y sin pagar comisión
