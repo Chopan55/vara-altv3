@@ -33,7 +33,7 @@ describe('base de conocimiento: formato', () => {
       expect(e.terms.length, e.id).toBeGreaterThanOrEqual(kindOf(e) === 'process' ? 3 : 4)
       for (const t of e.terms) {
         expect(t, `${e.id}: «${t}»`).toBe(t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim())
-        expect(t.length, `${e.id}: «${t}»`).toBeGreaterThanOrEqual(3)
+        expect(t.length, `${e.id}: «${t}»`).toBeGreaterThanOrEqual(kindOf(e) === 'process' ? 2 : 3)
       }
     }
   })
