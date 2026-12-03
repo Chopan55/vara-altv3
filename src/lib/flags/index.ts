@@ -32,6 +32,12 @@ const ALL_FLAGS = {
    * preguntar. Es la puerta de entrada de la home. Rollback: NEXT_PUBLIC_FLAGS_OFF=buyWowV3.
    */
   buyWowV3: true,
+  /**
+   * VARA Beta Fundadores: pantallas y chequeos de la beta privada por invitación. Encendida por defecto, pero
+   * sin efecto mientras la beta esté apagada en la base (beta_settings.enabled = false, el estado inicial).
+   * Rollback inmediato: NEXT_PUBLIC_FLAGS_OFF=betaFounders.
+   */
+  betaFounders: true,
 } as const
 
 export type FlagName = keyof typeof ALL_FLAGS

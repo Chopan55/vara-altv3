@@ -1,0 +1,55 @@
+# VARA Beta Fundadores
+
+Beta privada por invitación + postulación de Visit Partners. **Nace apagada** (`beta_settings.enabled = false`): con ella apagada la app se comporta igual que antes.
+
+## Reglas de producto (decididas 2026-12-03)
+- Cada miembro ve que tiene 10 invitaciones; **3 se pueden compartir al entrar y las otras 7 se habilitan al activarse** (una acción real, no solo registrarse).
+- Link de **un solo uso, no atado al email** (`/beta/<código de 32 hex>`). Se protege con: email verificado, un solo acceso por email normalizado (sin `+alias`, sin puntos en Gmail), 10 intentos fallidos por hora, 5 invitaciones nuevas por hora, vencimiento (14 días, configurable) y señal de dispositivo repetido (3.ª cuenta del mismo navegador queda «en revisión» y no destraba cupos).
+- Exigir invitación a cuentas nuevas es un segundo interruptor (`signup_requires_invite`). Las cuentas que ya existían antes de prenderlo **no** se ven afectadas (`gate_starts_at`).
+- Los primeros fundadores los elige el admin por email desde `/admin/beta` (la persona ya debe tener cuenta y email confirmado).
+- No se cobra nada. Quedan listos `beta_ends_at` y `founder_benefit` para la transición a planes.
+
+## Activación
+Cuenta como activado: crear una operación, guardar/analizar una propiedad, completar nombre + provincia (triggers en la base, no se pueden falsificar desde el navegador) . Solo cuenta evidencia verificable en la base: **no hay ninguna función que el navegador pueda llamar para declararse activado** (la revisión de Codex mostró que sería un atajo para conseguir las 7 invitaciones extra). Usar el asistente o dar feedback queda para cuando esas acciones dejen una fila en la base.
+
+## Archivos
+- Base: `supabase/migrations/20261203000000_beta_fundadores.sql` (aditiva; solo agrega triggers en `operations`, `properties`, `profiles`, que nunca rompen el insert original).
+- Lógica: `src/lib/beta/rules.ts`, `src/lib/supabase/beta.ts`, `src/hooks/useBetaStatus.ts`.
+- Pantallas: `/beta/[code]` (invitado), `/beta/canjear`, `/invitaciones` (Mis invitaciones), `/admin/beta`, `/vara-visit/postular`; `src/components/beta/BetaGateScreen.tsx`.
+- Tocados: `AppShell.tsx` (gate + link «Mis invitaciones» solo para miembros), `AuthScreen.tsx` (se quitó el log temporal con `userId` y el aviso «ese mail ya tiene cuenta», que permitía averiguar quién tiene cuenta), `flags/index.ts` (`betaFounders`, rollback con `NEXT_PUBLIC_FLAGS_OFF=betaFounders`), `tests/db/harness.ts` (`auth.users.created_at`).
+
+## Seguridad
+- Ninguna tabla se escribe directo: todo por funciones `SECURITY DEFINER` con `search_path = public` que validan `auth.uid()`, estado y cupos adentro. Funciones de admin: `forbidden` si no es ADMIN. `anon` solo puede `beta_public_status` y `beta_invite_preview`.
+- Eventos y auditoría sin mails, teléfonos ni códigos. El admin ve mails enmascarados.
+- `/beta/*` no se indexa y no manda referrer. El código viaja en el link (inevitable) pero no en las URL de login ni del callback: se guarda en el navegador y, si el mail se abre en otro dispositivo, se puede pegar en `/beta/canjear`.
+- Borrar la cuenta del invitado no borra la invitación ni al invitador (`ON DELETE SET NULL`).
+
+## VARA Visit (variante separada)
+`visit_partner_applications` (APPLICANT, IN_REVIEW, APPROVED, REJECTED, SUSPENDED) + `visit_partner_nominations` (código de un solo uso, solo admin o partners ACTIVE, máx. 3 abiertos). **Una invitación o postulación nunca crea un `visit_partners` ni cambia el rol**; «APPROVED» solo autoriza a seguir con identidad, capacitación y visitas supervisadas (proceso manual existente). Reputación por visitas completadas y reportes: queda para una etapa posterior (ya existen `visit_reports` y `reviews`).
+
+## Métricas (`beta_events`)
+`invite_created`, `invite_shared`, `invite_accepted`, `user_registered`, `user_activated`, `first_property_analyzed`, `first_operation_created`, `invite_rejected`, `invite_expired`, `invite_reused`, `abuse_reported`, `abuse_flagged`, `partner_applied`, `plan_converted` (reservado).
+
+## Cómo probarlo
+1. Tests: `npx vitest run tests/betaFundadores.test.ts tests/db/betaFundadores.test.ts` (la parte de base corre en PGlite, en memoria, con usuarios sintéticos).
+2. Todo: `npm run typecheck && npm run lint && npm test`.
+3. Manual (solo en un proyecto Supabase de prueba, nunca en producción): aplicar la migración, entrar como ADMIN a `/admin/beta`, activar la beta, agregar un fundador, entrar como fundador a `/invitaciones`, generar una invitación, abrir `/beta/<código>` en otro navegador, registrarse, confirmar el email y verificar que `/beta/canjear` lo deja adentro.
+
+## Pendientes y límites conocidos
+- **Registro con teléfono + código (como Instinct): no implementado.** Requiere contratar SMS y cambiar la configuración de Supabase Auth.
+- **Exigir invitación en el registro es un bloqueo de producto, no de servidor**: la pantalla de «beta privada» tapa la app a cuentas nuevas sin invitación, pero Supabase Auth sigue permitiendo crear la cuenta. Bloquearlo de verdad requiere un *auth hook* (before user created) o desactivar signups en Supabase (cambio de configuración de producción).
+- **Eliminación de cuenta y exportación de datos: no existen.** La pantalla de invitado ofrece pedir la eliminación por el formulario de contacto. Falta una función self-serve (requiere ruta de servidor con service role y limpieza de Storage de identidad).
+- **No existe política de privacidad.** Hay que redactarla con revisión legal (Ley 25.326) antes de abrir la beta a desconocidos.
+- Rate limit por IP de invitado anónimo (vista previa del link): el código es de 128 bits, pero no hay límite por IP en la base; se puede sumar en el borde (Vercel Firewall).
+- Usar el asistente o dar feedback todavía no activa a nadie (no dejan una fila verificable). Tampoco hay test de concurrencia real (dos canjes simultáneos): el canje usa `FOR UPDATE` y unicidad, pero PGlite corre una sola conexión y no lo prueba.
+- Cancelar una invitación ya compartida no devuelve el cupo (una nunca compartida sí). Al llegar `beta_ends_at` la beta deja de crear, mostrar y canjear invitaciones.
+
+## Checklist para aprobar el deploy
+- [ ] Revisar y aprobar la migración; correrla primero en un Supabase de prueba.
+- [ ] Respaldo/punto de restauración de la base de producción antes de correrla.
+- [ ] Aplicar la migración en producción **antes** del deploy de la app (sin ella las pantallas muestran «todavía no está abierta» y no rompen nada).
+- [ ] Deploy con la beta apagada; verificar login, análisis, operaciones, asistente y VARA Visit.
+- [ ] Marcar a Pancho como fundador desde `/admin/beta` y probar el circuito completo con dos cuentas de prueba.
+- [ ] Definir la política de privacidad y la vía de eliminación de datos antes de invitar a desconocidos.
+- [ ] Decidir la fecha de fin de beta (`beta_ends_at`) y el texto de comunicación previo al cobro.
+- [ ] Recién entonces encender «Beta activada» y, si se quiere, «Cuentas nuevas solo con invitación».
