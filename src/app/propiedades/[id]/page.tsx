@@ -204,19 +204,24 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
         <div className="bg-white rounded-2xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
             <TrendingUp size={16} className="text-brand-500" />
-            <h2 className="font-bold text-slate-900 text-sm">Costo real de adquisición</h2>
+            <h2 className="font-bold text-slate-900 text-sm">Costo estimado de adquisición</h2>
           </div>
           <div className="space-y-2">
             <div className="flex justify-between text-xs"><span className="text-slate-500">Precio de lista</span><span className="font-semibold text-slate-700">{formatPrice(property.price, property.currency)}</span></div>
             <div className="flex justify-between text-xs">
               <span className="text-slate-500">{closing.known ? `Gastos de compra (estimados, ${closing.percentMin.toFixed(1)}–${closing.percentMax.toFixed(1)} %)` : 'Gastos de compra'}</span>
-              <span className="font-semibold text-slate-700">{closing.known ? `USD ${closing.min.toLocaleString('es-AR')} – ${closing.max.toLocaleString('es-AR')}` : <span className="text-slate-400 italic">{closing.reason === 'NOT_USD' ? 'Se calculan en dólares' : 'Cargá el precio'}</span>}</span>
+              <span className="font-semibold text-slate-700">{closing.known ? `USD ${closing.min.toLocaleString('es-AR')} – ${closing.max.toLocaleString('es-AR')}` : <span className="text-slate-400 italic">{closing.reason === 'NOT_USD' ? 'Se calculan en dólares' : closing.reason === 'NO_PRICE' ? 'Cargá el precio' : 'Se calculan con tu escribano o notario'}</span>}</span>
             </div>
             <div className="flex justify-between text-xs"><span className="text-slate-500">Renovación estimada</span><span className="font-semibold text-slate-700">{result ? `USD ${totalMin.toLocaleString()} – ${totalMax.toLocaleString()}` : <span className="text-slate-300 italic">Analizá un ambiente abajo ↓</span>}</span></div>
             <div className="flex justify-between items-center pt-2 border-t border-slate-100">
-              <span className="text-xs font-bold text-slate-900">Inversión total</span>
+              <span className="text-xs font-bold text-slate-900">Inversión total estimada</span>
               <span className="text-sm font-extrabold text-slate-900">{closing.known ? `USD ${(property.price + closing.min + renovMin).toLocaleString('es-AR')} – ${(property.price + closing.max + renovMin).toLocaleString('es-AR')}` : `${formatPrice(property.price, property.currency)}+`}</span>
             </div>
+            {closing.known && (
+              <p className="text-[11px] leading-snug text-slate-500">
+                Cálculo de VARA para {closing.provinceName}{closing.confidence === 'VERIFIED' ? '' : ', con datos aún no confirmados con fuente oficial'}. Tu escribano o notario confirma los montos finales.
+              </p>
+            )}
           </div>
         </div>
 

@@ -1,8 +1,9 @@
 import { generateChecklist, resolveProvinceCode } from '@/lib/regulations'
+import { ONBOARDING_PROVINCE_TO_CODE, PROVINCE_MAP } from '@/data/regulations/provinces'
 import type { CountryCode, Currency } from '@/types'
 
 export type PropertyClosingCosts =
-  | { known: false; reason: 'NO_PRICE' | 'NOT_USD' }
+  | { known: false; reason: 'NO_PRICE' | 'NOT_USD' | 'NO_JURISDICTION' }
   | { known: true; min: number; max: number; percentMin: number; percentMax: number; confidence: 'VERIFIED' | 'PARTIAL' | 'ESTIMATED'; provinceName: string }
 
 /**
@@ -12,6 +13,9 @@ export type PropertyClosingCosts =
 export function propertyClosingCosts(p: { price: number; currency: Currency; province: string; country?: CountryCode }): PropertyClosingCosts {
   if (!(p.price > 0)) return { known: false, reason: 'NO_PRICE' }
   if (p.currency !== 'USD') return { known: false, reason: 'NOT_USD' }
+  // Solo con una provincia o estado reconocido: si no, el motor cae a Buenos Aires o CDMX y mostraría costos de otro lugar.
+  const known = (ONBOARDING_PROVINCE_TO_CODE[p.province] && !/^Otro/.test(p.province)) || Boolean(PROVINCE_MAP[p.province])
+  if (!known) return { known: false, reason: 'NO_JURISDICTION' }
   const code = resolveProvinceCode(p.province, p.country)
   const c = generateChecklist(code, 'BUY_PROPERTY', p.price, p.country)
   const t = c.costs.totalBuyer
