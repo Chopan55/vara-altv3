@@ -11,7 +11,8 @@
  */
 
 import { useState, useRef, useEffect } from 'react'
-import { MessageSquare, X, Send, Loader2, Minimize2, Mic, Square, AudioLines } from 'lucide-react'
+import { ChevronDown, ArrowUp, Loader2, Mic, Square, AudioLines, Receipt, FileText, Clock } from 'lucide-react'
+import { VaraMark } from '@/components/ui/VaraLogo'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { useVaraState } from '@/hooks/useVaraState'
@@ -37,9 +38,9 @@ function browserCountry(): 'AR' | 'MX' | undefined {
 }
 
 const QUICK_QUESTIONS = [
-  '¿Cuánto pago de sellos?',
-  '¿Qué es el boleto de compraventa?',
-  '¿Cuánto tarda una escritura?',
+  { q: '¿Cuánto pago de sellos?', Icon: Receipt },
+  { q: '¿Qué es el boleto de compraventa?', Icon: FileText },
+  { q: '¿Cuánto tarda una escritura?', Icon: Clock },
 ]
 
 export function VaraAIFloat() {
@@ -139,40 +140,52 @@ export function VaraAIFloat() {
           className={cn(
             'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-20 right-4 z-50',
             'w-[min(380px,calc(100vw-1rem))] max-w-[calc(100vw-1rem)]',
-            'bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col',
+            'bg-white rounded-3xl border border-[#eadfc8] shadow-[0_24px_64px_-16px_rgba(38,42,86,0.30)] flex flex-col overflow-hidden',
           )}
           style={{ maxHeight: 'min(620px, calc(100dvh - 7rem))' }}
         >
-          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 flex-shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 bg-brand-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                <MessageSquare size={13} className="text-white" />
+          <div className="flex items-center justify-between px-4 py-3.5 flex-shrink-0 bg-gradient-to-b from-[#fbf7ee] to-white border-b border-[#eadfc8]">
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <VaraMark size={18} />
+                </div>
+                <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white" aria-hidden="true" />
               </div>
               <div>
                 <p className="text-sm font-bold text-slate-900 leading-none">VARA AI</p>
-                <p className="text-[10px] text-slate-400 mt-0.5">Preguntá lo que necesitás</p>
+                <p className="text-[11px] text-slate-500 mt-1">Tu asistente para la operación</p>
               </div>
             </div>
             <button
               onClick={closePanel}
-              className="text-slate-400 hover:text-slate-600 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors"
+              className="text-slate-500 hover:text-slate-800 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full hover:bg-slate-100 transition-colors"
               aria-label="Minimizar"
             >
-              <Minimize2 size={14} />
+              <ChevronDown size={18} />
             </button>
           </div>
 
           <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3 space-y-2 min-h-0" aria-live="polite" aria-atomic="false">
             {messages.length === 0 ? (
               <div className="pt-1">
-                <p className="text-xs text-slate-400 text-center mb-3">¿En qué te puedo ayudar?</p>
+                <div className="flex items-end gap-2">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center flex-shrink-0">
+                    <VaraMark size={10} />
+                  </div>
+                  <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-[#fbf7ee] px-3 py-2.5 text-xs leading-relaxed text-slate-800">
+                    Hola, soy VARA AI. Te ayudo a entender cada paso de tu operación. ¿Por dónde empezamos?
+                  </div>
+                </div>
+                <p className="mt-4 mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Preguntas frecuentes</p>
                 <div className="space-y-1.5">
-                  {QUICK_QUESTIONS.map(q => (
+                  {QUICK_QUESTIONS.map(({ q, Icon }) => (
                     <button
                       key={q}
                       onClick={() => send(q)}
-                      className="w-full text-left text-xs text-slate-600 bg-slate-50 hover:bg-brand-50 hover:text-brand-700 px-3 py-2 rounded-xl transition-colors"
+                      className="w-full min-h-11 flex items-center gap-2.5 text-left text-xs font-medium text-slate-700 bg-white border border-[#eadfc8] hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 px-3 py-2 rounded-2xl transition-colors"
                     >
+                      <Icon size={14} className="text-brand-600 flex-shrink-0" aria-hidden="true" />
                       {q}
                     </button>
                   ))}
@@ -233,7 +246,7 @@ export function VaraAIFloat() {
               <span className="sr-only" role="status">{liveLabel(live.status)}</span>
             </div>
             {live.status === 'error' && live.errorCode && <p role="status" className="mb-2 text-center text-[11px] text-amber-800">{liveErrorMessage(live.errorCode)}</p>}
-            <div className="flex items-center gap-2 bg-slate-50 rounded-xl border border-slate-200 focus-within:border-brand-400 transition-colors px-3 py-2">
+            <div className="flex items-center gap-2 bg-white rounded-full border border-slate-300 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100 transition-colors pl-4 pr-1.5 py-1">
               <input
                 ref={inputRef}
                 onFocus={() => setInputFocused(true)}
@@ -243,18 +256,18 @@ export function VaraAIFloat() {
                 onKeyDown={e => e.key === 'Enter' && !e.shiftKey && send()}
                 placeholder="Escribí tu consulta…"
                 disabled={loading}
-                className="flex-1 min-h-11 text-base sm:text-xs text-slate-700 bg-transparent outline-none placeholder:text-slate-300 disabled:opacity-50 min-w-0"
+                className="flex-1 min-h-11 text-base sm:text-xs text-slate-700 bg-transparent outline-none placeholder:text-slate-500 disabled:opacity-50 min-w-0"
               />
               <button
                 onClick={() => send()}
                 disabled={!input.trim() || loading}
-                className="min-h-11 min-w-11 inline-flex items-center justify-center text-brand-600 hover:text-brand-700 disabled:opacity-30 flex-shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+                className="h-9 w-9 inline-flex items-center justify-center rounded-full bg-brand-600 text-white hover:bg-brand-700 disabled:bg-slate-200 disabled:text-slate-400 flex-shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                 aria-label="Enviar"
               >
-                <Send size={13} />
+                <ArrowUp size={16} aria-hidden="true" />
               </button>
             </div>
-            <p className="text-[10px] text-slate-300 mt-1.5 text-center">
+            <p className="text-[11px] text-slate-500 mt-2 text-center">
               Para historial completo:{' '}
               <a href="/asistente" className="hover:text-brand-500 underline">Asistente VARA</a>
             </p>
@@ -294,17 +307,17 @@ export function VaraAIFloat() {
       <button
         onClick={() => (open ? closePanel() : setOpen(true))}
         className={cn(
-          'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 right-4 z-50 w-12 h-12 min-w-12 rounded-2xl shadow-lg',
+          'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 right-4 z-50 w-12 h-12 min-w-12 rounded-full shadow-[0_8px_24px_-4px_rgba(99,102,216,0.55)] ring-4 ring-white/70',
           'flex items-center justify-center transition-all duration-200',
           inputFocused && 'hidden',
           voiceOnlyRoute && 'hidden',
           open
             ? 'bg-slate-700 hover:bg-slate-800 text-white'
-            : 'bg-brand-600 hover:bg-brand-700 text-white'
+            : 'bg-gradient-to-br from-brand-500 to-brand-700 hover:from-brand-600 hover:to-brand-800 text-white hover:-translate-y-0.5'
         )}
         aria-label={open ? 'Cerrar VARA AI' : 'Abrir VARA AI'}
       >
-        {open ? <X size={18} /> : <MessageSquare size={18} />}
+        {open ? <ChevronDown size={20} aria-hidden="true" /> : <VaraMark size={20} />}
       </button>
     </>
   )
