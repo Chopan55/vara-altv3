@@ -136,18 +136,20 @@ function NavLink({
       title={collapsed ? item.label : undefined}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors',
+        'flex items-center gap-3 px-2 py-1.5 rounded-xl text-sm transition-colors',
         collapsed ? 'justify-center' : '',
         active
           ? 'bg-brand-50 text-brand-700 font-semibold'
           : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-100'
       )}
     >
-      <Icon
-        size={18}
-        strokeWidth={active ? 2.2 : 1.8}
-        className={cn('flex-shrink-0', active ? 'text-brand-600' : 'text-slate-400')}
-      />
+      {/* Ícono en una ficha suave (como los de Anyone): activo en violeta de marca, inactivo con contraste suficiente. */}
+      <span
+        aria-hidden="true"
+        className={cn('flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg transition-colors', active ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-600')}
+      >
+        <Icon size={18} strokeWidth={active ? 2 : 1.75} />
+      </span>
       {!collapsed && (
         <>
           <span className="truncate">{item.label}</span>
@@ -203,7 +205,9 @@ function MobileTabBar({ operationId }: { operationId: string }) {
               <Link href={item.href} aria-current={active ? 'page' : undefined}
                 className={cn('flex flex-col items-center gap-0.5 px-1 pt-2 pb-1.5 text-[10px] font-semibold',
                   active ? 'text-brand-700' : 'text-slate-500')}>
-                <Icon size={20} strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
+                <span aria-hidden="true" className={cn('flex h-7 w-12 items-center justify-center rounded-full transition-colors', active ? 'bg-brand-100' : '')}>
+                  <Icon size={20} strokeWidth={active ? 2 : 1.75} />
+                </span>
                 <span className="truncate">{item.label}</span>
               </Link>
             </li>
