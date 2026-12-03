@@ -6,6 +6,7 @@ import {
   ArrowLeft, Phone, Mail, ExternalLink, MessageSquare, ChevronDown, ChevronUp,
   Star, Clock, DollarSign, AlertCircle, CheckCircle2, BarChart3, StickyNote, X, Inbox, CircleCheck, TriangleAlert, CircleX, Zap } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { cn } from '@/lib/utils'
 import {
   MOCK_OFERTAS, METODO_PAGO_LABEL, ESTADO_CONFIG,
@@ -134,22 +135,13 @@ export default function OfertasPage() {
         <RealOffersPanel onHasOffers={setHasReal} onLoaded={() => setRealLoaded(true)} />
 
         {!mostrandoEjemplo && !hasReal && realLoaded && (
-          <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-8 text-center mb-5">
-            <div className="w-14 h-14 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Inbox size={24} className="text-slate-300" />
-            </div>
-            <p className="font-bold text-slate-900 mb-1">Todavía no recibiste ofertas</p>
-            <p className="text-sm text-slate-400 mb-5 max-w-sm mx-auto leading-relaxed">
-              Cuando publiques tu propiedad y alguien haga una oferta, la vas a ver acá con el análisis
-              de VARA: precio, forma de pago, plazo y condiciones.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-2 justify-center">
-              <Link href="/publicar"
-                className="flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-900 text-sm font-bold px-4 py-2.5 rounded-xl transition-colors">
-                Publicar mi propiedad
-              </Link>
-            </div>
-          </div>
+          <EmptyState
+            icon={Inbox}
+            title="Todavía no recibiste ofertas"
+            description="Cuando publiques tu propiedad y alguien haga una oferta, la vas a ver acá con el análisis de VARA: precio, forma de pago, plazo y condiciones."
+            primary={{ label: 'Publicar mi propiedad', href: '/publicar' }}
+            className="mb-5"
+          />
         )}
 
         {mostrandoEjemplo && (
