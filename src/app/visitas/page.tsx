@@ -4,8 +4,8 @@ import { useBrowserState } from '@/hooks/useHydrated'
 import Link from 'next/link'
 import {
   ArrowLeft, CheckCircle2, Circle, ChevronDown, ChevronUp,
-  MessageSquare, StickyNote, RotateCcw, AlertTriangle, Camera,
-} from 'lucide-react'
+  MessageSquare, StickyNote, RotateCcw, AlertTriangle, Camera, House, Sofa, Trees, FileText, type LucideIcon } from 'lucide-react'
+import { Glyph } from '@/components/ui/Glyph'
 import { mockVisitChecklist } from '@/data/mock'
 import { cn } from '@/lib/utils'
 import { useOperations } from '@/hooks/useOperations'
@@ -30,11 +30,11 @@ const fromChecked = (ids: string[], country?: string): ChecklistItem[] => freshI
 const toSaved = (items: ChecklistItem[], notes: UserNotes, updatedAt: string): SavedVisitChecklist =>
   ({ checked: items.filter(i => i.checked).map(i => i.id), notes, updatedAt })
 
-const SECTION_META: Record<string, { tip: string; emoji: string; weight: number }> = {
-  Exterior:      { tip: 'Mirar la fachada y el techo antes de entrar. El mantenimiento exterior refleja el cuidado general del inmueble.', emoji: '🏠', weight: 25 },
-  Interior:      { tip: 'Atención a manchas en techos y paredes. El olor a humedad es difícil de disimular y costoso de reparar.', emoji: '🛋️', weight: 40 },
-  Entorno:       { tip: 'Si se puede, conviene visitar en distintos horarios. El ruido y el tráfico cambian mucho según la hora del día.', emoji: '🌳', weight: 20 },
-  Documentación: { tip: 'Sin estos papeles no se puede verificar titularidad ni deudas. No conviene avanzar sin ellos.', emoji: '📄', weight: 15 },
+const SECTION_META: Record<string, { tip: string; icon: LucideIcon; weight: number }> = {
+  Exterior:      { tip: 'Mirar la fachada y el techo antes de entrar. El mantenimiento exterior refleja el cuidado general del inmueble.', icon: House, weight: 25 },
+  Interior:      { tip: 'Atención a manchas en techos y paredes. El olor a humedad es difícil de disimular y costoso de reparar.', icon: Sofa, weight: 40 },
+  Entorno:       { tip: 'Si se puede, conviene visitar en distintos horarios. El ruido y el tráfico cambian mucho según la hora del día.', icon: Trees, weight: 20 },
+  Documentación: { tip: 'Sin estos papeles no se puede verificar titularidad ni deudas. No conviene avanzar sin ellos.', icon: FileText, weight: 15 },
 }
 
 function sectionScore(pct: number): { color: string; bg: string; label: string } {
@@ -241,7 +241,7 @@ export default function VisitasPage() {
               const sc = sectionScore(pct)
               return (
                 <div key={name} className="text-center">
-                  <div className={cn('text-lg rounded-xl p-1.5 mb-1', sc.bg)}>{meta.emoji}</div>
+                  <div className={cn('rounded-xl p-1.5 mb-1 inline-flex', sc.bg)}><Glyph icon={meta.icon} size={18} className={sc.color} /></div>
                   <p className="text-[9px] font-bold text-slate-500 truncate">{name}</p>
                   <p className={cn('text-[10px] font-extrabold', sc.color)}>{pct}%</p>
                 </div>
@@ -272,7 +272,7 @@ export default function VisitasPage() {
               <button className="w-full flex items-center justify-between p-4" onClick={() => toggleSection(name)}>
                 <div className="flex items-center gap-3">
                   <div className={cn('w-8 h-8 rounded-xl flex items-center justify-center text-base', sc.bg)}>
-                    {meta.emoji}
+                    <Glyph icon={meta.icon} size={16} className={sc.color} />
                   </div>
                   <div className="text-left">
                     <div className="flex items-center gap-2">

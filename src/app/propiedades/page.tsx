@@ -5,8 +5,8 @@ import Link from 'next/link'
 import {
   ArrowLeft, MapPin, Bed, Bath, Square, Plus, Search, ArrowRight,
   X, CheckCircle2, AlertCircle, ExternalLink, Loader2, Home, Pencil,
-  Heart, Eye, Trash2, RotateCcw, Columns3, StickyNote, Check, Sparkles,
-} from 'lucide-react'
+  Heart, Eye, Trash2, RotateCcw, Columns3, StickyNote, Check, Sparkles, Medal } from 'lucide-react'
+import { Glyph } from '@/components/ui/Glyph'
 import { Badge } from '@/components/ui/Badge'
 import { ManualPropertyForm } from '@/components/properties/ManualPropertyForm'
 import { MissingDataFix } from '@/components/properties/MissingDataFix'
@@ -326,7 +326,12 @@ function saveWeights(w: ScoringWeight[]) {
   try { localStorage.setItem(WEIGHTS_KEY, JSON.stringify(w)) } catch {}
 }
 
-const MEDALS = ['🥇', '🥈', '🥉']
+const MEDAL_TONE = ['text-amber-500', 'text-slate-400', 'text-orange-700']
+function Rank({ rank }: { rank: number }) {
+  return rank < 3
+    ? <Glyph icon={Medal} size={18} className={MEDAL_TONE[rank]} label={`Puesto ${rank + 1}`} />
+    : <span>{rank + 1}°</span>
+}
 
 function ComparisonTable({ candidates }: { candidates: PropertyCandidate[] }) {
   const rows = useMemo(() => buildComparison(candidates), [candidates])
@@ -421,7 +426,7 @@ function ComparisonTable({ candidates }: { candidates: PropertyCandidate[] }) {
               if (!c) return null
               return (
                 <div key={s.candidateId} className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-sm">
-                  <span className="text-base leading-none">{MEDALS[rank] ?? `${rank + 1}°`}</span>
+                  <span className="text-base leading-none"><Rank rank={rank} /></span>
                   <div>
                     <p className="text-xs font-bold text-slate-800 line-clamp-1">{c.title}</p>
                     <p className="text-[10px] text-slate-400">{s.score} pts</p>
@@ -444,7 +449,7 @@ function ComparisonTable({ candidates }: { candidates: PropertyCandidate[] }) {
                 return (
                   <th key={c.id} className="text-left px-4 py-2.5 min-w-[140px]">
                     {hasScores && rank >= 0 && (
-                      <span className="text-base leading-none mr-1">{MEDALS[rank] ?? `${rank + 1}°`}</span>
+                      <span className="text-base leading-none mr-1"><Rank rank={rank} /></span>
                     )}
                     <span className="text-xs font-bold text-slate-800 line-clamp-2">{c.title}</span>
                     <span className="block text-[10px] text-slate-400 font-normal mt-0.5">

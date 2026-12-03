@@ -1,4 +1,6 @@
 import { Suspense } from 'react'
+import { Check } from 'lucide-react'
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import { VaraLogo } from '@/components/ui/VaraLogo'
 import { Section } from '@/components/ui/Section'
@@ -37,7 +39,7 @@ function HeroFeatures() {
             <ul className="mt-2 space-y-1 text-sm text-ink-soft">
               {g.items.map(i => (
                 <li key={i.t} className="flex items-start gap-1.5">
-                  <span aria-hidden="true" className="mt-0.5 text-brand-700">✓</span>
+                  <Glyph icon={Check} tone="brand" size={14} className="mt-0.5" />
                   <span>{i.t}{i.beta && <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-800">Beta · por invitación</span>}</span>
                 </li>
               ))}
