@@ -44,7 +44,7 @@ const SELL_STEPS: Step[] = [
   },
   {
     n: 3, title: 'Comparar ofertas', Icon: Scale,
-    text: 'Mirá todas las ofertas lado a lado, con lo que realmente te queda, sin conflicto de interés.',
+    text: 'Mirá todas las ofertas lado a lado y qué te queda con cada una.',
     links: [{ label: 'Comparar ofertas', href: '/ofertas' }, { label: 'Preparar la negociación', href: '/negociacion' }],
   },
   {
