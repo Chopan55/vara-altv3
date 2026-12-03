@@ -215,8 +215,8 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
           </div>
         </div>
 
-        {/* El camino del comprador. El del vendedor (mostrarla, interesados, comparar ofertas) es otro y va aparte. */}
-        {!isSeller && <PropertyJourney />}
+        {/* Camino de la propiedad: compra o venta según el modo de la persona. */}
+        {vara.loaded && <PropertyJourney mode={isSeller ? 'sell' : 'buy'} />}
 
         {/* Valor de referencia: rango según comparables parecidos que cargó la persona (motor en lib/valuation). */}
         <ValuationCard property={property} />
