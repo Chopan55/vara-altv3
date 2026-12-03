@@ -99,10 +99,10 @@ export default function LandingPage() {
           <div className="rounded-3xl border border-line bg-white p-6 text-left">
             <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">La forma de siempre</p>
             <ul className="mt-3 space-y-2 text-sm text-ink">
-              <li>Pagás una comisión por intermediar.</li>
-              <li>Te llegan papeles sin que nadie te los explique.</li>
+              <li>Muchas veces pagás una comisión por intermediar.</li>
+              <li>Te llegan papeles y a veces nadie te los explica.</li>
               <li>Visitás sin saber bien qué mirar.</li>
-              <li>Firmás con dudas y apurado.</li>
+              <li>Puede que firmes con dudas y apurado.</li>
             </ul>
           </div>
           <div className="rounded-3xl border border-[#eadfc8] bg-[#fbf7ee] p-6 text-left">
@@ -110,8 +110,8 @@ export default function LandingPage() {
             <ul className="mt-3 space-y-2 text-sm text-ink">
               <li>Sin comisión de inmobiliaria.</li>
               <li>Cada papel explicado en simple, con preguntas para tu escribano.</li>
-              <li>Un checklist de qué mirar, y si querés, alguien que te acompaña.</li>
-              <li>Vos decidís el ritmo; el escribano revisa y firma.</li>
+              <li>Un checklist de qué mirar y, si querés, VARA Visit: acompañamiento en la visita (servicio pago, según la zona).</li>
+              <li>Vos decidís el ritmo; la última palabra la tiene tu escribano.</li>
             </ul>
           </div>
         </div>
