@@ -128,3 +128,17 @@ describe('búsqueda: el asistente encuentra la ficha correcta', () => {
     }
   })
 })
+
+import { capKnowledge } from '@/data/knowledge'
+
+describe('búsqueda: topes y variedad', () => {
+  it('el tope de caracteres deja siempre la mejor ficha y descarta lo que se pasa', () => {
+    const big = (id: string, n: number): KnowledgeEntry => ({ id, title: id, terms: ['a', 'b', 'c', 'd'], audience: 'BOTH', summary: 'x', body: 'y'.repeat(n) })
+    const out = capKnowledge([big('uno', 5000), big('dos', 4000), big('tres', 1000)], 7500)
+    expect(out.map(e => e.id)).toEqual(['uno', 'tres'])
+    expect(capKnowledge([big('solo', 9000)], 1000).map(e => e.id)).toEqual(['solo'])
+  })
+  it('una variante de la palabra encuentra la ficha (raíz): «escrituracion» → escritura', () => {
+    expect(findKnowledge('cuanto demora la escrituracion', undefined, 4, 'AR').some(e => e.id === 'escritura')).toBe(true)
+  })
+})

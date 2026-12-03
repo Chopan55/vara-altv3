@@ -503,26 +503,75 @@ export function knowledgeFor(country: KnowledgeCountry): KnowledgeEntry[] {
   return KNOWLEDGE.filter(e => entryCountry(e) === country && !e.botOnly)
 }
 
-/** Busca entradas relevantes a una consulta, solo del país de la operación. */
+/** Raíz de una palabra para comparar variantes («murió», «muerte»; «heredaron», «herencia»). */
+function stem(w: string): string {
+  return w.length >= 7 ? w.slice(0, 5) : w
+}
+
+/**
+ * Busca entradas relevantes a una consulta, solo del país de la operación.
+ *  - Una palabra de búsqueda que aparece en el mensaje suma 2; las frases de varias palabras suman 3.
+ *  - Una palabra del mensaje con la misma raíz que una palabra de búsqueda suma 1 (máx. 3): así
+ *    «heredaron» encuentra «herencia» aunque la ficha no lo escriba igual.
+ *  - Las palabras del título suman 1.
+ *  - Para no llenar la respuesta con un solo tipo de ficha, como mucho 2 de cada tipo (proceso,
+ *    función de VARA, riesgo, arquitecto, decoración) salvo que no haya otras.
+ */
 export function findKnowledge(query: string, audience?: Audience, limit = 4, country: KnowledgeCountry = 'AR'): KnowledgeEntry[] {
   const q = norm(query)
+  const qWords = Array.from(new Set(q.split(/[^a-z0-9ñ]+/).filter(w => w.length >= 5).map(stem)))
 
   const scored = KNOWLEDGE.map(e => {
     if (entryCountry(e) !== country) return { e, score: 0 }
     if (audience && e.audience !== 'BOTH' && e.audience !== audience) return { e, score: 0 }
     let score = 0
-    for (const t of e.terms) if (q.includes(norm(t))) score += 2
+    const termStems = new Set<string>()
+    for (const t of e.terms) {
+      const nt = norm(t)
+      if (q.includes(nt)) score += nt.includes(' ') ? 3 : 2
+      for (const w of nt.split(/\s+/)) if (w.length >= 5) termStems.add(stem(w))
+    }
+    let stemHits = 0
+    for (const w of qWords) if (termStems.has(w)) stemHits += 1
+    score += Math.min(stemHits, 3)
     for (const w of norm(e.title).split(/\s+/)) {
       if (w.length > 4 && q.includes(w)) score += 1
     }
     return { e, score }
   })
 
-  return scored
-    .filter(s => s.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map(s => s.e)
+  const ranked = scored.filter(s => s.score > 0).sort((a, b) => b.score - a.score).map(s => s.e)
+  const picked: KnowledgeEntry[] = []
+  const perKind = new Map<string, number>()
+  for (const e of ranked) {
+    if (picked.length >= limit) break
+    const k = e.kind ?? 'process'
+    if ((perKind.get(k) ?? 0) >= 2) continue
+    picked.push(e)
+    perKind.set(k, (perKind.get(k) ?? 0) + 1)
+  }
+  // Si el tope por tipo dejó lugares libres y hay más relevantes, se completan.
+  for (const e of ranked) {
+    if (picked.length >= limit) break
+    if (!picked.includes(e)) picked.push(e)
+  }
+  return picked
+}
+
+/**
+ * Acota cuánto conocimiento entra al prompt (cada ficha es texto que se paga en cada consulta).
+ * Se queda con las más relevantes (ya vienen ordenadas) hasta el tope de caracteres; la primera siempre entra.
+ */
+export function capKnowledge(entries: KnowledgeEntry[], maxChars = 7500): KnowledgeEntry[] {
+  const out: KnowledgeEntry[] = []
+  let used = 0
+  for (const e of entries) {
+    const size = e.summary.length + e.body.length + (e.watchOut ?? []).join('').length
+    if (out.length > 0 && used + size > maxChars) continue
+    out.push(e)
+    used += size
+  }
+  return out
 }
 
 export function getKnowledge(id: string): KnowledgeEntry | undefined {
