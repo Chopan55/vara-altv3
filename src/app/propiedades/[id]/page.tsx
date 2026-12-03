@@ -215,7 +215,8 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
           </div>
         </div>
 
-        <PropertyJourney />
+        {/* El camino del comprador. El del vendedor (mostrarla, interesados, comparar ofertas) es otro y va aparte. */}
+        {!isSeller && <PropertyJourney />}
 
         {/* Valor de referencia: rango según comparables parecidos que cargó la persona (motor en lib/valuation). */}
         <ValuationCard property={property} />

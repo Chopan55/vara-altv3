@@ -22,7 +22,7 @@ const STEPS: { n: number; title: string; text: string; Icon: LucideIcon; links: 
     links: [{ label: 'Preparar la negociación', href: '/negociacion' }],
   },
   {
-    n: 4, title: 'Cerrar con tranquilidad', Icon: KeyRound,
+    n: 4, title: 'Llegar a la escritura', Icon: KeyRound,
     text: 'Seguí cada paso hasta la escritura. Tu escribano revisa los papeles y tiene la última palabra.',
     links: [{ label: 'Ver la escritura', href: '/escritura' }],
   },
@@ -44,7 +44,7 @@ export function PropertyJourney() {
               <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{text}</p>
               <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
                 {links.map(l => (
-                  <Link key={l.href} href={l.href} className="inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+                  <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
                     {l.label} <ArrowRight size={12} aria-hidden="true" />
                   </Link>
                 ))}
