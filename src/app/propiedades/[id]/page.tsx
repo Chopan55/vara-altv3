@@ -6,6 +6,7 @@ import { Glyph } from '@/components/ui/Glyph'
 import { PropertyJourney } from '@/components/properties/PropertyJourney'
 import { Badge } from '@/components/ui/Badge'
 import { formatPrice, cn } from '@/lib/utils'
+import { propertyClosingCosts } from '@/lib/propertyClosingCosts'
 import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations } from '@/hooks/useOperations'
 import { loadUserPropertyById, type UserProperty } from '@/lib/userProperties'
@@ -143,7 +144,8 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
     )
   }
 
-  const escritura = Math.round(property.price * 0.035)
+  const closing = propertyClosingCosts(property)
+  const renovMin = result ? totalMin : 0
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
@@ -206,11 +208,14 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
           </div>
           <div className="space-y-2">
             <div className="flex justify-between text-xs"><span className="text-slate-500">Precio de lista</span><span className="font-semibold text-slate-700">{formatPrice(property.price, property.currency)}</span></div>
-            <div className="flex justify-between text-xs"><span className="text-slate-500">Gastos escritura (~3.5%)</span><span className="font-semibold text-slate-700">USD {escritura.toLocaleString('es-AR')}</span></div>
+            <div className="flex justify-between text-xs">
+              <span className="text-slate-500">{closing.known ? `Gastos de compra (estimados, ${closing.percentMin.toFixed(1)}–${closing.percentMax.toFixed(1)} %)` : 'Gastos de compra'}</span>
+              <span className="font-semibold text-slate-700">{closing.known ? `USD ${closing.min.toLocaleString('es-AR')} – ${closing.max.toLocaleString('es-AR')}` : <span className="text-slate-400 italic">{closing.reason === 'NOT_USD' ? 'Se calculan en dólares' : 'Cargá el precio'}</span>}</span>
+            </div>
             <div className="flex justify-between text-xs"><span className="text-slate-500">Renovación estimada</span><span className="font-semibold text-slate-700">{result ? `USD ${totalMin.toLocaleString()} – ${totalMax.toLocaleString()}` : <span className="text-slate-300 italic">Analizá un ambiente abajo ↓</span>}</span></div>
             <div className="flex justify-between items-center pt-2 border-t border-slate-100">
               <span className="text-xs font-bold text-slate-900">Inversión total</span>
-              <span className="text-sm font-extrabold text-slate-900">USD {(property.price + escritura + (result ? totalMin : 0)).toLocaleString('es-AR')}+</span>
+              <span className="text-sm font-extrabold text-slate-900">{closing.known ? `USD ${(property.price + closing.min + renovMin).toLocaleString('es-AR')} – ${(property.price + closing.max + renovMin).toLocaleString('es-AR')}` : `${formatPrice(property.price, property.currency)}+`}</span>
             </div>
           </div>
         </div>
