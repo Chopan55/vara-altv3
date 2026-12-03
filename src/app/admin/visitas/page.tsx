@@ -413,7 +413,7 @@ export default function AdminVisitasPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
         <Loader2 size={24} className="animate-spin text-slate-400" aria-hidden="true" />
       </div>
     )
@@ -421,7 +421,7 @@ export default function AdminVisitasPage() {
 
   if (role !== 'ADMIN') {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
+      <div className="min-h-screen bg-[var(--background)] flex items-center justify-center px-4">
         <div className="max-w-sm text-center">
           <Lock size={28} className="text-slate-300 mx-auto mb-3" aria-hidden="true" />
           <h1 className="font-bold text-slate-900">Área interna</h1>
@@ -438,7 +438,7 @@ export default function AdminVisitasPage() {
   const pendingPartners = partners.filter(p => p.status !== 'ACTIVE' && p.status !== 'DEACTIVATED')
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--background)]">
       <div className="max-w-5xl mx-auto px-4 lg:px-6 py-6">
         <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
           Trust &amp; Safety

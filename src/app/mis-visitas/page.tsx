@@ -462,7 +462,7 @@ export default function MisVisitasPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
         <Loader2 size={24} className="animate-spin text-slate-400" aria-hidden="true" />
       </div>
     )
@@ -470,7 +470,7 @@ export default function MisVisitasPage() {
 
   if (signedIn === false) {
     return (
-      <div className="min-h-screen bg-slate-50 px-4 py-10">
+      <div className="min-h-screen bg-[var(--background)] px-4 py-10">
         <div className="max-w-md mx-auto bg-white rounded-2xl border border-slate-200/70 p-6 text-center">
           <h1 className="font-bold text-slate-900">Entrá para ver tus visitas</h1>
           <p className="text-sm text-slate-500 mt-2">
@@ -489,7 +489,7 @@ export default function MisVisitasPage() {
   const past = items.filter(i => !ACTIVE_VISIT_STATUSES.includes(i.booking.status))
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--background)]">
       <div className="max-w-3xl mx-auto px-4 lg:px-6 py-6">
         <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Mis visitas</h1>
         <p className="text-sm text-slate-500 mt-1">

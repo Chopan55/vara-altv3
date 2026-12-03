@@ -313,7 +313,7 @@ function SolicitarInner() {
   // ─────────────── Confirmación: la visita ya existe ───────────────
   if (booking) {
     return (
-      <div className="min-h-screen bg-slate-50 px-4 py-10">
+      <div className="min-h-screen bg-[var(--background)] px-4 py-10">
         <div className="max-w-md mx-auto bg-white rounded-2xl border border-slate-200/70 p-6">
           <div className="w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-4">
             <Check size={28} className="text-emerald-600" aria-hidden="true" />
@@ -362,7 +362,7 @@ function SolicitarInner() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--background)]">
       <div className="max-w-2xl mx-auto px-4 lg:px-6 py-6">
         <Link href="/vara-visit"
           className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-800 text-sm mb-4 transition-colors">
@@ -929,7 +929,7 @@ const NO_PARTNERS: PartnerPublicProfile[] = []
 
 export default function SolicitarPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[var(--background)]" />}>
       <SolicitarInner />
     </Suspense>
   )

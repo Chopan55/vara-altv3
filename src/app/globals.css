@@ -128,14 +128,14 @@
   }
 
   /* Interior de la plataforma: lienzo crema y títulos serif (mismo lenguaje cálido que la portada).
-     Las tarjetas siguen blancas para que resalten. Solo títulos grandes: no toca etiquetas chicas. */
+     Las tarjetas siguen blancas. Serif solo en títulos grandes (text-2xl o más): no toca etiquetas, estados ni números. */
   .app-warm {
-    --background: #fbf7ee;
-    --color-surface: #fbf7ee;
+    --background: #fdfaf4;
+    --color-surface: #fdfaf4;
     --color-surface-alt: #f4ecdb;
     --color-line: #eadfc8;
   }
-  .app-warm :is(h1, h2):not([class*='text-xs']):not([class*='text-sm']):not([class*='uppercase']) {
+  .app-warm :is(h1, h2):is([class*='text-2xl'], [class*='text-3xl'], [class*='text-4xl'], .font-display) {
     font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
     letter-spacing: -0.015em;
     font-weight: 700;
