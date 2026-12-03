@@ -15,7 +15,7 @@ const kindOf = (e: KnowledgeEntry) => e.kind ?? 'process'
 const text = (e: KnowledgeEntry) => [e.title, e.summary, e.body, ...(e.watchOut ?? []), e.benefit ?? '', e.howTo ?? '', ...(e.offerWhen ?? [])].join('\n')
 
 /** Promesas y absolutos que VARA no puede decir. */
-const PROMESAS = /garantiz|garantía de|100 ?% seguro|sin riesgo|riesgo cero|infalible|nunca falla|siempre es legal|te aseguramos|asegurado/i
+const PROMESAS = /garantiz|garantía de|100 ?% seguro|sin riesgo|riesgo cero|infalible|nunca falla|siempre es legal|te aseguramos|\basegurado\b/i
 /** Porcentajes y montos: los calcula el motor regulatorio porque cambian. */
 const NUMEROS_QUE_CAMBIAN = /\d+([.,]\d+)? ?%|\b(USD|U\$S|ARS|MXN|MX\$)\s?\d|\$ ?\d/
 /** Mandar a la persona a herramientas de terceros (la regla principal del asistente). */
@@ -140,5 +140,32 @@ describe('búsqueda: topes y variedad', () => {
   })
   it('una variante de la palabra encuentra la ficha (raíz): «escrituracion» → escritura', () => {
     expect(findKnowledge('cuanto demora la escrituracion', undefined, 4, 'AR').some(e => e.id === 'escritura')).toBe(true)
+  })
+})
+
+describe('búsqueda: preguntas reales de la gente encuentran la ficha correcta', () => {
+  const casos: [string, 'AR' | 'MX', string][] = [
+    ['murió el dueño de la casa que quiero comprar, qué hago', 'AR', 'riesgo-dueno-fallecido'],
+    ['me piden la seña en una cuenta de otra persona', 'AR', 'riesgo-falso-escribano-cbu'],
+    ['el vendedor viene con un poder y me da desconfianza', 'AR', 'riesgo-poder-especial-general'],
+    ['la pared del dormitorio tiene humedad y manchas', 'AR', 'arq-humedad'],
+    ['cómo preparo mi casa para venderla más rápido', 'AR', 'decor-vender-despersonalizar'],
+    ['para qué sirve VARA Visit y cuándo me conviene', 'AR', 'producto-cuando-vara-visit'],
+    ['quiero saber si el precio del aviso es razonable', 'AR', 'producto-analizar-aviso'],
+    ['la casa está en un divorcio, la vende solo el marido', 'AR', 'riesgo-divorcio-sin-liquidar'],
+    ['me ofrecen un departamento en pozo', 'AR', 'riesgo-compra-en-pozo'],
+    ['mi vecino dice que la casa tiene una servidumbre', 'AR', 'riesgo-servidumbres-restricciones'],
+    ['el terreno es ejidal, ¿se puede comprar?', 'MX', 'mx-ejido-tierra-ejidal'],
+    ['falleció el propietario y los herederos quieren vender', 'MX', 'mx-propietario-fallecido'],
+    ['me piden anticipo por transferencia antes de ver la escritura', 'MX', 'mx-anticipo-cuenta-ajena'],
+    ['para qué sirve analizar propiedad en VARA', 'MX', 'mx-producto-analizar-anuncio'],
+  ]
+  for (const [q, c, id] of casos) {
+    it(`${c}: «${q}» → ${id}`, () => {
+      expect(findKnowledge(q, undefined, 4, c).map(e => e.id)).toContain(id)
+    })
+  }
+  it('un saludo suelto no trae fichas de relleno', () => {
+    expect(findKnowledge('hola', undefined, 4, 'AR')).toEqual([])
   })
 })

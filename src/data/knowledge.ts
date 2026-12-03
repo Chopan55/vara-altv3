@@ -508,50 +508,75 @@ function stem(w: string): string {
   return w.length >= 7 ? w.slice(0, 5) : w
 }
 
+/** Palabras que aparecen en casi todas las consultas y no distinguen una ficha de otra. */
+const COMUNES = new Set([
+  'para', 'como', 'esta', 'este', 'esto', 'esos', 'esas', 'pero', 'porque', 'cuando', 'donde', 'quiero', 'quiere', 'tengo', 'tiene',
+  'puedo', 'puede', 'hacer', 'debo', 'sobre', 'cual', 'cuales', 'mucho', 'poco', 'algo', 'todo', 'tambien', 'ahora', 'antes', 'luego',
+  'casa', 'depto', 'departamento', 'propiedad', 'inmueble', 'vender', 'vende', 'venta', 'comprar', 'compra', 'compre', 'vendedor', 'comprador',
+  'operacion', 'persona', 'cosa', 'cosas', 'sirve', 'conviene',
+].map(stem))
+
+/** Palabras de una frase que sirven para comparar (largas y no comunes), ya con su raíz. */
+function palabrasClave(norm: string): string[] {
+  return norm.split(/[^a-z0-9ñ]+/).filter(w => w.length >= 4).map(stem).filter(w => !COMUNES.has(w))
+}
+
 /**
  * Busca entradas relevantes a una consulta, solo del país de la operación.
- *  - Una palabra de búsqueda que aparece en el mensaje suma 2; las frases de varias palabras suman 3.
- *  - Una palabra del mensaje con la misma raíz que una palabra de búsqueda suma 1 (máx. 3): así
- *    «heredaron» encuentra «herencia» aunque la ficha no lo escriba igual.
+ *  - Una palabra de búsqueda (o frase) que aparece tal cual en el mensaje suma 2 (3 si es una frase).
+ *  - Una frase de búsqueda de varias palabras cuyas palabras clave aparecen casi todas en el mensaje, aunque
+ *    en otro orden o con otras palabras en el medio, suma 2 («seña en una cuenta de otra persona» encuentra
+ *    «transferir a otra cuenta»).
+ *  - Una palabra del mensaje con la misma raíz que una de búsqueda suma 1 (máx. 3): «heredaron» encuentra «herencia».
  *  - Las palabras del título suman 1.
- *  - Para no llenar la respuesta con un solo tipo de ficha, como mucho 2 de cada tipo (proceso,
- *    función de VARA, riesgo, arquitecto, decoración) salvo que no haya otras.
+ *  - Se descartan las fichas con mucho menos puntaje que la mejor (no se llena la respuesta con relleno) y,
+ *    para no mezclar solo un tipo de ficha, como mucho 2 de cada tipo salvo que no haya otras.
  */
 export function findKnowledge(query: string, audience?: Audience, limit = 4, country: KnowledgeCountry = 'AR'): KnowledgeEntry[] {
   const q = norm(query)
-  const qWords = Array.from(new Set(q.split(/[^a-z0-9ñ]+/).filter(w => w.length >= 5).map(stem)))
+  const qKeys = new Set(palabrasClave(q))
 
   const scored = KNOWLEDGE.map(e => {
     if (entryCountry(e) !== country) return { e, score: 0 }
     if (audience && e.audience !== 'BOTH' && e.audience !== audience) return { e, score: 0 }
     let score = 0
-    const termStems = new Set<string>()
+    const termKeys = new Set<string>()
     for (const t of e.terms) {
       const nt = norm(t)
-      if (q.includes(nt)) score += nt.includes(' ') ? 3 : 2
-      for (const w of nt.split(/\s+/)) if (w.length >= 5) termStems.add(stem(w))
+      const keys = palabrasClave(nt)
+      keys.forEach(k => termKeys.add(k))
+      if (q.includes(nt)) { score += nt.includes(' ') ? 3 : 2; continue }
+      if (keys.length >= 2) {
+        const hits = keys.filter(k => qKeys.has(k)).length
+        if (hits / keys.length >= 0.66) score += 2
+      }
     }
     let stemHits = 0
-    for (const w of qWords) if (termStems.has(w)) stemHits += 1
+    for (const k of qKeys) if (termKeys.has(k)) stemHits += 1
     score += Math.min(stemHits, 3)
     for (const w of norm(e.title).split(/\s+/)) {
-      if (w.length > 4 && q.includes(w)) score += 1
+      if (w.length > 4 && q.includes(w) && !COMUNES.has(stem(w))) score += 1
     }
     return { e, score }
   })
 
-  const ranked = scored.filter(s => s.score > 0).sort((a, b) => b.score - a.score).map(s => s.e)
+  const ranked = scored.filter(s => s.score > 0).sort((a, b) => b.score - a.score)
+  const top = ranked[0]?.score ?? 0
+  // Con una coincidencia fuerte se descarta el relleno; si lo único que hay es una coincidencia débil (una raíz), se
+  // devuelven pocas fichas en vez de ninguna.
+  const piso = top >= 2 ? Math.max(2, top * 0.4) : 1
+  const relevant = ranked.filter(s => s.score >= piso).map(s => s.e).slice(0, top >= 2 ? limit : Math.min(limit, 2))
+
   const picked: KnowledgeEntry[] = []
   const perKind = new Map<string, number>()
-  for (const e of ranked) {
+  for (const e of relevant) {
     if (picked.length >= limit) break
     const k = e.kind ?? 'process'
     if ((perKind.get(k) ?? 0) >= 2) continue
     picked.push(e)
     perKind.set(k, (perKind.get(k) ?? 0) + 1)
   }
-  // Si el tope por tipo dejó lugares libres y hay más relevantes, se completan.
-  for (const e of ranked) {
+  for (const e of relevant) {
     if (picked.length >= limit) break
     if (!picked.includes(e)) picked.push(e)
   }
