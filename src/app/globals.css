@@ -127,6 +127,20 @@
     font-weight: 700;
   }
 
+  /* Interior de la plataforma: lienzo crema y títulos serif (mismo lenguaje cálido que la portada).
+     Las tarjetas siguen blancas para que resalten. Solo títulos grandes: no toca etiquetas chicas. */
+  .app-warm {
+    --background: #fbf7ee;
+    --color-surface: #fbf7ee;
+    --color-surface-alt: #f4ecdb;
+    --color-line: #eadfc8;
+  }
+  .app-warm :is(h1, h2):not([class*='text-xs']):not([class*='text-sm']):not([class*='uppercase']) {
+    font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+  }
+
   .text-balance {
     text-wrap: balance;
   }

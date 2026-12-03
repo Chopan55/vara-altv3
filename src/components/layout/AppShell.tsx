@@ -577,7 +577,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const sidebarWidth = collapsed ? 'w-[68px]' : 'w-[248px]'
 
   return (
-    <div className="flex min-h-screen bg-[var(--background)]">
+    <div className="app-warm flex min-h-screen bg-[var(--background)]">
       {/* Desktop sidebar */}
       <aside
         className={cn(
