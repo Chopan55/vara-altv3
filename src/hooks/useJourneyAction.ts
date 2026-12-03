@@ -22,8 +22,11 @@ export function useJourneyAction() {
       return
     }
     if (action.goal) {
-      guided.start(action.goal, 'undecided')
-      const first = stepsFor(action.goal, 'undecided')[0]
+      // Con un recorrido ya empezado se CAMBIA el objetivo (conserva lo hecho); sin recorrido, se empieza uno.
+      const visit = guided.state?.visit ?? 'undecided'
+      if (guided.state) guided.change(action.goal, visit)
+      else guided.start(action.goal, 'undecided')
+      const first = stepsFor(action.goal, visit)[0]
       if (first) router.push(first.href)
     } else {
       openGuidedJourney() // sin objetivo claro: se abre la bienvenida para que elija

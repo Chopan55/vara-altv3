@@ -82,9 +82,24 @@ describe('asistente: el botón que se ofrece', () => {
   })
   it('con recorrido en curso ofrece seguir donde quedó (con la pantalla del paso)', () => {
     const s = nextStep(startJourney('BUY', 'no'))
-    const a = journeyAction({ kind: 'start', goal: 'SELL' }, s)
+    const a = journeyAction({ kind: 'start', goal: 'BUY' }, s) // pide su mismo objetivo
     expect(a).toMatchObject({ kind: 'resume' })
     expect((a as { href: string }).href).toBe(stepsFor('BUY', 'no')[1].href)
+  })
+  it('si pide otro objetivo que su recorrido activo, ofrece CAMBIARLO (no retomar el viejo)', () => {
+    const venta = nextStep(startJourney('SELL', 'no'))
+    const a = journeyAction({ kind: 'start', goal: 'BUY' }, venta)
+    expect(a).toEqual({ kind: 'start', goal: 'BUY', label: 'Cambiar mi recorrido a compra' })
+    // mismo objetivo: sigue donde quedó
+    expect(journeyAction({ kind: 'start', goal: 'SELL' }, venta)).toMatchObject({ kind: 'resume' })
+    // sin objetivo claro: sigue donde quedó
+    expect(journeyAction({ kind: 'start', goal: null }, venta)).toMatchObject({ kind: 'resume' })
+  })
+  it('el prompt avisa del cambio y que no pierde lo hecho', () => {
+    const venta = markDone(startJourney('SELL', 'no'), 'sell-property')
+    const text = journeyPrompt(venta, { kind: 'start', goal: 'BUY' })
+    expect(text).toContain('ya tiene un recorrido de venta y pidió el de compra')
+    expect(text).toContain('NO pierde lo que ya hizo')
   })
   it('sin intención no hay botón', () => {
     expect(journeyAction(null, null)).toBeNull()
