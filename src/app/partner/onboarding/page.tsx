@@ -285,6 +285,8 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
   const rateOk = isRateWithinBand(Number(rate), duration, partner.tier)
 
   async function save() {
+    const zp = profileProblems({ homeZoneLabel: homeZone, coverageZones: zones })
+    if (zp.homeZoneLabel || zp.coverageZones) { setError(zp.homeZoneLabel ?? zp.coverageZones ?? null); return }
     setBusy(true)
     setError(null)
     const ok = await updateMyPartner(partner.id, {

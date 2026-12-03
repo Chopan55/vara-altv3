@@ -447,6 +447,15 @@ describe('perfil del partner: el servidor protege el texto público', () => {
     await rejects(db.query(`update visit_partners set specialties = array['PH', 'llamame al 11 5555 1234'] where id = $1`, [partner]), /no puede incluir teléfonos/i)
   })
 
+  it('también protege el nombre, la zona, las zonas de cobertura y los idiomas', async () => {
+    const { pu, partner } = await myPartner()
+    await as(db, pu)
+    await rejects(db.query(`update visit_partners set display_name = 'Ana WhatsApp 11 5555 1234' where id = $1`, [partner]), /no puede incluir/i)
+    await rejects(db.query(`update visit_partners set home_zone_label = 'wa.me/549115555' where id = $1`, [partner]), /no puede incluir/i)
+    await rejects(db.query(`update visit_partners set coverage_zones = array['Pilar', 'instagram ana'] where id = $1`, [partner]), /no puede incluir/i)
+    await rejects(db.query(`update visit_partners set languages = array['Español', 'ana@gmail.com'] where id = $1`, [partner]), /no puede incluir/i)
+  })
+
   it('tampoco promesas ni garantías', async () => {
     const { pu, partner } = await myPartner()
     await as(db, pu)

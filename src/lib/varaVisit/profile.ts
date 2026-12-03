@@ -13,16 +13,18 @@ const CONTACTO: RegExp[] = [
   /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i,
   /(^|[^a-z0-9])@[a-z0-9_.]{3,}/i,
   /(https?:\/\/|www\.|\.(com|net|org|ar|mx|io|me|ly|co)([^a-z]|$))/i,
-  /\+?\d[\d\s().-]{6,}\d/,
-  /(whatsapp|wasap|watsap|telegram|instagram|insta[^a-z]|facebook|linkedin|tiktok|twitter|mandame un mensaje|escribime al|llamame al)/i,
+  /(\d[\s().-]*){9,}/,
+  /(whatsapp|wasap|watsap|telegram|instagram|insta[^a-z]|facebook|linkedin|tiktok|twitter|arroba|punto com|guion bajo|gui[oó]n bajo|mandame un mensaje|escribime al|llamame al)/i,
 ]
 const PROMESA = /(garantiz|garant[ií]a|100 ?%|sin riesgo|riesgo cero|resultado asegurado|aseguro que|seguro que (vend|compr))/i
 
 export type TextProblem = 'contacto' | 'promesa' | null
 
 /** Qué tiene de malo un texto del perfil público (null = está bien). */
-export function textProblem(text: string | null | undefined): TextProblem {
-  if (!text || !text.trim()) return null
+export function textProblem(raw: string | null | undefined): TextProblem {
+  if (!raw || !raw.trim()) return null
+  // Igual que la base: unificar variantes Unicode y sacar caracteres invisibles.
+  const text = raw.normalize('NFKC').replace(/[\u200B-\u200F\u2060\uFEFF\u00AD]/g, '')
   if (CONTACTO.some(r => r.test(text))) return 'contacto'
   if (PROMESA.test(text)) return 'promesa'
   return null
@@ -37,6 +39,9 @@ export interface ProfileFields {
   headline?: string
   bio?: string
   profession?: string
+  displayName?: string
+  homeZoneLabel?: string
+  coverageZones?: string[]
   specialties?: string[]
   aboutWhy?: string
   aboutFirst?: string
@@ -53,6 +58,9 @@ export function profileProblems(f: ProfileFields): Partial<Record<keyof ProfileF
   check('headline', f.headline, PROFILE_LIMITS.headline)
   check('bio', f.bio, PROFILE_LIMITS.bio)
   check('profession', f.profession, 80)
+  check('displayName', f.displayName, 80)
+  check('homeZoneLabel', f.homeZoneLabel, 80)
+  for (const z of f.coverageZones ?? []) { const p = textProblem(z); if (p) { out.coverageZones = PROBLEM_MESSAGES[p]; break } }
   check('aboutWhy', f.aboutWhy, PROFILE_LIMITS.about)
   check('aboutFirst', f.aboutFirst, PROFILE_LIMITS.about)
   check('aboutPromise', f.aboutPromise, PROFILE_LIMITS.about)

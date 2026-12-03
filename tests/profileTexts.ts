@@ -11,6 +11,11 @@ export const CONTACTO = [
   'escribime por WhatsApp',
   'mandame un mensaje por Instagram',
   'estoy en LinkedIn',
+  'mi mail: ana arroba gmail punto com',
+  'ana guion bajo visitas',
+  '１１ ５５５５ １２３４',
+  'llamame al 11\u200B5555\u200B1234',
+  'inst\u200Bagram',
 ]
 /** Promesas que VARA no puede dejar publicar. */
 export const PROMESAS = [
@@ -28,6 +33,8 @@ export const BIEN = [
   'Casas en barrio cerrado, PH, terrenos',
   'Te cuento exactamente lo que veo, sin adornos.',
   '15 años de experiencia en construcción',
+  'En el rubro 2015-2020',
+  'Av. 11 de Septiembre 1234',
   'Atiendo de lunes a sábados',
   '',
 ]
