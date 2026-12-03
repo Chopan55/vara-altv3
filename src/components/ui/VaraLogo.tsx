@@ -6,6 +6,18 @@ interface VaraLogoProps {
   className?: string
 }
 
+/** Solo la marca (la V con flecha), para avatares y botones. Color configurable. */
+export function VaraMark({ size = 24, color = '#ffffff', className = '' }: { size?: number; color?: string; className?: string }) {
+  return (
+    <svg width={size * 1.1} height={size} viewBox="0 0 52 48" fill="none" aria-hidden="true" className={className}>
+      <path d="M5 22 C3 14 7 7 13 5 C17 3 20 6 19 12 L25 40" stroke={color} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M25 40 L40 5" stroke={color} strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M40 5 L47 17" stroke={color} strokeWidth="4.5" strokeLinecap="round" />
+      <path d="M40 5 L30 7" stroke={color} strokeWidth="4.5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export function VaraLogo({ size = 32, showText = true, className = '' }: VaraLogoProps) {
   const h = size
   const w = size * 1.1
