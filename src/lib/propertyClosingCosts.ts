@@ -13,16 +13,29 @@ const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
  * Devuelve el nombre del catálogo de VARA solo si se reconoce con claridad; si no, undefined (nunca se adivina).
  */
 export function recognizeProvince(raw: string): string | undefined {
-  const t = fold(raw)
+  let t = fold(raw)
   if (!t || /^otro/.test(t)) return undefined
-  if (/\b(capital federal|caba|ciudad autonoma|ciudad de buenos aires)\b/.test(t)) return 'CABA'
-  if (/\b(bs as|buenos aires|gba|g b a)\b/.test(t)) return 'Buenos Aires'
-  const keys = Object.keys(ONBOARDING_PROVINCE_TO_CODE).filter(k => !/^Otro/.test(k)).sort((a, b) => b.length - a.length)
-  for (const k of keys) {
-    if (new RegExp(`\\b${fold(k)}\\b`).test(t)) return k
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const found = new Map<string, string>() // código -> nombre del catálogo
+  // «Ciudad de Buenos Aires» es CABA: se saca del texto para que no cuente además como la provincia.
+  if (/\b(capital federal|caba|ciudad autonoma de buenos aires|ciudad de buenos aires)\b/.test(t)) {
+    found.set('CABA', 'CABA')
+    t = t.replace(/\b(capital federal|caba|ciudad autonoma de buenos aires|ciudad de buenos aires)\b/g, ' ')
   }
-  if (PROVINCE_MAP[raw]) return raw
-  return undefined
+  if (/\b(bs as|buenos aires|gba|g b a)\b/.test(t)) found.set('BUENOS_AIRES', 'Buenos Aires')
+  const entries = Object.entries(ONBOARDING_PROVINCE_TO_CODE).filter(([k]) => !/^Otro/.test(k) && k !== 'Buenos Aires' && k !== 'CABA')
+  // Más largas primero y se consumen: «Estado de México» no cuenta también como «México».
+  for (const [k, code] of entries.sort((x, y) => y[0].length - x[0].length)) {
+    const re = new RegExp(`\\b${esc(fold(k))}\\b`)
+    if (re.test(t)) { found.set(code, k); t = t.replace(re, ' ') }
+  }
+  // Un código de provincia tal cual (BUENOS_AIRES, NUEVO_LEON): se traduce al nombre del catálogo.
+  if (found.size === 0 && PROVINCE_MAP[raw]) {
+    const name = Object.entries(ONBOARDING_PROVINCE_TO_CODE).find(([k, c]) => c === raw && !/^Otro/.test(k))?.[0]
+    if (name) found.set(raw, name)
+  }
+  // Si el texto nombra más de una jurisdicción («Av. Buenos Aires 123, Rosario, Santa Fe») no se adivina: sin cálculo.
+  return found.size === 1 ? [...found.values()][0] : undefined
 }
 
 /**
