@@ -8,6 +8,7 @@ import { describe, it, expect, beforeAll, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createDb, as, asSystem, newUser, newPartner, rejects, type Db } from './harness'
+import { maxRateFor, type PartnerTier } from '@/types/varaVisit'
 
 vi.setConfig({ testTimeout: 30_000 })
 
@@ -102,6 +103,103 @@ describe('precio validado en el servidor', () => {
          duration_minutes, location_label, price, currency, assignment_mode, status)
        values ($1, $2, 'SHOW_PROPERTY', '2026-12-01', '15:00', 60, 'Pilar', 0, 'USD', 'VARA_MATCH', 'SEARCHING_PARTNER')`,
       [code(), u])
+  })
+})
+
+describe('premium por nivel del partner', () => {
+  /** El nivel real lo recalcula la base sola (visitas, calificaciones…); en el test se fija a mano antes de cada reserva. */
+  async function setTier(partnerId: string, tier: string, rate = 500) {
+    await asSystem(db)
+    await db.query(`update visit_partners set tier = $2::partner_tier, rate_per_visit = $3 where id = $1`, [partnerId, tier, rate])
+  }
+  async function newTierPartner() {
+    const pu = await newUser(db, 'p')
+    return newPartner(db, pu)
+  }
+  async function bookAs(tier: string, partner: string, price: number, rate = 500) {
+    const u = await newUser(db, 'c')
+    await setTier(partner, tier, rate)
+    return book(u, partner, { price })
+  }
+  async function rejectsAs(tier: string, partner: string, price: number, rate = 500) {
+    const u = await newUser(db, 'c')
+    await setTier(partner, tier, rate)
+    await rejects(book(u, partner, { price }), /no coincide con la banda/i)
+  }
+
+  it('un partner ELITE puede cobrar hasta +30 % sobre el tope (60 min: tope USD 50 → 65)', async () => {
+    const p = await newTierPartner()
+    await bookAs('ELITE', p, 65)
+    await rejectsAs('ELITE', p, 64) // pagaría menos que su tarifa de nivel
+    await bookAs('ELITE', p, 99) // 65 con todos los suplementos
+    await rejectsAs('ELITE', p, 100)
+  })
+
+  it('PRO +10 % y EXPERT +20 % (60 min: 55 y 60)', async () => {
+    const p = await newTierPartner()
+    await bookAs('PRO', p, 55)
+    await rejectsAs('PRO', p, 54)
+    await bookAs('EXPERT', p, 60)
+    await rejectsAs('EXPERT', p, 59)
+  })
+
+  it('TRAINEE y VERIFIED siguen con el tope de la banda (60 min: 50)', async () => {
+    const p = await newTierPartner()
+    for (const tier of ['TRAINEE', 'VERIFIED']) {
+      await bookAs(tier, p, 50)
+      await rejectsAs(tier, p, 49)
+    }
+  })
+
+  it('una tarifa dentro del rango del nivel se respeta tal cual', async () => {
+    const p = await newTierPartner()
+    await bookAs('PRO', p, 52, 52)
+    await rejectsAs('PRO', p, 51, 52)
+  })
+
+  it('paridad TypeScript y base: el tope de cada nivel y duración es el mismo en los dos lados', async () => {
+    const p = await newTierPartner()
+    for (const tier of ['TRAINEE', 'VERIFIED', 'PRO', 'EXPERT', 'ELITE'] as PartnerTier[]) {
+      for (const minutes of [30, 60, 90]) {
+        const top = maxRateFor(minutes, tier)
+        const u = await newUser(db, 'c')
+        await setTier(p, tier, 5000)
+        await book(u, p, { price: top, minutes }) // exactamente el tope: entra
+        await setTier(p, tier, 5000)
+        await rejects(book(u, p, { price: top - 1, minutes }), /no coincide con la banda/i) // por debajo de su tarifa: no
+      }
+    }
+  })
+
+  it('sin partner asignado el techo es el de la banda base (el premium es solo para quien ya tiene un partner de ese nivel)', async () => {
+    const u = await newUser(db, 'c')
+    await book(u, null, { price: 76 }) // 50 × 1,518 = 75,9 → 76
+    await rejects(book(u, null, { price: 77 }), /no coincide con la banda/i)
+  })
+
+  it('un partner no puede publicar una tarifa por encima del tope de su nivel', async () => {
+    const p = await newTierPartner()
+    const pu = (await db.query<{ user_id: string }>(`select user_id from visit_partners where id = $1`, [p])).rows[0].user_id
+    await setTier(p, 'TRAINEE', 30)
+    await as(db, pu)
+    await rejects(db.query(`update visit_partners set rate_per_visit = 500 where id = $1`, [p]), /tope de tu nivel/i)
+    await rejects(db.query(`update visit_partners set rate_per_visit = -5 where id = $1`, [p]), /tope de tu nivel/i)
+    await db.query(`update visit_partners set rate_per_visit = 70 where id = $1`, [p]) // el tope de la banda más larga para quien recién empieza
+    await rejects(db.query(`update visit_partners set rate_per_visit = 71 where id = $1`, [p]), /tope de tu nivel/i)
+    await setTier(p, 'ELITE', 30)
+    await as(db, pu)
+    await db.query(`update visit_partners set rate_per_visit = 91 where id = $1`, [p]) // 70 × 1,30
+    await rejects(db.query(`update visit_partners set rate_per_visit = 92 where id = $1`, [p]), /tope de tu nivel/i)
+  })
+
+  it('el nivel NO se puede inflar desde la API para cobrar más', async () => {
+    const p = await newTierPartner()
+    const pu = (await db.query<{ user_id: string }>(`select user_id from visit_partners where id = $1`, [p])).rows[0].user_id
+    await as(db, pu)
+    await db.query(`update visit_partners set tier = 'ELITE' where id = $1`, [p]).catch(() => {})
+    await asSystem(db)
+    const t = (await db.query<{ tier: string }>(`select tier from visit_partners where id = $1`, [p])).rows[0].tier
+    expect(t).not.toBe('ELITE')
   })
 })
 

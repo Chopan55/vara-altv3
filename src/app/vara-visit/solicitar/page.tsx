@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
-  SERVICE_LABELS, SERVICE_DESCRIPTIONS, PRICE_BANDS,
+  SERVICE_LABELS, SERVICE_DESCRIPTIONS, PRICE_BANDS, tierLabel,
   type VisitServiceType, type VisitBooking, type PartnerPublicProfile,
 } from '@/types/varaVisit'
 import { findMatches, zoneAffinity, type MatchCriteria, type MatchResult } from '@/lib/varaVisit/matching'
@@ -211,6 +211,7 @@ function SolicitarInner() {
     if (!selectedMatch || !date) return null
     return quote({
       partnerRate: selectedMatch.partner.ratePerVisit,
+      partnerTier: selectedMatch.partner.tier,
       currency: selectedMatch.partner.currency,
       durationMinutes: duration,
       date, time,
@@ -832,6 +833,11 @@ function SolicitarInner() {
                     {formatVisitPrice(priceBreakdown.base, priceBreakdown.currency)}
                   </dd>
                 </div>
+                {(selectedMatch.partner.tier === 'PRO' || selectedMatch.partner.tier === 'EXPERT' || selectedMatch.partner.tier === 'ELITE') && (
+                  <p className="text-[11px] text-slate-500">
+                    Este Visit Partner es de nivel {tierLabel(selectedMatch.partner.tier)}: por su trayectoria comprobada su tarifa puede ser mayor que la de la banda base.
+                  </p>
+                )}
                 {priceBreakdown.lines.map(l => (
                   <div key={l.label} className="flex justify-between">
                     <dt className="text-slate-600">
