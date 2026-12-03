@@ -78,7 +78,7 @@ export default function LandingPage() {
             Comprá o vendé tu propiedad <span className="text-brand-gradient">sin inmobiliaria</span> y sin pagar comisión
           </h1>
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft text-balance md:text-xl">
-            VARA te guía en cada paso, con tu escribano o uno que te recomendemos.
+            VARA te guía en cada paso, a tu ritmo y con el control de cada decisión.
           </p>
           {/* Dos caminos: llevan a lo que VARA hace en cada caso (no a crear cuenta: el único acceso es Entrar). */}
           <div className="mt-6 flex flex-wrap justify-center gap-2">
