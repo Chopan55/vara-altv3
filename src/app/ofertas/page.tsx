@@ -4,8 +4,8 @@ import { useBrowserState } from '@/hooks/useHydrated'
 import Link from 'next/link'
 import {
   ArrowLeft, Phone, Mail, ExternalLink, MessageSquare, ChevronDown, ChevronUp,
-  Star, Clock, DollarSign, AlertCircle, CheckCircle2, BarChart3, StickyNote, X, Inbox,
-} from 'lucide-react'
+  Star, Clock, DollarSign, AlertCircle, CheckCircle2, BarChart3, StickyNote, X, Inbox, CircleCheck, TriangleAlert, CircleX, Zap } from 'lucide-react'
+import { Glyph } from '@/components/ui/Glyph'
 import { cn } from '@/lib/utils'
 import {
   MOCK_OFERTAS, METODO_PAGO_LABEL, ESTADO_CONFIG,
@@ -39,22 +39,27 @@ function ScoreBadge({ score }: { score: number }) {
 
 function VaraAnalysis({ oferta }: { oferta: OfertaConScore }) {
   const pct = Math.round((oferta.offeredPrice / oferta.askingPrice) * 100)
-  const lines: string[] = []
-  if (oferta.paymentMethod === 'CONTADO') lines.push('✅ Pago al contado: elimina riesgo crediticio y acelera el cierre.')
-  if (oferta.paymentMethod === 'HIPOTECA') lines.push('⚠️ Hipoteca bancaria: dependés de la aprobación del crédito. Pedí pre-aprobación antes de avanzar.')
-  if (oferta.paymentMethod === 'CUOTAS') lines.push('🔴 Pago en cuotas: mayor riesgo de incumplimiento. Recomendamos garantía real o aval.')
-  if (pct >= 100) lines.push(`💰 Ofrece el precio de publicación completo (${pct}%). Muy pocas ofertas llegan al 100%.`)
-  else if (pct >= 97) lines.push(`💰 Descuento mínimo del ${100 - pct}%. Dentro del rango negociable estándar.`)
-  else if (pct >= 94) lines.push(`⚠️ Descuento del ${100 - pct}%. Margen aceptable pero vale pedir una contraoferta.`)
-  else lines.push(`🔴 Descuento del ${100 - pct}% sobre el precio pedido. Bastante bajo — contraofertá o rechazá.`)
-  if (oferta.timelineDays <= 30) lines.push('⚡ Cierre rápido (menos de 30 días): ideal si necesitás liquidez pronto.')
-  if (oferta.conditions.length === 0) lines.push('✅ Sin condiciones: oferta limpia, minimiza riesgos de caída.')
-  if (oferta.conditions.length >= 2) lines.push(`⚠️ ${oferta.conditions.length} condiciones adjuntas: cada una es un punto de potencial caída. Negociá reducirlas.`)
+  const lines: { tone: 'ok' | 'warn' | 'risk' | 'info'; text: string }[] = []
+  if (oferta.paymentMethod === 'CONTADO') lines.push({ tone: 'ok', text: 'Pago al contado: elimina riesgo crediticio y acelera el cierre.' })
+  if (oferta.paymentMethod === 'HIPOTECA') lines.push({ tone: 'warn', text: 'Hipoteca bancaria: dependés de la aprobación del crédito. Pedí pre-aprobación antes de avanzar.' })
+  if (oferta.paymentMethod === 'CUOTAS') lines.push({ tone: 'risk', text: 'Pago en cuotas: mayor riesgo de incumplimiento. Recomendamos garantía real o aval.' })
+  if (pct >= 100) lines.push({ tone: 'info', text: `Ofrece el precio de publicación completo (${pct}%). Muy pocas ofertas llegan al 100%.` })
+  else if (pct >= 97) lines.push({ tone: 'info', text: `Descuento mínimo del ${100 - pct}%. Dentro del rango negociable estándar.` })
+  else if (pct >= 94) lines.push({ tone: 'warn', text: `Descuento del ${100 - pct}%. Margen aceptable pero vale pedir una contraoferta.` })
+  else lines.push({ tone: 'risk', text: `Descuento del ${100 - pct}% sobre el precio pedido. Bastante bajo — contraofertá o rechazá.` })
+  if (oferta.timelineDays <= 30) lines.push({ tone: 'info', text: 'Cierre rápido (menos de 30 días): ideal si necesitás liquidez pronto.' })
+  if (oferta.conditions.length === 0) lines.push({ tone: 'ok', text: 'Sin condiciones: oferta limpia, minimiza riesgos de caída.' })
+  if (oferta.conditions.length >= 2) lines.push({ tone: 'warn', text: `${oferta.conditions.length} condiciones adjuntas: cada una es un punto de potencial caída. Negociá reducirlas.` })
   return (
     <div className="mt-3 bg-slate-50 rounded-xl p-3 border border-slate-100">
       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-2">Análisis VARA</p>
       <ul className="space-y-1.5">
-        {lines.map((l, i) => <li key={i} className="text-xs text-slate-600 leading-snug">{l}</li>)}
+        {lines.map((l, i) => (
+          <li key={i} className="flex items-start gap-2 text-xs text-slate-600 leading-snug">
+            <Glyph icon={{ ok: CircleCheck, warn: TriangleAlert, risk: CircleX, info: Zap }[l.tone]} tone={l.tone} size={14} className="mt-0.5" />
+            <span>{l.text}</span>
+          </li>
+        ))}
       </ul>
     </div>
   )

@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { AlertCircle, Camera, ChevronDown, ImagePlus, Sparkles, Star, X } from 'lucide-react'
+import { AlertCircle, Camera, ChevronDown, ImagePlus, Sparkles, Star, X, Video } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { FOTO_TIPS, ROOM_LABELS } from './model'
 import type { usePublishPhotos } from './usePublishPhotos'
@@ -15,7 +15,7 @@ export function PhotosSection({ p }: { p: ReturnType<typeof usePublishPhotos> })
           <p className="text-xs text-slate-400 mt-0.5">
             {uploading ? 'Subiendo fotos…' : photos.length === 0
               ? 'Mín. 12 recomendadas · Las fotos definen el interés del comprador'
-              : `${photos.length} foto${photos.length > 1 ? 's' : ''} cargada${photos.length > 1 ? 's' : ''} · ${photos.length < 12 ? `faltan ${12 - photos.length} para el mínimo recomendado` : '✓ Buen cantidad'}`}
+              : `${photos.length} foto${photos.length > 1 ? 's' : ''} cargada${photos.length > 1 ? 's' : ''} · ${photos.length < 12 ? `faltan ${12 - photos.length} para el mínimo recomendado` : 'Cantidad suficiente'}`}
           </p>
         </div>
         <Link href="/propiedades"
@@ -152,7 +152,7 @@ export function PhotosSection({ p }: { p: ReturnType<typeof usePublishPhotos> })
       {/* Video CTA */}
       <div className="flex items-start gap-3 bg-slate-50 rounded-xl p-3 border border-slate-100">
         <div className="w-8 h-8 rounded-xl bg-slate-200 flex items-center justify-center flex-shrink-0">
-          <span className="text-base">🎥</span>
+          <Video size={16} strokeWidth={1.75} aria-hidden="true" />
         </div>
         <div className="flex-1">
           <p className="text-xs font-bold text-slate-700">Recorrido en video</p>

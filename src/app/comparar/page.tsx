@@ -3,8 +3,9 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 import { useBrowserState, useBrowserValue } from '@/hooks/useHydrated'
 import Link from 'next/link'
 import type { LucideIcon } from 'lucide-react'
+import { Glyph } from '@/components/ui/Glyph'
 import {
-  ArrowLeft, BarChart2, Bed, Bath, Sparkles, SlidersHorizontal, Crown, Car, Sun, Paintbrush,
+  Check, ArrowLeft, BarChart2, Bed, Bath, Sparkles, SlidersHorizontal, Crown, Car, Sun, Paintbrush,
   Receipt, CalendarClock, Ruler, DollarSign, TrendingDown, TrendingUp, Minus, AlertCircle,
   ChevronDown, Home,
 } from 'lucide-react'
@@ -373,7 +374,7 @@ export default function CompararPage() {
                     'w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0',
                     isSelected ? 'bg-brand-600 border-brand-600' : 'border-slate-300',
                   )}>
-                    {isSelected && <span className="text-white text-[9px] font-black">✓</span>}
+                    {isSelected && <Glyph icon={Check} size={11} className="text-white" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-slate-800 truncate">{p.title}</p>
@@ -573,7 +574,7 @@ export default function CompararPage() {
                               </select>
                             )}
                             {!row.manual && (row.cell(p) ?? MISSING)}
-                            {isBest && <span className="text-emerald-500 text-[9px] font-black flex-shrink-0" aria-label="Mejor de la fila">✦</span>}
+                            {isBest && <Glyph icon={Sparkles} tone="ok" size={12} label="Mejor de la fila" />}
                           </div>
                         )
                       })}

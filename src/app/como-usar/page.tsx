@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { ArrowRight, Lightbulb, BookOpen, Link2, Download, ShieldAlert, LifeBuoy, Sparkles, LayoutGrid } from 'lucide-react'
+import { ArrowRight, Lightbulb, BookOpen, Link2, Download, ShieldAlert, LifeBuoy, Sparkles, LayoutGrid, Smartphone, Laptop } from 'lucide-react'
+import { Glyph } from '@/components/ui/Glyph'
 import { VaraLogo } from '@/components/ui/VaraLogo'
 import { B, Box, GLOSARIO, GUIDES, REQ_COLOR } from '@/components/manual/content'
 import { GuideImage } from '@/components/manual/GuideImage'
@@ -126,7 +127,7 @@ export default function ComoUsarPage() {
           <p className="mt-2 text-ink-soft">Es lo primero que vas a hacer. Elegí cómo lo estás mirando.</p>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl border border-line p-5">
-              <p className="font-bold text-brand-900">📱 Desde el celular</p>
+              <p className="font-bold text-brand-900"><Glyph icon={Smartphone} tone="brand" size={16} className="mr-1.5" />Desde el celular</p>
               <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-ink-soft">
                 <li>Abrí el aviso que te interesa (en la aplicación del portal o en internet).</li>
                 <li>Buscá el botón <B>Compartir</B>. Suele ser un ícono con una flechita o con tres puntitos unidos.</li>
@@ -134,7 +135,7 @@ export default function ComoUsarPage() {
               </ol>
             </div>
             <div className="rounded-2xl border border-line p-5">
-              <p className="font-bold text-brand-900">💻 Desde la computadora</p>
+              <p className="font-bold text-brand-900"><Glyph icon={Laptop} tone="brand" size={16} className="mr-1.5" />Desde la computadora</p>
               <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-ink-soft">
                 <li>Abrí el aviso en tu navegador (Chrome, Safari o el que uses).</li>
                 <li>Hacé un clic en la barra de arriba de todo, donde está la dirección que empieza con «https://». Se pinta de azul.</li>

@@ -4,7 +4,8 @@ import { useState, useEffect, useCallback } from 'react'
 import { useBrowserValue } from '@/hooks/useHydrated'
 import { MX_PROVINCES } from '@/data/regulations/mx'
 import { participantRoleLabel, participantRoleLabels } from '@/lib/participants/roles'
-import { ArrowLeft, CheckCircle2, ExternalLink, Info, MessageSquare, Phone, Mail, Users, Plus, X, Loader2 } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, ExternalLink, Info, MessageSquare, Phone, Mail, Users, Plus, X, Loader2, ScrollText, Scale, Ruler, House, ClipboardList, Landmark, UserRound, type LucideIcon } from 'lucide-react'
+import { Glyph } from '@/components/ui/Glyph'
 import { useOperations } from '@/hooks/useOperations'
 import type { Transaction, CountryCode } from '@/types'
 import { getProfessionalLabel } from '@/lib/utils'
@@ -78,8 +79,8 @@ function useParticipants(operationId: string | null) {
   return { people, addParticipant, removeParticipant }
 }
 
-const specialtyEmoji: Record<string, string> = {
-  ESCRIBANO: '📜', ABOGADO: '⚖️', AGRIMENSOR: '📐', TASADOR: '🏠', GESTOR: '📋', REGISTRO: '🏛️',
+const specialtyIcon: Record<string, LucideIcon> = {
+  ESCRIBANO: ScrollText, ABOGADO: Scale, AGRIMENSOR: Ruler, TASADOR: House, GESTOR: ClipboardList, REGISTRO: Landmark,
 }
 
 /**
@@ -335,7 +336,7 @@ export default function ProfesionalesPage() {
             <div className="space-y-2">
               {operationNeeds.map(need => (
                 <div key={need} className="flex items-center gap-3 bg-brand-50 rounded-xl px-3 py-2.5">
-                  <span className="text-base">{specialtyEmoji[need] ?? '👤'}</span>
+                  <Glyph icon={specialtyIcon[need] ?? UserRound} tone="brand" size={18} />
                   <div>
                     <p className="text-sm font-semibold text-slate-800">
                       {need === 'ESCRIBANO' ? closingProfLabel : need === 'ABOGADO' ? legalLabel : need === 'AGRIMENSOR' ? surveyorLabel : getProfessionalLabel(need)}
@@ -362,7 +363,7 @@ export default function ProfesionalesPage() {
             {registries.map(r => (
               <a key={r.org} href={r.url} target="_blank" rel="noopener noreferrer"
                 className="flex items-start gap-3 px-5 py-3.5 hover:bg-slate-50 transition-colors">
-                <span className="text-base flex-shrink-0 mt-0.5">{specialtyEmoji[r.specialty] ?? '👤'}</span>
+                <Glyph icon={specialtyIcon[r.specialty] ?? UserRound} tone="brand" size={18} className="mt-0.5" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-slate-800 leading-tight">{r.org}</p>
                   <p className="text-[11px] text-slate-400 mt-0.5">{r.note}</p>

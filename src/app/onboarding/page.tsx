@@ -356,7 +356,7 @@ function OnboardingInner() {
               onClick={() => setStep(2)}
               className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-base py-4 rounded-2xl flex items-center justify-center gap-2 transition-colors"
             >
-              {name.trim() ? `Hola, ${name.trim().split(' ')[0]} 👋` : 'Continuar'} <ArrowRight size={18} />
+              {name.trim() ? `Hola, ${name.trim().split(' ')[0]}` : 'Continuar'} <ArrowRight size={18} />
             </button>
 
             <p className="mt-4 text-center text-xs text-slate-300">Podés omitir esto si preferís</p>

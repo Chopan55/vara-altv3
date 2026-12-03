@@ -8,7 +8,10 @@ import {
   AlertTriangle, Phone, FileText, BarChart3, Lightbulb,
   MessageCircle, Mail, HelpCircle, Zap, Shield,
   Target, Ban, Network, Sparkles, RefreshCw, Plus, Clock,
+  Flag, Star, X, House, Handshake, Brain, Flame, CircleHelp, Meh, LockKeyhole, PersonStanding, OctagonX, Route,
+  type LucideIcon,
 } from 'lucide-react'
+import { Glyph } from '@/components/ui/Glyph'
 import { cn } from '@/lib/utils'
 import type {
   NegotiationMode, NegotiationContext, NegotiationResponse, CallPrep, NegotiationBrief, EmotionAlert,
@@ -41,12 +44,12 @@ const CHANNELS: { id: Channel; label: string; icon: React.ElementType }[] = [
   { id: 'otro',     label: 'Otro',     icon: HelpCircle },
 ]
 
-const STYLES: { id: CounterpartyStyle; label: string; emoji: string }[] = [
-  { id: 'desconocido', label: 'No sé',    emoji: '🤷' },
-  { id: 'agresivo',    label: 'Agresivo', emoji: '🔥' },
-  { id: 'empatico',    label: 'Empático', emoji: '🤝' },
-  { id: 'racional',    label: 'Racional', emoji: '🧠' },
-  { id: 'dificil',     label: 'Difícil',  emoji: '😶' },
+const STYLES: { id: CounterpartyStyle; label: string; icon: LucideIcon }[] = [
+  { id: 'desconocido', label: 'No sé',    icon: CircleHelp },
+  { id: 'agresivo',    label: 'Agresivo', icon: Flame },
+  { id: 'empatico',    label: 'Empático', icon: Handshake },
+  { id: 'racional',    label: 'Racional', icon: Brain },
+  { id: 'dificil',     label: 'Difícil',  icon: Meh },
 ]
 
 const CONFIDENCE_COLOR: Record<string, string> = {
@@ -105,7 +108,7 @@ function MessageHistory({ messages }: { messages: import('@/hooks/useNegotiation
                 <p className="text-xs text-slate-500 italic truncate mb-1">"{m.input_message.slice(0, 80)}..."</p>
               )}
               {m.result.nextAction && (
-                <p className="text-xs text-brand-700 font-medium">✦ {m.result.nextAction}</p>
+                <p className="text-xs text-brand-700 font-medium"><Glyph icon={Sparkles} tone="brand" size={12} className="mr-1" /> {m.result.nextAction}</p>
               )}
               {m.result.suggestedReply && (
                 <p className="text-xs text-slate-600 truncate">{m.result.suggestedReply.slice(0, 80)}...</p>
@@ -153,7 +156,7 @@ function NegotiationSelector({
             {active?.title ?? 'Negociación sin título'}
           </p>
           {active?.next_action && (
-            <p className="text-[10px] text-brand-600 truncate">✦ {active.next_action}</p>
+            <p className="text-[10px] text-brand-600 truncate"><Glyph icon={Sparkles} tone="brand" size={12} className="mr-1" /> {active.next_action}</p>
           )}
         </div>
         <ChevronDown size={13} className={cn('text-slate-400 transition-transform flex-shrink-0', open && 'rotate-180')} />
@@ -289,7 +292,7 @@ function BriefView({ brief }: { brief: NegotiationBrief }) {
           <ul className="space-y-1.5">
             {brief.risks.map((r, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-amber-800">
-                <span className="flex-shrink-0 mt-0.5">⚠</span> {r}
+                <Glyph icon={AlertTriangle} tone="warn" size={14} className="mt-0.5" /> {r}
               </li>
             ))}
           </ul>
@@ -446,7 +449,7 @@ function ReplyView({ result, channel }: { result: NegotiationResponse; channel: 
           <ul className="space-y-2">
             {result.whatNotToSay!.map((w, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-red-700">
-                <span className="flex-shrink-0 mt-0.5">✗</span> {w}
+                <Glyph icon={X} tone="risk" size={14} className="mt-0.5" /> {w}
               </li>
             ))}
           </ul>
@@ -465,7 +468,7 @@ function ReplyView({ result, channel }: { result: NegotiationResponse; channel: 
           <ul className="space-y-2">
             {result.redFlags!.map((f, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-red-800">
-                <span className="flex-shrink-0">🚩</span> {f}
+                <Glyph icon={Flag} tone="risk" size={14} /> {f}
               </li>
             ))}
           </ul>
@@ -510,7 +513,7 @@ function AnalysisView({ result }: { result: NegotiationResponse }) {
           <ul className="space-y-2">
             {result.redFlags!.map((f, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-red-800">
-                <span className="flex-shrink-0">🚩</span> {f}
+                <Glyph icon={Flag} tone="risk" size={14} /> {f}
               </li>
             ))}
           </ul>
@@ -561,7 +564,7 @@ function DebriefView({ result }: { result: NegotiationResponse }) {
           <ul className="space-y-1.5">
             {result.newInformation!.map((n, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
-                <span className="text-blue-500 flex-shrink-0">★</span> {n}
+                <Glyph icon={Star} tone="info" size={14} /> {n}
               </li>
             ))}
           </ul>
@@ -582,7 +585,7 @@ function EmotionAlertBanner({ alert }: { alert: EmotionAlert }) {
   return (
     <div className="bg-orange-50 border border-orange-300 rounded-2xl p-4">
       <div className="flex items-start gap-3">
-        <span className="text-xl flex-shrink-0">🧘</span>
+        <Glyph icon={PersonStanding} tone="warn" size={24} />
         <div className="flex-1">
           {alert.label && (
             <p className="text-[11px] font-bold uppercase tracking-wide text-orange-700 mb-1">{alert.label}</p>
@@ -627,25 +630,25 @@ function ContextBar({ ctx, nextAction, onEdit }: {
       <div className="grid grid-cols-2 gap-x-4 gap-y-2">
         {ctx.objetivo && (
           <div>
-            <p className="text-[10px] text-slate-400 uppercase tracking-wide">🎯 Objetivo</p>
+            <p className="text-[10px] text-slate-400 uppercase tracking-wide"><Glyph icon={Target} size={12} className="mr-1" /> Objetivo</p>
             <p className="text-xs font-medium text-slate-800 truncate">{ctx.objetivo}</p>
           </div>
         )}
         {ctx.target && (
           <div>
-            <p className="text-[10px] text-slate-400 uppercase tracking-wide">⚡ Target</p>
+            <p className="text-[10px] text-slate-400 uppercase tracking-wide"><Glyph icon={Zap} size={12} className="mr-1" /> Target</p>
             <p className="text-xs font-medium text-slate-800 truncate">{ctx.target}</p>
           </div>
         )}
         {ctx.walkAway && (
           <div>
-            <p className="text-[10px] text-slate-400 uppercase tracking-wide">🛑 Límite</p>
-            <p className="text-xs font-medium text-slate-800 truncate">🔒 {ctx.walkAway}</p>
+            <p className="text-[10px] text-slate-400 uppercase tracking-wide"><Glyph icon={OctagonX} size={12} className="mr-1" /> Límite</p>
+            <p className="text-xs font-medium text-slate-800 truncate"><Glyph icon={LockKeyhole} size={12} className="mr-1" /> {ctx.walkAway}</p>
           </div>
         )}
         {ctx.batna && (
           <div>
-            <p className="text-[10px] text-slate-400 uppercase tracking-wide">🅱️ BATNA</p>
+            <p className="text-[10px] text-slate-400 uppercase tracking-wide"><Glyph icon={Route} size={12} className="mr-1" /> BATNA</p>
             <p className="text-xs font-medium text-slate-800 truncate">{ctx.batna}</p>
           </div>
         )}
@@ -657,14 +660,14 @@ function ContextBar({ ctx, nextAction, onEdit }: {
         )}
         {ctx.currentOffer && (
           <div>
-            <p className="text-[10px] text-slate-400 uppercase tracking-wide">💬 Oferta actual</p>
+            <p className="text-[10px] text-slate-400 uppercase tracking-wide"><Glyph icon={MessageCircle} size={12} className="mr-1" /> Oferta actual</p>
             <p className="text-xs font-medium text-slate-800 truncate">{ctx.currentOffer}</p>
           </div>
         )}
       </div>
       {nextAction && (
         <div className="mt-3 pt-3 border-t border-slate-100">
-          <p className="text-[10px] text-slate-400 uppercase tracking-wide mb-0.5">✦ Próxima jugada</p>
+          <p className="text-[10px] text-slate-400 uppercase tracking-wide mb-0.5"><Glyph icon={Sparkles} tone="brand" size={12} className="mr-1" /> Próxima jugada</p>
           <p className="text-xs text-brand-700 font-medium">{nextAction}</p>
         </div>
       )}
@@ -698,7 +701,7 @@ function OperationLinker({
     <div className="relative">
       {linkedOp ? (
         <div className="flex items-center gap-2 bg-brand-50 border border-brand-200 rounded-xl px-3 py-2">
-          <span className="text-xs text-brand-700 font-semibold flex-1 truncate">🏠 {linkedOp}</span>
+          <span className="text-xs text-brand-700 font-semibold flex-1 truncate"><Glyph icon={House} size={12} className="mr-1" /> {linkedOp}</span>
           <button onClick={() => { setOpen(o => !o) }} className="text-[10px] text-brand-500 hover:text-brand-800">cambiar</button>
         </div>
       ) : (
@@ -719,7 +722,7 @@ function OperationLinker({
               onClick={() => { onLink(op.id); setOpen(false) }}
               className="w-full text-left px-3 py-2.5 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition-colors border-b border-slate-50 last:border-0"
             >
-              🏠 {op.title}
+              <Glyph icon={House} size={12} className="mr-1" /> {op.title}
             </button>
           ))}
         </div>
@@ -779,20 +782,20 @@ function ContextEditor({ ctx, onSave }: { ctx: NegotiationContext; onSave: (c: N
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="text-[11px] text-slate-500 font-semibold mb-1 block">🎯 Objetivo</label>
+          <label className="text-[11px] text-slate-500 font-semibold mb-1 block"><Glyph icon={Target} size={12} className="mr-1" /> Objetivo</label>
           <input value={draft.objetivo ?? ''} onChange={f('objetivo')} placeholder="ej: Comprar a USD 410k" className={inputCls} />
         </div>
         <div>
-          <label className="text-[11px] text-slate-500 font-semibold mb-1 block">⚡ Target</label>
+          <label className="text-[11px] text-slate-500 font-semibold mb-1 block"><Glyph icon={Zap} size={12} className="mr-1" /> Target</label>
           <input value={draft.target ?? ''} onChange={f('target')} placeholder="ej: USD 410k" className={inputCls} />
         </div>
         <div>
-          <label className="text-[11px] text-slate-500 font-semibold mb-1 block">🛑 Límite privado</label>
+          <label className="text-[11px] text-slate-500 font-semibold mb-1 block"><Glyph icon={OctagonX} size={12} className="mr-1" /> Límite privado</label>
           <input value={draft.walkAway ?? ''} onChange={f('walkAway')} placeholder="máximo que pagarías" className={inputCls} />
           <p className="text-[10px] text-slate-400 mt-1">Solo vos lo ves. VARA nunca lo sugiere en mensajes.</p>
         </div>
         <div>
-          <label className="text-[11px] text-slate-500 font-semibold mb-1 block">🅱️ BATNA</label>
+          <label className="text-[11px] text-slate-500 font-semibold mb-1 block"><Glyph icon={Route} size={12} className="mr-1" /> BATNA</label>
           <input value={draft.batna ?? ''} onChange={f('batna')} placeholder="qué hacés si no hay acuerdo" className={inputCls} />
         </div>
         <div>
@@ -800,7 +803,7 @@ function ContextEditor({ ctx, onSave }: { ctx: NegotiationContext; onSave: (c: N
           <input value={draft.deadline ?? ''} onChange={f('deadline')} placeholder="ej: 20 de octubre" className={inputCls} />
         </div>
         <div>
-          <label className="text-[11px] text-slate-500 font-semibold mb-1 block">💬 Oferta actual</label>
+          <label className="text-[11px] text-slate-500 font-semibold mb-1 block"><Glyph icon={MessageCircle} size={12} className="mr-1" /> Oferta actual</label>
           <input value={draft.currentOffer ?? ''} onChange={f('currentOffer')} placeholder="ej: USD 430k del vendedor" className={inputCls} />
         </div>
       </div>
@@ -833,7 +836,7 @@ function ContextEditor({ ctx, onSave }: { ctx: NegotiationContext; onSave: (c: N
                     : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-brand-300'
                 )}
               >
-                {s.emoji} {s.label}
+                <Glyph icon={s.icon} size={14} className="mr-1" />{s.label}
               </button>
             ))}
           </div>
@@ -977,7 +980,7 @@ export default function NegociacionPage() {
                   className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-400"
                 />
                 <button onClick={handleCreateNegotiation} className="bg-slate-900 text-white text-xs font-semibold px-4 rounded-xl">Crear</button>
-                <button onClick={() => setCreatingNew(false)} className="text-slate-400 text-xs px-2">✕</button>
+                <button onClick={() => setCreatingNew(false)} className="text-slate-400 text-xs px-2"><Glyph icon={X} size={14} /></button>
               </div>
             ) : (
               <NegotiationSelector
