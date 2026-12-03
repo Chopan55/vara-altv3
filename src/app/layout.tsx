@@ -1,8 +1,15 @@
 import type { Metadata } from 'next'
+import { Inter, Plus_Jakarta_Sans, Fraunces } from 'next/font/google'
 import './globals.css'
 import { AppShell } from '@/components/layout/AppShell'
 import { FunnelBeacon } from '@/components/layout/FunnelBeacon'
 import { GuidedJourneyDock } from '@/components/guidance/GuidedJourneyDock'
+
+// Tipografías propias del sitio (se sirven desde VARA: sin pedidos a Google, sin parpadeo de letra).
+// Antes se pedían con un @import del CSS que se descartaba al empaquetar: nunca se cargaban.
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-jakarta', display: 'swap' })
+const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap' })
 
 const description = 'Comprá o vendé tu propiedad sin inmobiliaria y sin pagar comisión: costo total con gastos, precio frente a avisos parecidos, qué preguntar y cada paso hasta la escritura, con tu escribano o uno que te recomendemos.'
 
@@ -15,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" className={`${inter.variable} ${jakarta.variable} ${fraunces.variable}`}>
       <body className="bg-[var(--background)] text-slate-900 min-h-screen">
         <a
           href="#main-content"
