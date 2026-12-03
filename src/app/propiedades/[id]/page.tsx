@@ -3,6 +3,7 @@ import { use, useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, MapPin, Bed, Bath, Square, Upload, Sparkles, ChevronRight, TrendingUp, AlertCircle, Clock, DollarSign, Zap, Palette, Lightbulb, Layers3, CookingPot, ShowerHead, Sofa, Leaf, House, Package, Wrench, type LucideIcon } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
+import { PropertyJourney } from '@/components/properties/PropertyJourney'
 import { Badge } from '@/components/ui/Badge'
 import { formatPrice, cn } from '@/lib/utils'
 import { useVaraState } from '@/hooks/useVaraState'
@@ -213,6 +214,8 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
             </div>
           </div>
         </div>
+
+        <PropertyJourney />
 
         {/* Valor de referencia: rango según comparables parecidos que cargó la persona (motor en lib/valuation). */}
         <ValuationCard property={property} />
