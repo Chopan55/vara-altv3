@@ -31,7 +31,8 @@ export function Glyph({ icon: Icon, tone = 'inherit', size = 16, label, classNam
       aria-hidden={label ? undefined : true}
       aria-label={label}
       role={label ? 'img' : undefined}
-      className={cn('inline-block flex-shrink-0 align-[-0.2em]', TONE[tone], className)}
+      // Si quien lo usa pasa su propio color (text-…), manda ese y no el del tono.
+      className={cn('inline-block flex-shrink-0 align-[-0.2em]', !className?.includes('text-') && TONE[tone], className)}
     />
   )
 }

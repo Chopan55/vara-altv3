@@ -8,7 +8,7 @@ import {
   AlertTriangle, Phone, FileText, BarChart3, Lightbulb,
   MessageCircle, Mail, HelpCircle, Zap, Shield,
   Target, Ban, Network, Sparkles, RefreshCw, Plus, Clock,
-  Flag, Star, X, House, Handshake, Brain, Flame, CircleHelp, Meh, LockKeyhole, PersonStanding, OctagonX, Route,
+  Flag, Star, X, House, Handshake, Brain, Flame, CircleHelp, Meh, LockKeyhole, PersonStanding, OctagonX, Route, Pause,
   type LucideIcon,
 } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
@@ -595,7 +595,7 @@ function EmotionAlertBanner({ alert }: { alert: EmotionAlert }) {
           )}
           {alert.breathe && (
             <p className="text-xs font-semibold text-orange-700 bg-orange-100 px-3 py-1.5 rounded-xl inline-block">
-              ⏸ {alert.breathe}
+              <Glyph icon={Pause} size={12} className="mr-1" />{alert.breathe}
             </p>
           )}
         </div>
@@ -654,7 +654,7 @@ function ContextBar({ ctx, nextAction, onEdit }: {
         )}
         {ctx.deadline && (
           <div>
-            <p className="text-[10px] text-slate-400 uppercase tracking-wide">⏰ Deadline</p>
+            <p className="text-[10px] text-slate-400 uppercase tracking-wide"><Glyph icon={Clock} size={12} className="mr-1" /> Deadline</p>
             <p className="text-xs font-medium text-slate-800 truncate">{ctx.deadline}</p>
           </div>
         )}
@@ -799,7 +799,7 @@ function ContextEditor({ ctx, onSave }: { ctx: NegotiationContext; onSave: (c: N
           <input value={draft.batna ?? ''} onChange={f('batna')} placeholder="qué hacés si no hay acuerdo" className={inputCls} />
         </div>
         <div>
-          <label className="text-[11px] text-slate-500 font-semibold mb-1 block">⏰ Deadline</label>
+          <label className="text-[11px] text-slate-500 font-semibold mb-1 block"><Glyph icon={Clock} size={12} className="mr-1" /> Deadline</label>
           <input value={draft.deadline ?? ''} onChange={f('deadline')} placeholder="ej: 20 de octubre" className={inputCls} />
         </div>
         <div>
@@ -980,7 +980,7 @@ export default function NegociacionPage() {
                   className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-400"
                 />
                 <button onClick={handleCreateNegotiation} className="bg-slate-900 text-white text-xs font-semibold px-4 rounded-xl">Crear</button>
-                <button onClick={() => setCreatingNew(false)} className="text-slate-400 text-xs px-2"><Glyph icon={X} size={14} /></button>
+                <button onClick={() => setCreatingNew(false)} className="text-slate-400 text-xs px-2" aria-label="Cancelar creación"><Glyph icon={X} size={14} /></button>
               </div>
             ) : (
               <NegotiationSelector
