@@ -194,7 +194,8 @@ ISR del vendedor (puede estar exento si es casa habitación), Registro Público 
 certificado de libertad de gravamen, avalúo, predial y agua al corriente, INE, RFC y CURP,
 crédito bancario o INFONAVIT/FOVISSSTE, precios en MXN o USD.
 No menciones DNI, CUIT, UIF, impuesto de sellos, ITI, expensas ni organismos argentinos.
-Si un dato depende del estado o del notario, decilo y recomendá confirmarlo con el notario.`
+Si un dato depende del estado o del notario, decilo y recomendá confirmarlo con el notario.
+En México el código civil, la ley notarial, el registro público y varios impuestos cambian por estado: nunca presentes una regla como válida para todo el país. Si no sabes en qué estado es la operación y importa, pregúntalo, y aclara que el notario local confirma.`
 
 /** Se agrega al final del prompt: lo último que lee el modelo pesa más que el tono rioplatense del comienzo. */
 export const MX_REMINDER = 'RECORDATORIO FINAL (México): escribí toda la respuesta en español de México con «tú» (tienes, puedes, consulta, ve a), sin voseo (nunca «tenés», «podés», «consultá», «andá», «querés») y con terminología mexicana (notario, apartado, promesa de compraventa).'

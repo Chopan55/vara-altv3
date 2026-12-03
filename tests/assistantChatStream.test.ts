@@ -133,7 +133,7 @@ describe('ruta del chat transmitida', () => {
     expect(final.t).toBe('f')
     expect(JSON.stringify(final)).not.toContain('130.000')
     expect(final.draft).toContain('[tu límite privado]')
-    expect((final.sources as { kind: string }[])[0].kind).toBe('general')
+    expect(['general', 'knowledge']).toContain((final.sources as { kind: string }[])[0].kind) // con fichas de negociación en la base, puede citar conocimiento
     expect(complete.mock.calls[0][0].stream).toBe(true)
   })
 
