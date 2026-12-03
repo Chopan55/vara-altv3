@@ -204,6 +204,12 @@ export interface PartnerPublicProfile {
   initials: string
   photoUrl: string | null
   bio: string | null
+  /** Marca personal: una línea, especialidades y tres respuestas de «sobre mí». */
+  headline: string | null
+  specialties: string[]
+  aboutWhy: string | null
+  aboutFirst: string | null
+  aboutPromise: string | null
   profession: string | null
   experienceYears: number | null
   languages: string[]

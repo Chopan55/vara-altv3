@@ -419,3 +419,76 @@ describe('fotos de la visita: el cliente las ve', () => {
     expect(await photoSeenBy(u2)).toBe(0)
   })
 })
+
+import { CONTACTO, PROMESAS, BIEN } from '../profileTexts'
+import { textProblem } from '@/lib/varaVisit/profile'
+
+describe('perfil del partner: el servidor protege el texto público', () => {
+  async function myPartner() {
+    const pu = await newUser(db, 'p')
+    const partner = await newPartner(db, pu)
+    return { pu, partner }
+  }
+
+  it('paridad: la base y el navegador dan el mismo veredicto para cada texto', async () => {
+    await asSystem(db)
+    for (const t of [...CONTACTO, ...PROMESAS, ...BIEN]) {
+      const r = await db.query<{ p: string | null }>(`select private.profile_text_problem($1) as p`, [t])
+      expect(r.rows[0].p, t).toBe(textProblem(t))
+    }
+  })
+
+  it('el partner no puede publicar contacto en el titular, la bio, la profesión ni el «sobre mí»', async () => {
+    const { pu, partner } = await myPartner()
+    await as(db, pu)
+    for (const col of ['headline', 'bio', 'profession', 'about_why', 'about_first', 'about_promise']) {
+      await rejects(db.query(`update visit_partners set ${col} = 'escribime a ana@gmail.com' where id = $1`, [partner]), /no puede incluir teléfonos, mails, redes ni enlaces/i)
+    }
+    await rejects(db.query(`update visit_partners set specialties = array['PH', 'llamame al 11 5555 1234'] where id = $1`, [partner]), /no puede incluir teléfonos/i)
+  })
+
+  it('también protege el nombre, la zona, las zonas de cobertura y los idiomas', async () => {
+    const { pu, partner } = await myPartner()
+    await as(db, pu)
+    await rejects(db.query(`update visit_partners set display_name = 'Ana WhatsApp 11 5555 1234' where id = $1`, [partner]), /no puede incluir/i)
+    await rejects(db.query(`update visit_partners set home_zone_label = 'wa.me/549115555' where id = $1`, [partner]), /no puede incluir/i)
+    await rejects(db.query(`update visit_partners set coverage_zones = array['Pilar', 'instagram ana'] where id = $1`, [partner]), /no puede incluir/i)
+    await rejects(db.query(`update visit_partners set languages = array['Español', 'ana@gmail.com'] where id = $1`, [partner]), /no puede incluir/i)
+  })
+
+  it('tampoco promesas ni garantías', async () => {
+    const { pu, partner } = await myPartner()
+    await as(db, pu)
+    await rejects(db.query(`update visit_partners set headline = 'Garantizo que vendés rápido' where id = $1`, [partner]), /no puede prometer/i)
+  })
+
+  it('texto normal se guarda y se lee', async () => {
+    const { pu, partner } = await myPartner()
+    await as(db, pu)
+    await db.query(`update visit_partners set headline = 'Arquitecta en Pilar', specialties = array['PH', 'terrenos'], about_why = 'Me gusta que nadie compre con miedo' where id = $1`, [partner])
+    const r = await db.query<{ headline: string; specialties: string[] }>(`select headline, specialties from visit_partners where id = $1`, [partner])
+    expect(r.rows[0]).toMatchObject({ headline: 'Arquitecta en Pilar', specialties: ['PH', 'terrenos'] })
+  })
+
+  it('límites: 120 en el titular, 8 especialidades de hasta 40', async () => {
+    const { pu, partner } = await myPartner()
+    await as(db, pu)
+    await rejects(db.query(`update visit_partners set headline = $2 where id = $1`, [partner, 'a'.repeat(121)]), /check/i)
+    await rejects(db.query(`update visit_partners set specialties = $2::text[] where id = $1`, [partner, Array.from({ length: 9 }, (_, i) => `e${i}`)]), /check/i)
+    await rejects(db.query(`update visit_partners set specialties = array[$2] where id = $1`, [partner, 'x'.repeat(41)]), /40 caracteres/i)
+  })
+
+  it('un arreglo interno (SQL Editor) no pasa por la guarda', async () => {
+    const { partner } = await myPartner()
+    await asSystem(db)
+    await db.query(`update visit_partners set headline = 'Contacto interno: soporte@vara.com' where id = $1`, [partner])
+  })
+
+  it('actualizar otra columna no vuelve a validar el texto (no se traba por datos viejos)', async () => {
+    const { pu, partner } = await myPartner()
+    await asSystem(db)
+    await db.query(`update visit_partners set headline = 'Contacto interno: soporte@vara.com' where id = $1`, [partner])
+    await as(db, pu)
+    await db.query(`update visit_partners set max_travel_radius_km = 12 where id = $1`, [partner])
+  })
+})

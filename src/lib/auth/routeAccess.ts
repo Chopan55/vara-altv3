@@ -16,7 +16,7 @@ const PUBLIC_EXACT = new Set([
 ])
 
 /** Rutas con un código o flujo propio que no usan la cuenta principal. */
-const PUBLIC_PREFIXES = ['/visit/', '/invitacion/']
+const PUBLIC_PREFIXES = ['/visit/', '/invitacion/', '/visitador/']
 
 /** Demo y producto operativo sí requieren una sesión válida. */
 export function isPublicPath(pathname: string): boolean {
