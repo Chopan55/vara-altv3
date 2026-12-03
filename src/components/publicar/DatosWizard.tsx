@@ -18,7 +18,7 @@ interface Step {
 const STEPS: Step[] = [
   { id: 'type', question: '¿Qué tipo de propiedad es?', hint: 'Elegí la que más se parezca. Después podés corregirlo.' },
   {
-    id: 'address', question: '¿Dónde está?', hint: 'Empezá con la calle y el número de casa. Esto no se publica hasta que vos lo decidas.',
+    id: 'address', question: '¿Dónde está?', hint: 'Empezá con la calle y el número de casa. Lo usamos para armar tu aviso.',
     problem: f => (f.address.trim().length < 3 ? 'Escribí la calle y el número.' : undefined),
   },
   {
@@ -80,6 +80,7 @@ export function DatosWizard({ form, set, toggleFeature, onDone }: {
         <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${((i + 1) / STEPS.length) * 100}%` }} />
       </div>
 
+      <p className="sr-only" aria-live="polite">Paso {i + 1} de {STEPS.length}: {step.question}</p>
       <form onSubmit={e => { e.preventDefault(); next() }} noValidate>
         <h2 id="wizard-q" className="text-2xl font-bold text-slate-900 [font-family:var(--font-family-serif)]">{step.question}</h2>
         <p className="mt-2 flex gap-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
@@ -100,13 +101,13 @@ export function DatosWizard({ form, set, toggleFeature, onDone }: {
           )}
           {step.id === 'address' && (
             <>
-              <Field id="w-address" label="Calle y número"><input id="w-address" autoFocus value={form.address} onChange={e => set('address', e.target.value)} placeholder="Av. Los Robles 432" className={INPUT} /></Field>
+              <Field id="w-address" label="Calle y número"><input id="w-address" autoFocus aria-invalid={showProblem && !!problem} aria-describedby={showProblem && problem ? 'wizard-err' : undefined} value={form.address} onChange={e => set('address', e.target.value)} placeholder="Av. Los Robles 432" className={INPUT} /></Field>
               <Field id="w-neighborhood" label="Barrio"><input id="w-neighborhood" value={form.neighborhood} onChange={e => set('neighborhood', e.target.value)} className={INPUT} /></Field>
               <Field id="w-city" label="Ciudad"><input id="w-city" value={form.city} onChange={e => set('city', e.target.value)} className={INPUT} /></Field>
             </>
           )}
           {step.id === 'price' && (
-            <Field id="w-price" label="Precio en USD"><input id="w-price" autoFocus type="number" inputMode="numeric" min={0} value={form.price} onChange={e => set('price', e.target.value)} placeholder="185000" className={INPUT} /></Field>
+            <Field id="w-price" label="Precio en USD"><input id="w-price" autoFocus aria-invalid={showProblem && !!problem} aria-describedby={showProblem && problem ? 'wizard-err' : undefined} type="number" inputMode="numeric" min={0} value={form.price} onChange={e => set('price', e.target.value)} placeholder="185000" className={INPUT} /></Field>
           )}
           {step.id === 'surface' && (
             <div className="grid grid-cols-2 gap-3">
@@ -143,7 +144,7 @@ export function DatosWizard({ form, set, toggleFeature, onDone }: {
           )}
         </div>
 
-        {showProblem && problem && <p role="alert" className="mt-3 text-sm font-medium text-red-600">{problem}</p>}
+        {showProblem && problem && <p id="wizard-err" role="alert" className="mt-3 text-sm font-medium text-red-600">{problem}</p>}
 
         <div className="mt-6 flex items-center justify-between gap-3">
           <button type="button" onClick={back} disabled={i === 0}
