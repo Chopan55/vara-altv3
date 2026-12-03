@@ -52,6 +52,7 @@ export function VaraAIFloat() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [inputFocused, setInputFocused] = useState(false)
+  const launcherRef = useRef<HTMLButtonElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const messagesRef = useRef<Message[]>([])
@@ -83,6 +84,8 @@ export function VaraAIFloat() {
   function closePanel() {
     // La voz sigue activa con el panel cerrado: el botón de voz siempre visible es el que la corta.
     setOpen(false)
+    // Devuelve el foco al botón que abrió el chat (teclado y lector de pantalla).
+    setTimeout(() => launcherRef.current?.focus(), 0)
   }
 
   function toggleLive() {
@@ -154,12 +157,12 @@ export function VaraAIFloat() {
               </div>
               <div>
                 <p className="text-sm font-bold text-slate-900 leading-none">VARA AI</p>
-                <p className="text-[11px] text-slate-500 mt-1">Tu asistente para la operación</p>
+                <p className="text-[11px] text-slate-600 mt-1">Tu asistente para la operación</p>
               </div>
             </div>
             <button
               onClick={closePanel}
-              className="text-slate-500 hover:text-slate-800 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full hover:bg-slate-100 transition-colors"
+              className="text-slate-500 hover:text-slate-800 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full hover:bg-slate-100 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
               aria-label="Minimizar"
             >
               <ChevronDown size={18} />
@@ -177,13 +180,13 @@ export function VaraAIFloat() {
                     Hola, soy VARA AI. Te ayudo a entender cada paso de tu operación. ¿Por dónde empezamos?
                   </div>
                 </div>
-                <p className="mt-4 mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Preguntas frecuentes</p>
+                <p className="mt-4 mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-600">Preguntas frecuentes</p>
                 <div className="space-y-1.5">
                   {QUICK_QUESTIONS.map(({ q, Icon }) => (
                     <button
                       key={q}
                       onClick={() => send(q)}
-                      className="w-full min-h-11 flex items-center gap-2.5 text-left text-xs font-medium text-slate-700 bg-white border border-[#eadfc8] hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 px-3 py-2 rounded-2xl transition-colors"
+                      className="w-full min-h-11 flex items-center gap-2.5 text-left text-xs font-medium text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 bg-white border border-[#eadfc8] hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 px-3 py-2 rounded-2xl transition-colors"
                     >
                       <Icon size={14} className="text-brand-600 flex-shrink-0" aria-hidden="true" />
                       {q}
@@ -261,7 +264,7 @@ export function VaraAIFloat() {
               <button
                 onClick={() => send()}
                 disabled={!input.trim() || loading}
-                className="h-9 w-9 inline-flex items-center justify-center rounded-full bg-brand-600 text-white hover:bg-brand-700 disabled:bg-slate-200 disabled:text-slate-400 flex-shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                className="h-11 w-11 inline-flex items-center justify-center rounded-full bg-brand-600 text-white hover:bg-brand-700 disabled:bg-slate-200 disabled:text-slate-400 flex-shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                 aria-label="Enviar"
               >
                 <ArrowUp size={16} aria-hidden="true" />
@@ -305,6 +308,7 @@ export function VaraAIFloat() {
       )}
 
       <button
+        ref={launcherRef}
         onClick={() => (open ? closePanel() : setOpen(true))}
         className={cn(
           'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 right-4 z-50 w-12 h-12 min-w-12 rounded-full shadow-[0_8px_24px_-4px_rgba(99,102,216,0.55)] ring-4 ring-white/70',
