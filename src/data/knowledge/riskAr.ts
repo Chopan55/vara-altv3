@@ -22,7 +22,7 @@ export const RISK_AR_KNOWLEDGE: KnowledgeEntry[] = [
     summary: 'Solo puede vender el titular registral, o alguien con poder suficiente o autorización. Si firma otro, la operación puede caerse o ser nula.',
     body: `Es de los problemas más comunes: quien muestra la casa, negocia y pide la seña no es la persona que figura como dueña en el Registro de la Propiedad. Puede ser un familiar, un ex, un heredero que todavía no hizo la sucesión o un intermediario.
 
-Por qué importa: la propiedad la transmite el titular. Si firma otro sin poder suficiente, el acto puede ser nulo y vos quedás reclamando la plata a una persona, no con el inmueble.
+Por qué importa: la propiedad la transmite el titular. Si firma otro sin poder suficiente, el acto puede ser nulo o inoponible, según el caso (por ejemplo, representación sin poder o falta de legitimación) y vos quedás reclamando la plata a una persona, no con el inmueble.
 
 Cómo se detecta: el informe de dominio dice quién es el titular. Comparalo con el DNI de quien te vende. Si no coincide, preguntá por qué: ¿hay un poder?, ¿el titular murió y hay sucesión?, ¿es una sociedad?
 
@@ -30,13 +30,14 @@ Cómo se resuelve: según el caso, firma el titular en persona, o un apoderado c
 
 Qué hacer ahora: antes de entregar cualquier seña, pedí el informe de dominio o al menos copia del título, y que el escribano te confirme quién tiene que firmar. Sin eso, no entregues plata.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'El nombre del título no coincide con el DNI de quien te vende.',
       'Te dicen «el papel está a nombre de mi papá pero yo decido».',
       'Te piden la seña a nombre de una persona distinta del titular.',
       'No te quieren mostrar el título ni dejar pedir el informe de dominio.',
     ],
     sources: [`${CCYC}, art. 1892 (título y modo)`, 'Ley 17.801, Registro de la Propiedad Inmueble, art. 23', 'Código Penal, art. 173 inc. 9 (vender como propios bienes ajenos)'],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['escribano'],
     reviewed: REV,
   },
@@ -85,12 +86,13 @@ Cómo se resuelve: el cónyuge firma el asentimiento en la escritura o por poder
 
 Qué hacer ahora: si vendés y estás casado, contale al escribano tu situación desde el principio. Si comprás, preguntá el estado civil del vendedor y no aceptes la explicación de que «la casa es solo mía» sin que lo revise el escribano.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'El vendedor dice que está separado de hecho pero sigue casado legalmente.',
       'El título dice «soltero» pero el vendedor se casó después.',
       'La familia vive en el inmueble y solo firma uno de los cónyuges.',
     ],
     sources: [`${CCYC}, art. 456 (vivienda familiar)`, `${CCYC}, art. 470 (bienes gananciales)`],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['escribano'],
     reviewed: REV,
   },
@@ -112,6 +114,7 @@ Cómo se resuelve: el conviviente firma su asentimiento. Si no lo da, un juez pu
 
 Qué hacer ahora: si vendés y vivís en pareja, decíselo al escribano. Si comprás y ves que vive una pareja, pedí que el escribano lo verifique antes del boleto. Cómo se inscribe la unión varía según la jurisdicción.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'En la propiedad vive una pareja y solo uno aparece como vendedor.',
       'El conviviente no sabe que se está vendiendo la casa.',
       'Hay hijos menores viviendo allí.',
@@ -139,6 +142,7 @@ Una aclaración: la afectación no sirve contra deudas anteriores a la inscripci
 
 Qué hacer ahora: pedí el informe de dominio; si figura la afectación, consultá con el escribano cómo se desafecta en tu jurisdicción y quién tiene que firmar.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'El informe de dominio muestra la afectación y nadie habló de desafectar.',
       'El vendedor está casado y el cónyuge no va a firmar.',
       'La afectación se inscribió hace poco y el vendedor tiene deudas viejas.',
@@ -195,6 +199,7 @@ Quién interviene: el escribano del comprador (que analiza), el escribano o abog
 
 Qué hacer ahora: pedí que la observación quede por escrito. No firmes boleto ni entregues más plata hasta saber si se puede sanear antes de la escritura. Si el vendedor quiere vender igual, que el boleto condicione la escritura al saneamiento.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'El vendedor minimiza la observación: «siempre fue así y nunca pasó nada».',
       'Te piden firmar un boleto antes de terminar el estudio de títulos.',
       'El banco rechazó el título para un crédito anterior.',
@@ -249,12 +254,13 @@ Cómo se detecta: el informe de dominio dice quién es el titular registral. Si 
 
 Qué hacer ahora: antes de pagar, consultá con un abogado cuánto tiempo de posesión acreditable hay, qué pruebas existen (impuestos pagados, servicios, testigos) y si hay un régimen de regularización aplicable. Compralo, si lo hacés, sabiendo que no es una compra con escritura y con precio acorde.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'Te dicen que «la escritura sale en un par de meses» y no hay sucesión ni juicio iniciado.',
       'No hay recibos de impuestos ni servicios a nombre del poseedor.',
       'El titular registral es una persona que nadie conoce.',
     ],
     sources: [`${CCYC}, art. 1898 (prescripción adquisitiva breve)`, `${CCYC}, art. 1899 (prescripción adquisitiva larga)`, 'Ley 24.374, régimen de regularización dominial'],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['abogado', 'escribano', 'agrimensor'],
     reviewed: REV,
   },
@@ -332,13 +338,14 @@ Cómo se detecta: el informe de dominio sigue a nombre del fallecido. Pedí el e
 
 Qué hacer ahora: si comprás, no firmes boleto hasta que el escribano vea el expediente y confirme que están todos los herederos. Si vendés, iniciá la sucesión con un abogado cuanto antes: es lo que más demora la operación.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'Te dicen que «la sucesión está por salir» pero no hay expediente iniciado.',
       'Firma un solo heredero «en nombre de todos» sin poder.',
       'Hay un heredero que nadie encuentra o que está peleado con el resto.',
       'Hay herederos menores de edad.',
     ],
     sources: [`${CCYC}, art. 2337 (investidura de pleno derecho)`, `${CCYC}, art. 2340 (sucesión intestada)`, `${CCYC}, art. 2325 (actos de disposición: consentimiento de todos los coherederos)`],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['escribano', 'abogado'],
     reviewed: REV,
   },
@@ -360,6 +367,7 @@ Impuestos y deudas: la sucesión puede tener deudas del fallecido que se pagan c
 
 Qué hacer ahora: pedile al abogado de la sucesión el estado del expediente y llevale al escribano la declaratoria. Si hay herederos menores, en el exterior o en desacuerdo, contalo desde el principio: cambia los tiempos.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'El expediente está paralizado hace años.',
       'Un heredero no fue incluido en la declaratoria.',
       'El administrador quiere vender sin acuerdo de todos ni autorización judicial.',
@@ -387,6 +395,7 @@ Cuándo tiene sentido: cuando cede la totalidad de los herederos, la herencia es
 
 Qué hacer ahora: preguntá por qué no se vende directamente el inmueble. Pedí al escribano y a un abogado que revisen el expediente, quiénes son todos los herederos y si hay deudas, antes de pagar.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'Cede solo uno de varios herederos.',
       'La sucesión no tiene declaratoria todavía.',
       'Te piden el pago completo antes de que la escritura se presente en el expediente.',
@@ -439,12 +448,13 @@ Tiempos: depende del juzgado. Conviene planificarlo y que el boleto prevea plazo
 
 Qué hacer ahora: si vendés, pedile a tu abogado que solicite la autorización cuanto antes. Si comprás, no aceptes que firme solo el progenitor «por los chicos»: pedí ver la autorización judicial.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'El progenitor firma por los hijos menores sin autorización del juez.',
       'El boleto fija una fecha de escritura sin contemplar la autorización judicial.',
       'El precio es muy bajo y hay menores entre los vendedores.',
     ],
     sources: [`${CCYC}, art. 692 (actos que necesitan autorización judicial)`, `${CCYC}, art. 2371 (partición judicial)`, `${CCYC}, art. 121 (actos del tutor que requieren autorización)`],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['abogado', 'escribano'],
     reviewed: REV,
   },
@@ -576,12 +586,13 @@ Cómo se resuelve: hay que leer la sentencia para saber qué actos requieren apo
 
 Qué hacer ahora: si el vendedor es una persona mayor o enferma y notás que no entiende lo que pasa, frená y hablá con el escribano. Si vendés en nombre de un familiar con sentencia, consultá con un abogado qué permite y qué no.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'El vendedor no reconoce a las personas o no sabe qué está firmando.',
       'Un familiar maneja todo «porque el abuelo ya no está bien».',
       'Existe un juicio de capacidad en trámite.',
     ],
     sources: [`${CCYC}, art. 32 (persona con capacidad restringida)`, `${CCYC}, art. 43 (sistemas de apoyo)`],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['abogado', 'escribano'],
     reviewed: REV,
   },
@@ -822,6 +833,7 @@ Cómo se detecta: el escribano verifica la identidad de quien firma (documento, 
 
 Qué hacer ahora: elegí vos al escribano. Pedí ver el título original. Si podés, hablá con vecinos o con el encargado. No pagues nada fuera de la escribanía. Si sospechás, frená y avisá al escribano; si ya pagaste, hacé la denuncia penal de inmediato.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'El vendedor no sabe detalles básicos de la propiedad o del barrio.',
       'Inmueble desocupado o terreno, y el titular sería una persona mayor o que vive afuera.',
       'Precio muy bajo con urgencia por cobrar en efectivo.',
@@ -1037,7 +1049,7 @@ Qué hacer ahora: pedí el número de expediente y que un abogado lo revise. No 
     kind: 'risk',
     botOnly: true,
     summary: 'Si el vendedor quiebra, ciertas ventas hechas antes pueden declararse ineficaces. El comprador de buena fe con boleto en regla tiene protecciones específicas.',
-    body: `Si el vendedor (persona o empresa) está en concurso o quiebra, no puede disponer libremente de sus bienes: hay un juez y un síndico controlando. Vender requiere autorización judicial.
+    body: `Si el vendedor (persona o empresa) está en concurso o quiebra, conserva la administración con límites, y para actos que exceden la administración ordinaria necesita autorización judicial de sus bienes: hay un juez y un síndico controlando. Vender requiere autorización judicial.
 
 El riesgo también existe hacia atrás: la ley llama período de sospecha al tiempo entre que la persona dejó de pagar sus deudas y la quiebra. Algunos actos de ese período son ineficaces frente a los acreedores de pleno derecho (por ejemplo, los gratuitos), y otros pueden declararse ineficaces si quien contrató con el fallido conocía su cesación de pagos. Ese período puede retrotraerse hasta dos años antes de la quiebra o del concurso.
 
@@ -1047,12 +1059,13 @@ Cómo se detecta: el certificado de inhibiciones suele mostrar la quiebra; tambi
 
 Qué hacer ahora: si el vendedor es una empresa o un comerciante con deudas, pedí que el escribano revise inhibiciones y concursos. Si ya firmaste boleto y el vendedor quebró, presentate con abogado en el expediente.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'El vendedor tiene muchos embargos o juicios laborales o comerciales.',
       'Precio muy bajo y apuro por cobrar en efectivo.',
       'El boleto no tiene fecha cierta.',
     ],
     sources: ['Ley 24.522, Concursos y Quiebras, arts. 116, 118 y 119 (período de sospecha e ineficacia)', 'Ley 24.522, art. 146 (boletos de compraventa)', `${CCYC}, art. 1171 (oponibilidad del boleto en el concurso o quiebra)`],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['abogado', 'escribano'],
     reviewed: REV,
   },
@@ -1107,7 +1120,7 @@ Qué hacer ahora: pedí el certificado de deuda de la administración, las últi
       'Las actas mencionan obras grandes, juicios o deudas del consorcio.',
       'El vendedor ofrece pagar «después de la escritura».',
     ],
-    sources: [`${CCYC}, art. 2049 (defensas: no liberación por enajenación)`, `${CCYC}, art. 2050 (obligados al pago de expensas)`, `${CCYC}, art. 1937 (transmisión de obligaciones al sucesor particular)`],
+    sources: [`${CCYC}, art. 2049 (defensas: no liberación por enajenación)`, `${CCYC}, art. 2050 (obligados al pago de expensas)`, `${CCYC}`],
     confidence: 'alta',
     confirmWith: ['escribano'],
     reviewed: REV,
@@ -1130,6 +1143,7 @@ Varía por provincia y municipio: qué certificados se piden y qué organismo lo
 
 Qué hacer ahora: si vendés, juntá las últimas boletas pagas de todo. Si comprás, pedí que el escribano te muestre los certificados de deuda antes de firmar.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'Hay planes de pago vigentes por deudas viejas.',
       'El municipio hizo obras en la cuadra y nadie sabe si se cobraron.',
       'El inmueble figura con otra superficie o categoría en el impuesto que en la realidad.',
@@ -1155,6 +1169,7 @@ Para terrenos en barrios nuevos: si el barrio tiene aprobación definitiva del m
 
 Qué hacer ahora: pedí al vendedor el libre deuda del barrio, el reglamento vigente y las actas recientes. Preguntá a la administración qué trámite exige para el ingreso del comprador.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'Antes de firmar, que tu escribano revise el reglamento, las deudas del barrio y el trámite de aprobación.',
       'El barrio no tiene aprobación definitiva o los lotes no tienen matrícula propia.',
       'La casa tiene ampliaciones que el barrio no aprobó.',
@@ -1213,6 +1228,7 @@ Cómo se resuelve: regularizar con un plano de relevamiento o de ampliación ant
 
 Qué hacer ahora: si comprás, pedí el plano antes del boleto y acordá quién regulariza y quién paga. Si vendés, considerá regularizar antes de publicar: amplía tus compradores.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'El vendedor no tiene ningún plano o tiene uno muy viejo.',
       'Hay plantas altas, quinchos o locales que no figuran en el plano.',
       'La construcción invade retiros o está pegada a medianeras sin permiso.',
@@ -1331,6 +1347,7 @@ Riesgo frecuente: comprar «libre de ocupantes» y que el inquilino no se vaya e
 
 Qué hacer ahora: si vendés con inquilino, avisale y coordiná las visitas según el contrato. Si comprás, pedí el contrato antes de firmar el boleto.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'Antes de firmar, que tu escribano o abogado revise el contrato de alquiler y sus plazos.',
       'El contrato tiene años por delante y vos querés mudarte pronto.',
       'El inquilino no paga hace meses.',
@@ -1571,12 +1588,13 @@ Para defectos menores: rige el régimen general de vicios ocultos, con plazos m�
 
 Qué hacer ahora: si notás fallas en una obra nueva, documentalas con fotos y fechas, comunicalo por escrito al desarrollador o constructor cuanto antes, y pedí la evaluación de un arquitecto o ingeniero. Consultá con un abogado para no dejar vencer los plazos.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'Rajaduras diagonales o que crecen con el tiempo.',
       'Humedad o filtraciones que vuelven después de cada arreglo.',
       'El desarrollador no responde los reclamos escritos.',
     ],
     sources: [`${CCYC}, art. 1273 (obra en ruina o impropia para su destino)`, `${CCYC}, art. 1275 (plazo de caducidad)`, `${CCYC}, art. 2564 (prescripción de un año)`],
-    confidence: 'alta',
+    confidence: 'media',
     confirmWith: ['abogado', 'arquitecto', 'ingeniero'],
     reviewed: REV,
   },
@@ -1635,6 +1653,7 @@ Ocupación y medidas: terrenos vacíos son blanco de usurpaciones y de falsos pr
 
 Qué hacer ahora: pedí informe de dominio, plano de mensura, zonificación y factibilidades antes del boleto. Visitá el lote con un agrimensor si hay dudas sobre la ubicación o las medidas.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'El lote no tiene matrícula propia: «se escritura cuando aprueben el loteo».',
       'Te venden en cuotas y no hay anotación en el Registro.',
       'Nadie puede mostrar el plano de mensura ni la ubicación exacta.',
@@ -1763,6 +1782,7 @@ Deudas e instalaciones: expensas, tasas comerciales, carteles, instalaciones con
 
 Qué hacer ahora: pedí el reglamento, el plano aprobado, la habilitación vigente y los contratos. Consultá en el municipio si el rubro que te interesa está permitido en esa dirección.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'Que tu escribano o abogado revise habilitaciones, destino del local y contratos vigentes antes de firmar.',
       'El rubro que querés no está permitido en la zona o en el edificio.',
       'Te venden «el local con el negocio» sin distinguir qué se compra.',
@@ -1791,6 +1811,7 @@ El riesgo: si la escritura se demora, los certificados vencen y hay que pedir nu
 
 Qué hacer ahora: pedí al escribano que te diga cuándo pidió los certificados y hasta cuándo valen, y que la fecha de escritura quede dentro de ese plazo. Después, pedí la constancia de inscripción.`,
     watchOut: [
+      'Depende de la provincia y del caso concreto: confirmalo con tu escribano o abogado antes de firmar.',
       'La fecha de escritura se corre varias veces.',
       'El escribano no te informa cuándo presentó la escritura al Registro.',
       'Te dicen que el certificado «es un trámite» que se puede saltear.',
