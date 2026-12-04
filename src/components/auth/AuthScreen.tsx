@@ -7,6 +7,7 @@ import { Mail, Lock, User, ArrowRight, Loader2, AlertCircle, CheckCircle2, Calcu
 import { VaraLogo } from '@/components/ui/VaraLogo'
 import { VaraVisitLogo } from '@/components/ui/VaraVisitLogo'
 import { LlavecitaMascot } from '@/components/auth/LlavecitaMascot'
+import { LoginBarrio } from '@/components/auth/LoginBarrio'
 import { tryCreateClient, isSupabaseConfigured } from '@/lib/supabase/client'
 
 type Mode = 'login' | 'signup' | 'reset'
@@ -427,17 +428,27 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
     <div className="min-h-screen bg-[var(--background)] lg:grid lg:grid-cols-2">
       {/* Panel de marca. En celular se esconde: ahí lo único que importa es el formulario. */}
       <aside
-        className={`relative hidden overflow-hidden lg:flex flex-col justify-between text-white p-10 xl:p-14 ${partner ? '' : 'bg-brand-700'}`}
+        className={`relative hidden lg:flex flex-col justify-between text-white p-10 xl:p-14 ${partner ? '' : 'bg-brand-700'}`}
         style={partner ? { background: 'linear-gradient(160deg,#0b3f3c 0%,#115e59 55%,#0f766e 100%)' } : undefined}
       >
         {/* Fondo vivo: manchas de luz que se mueven despacio y cosas de la operación flotando. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <span className={`vara-drift absolute -left-24 -top-24 h-80 w-80 rounded-full blur-3xl ${partner ? 'bg-teal-300/25' : 'bg-fuchsia-400/30'}`} />
           <span className={`vara-drift absolute -bottom-28 -right-20 h-96 w-96 rounded-full blur-3xl ${partner ? 'bg-emerald-300/20' : 'bg-sky-400/25'}`} style={{ animationDelay: '-6s' }} />
           <span className="vara-float absolute right-14 top-24 text-white/20" style={{ ['--r' as string]: '-8deg' }}><Home size={46} /></span>
           <span className="vara-float absolute bottom-40 right-24 text-white/15" style={{ ['--r' as string]: '10deg', animationDelay: '-2s' }}><KeyRound size={38} /></span>
           <span className="vara-float absolute right-1/3 top-1/2 text-white/10" style={{ ['--r' as string]: '4deg', animationDelay: '-4s' }}><FileText size={34} /></span>
         </div>
+
+        {/* Barrio ilustrado con Llavecita: solo cliente y solo en pantallas de 1450 px o más, donde el texto deja lugar a la derecha. */}
+        {!partner && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-[213px] min-[1450px]:block">
+            {/* Pegado al borde de abajo de la ventana aunque el panel sea más alto que ella. */}
+            <div className="sticky top-[calc(100vh-300px)]">
+              <LoginBarrio className="relative h-[300px] w-[213px] overflow-hidden" />
+            </div>
+          </div>
+        )}
 
         <div className="relative">{partner ? <VaraVisitLogo size={56} tone="light" /> : <VaraLogo size={28} showText={false} />}</div>
 
@@ -471,7 +482,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
           {!partner && <p className="mt-7 text-[13px] leading-relaxed text-brand-200">{CLIENT_NOT}</p>}
         </div>
 
-        <p className={`relative text-xs ${partner ? 'text-teal-200' : 'text-brand-300'}`}>
+        <p className={`relative max-w-md text-xs ${partner ? 'text-teal-200' : 'text-brand-300'}`}>
           {partner
             ? 'El alta tiene 7 pasos y ninguno se saltea: subir documentos no alcanza para quedar habilitado.'
             : 'Software cuando alcanza. Personas cuando agregan valor. Especialistas cuando hacen falta. Tu cuenta guarda operaciones, documentos y fotos; sin cuenta, todo vive solo en este navegador.'}

@@ -167,6 +167,7 @@
   @keyframes vara-drift { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(40px, -30px) scale(1.12); } }
   @keyframes vara-wobble { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg) translateY(-3px); } }
   @keyframes vara-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+  @keyframes vara-twinkle { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.45; } }
   @keyframes vara-shine { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
 
   .vara-rise { animation: vara-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -176,6 +177,7 @@
   .vara-drift { animation: vara-drift 14s ease-in-out infinite; }
   .vara-wobble { animation: vara-wobble 3.6s ease-in-out infinite; transform-origin: 50% 90%; }
   .vara-blink { animation: vara-blink 4.5s ease-in-out infinite; transform-box: fill-box; }
+  .vara-twinkle { animation: vara-twinkle 4.2s ease-in-out infinite; }
   .vara-shine {
     background-image: linear-gradient(110deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0) 70%);
     background-size: 200% 100%;
@@ -191,7 +193,7 @@
 
   /* Con "menos movimiento": el login queda quieto y todo se ve desde el primer instante. */
   @media (prefers-reduced-motion: reduce) {
-    .vara-rise, .vara-pop, .vara-shake, .vara-float, .vara-drift, .vara-wobble, .vara-blink, .vara-shine,
+    .vara-rise, .vara-pop, .vara-shake, .vara-float, .vara-drift, .vara-wobble, .vara-blink, .vara-twinkle, .vara-shine,
     .vara-stagger > * { animation: none !important; opacity: 1 !important; transform: none !important; }
   }
 
