@@ -30,6 +30,7 @@ import type {
 } from '@/types/varaVisit'
 import type { Currency } from '@/types'
 import { buildVisitCode } from '@/types/varaVisit'
+import { certificationAfterQuiz } from '@/lib/varaVisit/onboarding'
 
 // ───────────────────────────── Mappers ─────────────────────────────
 
@@ -469,13 +470,13 @@ export async function saveQuizResult(
   if (!supabase) return false
   const current = await getMyTraining(partnerId)
   const attempts = (current?.quizAttempts ?? 0) + 1
-  const alreadyCertified = current?.certificationStatus === 'CERTIFIED'
+  const nextStatus = certificationAfterQuiz(current?.certificationStatus, passed)
 
   const { error } = await supabase.from('partner_training').update({
     quiz_score: score,
     quiz_attempts: attempts,
-    // Una certificación vigente no se baja por reintentar el quiz.
-    ...(alreadyCertified ? {} : { certification_status: passed ? 'QUIZ_PENDING' : 'FAILED' }),
+    // Una certificación vigente o un examen aprobado no se bajan por reintentar el quiz.
+    ...(nextStatus ? { certification_status: nextStatus } : {}),
   }).eq('partner_id', partnerId)
   return !error
 }
