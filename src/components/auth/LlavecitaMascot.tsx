@@ -1,5 +1,5 @@
 /**
- * Llavecita: la mascota de VARA (llave antigua con carita, hilo violeta y la V del logo en la frente).
+ * Llavecita: la mascota de VARA (llave antigua con carita, hilo violeta y la V del logo en la caña).
  * Es solo decoración: va con aria-hidden y las animaciones se apagan solas si la persona pidió menos movimiento.
  */
 export function LlavecitaMascot({ size = 64, className = '' }: { size?: number; className?: string }) {
@@ -21,8 +21,8 @@ export function LlavecitaMascot({ size = 64, className = '' }: { size?: number; 
       {/* Anilla de la llave = la cara */}
       <circle cx="60" cy="40" r="35" fill="#5b5ceb" />
       <circle cx="60" cy="40" r="29" fill="#ffffff" />
-      {/* La V del logo */}
-      <path d="M51 17 L60 29 L69 17" stroke="#6e6fed" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+      {/* La V del logo, chica y en la caña: en la frente, sobre los ojos, se leía como ceja fruncida */}
+      <path d="M56 86 L60 91.5 L64 86" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
       {/* Ojos que parpadean */}
       <g className="vara-blink" style={{ transformOrigin: '60px 41px' }}>
         <ellipse cx="49" cy="41" rx="4" ry="5.5" fill="#262a56" />
