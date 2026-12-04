@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { EmptyState } from '@/components/ui/EmptyState'
 import {
   ArrowLeft, Users, Loader2, ChevronRight, ClipboardCheck, AlertCircle,
 } from 'lucide-react'
@@ -87,23 +88,12 @@ export default function EstadoOperacionPage() {
         )}
 
         {loaded && operations.length === 0 && (
-          <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-8 text-center">
-            <div className="w-12 h-12 bg-brand-50 rounded-2xl flex items-center justify-center mx-auto mb-3">
-              <Users size={22} className="text-brand-500" />
-            </div>
-            <p className="text-sm font-semibold text-slate-800 mb-2">
-              No tenés operaciones activas
-            </p>
-            <p className="text-xs text-slate-500 max-w-xs mx-auto">
-              El estado compartido requiere al menos una operación activa en VARA.
-            </p>
-            <Link
-              href="/dashboard"
-              className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline"
-            >
-              Crear una operación <ChevronRight size={12} />
-            </Link>
-          </div>
+          <EmptyState
+            icon={Users}
+            title="No tenés operaciones activas"
+            description="El estado compartido requiere al menos una operación activa en VARA."
+            primary={{ label: 'Crear una operación', href: '/dashboard' }}
+          />
         )}
 
         {loaded && operations.length > 0 && (
