@@ -42,3 +42,15 @@ export function hrefAfterNext(state: GuidedState): string | null {
 export function hrefAfterPrev(state: GuidedState): string | null {
   return currentStep(prevStep(state))?.href ?? null
 }
+
+/**
+ * Pantallas donde la barra del recorrido guiado NO se muestra: la portada (taparía el botón principal) y las de entrada
+ * (login, alta, invitaciones, recuperar clave). Ahí la persona todavía no está dentro de la plataforma y una barra fija
+ * flotando tapa el formulario. El recorrido se retoma desde adentro.
+ */
+const NO_BAR_ROUTES = ['/login', '/auth', '/onboarding', '/empezar', '/invitacion', '/beta'] as const
+
+export function guidedBarHidden(pathname: string): boolean {
+  if (pathname === '/') return true
+  return NO_BAR_ROUTES.some(r => pathname === r || pathname.startsWith(r + '/'))
+}

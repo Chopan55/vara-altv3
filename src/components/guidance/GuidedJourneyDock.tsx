@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { GuidedJourneyBar } from './GuidedJourneyBar'
 import { GuidedJourneyDialog } from './GuidedJourneyDialog'
 import { GuidedSpotlight } from './GuidedSpotlight'
-import { hrefAfterNext, hrefAfterPrev } from '@/lib/onboarding/spotlight'
+import { guidedBarHidden, hrefAfterNext, hrefAfterPrev } from '@/lib/onboarding/spotlight'
 import { FIRST_LEG, allDone, progress, stepsFor, type GuidedGoal, type VisitChoice } from '@/lib/onboarding/guidedJourney'
 import { celebrate } from '@/lib/onboarding/celebrate'
 import { OPEN_GUIDED_EVENT, claimGuidedOffer, openGuidedJourney, hasGuidedJourney, readGuidedOffer, useGuidedJourney, useGuidedJourneySync } from '@/hooks/useGuidedJourney'
@@ -58,7 +58,7 @@ export function GuidedJourneyDock() {
     if (first) router.push(first.href)
   }
 
-  // En la portada pública la barra no se muestra: taparía el botón principal (se retoma desde adentro de la plataforma).
+  // En la portada y en las pantallas de entrada la barra no se muestra (ver guidedBarHidden): se retoma desde adentro de la plataforma.
   // La barra avanza/retrocede y lleva a la pantalla del paso (igual que el cartel).
   const nextAndGo = () => {
     const href = guided.state ? hrefAfterNext(guided.state) : null
@@ -90,14 +90,14 @@ export function GuidedJourneyDock() {
   return (
     <>
       <div aria-live="polite" role="status">
-        {milestone && pathname !== '/' && (
+        {milestone && !guidedBarHidden(pathname) && (
           <p className="vara-rise fixed bottom-24 left-4 right-4 z-[10002] mx-auto max-w-sm rounded-2xl bg-emerald-600 px-4 py-3 text-center text-sm font-bold text-white shadow-xl sm:bottom-28">
             ¡Ya hiciste lo básico! El resto lo seguís cuando quieras.
           </p>
         )}
       </div>
       <GuidedSpotlight state={guided.state} suspended={open} onNext={guided.next} onPrev={guided.prev} onVisibleChange={setSpotOn} />
-      {!open && !spotOn && pathname !== '/' && (
+      {!open && !spotOn && !guidedBarHidden(pathname) && (
         <GuidedJourneyBar state={guided.state} onNext={nextAndGo} onPrev={prevAndGo} onOpen={() => setOpen(true)} onDismiss={guided.close} />
       )}
       <GuidedJourneyDialog
