@@ -1,7 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Printer } from 'lucide-react'
+import { ArrowLeft, Printer, Home } from 'lucide-react'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { useSellOperation } from '@/hooks/useSellOperation'
 import { loadSellerPhotos } from '@/lib/sellerPhotos'
 import { UNLABELED, isPublishable } from '@/lib/photoAdvice'
@@ -63,10 +64,13 @@ export default function PropertyPackPage() {
         )}
 
         {pack.isEmpty ? (
-          <div className="rounded-2xl border border-slate-100 p-6">
-            <p className="text-sm text-slate-700">Todavía no cargaste datos de tu propiedad. El Property Pack se arma con lo que completes en “Mi propiedad”.</p>
-            <Link href="/publicar" className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Cargar mi propiedad</Link>
-          </div>
+          <EmptyState
+            as="h1"
+            icon={Home}
+            title="Tu Property Pack todavía está vacío"
+            description="Se arma con lo que completes en «Mi propiedad»: datos, fotos y precio, listos para compartir."
+            primary={{ label: 'Cargar mi propiedad', href: '/publicar' }}
+          />
         ) : (
           <article>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-400">VARA Property Pack</p>

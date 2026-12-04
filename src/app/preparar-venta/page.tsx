@@ -1,7 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { useBrowserState } from '@/hooks/useHydrated'
-import { ArrowLeft, CheckCircle2, Circle } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Circle, ClipboardList } from 'lucide-react'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { useSellOperation } from '@/hooks/useSellOperation'
 import { newOperationHref } from '@/lib/newOperation'
 import { readHave, sellDocumentsFromTxn, sellReadiness, toggleHave } from '@/lib/sellPrep'
@@ -22,10 +23,13 @@ export default function PrepararVentaPage() {
         <p className="text-sm text-slate-500 mt-1">Juntar los papeles antes de publicar evita frenar una oferta cuando ya apareció el comprador.</p>
 
         {loaded && !op && (
-          <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-6">
-            <p className="text-sm text-slate-700">Todavía no tenés una venta en VARA. Creala y te armo la lista de papeles según tu provincia.</p>
-            <Link href={newOperationHref()} className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Empezar una venta</Link>
-          </div>
+          <EmptyState
+            className="mt-6"
+            icon={ClipboardList}
+            title="Armemos tu lista de papeles"
+            description="Todavía no tenés una venta en VARA. Creala y te armo la lista de papeles según tu provincia."
+            primary={{ label: 'Empezar una venta', href: newOperationHref() }}
+          />
         )}
 
         {op && (
