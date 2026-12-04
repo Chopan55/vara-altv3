@@ -15,12 +15,12 @@ import {
   type PartnerReference, type PartnerTraining, type PartnerVerification,
   type VisitServiceType,
 } from '@/types/varaVisit'
-import { TRAINING_MODULES, QUIZ_QUESTIONS, gradeQuiz } from '@/data/visitTraining'
+import { TRAINING_MODULES, QUIZ_QUESTIONS } from '@/data/visitTraining'
 import { hasPassedQuiz } from '@/lib/varaVisit/onboarding'
 import {
   getMyPartner, createMyPartner, updateMyPartner, saveMyContact,
   listMyReferences, addReference, deleteReference,
-  getMyTraining, markModuleCompleted, saveQuizResult,
+  getMyTraining, markModuleCompleted, submitQuiz, type QuizSubmitResult,
   getMyVerification, hasSession, getMyContact,
 } from '@/lib/supabase/visits'
 import { isRateWithinBand } from '@/lib/varaVisit/pricing'
@@ -623,6 +623,15 @@ function InterviewStep({
   )
 }
 
+const QUIZ_PROBLEMS: Record<Extract<QuizSubmitResult, { ok: false }>['reason'], string> = {
+  NO_TRAINING: 'Todavía no tenés la capacitación iniciada. Volvé atrás y leé los módulos.',
+  ALREADY_PASSED: 'Ya aprobaste el examen. VARA va a confirmar tu certificación.',
+  EXPIRED: 'Tu certificación venció. Escribinos para renovarla.',
+  NO_ATTEMPTS: 'Usaste todos los intentos del examen. Escribinos y lo vemos.',
+  MODULES_PENDING: 'Faltan módulos por leer antes de rendir.',
+  ERROR: 'No pudimos corregir el examen. Probá de nuevo en un momento.',
+}
+
 function Quiz({
   partnerId, attemptsLeft, onDone,
 }: {
@@ -631,22 +640,27 @@ function Quiz({
   onDone: () => void
 }) {
   const [answers, setAnswers] = useState<Record<string, number>>({})
-  const [result, setResult] = useState<ReturnType<typeof gradeQuiz> | null>(null)
+  const [result, setResult] = useState<Extract<QuizSubmitResult, { ok: true }> | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   const complete = QUIZ_QUESTIONS.every(q => answers[q.id] !== undefined)
 
   async function submit() {
     setBusy(true)
-    const r = gradeQuiz(answers)
-    const passed = r.score >= QUIZ_PASSING_SCORE
-    await saveQuizResult(partnerId, Number(r.score.toFixed(3)), passed)
-    setResult(r)
+    setProblem(null)
+    const r = await submitQuiz(partnerId, answers)
     setBusy(false)
+    if (!r.ok) {
+      setProblem(QUIZ_PROBLEMS[r.reason])
+      return
+    }
+    setResult(r)
   }
 
   if (result) {
-    const passed = result.score >= QUIZ_PASSING_SCORE
+    const passed = result.passed
+    const wrongQuestions = QUIZ_QUESTIONS.filter(q => result.wrong.includes(q.id))
     return (
       <Card title={passed ? 'Aprobaste el examen' : 'No alcanzó'}>
         <p className="text-3xl font-extrabold text-slate-900">
@@ -662,11 +676,11 @@ function Quiz({
         )}
 
         {/* Las explicaciones se muestran siempre: el examen también enseña. */}
-        {result.wrong.length > 0 && (
+        {wrongQuestions.length > 0 && (
           <div className="mt-4">
             <p className="text-xs font-bold text-slate-600 mb-2">Lo que conviene repasar:</p>
             <ul className="space-y-2.5">
-              {result.wrong.map(q => (
+              {wrongQuestions.map(q => (
                 <li key={q.id} className="rounded-xl bg-slate-50 p-3">
                   <p className="text-sm font-medium text-slate-800">{q.question}</p>
                   <p className="text-xs text-emerald-700 mt-1.5">
@@ -714,6 +728,10 @@ function Quiz({
           ))}
         </div>
       </Card>
+
+      {problem && (
+        <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900">{problem}</p>
+      )}
 
       <button onClick={submit} disabled={!complete || busy}
         className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors">

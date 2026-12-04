@@ -465,6 +465,13 @@ export type Database = {
         Returns: { ok: boolean; reason?: string; attemptsLeft?: number }
       }
       admin_reset_pin: { Args: { p_booking_id: string }; Returns: undefined }
+      /** Examen del Visit Partner: lo corrige la base (clave, intentos y estado viven allá). */
+      partner_submit_quiz: {
+        Args: { p_partner_id: string; p_answers: Record<string, number> }
+        Returns:
+          | { ok: true; score: number; correct: number; total: number; passed: boolean; wrong: string[]; attemptsLeft: number }
+          | { ok: false; reason: 'NO_TRAINING' | 'ALREADY_PASSED' | 'EXPIRED' | 'NO_ATTEMPTS' | 'MODULES_PENDING' }
+      }
       admin_approve_partner: {
         Args: { p_partner_id: string }
         Returns: { ok: boolean; missing?: string[] }

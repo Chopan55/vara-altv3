@@ -24,12 +24,3 @@ export function resumeStep(s: OnboardingSnapshot): PartnerOnboardingStep {
 export function hasPassedQuiz(status: string | null | undefined): boolean {
   return status === 'CERTIFIED' || status === 'QUIZ_PENDING'
 }
-
-/**
- * Estado de certificación que queda después de rendir el examen, o null si no cambia.
- * Un examen ya aprobado no se baja por reintentar: lo aprobado queda aprobado.
- */
-export function certificationAfterQuiz(current: string | null | undefined, passed: boolean): 'QUIZ_PENDING' | 'FAILED' | null {
-  if (hasPassedQuiz(current)) return null
-  return passed ? 'QUIZ_PENDING' : 'FAILED'
-}

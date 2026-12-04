@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { resumeStep, hasPassedQuiz, certificationAfterQuiz, type OnboardingSnapshot } from '@/lib/varaVisit/onboarding'
+import { resumeStep, hasPassedQuiz, type OnboardingSnapshot } from '@/lib/varaVisit/onboarding'
 import { contactPatch } from '@/lib/supabase/visits'
 
 const base: OnboardingSnapshot = {
@@ -48,17 +48,5 @@ describe('examen de certificación', () => {
     expect(hasPassedQuiz('FAILED')).toBe(false)
     expect(hasPassedQuiz('IN_PROGRESS')).toBe(false)
     expect(hasPassedQuiz(null)).toBe(false)
-  })
-
-  it('al aprobar pasa a QUIZ_PENDING y al fallar a FAILED', () => {
-    expect(certificationAfterQuiz('IN_PROGRESS', true)).toBe('QUIZ_PENDING')
-    expect(certificationAfterQuiz('FAILED', true)).toBe('QUIZ_PENDING')
-    expect(certificationAfterQuiz('IN_PROGRESS', false)).toBe('FAILED')
-  })
-
-  it('un examen ya aprobado no se baja por reintentar, apruebe o no', () => {
-    expect(certificationAfterQuiz('QUIZ_PENDING', false)).toBeNull()
-    expect(certificationAfterQuiz('QUIZ_PENDING', true)).toBeNull()
-    expect(certificationAfterQuiz('CERTIFIED', false)).toBeNull()
   })
 })
