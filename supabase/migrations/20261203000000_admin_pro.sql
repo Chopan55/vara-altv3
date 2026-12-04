@@ -414,8 +414,18 @@ declare
   v_from  date;
   v_since timestamptz;
   v_result jsonb;
+  v_pending_identity int := 0;
+  v_open_incidents   int := 0;
 begin
   perform private.admin_guard();
+  -- Tablas de otras funciones de VARA que pueden no estar aplicadas todavía en una base
+  -- (en producción faltaba identity_verifications): sin ellas se informa 0, no se rompe.
+  if to_regclass('public.identity_verifications') is not null then
+    execute 'select count(*) from public.identity_verifications where status = ''SUBMITTED''' into v_pending_identity;
+  end if;
+  if to_regclass('public.safety_incidents') is not null then
+    execute 'select count(*) from public.safety_incidents where status = ''OPEN''' into v_open_incidents;
+  end if;
   v_from  := v_today - (v_days - 1);
   v_since := (v_from::timestamp at time zone v_tz);
 
@@ -478,8 +488,8 @@ begin
       'unconfirmed_7d',     (select count(*) from live where email_confirmed_at is null and created_at < now() - interval '7 days'),
       'never_signed_in_7d', (select count(*) from live where last_sign_in_at is null and created_at < now() - interval '7 days'),
       'past_due',           (select count(*) from account_billing b join live l on l.id = b.user_id where b.status = 'past_due'),
-      'pending_identity',   (select count(*) from identity_verifications where status = 'SUBMITTED'),
-      'open_incidents',     (select count(*) from safety_incidents where status = 'OPEN'))
+      'pending_identity',   v_pending_identity,
+      'open_incidents',     v_open_incidents)
   ) into v_result;
   return v_result;
 end $$;

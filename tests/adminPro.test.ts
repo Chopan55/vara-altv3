@@ -309,6 +309,14 @@ describe('indicadores', () => {
     expect(m.top_provinces.length).toBeGreaterThan(0)
     expect(m.retention.cohort).toBeGreaterThanOrEqual(0)
   })
+  it('sin la tabla de identidad (caso real de producción) informa 0 y no rompe', async () => {
+    await db.exec('drop table identity_verifications')
+    const m = await call<{ attention: { pending_identity: number; open_incidents: number } }>('admin_metrics(7)')
+    expect(m.attention.pending_identity).toBe(0)
+    expect(m.attention.open_incidents).toBe(1)
+    await db.exec('drop table safety_incidents')
+    expect((await call<{ attention: { open_incidents: number } }>('admin_metrics(7)')).attention.open_incidents).toBe(0)
+  })
   it('no explota con las tablas vacías', async () => {
     await db.exec('delete from activity_events; delete from operations; delete from properties; delete from offers; delete from visit_bookings; delete from account_billing;')
     const m = await call<{ series: { operations_created: number }[]; mrr: { ARS: number } }>('admin_metrics(30)')
