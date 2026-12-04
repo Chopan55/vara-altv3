@@ -19,7 +19,7 @@ export const metadata: Metadata = {
  *
  * Reglas de copy (Pancho + Codex, 2026-12-04):
  * - Ingresos variables, sin garantía de cantidad de visitas ni de monto. Nada de «ganá X por mes».
- * - Ningún porcentaje ni bono ligado a ventas: la visita se cobra por el servicio.
+ * - Ningún porcentaje ni bono ligado a ventas: la visita es un servicio, no una comisión por venta.
  * - Sin testimonios inventados: todavía no hay red activa. Se dice tal cual.
  * - Cobro y liquidación todavía no están implementados: se dice que se muestran completos antes de la primera visita.
  * - Solo se promete lo que el producto ya hace (identidad verificada, PIN, reporte, niveles calculados, perfil público).
@@ -82,7 +82,7 @@ export default function PartnersLandingPage() {
           </div>
         </header>
 
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-10 md:pb-28 md:pt-16 lg:grid-cols-[1.1fr_0.9fr]">
+        <section id="main-content" tabIndex={-1} className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-10 md:pb-28 md:pt-16 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 ring-1 ring-white/15">
               <Sparkles size={13} aria-hidden="true" /> Primera red de Visit Partners · CABA y Gran Buenos Aires
@@ -149,7 +149,7 @@ export default function PartnersLandingPage() {
             Muchas visitas. Mucho tiempo. Pocos cierres.
           </h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft text-balance">
-            Si ya conocés propiedades y barrios, podés ofrecer una visita profesional que se cobra por el servicio, sin depender de que la operación termine en una venta.
+            Si ya conocés propiedades y barrios, podés ofrecer una visita profesional como servicio, sin depender de que la operación termine en una venta.
           </p>
         </Reveal>
         <Reveal delay={120}>
@@ -194,8 +194,8 @@ export default function PartnersLandingPage() {
             <li className="flex gap-4 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-5 text-white md:col-span-2">
               <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-white/20"><ClipboardCheck size={20} aria-hidden="true" /></span>
               <div>
-                <h3 className="font-bold">Después: aceptás visitas, entregás tu reporte y cobrás</h3>
-                <p className="mt-0.5 text-sm leading-relaxed text-emerald-50">Cada visita completada suma a tu historial y te acerca al siguiente nivel.</p>
+                <h3 className="font-bold">Después: aceptás visitas y entregás tu reporte</h3>
+                <p className="mt-0.5 text-sm leading-relaxed text-emerald-50">Cada visita completada suma a tu historial y te acerca al siguiente nivel. Cómo y cuándo se cobra lo ves completo antes de tu primera visita.</p>
               </div>
             </li>
           </ol>
@@ -276,7 +276,7 @@ export default function PartnersLandingPage() {
           <div>
             <h3 className="text-xl font-extrabold">Tu rol es la visita, no la venta</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-200">
-              VARA Visit paga por el servicio de visita. No te pedimos que cierres operaciones ni que representes a compradores o vendedores, y no recibís dinero por fuera de la plataforma. Eso nos permite decirle a los clientes que su acompañante no tiene un interés en que compren.
+              VARA Visit se basa en el servicio de visita. No te pedimos que cierres operaciones ni que representes a compradores o vendedores, y no recibís dinero por fuera de la plataforma. Eso nos permite decirle a los clientes que su acompañante no tiene un interés en que compren.
             </p>
           </div>
         </div>
@@ -311,7 +311,7 @@ export default function PartnersLandingPage() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_0%,rgba(110,231,183,0.25),transparent_60%)]" />
         <div className="mx-auto max-w-3xl px-5">
           <h2 className="font-display text-3xl font-black tracking-tight text-balance md:text-5xl">Empezá a construir tu reputación.</h2>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-slate-200 text-balance">Cobrá por una visita profesional y seguí siendo independiente.</p>
+          <p className="mx-auto mt-4 max-w-xl text-lg text-slate-200 text-balance">Ofrecé visitas profesionales y seguí siendo independiente.</p>
           <Link
             href="/vara-visit/postular"
             className="group mt-9 inline-flex min-h-12 items-center gap-2 rounded-full bg-amber-300 px-8 text-base font-bold text-brand-950 shadow-[0_10px_40px_-10px_rgba(252,211,77,0.7)] transition hover:-translate-y-0.5 hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"

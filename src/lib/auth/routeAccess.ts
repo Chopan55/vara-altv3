@@ -11,6 +11,7 @@ const PUBLIC_EXACT = new Set([
   '/planes',
   '/vara-visit',
   '/vara-visit/partners',
+  '/vara-visit/postular',
   '/partner/entrar',
   '/auth/callback',
   '/auth/nueva-clave',

@@ -78,7 +78,7 @@ export default function PartnerApplyPage() {
         </p>
       </div>
     </div>
-    <main className="relative z-10 mx-auto -mt-14 max-w-xl px-4 pb-16">
+    <main id="main-content" tabIndex={-1} className="relative z-10 mx-auto -mt-14 max-w-xl px-4 pb-16">
 
       {!signedIn && (
         <div className="mt-6 rounded-3xl border border-[#eadfc8] bg-[#fffdf8] p-6 text-center shadow-elevated">
