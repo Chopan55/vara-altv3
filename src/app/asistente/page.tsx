@@ -11,6 +11,8 @@ import { useRealtimeVoice } from '@/hooks/useRealtimeVoice'
 import { VaraOrb } from '@/components/buy-v3/VaraOrb'
 import { apiErrorMessage, safeJson } from '@/lib/api/client'
 import { readChatStream, type FinalPayload } from '@/lib/assistant/chatStream'
+import { useJourneyAction } from '@/hooks/useJourneyAction'
+import { sanitizeJourneyAction } from '@/lib/assistant/guidedJourney'
 import { isErrorMessage, isSpeakable, moodLabel, orbMoodFor } from '@/lib/assistant/voice'
 import { liveErrorMessage, liveLabel, liveOrbMood } from '@/lib/assistant/realtime'
 import { addAssistantMemory, clearAssistantMemories, deleteAssistantMemory, readAssistantMemories, readAssistantMemoryEnabled, writeAssistantMemoryEnabled, type AssistantMemory } from '@/lib/assistant/memory'
@@ -50,6 +52,8 @@ interface Message {
   documentsUnavailable?: boolean
   draft?: string
   sources?: { kind: 'operation' | 'calculator' | 'knowledge' | 'general'; label: string; detail?: string; href?: string }[]
+  /** Acción que ofrece VARA (empezar o retomar el recorrido guiado). */
+  journeyAction?: FinalPayload['journeyAction']
 }
 
 export default function AsistentePage() {
@@ -65,6 +69,7 @@ function AssistantConversation({ vara, journey, activeOperation, scope }: {
   activeOperation: OperationsState['activeOperation']
   scope: string
 }) {
+  const journeyBot = useJourneyAction()
   const historyKey = `vara_chat_history:${scope}`
   const nowTime = () => new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
 
@@ -212,7 +217,7 @@ function AssistantConversation({ vara, journey, activeOperation, scope }: {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history, context, operationId: activeOperation?.id, includeNextStep: true, stream: true, assistantMemory: memoryEnabled && memoryScope ? memories.map(memory => memory.text) : undefined }),
+        body: JSON.stringify({ messages: history, context, operationId: activeOperation?.id, includeNextStep: true, journey: journeyBot.journeyState ?? undefined, stream: true, assistantMemory: memoryEnabled && memoryScope ? memories.map(memory => memory.text) : undefined }),
         signal: controller.signal,
       })
 
@@ -256,6 +261,7 @@ function AssistantConversation({ vara, journey, activeOperation, scope }: {
           documentsUnavailable: data.documentsUnavailable === true,
           draft: typeof data.draft === 'string' && data.draft.trim() ? data.draft : undefined,
           sources: Array.isArray(data.sources) ? data.sources.slice(0, 4) : undefined,
+          journeyAction: sanitizeJourneyAction(data.journeyAction) ?? undefined,
         }])
         // "Leer respuestas": solo respuestas reales, nunca errores (esos no llegan acá). Si la voz falla, el texto ya está.
         if (voice.autoRead && !liveActive) void voice.play(String(updatedMessages.length), reply, { silent: true })
@@ -466,6 +472,15 @@ function AssistantConversation({ vara, journey, activeOperation, scope }: {
                       {copyStatus?.index === -(i + 1) && <span role="status" className="text-xs text-slate-700">{copyStatus.message}</span>}
                     </div>
                   </div>
+                )}
+                {msg.role === 'assistant' && sanitizeJourneyAction(msg.journeyAction) && (
+                  <button
+                    type="button"
+                    onClick={() => journeyBot.run(sanitizeJourneyAction(msg.journeyAction)!)}
+                    className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                  >
+                    {sanitizeJourneyAction(msg.journeyAction)!.label}
+                  </button>
                 )}
                 {msg.role === 'assistant' && msg.sources && msg.sources.length > 0 && (
                   <ul aria-label="En qué se basa esta respuesta" className="mt-3 flex flex-wrap gap-1.5" data-testid="reply-sources">

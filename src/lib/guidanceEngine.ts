@@ -69,7 +69,7 @@ const GUIDANCE_RULES: GuidanceStep[] = [
     journeyFilter: 'BUY',
     type: 'warning',
     headline: 'Documentación crítica pendiente',
-    subtext: 'Para avanzar en la operación necesitás la escritura y los planos. Sin ellos no se puede escriturar.',
+    subtext: 'Para avanzar en la operación necesitás la escritura y los planos. Sin ellos puede demorarse o frenarse la escritura; tu escribano te confirma qué necesitás.',
     actions: [
       { label: 'Ver documentación', type: 'navigate', payload: '/operacion/{operationId}', primary: true },
       { label: 'Más info', type: 'ask_ai', payload: '¿Qué documentos necesito para comprar una propiedad en Argentina?', primary: false },

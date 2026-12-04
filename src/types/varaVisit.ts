@@ -204,6 +204,12 @@ export interface PartnerPublicProfile {
   initials: string
   photoUrl: string | null
   bio: string | null
+  /** Marca personal: una línea, especialidades y tres respuestas de «sobre mí». */
+  headline: string | null
+  specialties: string[]
+  aboutWhy: string | null
+  aboutFirst: string | null
+  aboutPromise: string | null
   profession: string | null
   experienceYears: number | null
   languages: string[]
@@ -739,6 +745,26 @@ export const CANCELLATION_POLICY = {
   lateCancellationChargeRate: 0.5,
   text: 'Cancelás sin costo hasta 24 horas antes. Después, se cobra el 50%.',
 } as const
+
+/**
+ * Premium por nivel: cuánto POR ENCIMA del tope de la banda puede cobrar un partner según su nivel.
+ * Reconoce trayectoria comprobada (visitas, calificaciones, puntualidad, cero incidentes: ver TIER_CRITERIA).
+ * Es una tarifa por el SERVICIO de visita: nunca depende del precio ni del cierre de una venta
+ * (VARA promete negociación sin conflicto de interés). Si se cambia acá, cambiar también
+ * supabase/migrations/20261202000003_visit_premium_por_nivel.sql.
+ */
+export const TIER_PRICE_PREMIUM: Record<PartnerTier, number> = {
+  TRAINEE: 1,
+  VERIFIED: 1,
+  PRO: 1.10,
+  EXPERT: 1.20,
+  ELITE: 1.30,
+}
+
+/** Lo máximo que puede cobrar un partner de ese nivel por esa duración (redondeado al entero). */
+export function maxRateFor(durationMinutes: number, tier: PartnerTier = 'TRAINEE'): number {
+  return Math.round(bandFor(durationMinutes).maxPrice * (TIER_PRICE_PREMIUM[tier] ?? 1))
+}
 
 export function bandFor(durationMinutes: number): PriceBand {
   return PRICE_BANDS.find(b => b.durationMinutes === durationMinutes) ?? PRICE_BANDS[0]

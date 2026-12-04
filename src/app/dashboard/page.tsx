@@ -4,6 +4,7 @@ import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations } from '@/hooks/useOperations'
 import { journeyToStored } from '@/lib/journey'
 import { SaveOperationBanner } from '@/components/account/SaveOperationBanner'
+import { ProcessCountsBar } from '@/components/dashboard/ProcessCounts'
 import { NextStepAgent } from '@/components/operation/NextStepAgent'
 import {
   AttentionCard, CostsCard, DashboardLoading, DocsRow, EmptyDashboard, NovedadesWidget, OperationHeader, OperationsPanel,
@@ -121,6 +122,8 @@ function OperationView({ op, operations, onSelect, onDelete, getTransactionData 
   return (
     <>
       <OperationHeader fv={fv} title={op.title} place={place} country={op.country} operations={refs} activeId={op.id} onSelect={onSelect} />
+
+      <ProcessCountsBar />
 
       {/* La única acción principal. */}
       <NextStepAgent key={`${op.id}-${fv.primary.id}`} action={fv.primary} operationId={op.id} kind={kind} province={op.province} />

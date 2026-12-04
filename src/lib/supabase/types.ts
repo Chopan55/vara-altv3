@@ -394,6 +394,32 @@ export type FunnelSummary = {
   from_share: number
   cohort_7d: number
   returned_7d: number
+  /** Desde la migración 20261129000001; si la base todavía no la tiene, no vienen. */
+  plan_viewers?: number
+  plan_choosers?: number
+}
+
+/** Avisos que la persona suma para comparar; la tabla se crea con supabase/migrations/20261129000000_user_comparables.sql. */
+export type UserComparableRow = {
+  id: string
+  user_id: string
+  listing_id: string
+  listing: unknown
+  created_at: string
+}
+
+/** «Cómo entrar» de una visita, aparte de la reserva; la tabla se crea con supabase/migrations/20261202000001_visit_bloqueantes.sql. */
+export type VisitBookingAccessRow = {
+  booking_id: string
+  access_instructions: string
+  updated_at: string
+}
+
+/** Avance del recorrido guiado, una fila por persona; la tabla se crea con supabase/migrations/20261202000000_user_guided_journey.sql. */
+export type UserGuidedJourneyRow = {
+  user_id: string
+  state: unknown
+  updated_at: string
 }
 
 /** Resumen diario por email (opt-in). El usuario solo escribe `email_digest`. */
@@ -469,6 +495,9 @@ export type Database = {
       api_keys: Tbl<ApiKeyRow, 'user_id' | 'name' | 'prefix' | 'key_hash'>
       webhook_endpoints: Tbl<WebhookEndpointRow, 'user_id' | 'url' | 'secret'>
       alert_preferences: Tbl<AlertPreferencesRow, 'user_id'>
+      user_comparables: Tbl<UserComparableRow, 'listing_id' | 'listing'>
+      user_guided_journey: Tbl<UserGuidedJourneyRow, 'state'>
+      visit_booking_access: Tbl<VisitBookingAccessRow, 'booking_id' | 'access_instructions'>
       operation_risks: Tbl<OperationRiskRow, 'user_id' | 'operation_id' | 'severity' | 'category' | 'label'>
       operation_relations: Tbl<OperationRelationRow, 'user_id' | 'from_operation_id' | 'to_operation_id' | 'type'>
       visit_requests: Tbl<VisitRequestRow, 'user_id' | 'buyer_name' | 'visit_date'>

@@ -3,7 +3,9 @@ import Link from 'next/link'
 import { useBrowserState } from '@/hooks/useHydrated'
 import { ArrowLeft } from 'lucide-react'
 import { useSellOperation } from '@/hooks/useSellOperation'
+import { newOperationHref } from '@/lib/newOperation'
 import { planPricing, readListing } from '@/lib/sellPricing'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 const KEY = 'vara_sellprice_'
 const usd = (n: number) => `USD ${n.toLocaleString('es-AR')}`
@@ -23,6 +25,7 @@ export default function PrecioVentaPage() {
   const set = (k: keyof Saved, v: string) => {
     const next = { ...f, [k]: digits(v) }
     setF(next)
+    if (k === 'desired' && Number(next.desired) > 0) markJourneyStepDone('sell-price') // eligió un precio para probar
     if (op) { try { localStorage.setItem(KEY + op.id, JSON.stringify(next)) } catch {} }
   }
 
@@ -40,13 +43,13 @@ export default function PrecioVentaPage() {
         {loaded && !op && (
           <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-6">
             <p className="text-sm text-slate-700">Primero necesitás una venta en VARA para saber en qué provincia estás.</p>
-            <Link href="/empezar?nuevo=1" className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Empezar una venta</Link>
+            <Link href={newOperationHref()} className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Empezar una venta</Link>
           </div>
         )}
 
         {op && (
           <>
-            <section className="mt-6 grid gap-4 rounded-2xl border border-slate-100 bg-white p-5 sm:grid-cols-2">
+            <section data-tour="sell-price" className="mt-6 grid gap-4 rounded-2xl border border-slate-100 bg-white p-5 sm:grid-cols-2">
               <label className="text-sm font-medium text-slate-700">Superficie cubierta (m²)<input className={field} inputMode="numeric" value={f.surface} onChange={e => set('surface', e.target.value)} /></label>
               <label className="text-sm font-medium text-slate-700">Precio que te gustaría (USD, opcional)<input className={field} inputMode="numeric" value={f.desired} onChange={e => set('desired', e.target.value)} /></label>
             </section>

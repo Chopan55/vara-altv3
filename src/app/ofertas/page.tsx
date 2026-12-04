@@ -4,14 +4,16 @@ import { useBrowserState } from '@/hooks/useHydrated'
 import Link from 'next/link'
 import {
   ArrowLeft, Phone, Mail, ExternalLink, MessageSquare, ChevronDown, ChevronUp,
-  Star, Clock, DollarSign, AlertCircle, CheckCircle2, BarChart3, StickyNote, X, Inbox,
-} from 'lucide-react'
+  Star, Clock, DollarSign, AlertCircle, CheckCircle2, BarChart3, StickyNote, X, Inbox, CircleCheck, TriangleAlert, CircleX, Zap } from 'lucide-react'
+import { Glyph } from '@/components/ui/Glyph'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { cn } from '@/lib/utils'
 import {
   MOCK_OFERTAS, METODO_PAGO_LABEL, ESTADO_CONFIG,
 } from '@/data/mockOfertas'
 import type { OfertaConScore } from '@/data/mockOfertas'
 import { RealOffersPanel } from '@/components/offers/RealOffersPanel'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 function ScoreBar({ value, max, color }: { value: number; max: number; color: string }) {
   return (
@@ -38,22 +40,27 @@ function ScoreBadge({ score }: { score: number }) {
 
 function VaraAnalysis({ oferta }: { oferta: OfertaConScore }) {
   const pct = Math.round((oferta.offeredPrice / oferta.askingPrice) * 100)
-  const lines: string[] = []
-  if (oferta.paymentMethod === 'CONTADO') lines.push('✅ Pago al contado: elimina riesgo crediticio y acelera el cierre.')
-  if (oferta.paymentMethod === 'HIPOTECA') lines.push('⚠️ Hipoteca bancaria: dependés de la aprobación del crédito. Pedí pre-aprobación antes de avanzar.')
-  if (oferta.paymentMethod === 'CUOTAS') lines.push('🔴 Pago en cuotas: mayor riesgo de incumplimiento. Recomendamos garantía real o aval.')
-  if (pct >= 100) lines.push(`💰 Ofrece el precio de publicación completo (${pct}%). Muy pocas ofertas llegan al 100%.`)
-  else if (pct >= 97) lines.push(`💰 Descuento mínimo del ${100 - pct}%. Dentro del rango negociable estándar.`)
-  else if (pct >= 94) lines.push(`⚠️ Descuento del ${100 - pct}%. Margen aceptable pero vale pedir una contraoferta.`)
-  else lines.push(`🔴 Descuento del ${100 - pct}% sobre el precio pedido. Bastante bajo — contraofertá o rechazá.`)
-  if (oferta.timelineDays <= 30) lines.push('⚡ Cierre rápido (menos de 30 días): ideal si necesitás liquidez pronto.')
-  if (oferta.conditions.length === 0) lines.push('✅ Sin condiciones: oferta limpia, minimiza riesgos de caída.')
-  if (oferta.conditions.length >= 2) lines.push(`⚠️ ${oferta.conditions.length} condiciones adjuntas: cada una es un punto de potencial caída. Negociá reducirlas.`)
+  const lines: { tone: 'ok' | 'warn' | 'risk' | 'info'; text: string }[] = []
+  if (oferta.paymentMethod === 'CONTADO') lines.push({ tone: 'ok', text: 'Pago al contado: elimina riesgo crediticio y acelera el cierre.' })
+  if (oferta.paymentMethod === 'HIPOTECA') lines.push({ tone: 'warn', text: 'Hipoteca bancaria: dependés de la aprobación del crédito. Pedí pre-aprobación antes de avanzar.' })
+  if (oferta.paymentMethod === 'CUOTAS') lines.push({ tone: 'risk', text: 'Pago en cuotas: mayor riesgo de incumplimiento. Recomendamos garantía real o aval.' })
+  if (pct >= 100) lines.push({ tone: 'info', text: `Ofrece el precio de publicación completo (${pct}%). Muy pocas ofertas llegan al 100%.` })
+  else if (pct >= 97) lines.push({ tone: 'info', text: `Descuento mínimo del ${100 - pct}%. Dentro del rango negociable estándar.` })
+  else if (pct >= 94) lines.push({ tone: 'warn', text: `Descuento del ${100 - pct}%. Margen aceptable pero vale pedir una contraoferta.` })
+  else lines.push({ tone: 'risk', text: `Descuento del ${100 - pct}% sobre el precio pedido. Bastante bajo — contraofertá o rechazá.` })
+  if (oferta.timelineDays <= 30) lines.push({ tone: 'info', text: 'Cierre rápido (menos de 30 días): ideal si necesitás liquidez pronto.' })
+  if (oferta.conditions.length === 0) lines.push({ tone: 'ok', text: 'Sin condiciones: oferta limpia, minimiza riesgos de caída.' })
+  if (oferta.conditions.length >= 2) lines.push({ tone: 'warn', text: `${oferta.conditions.length} condiciones adjuntas: cada una es un punto de potencial caída. Negociá reducirlas.` })
   return (
     <div className="mt-3 bg-slate-50 rounded-xl p-3 border border-slate-100">
       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-2">Análisis VARA</p>
       <ul className="space-y-1.5">
-        {lines.map((l, i) => <li key={i} className="text-xs text-slate-600 leading-snug">{l}</li>)}
+        {lines.map((l, i) => (
+          <li key={i} className="flex items-start gap-2 text-xs text-slate-600 leading-snug">
+            <Glyph icon={{ ok: CircleCheck, warn: TriangleAlert, risk: CircleX, info: Zap }[l.tone]} tone={l.tone} size={14} className="mt-0.5" />
+            <span>{l.text}</span>
+          </li>
+        ))}
       </ul>
     </div>
   )
@@ -128,22 +135,13 @@ export default function OfertasPage() {
         <RealOffersPanel onHasOffers={setHasReal} onLoaded={() => setRealLoaded(true)} />
 
         {!mostrandoEjemplo && !hasReal && realLoaded && (
-          <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-8 text-center mb-5">
-            <div className="w-14 h-14 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Inbox size={24} className="text-slate-300" />
-            </div>
-            <p className="font-bold text-slate-900 mb-1">Todavía no recibiste ofertas</p>
-            <p className="text-sm text-slate-400 mb-5 max-w-sm mx-auto leading-relaxed">
-              Cuando publiques tu propiedad y alguien haga una oferta, la vas a ver acá con el análisis
-              de VARA: precio, forma de pago, plazo y condiciones.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-2 justify-center">
-              <Link href="/publicar"
-                className="flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-900 text-sm font-bold px-4 py-2.5 rounded-xl transition-colors">
-                Publicar mi propiedad
-              </Link>
-            </div>
-          </div>
+          <EmptyState
+            icon={Inbox}
+            title="Todavía no recibiste ofertas"
+            description="Cuando publiques tu propiedad y alguien haga una oferta, la vas a ver acá con el análisis de VARA: precio, forma de pago, plazo y condiciones."
+            primary={{ label: 'Publicar mi propiedad', href: '/publicar' }}
+            className="mb-5"
+          />
         )}
 
         {mostrandoEjemplo && (
@@ -176,7 +174,7 @@ export default function OfertasPage() {
 
         {compareIds.length >= 2 && (
           <button
-            onClick={() => setShowCompare(true)}
+            onClick={() => { setShowCompare(true); markJourneyStepDone('sell-offers') }}
             className="w-full mb-4 bg-slate-900 text-white font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2 hover:bg-slate-800 transition-colors"
           >
             <BarChart3 size={15} /> Comparar {compareIds.length} ofertas seleccionadas
@@ -186,7 +184,7 @@ export default function OfertasPage() {
           <p className="text-xs text-slate-400 text-center mb-3">Seleccioná 1 oferta más para comparar</p>
         )}
 
-        <div className="space-y-3 pb-20">
+        <div data-tour="sell-offers" className="space-y-3 pb-20">
           {ofertas.map((oferta, idx) => {
             const isTop = idx === 0
             const isExpanded = expanded === oferta.id

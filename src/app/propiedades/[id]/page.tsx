@@ -1,9 +1,12 @@
 'use client'
 import { use, useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, MapPin, Bed, Bath, Square, Upload, Sparkles, ChevronRight, TrendingUp, AlertCircle, Clock, DollarSign, Zap } from 'lucide-react'
+import { ArrowLeft, MapPin, Bed, Bath, Square, Upload, Sparkles, ChevronRight, TrendingUp, AlertCircle, Clock, DollarSign, Zap, Palette, Lightbulb, Layers3, CookingPot, ShowerHead, Sofa, Leaf, House, Package, Wrench, type LucideIcon } from 'lucide-react'
+import { Glyph } from '@/components/ui/Glyph'
+import { PropertyJourney } from '@/components/properties/PropertyJourney'
 import { Badge } from '@/components/ui/Badge'
 import { formatPrice, cn } from '@/lib/utils'
+import { propertyClosingCosts } from '@/lib/propertyClosingCosts'
 import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations } from '@/hooks/useOperations'
 import { loadUserPropertyById, type UserProperty } from '@/lib/userProperties'
@@ -11,7 +14,7 @@ import { PropertyFactsEditor } from '@/components/properties/PropertyFactsEditor
 import { ValuationCard } from '@/components/valuation/ValuationCard'
 import { ApiError, apiErrorMessage, safeJson, userFacingError } from '@/lib/api/client'
 
-const categoryIcon: Record<string, string> = { PINTURA: '🎨', ILUMINACION: '💡', PISOS: '🪵', COCINA: '🍳', BAÑO: '🚿', MOBILIARIO: '🛋️', JARDÍN: '🌿', EXTERIOR: '🏠' }
+const categoryIcon: Record<string, LucideIcon> = { PINTURA: Palette, ILUMINACION: Lightbulb, PISOS: Layers3, COCINA: CookingPot, BAÑO: ShowerHead, MOBILIARIO: Sofa, JARDÍN: Leaf, EXTERIOR: House }
 
 interface Recommendation {
   title: string; description: string; estimatedCostMin: number; estimatedCostMax: number
@@ -26,14 +29,14 @@ interface TransformResult {
 
 type TransformMode = 'AUTO' | 'PINTURA_EXTERIOR' | 'INTERIOR' | 'COCINA' | 'BANO' | 'JARDIN' | 'VACIAR'
 
-const MODES: { id: TransformMode; label: string; icon: string }[] = [
-  { id: 'AUTO', label: 'Automático', icon: '✨' },
-  { id: 'PINTURA_EXTERIOR', label: 'Pintar fachada', icon: '🎨' },
-  { id: 'INTERIOR', label: 'Renovar interior', icon: '🛋️' },
-  { id: 'COCINA', label: 'Cocina', icon: '🍳' },
-  { id: 'BANO', label: 'Baño', icon: '🚿' },
-  { id: 'JARDIN', label: 'Jardín', icon: '🌿' },
-  { id: 'VACIAR', label: 'Vaciar ambiente', icon: '📦' },
+const MODES: { id: TransformMode; label: string; icon: LucideIcon }[] = [
+  { id: 'AUTO', label: 'Automático', icon: Sparkles },
+  { id: 'PINTURA_EXTERIOR', label: 'Pintar fachada', icon: Palette },
+  { id: 'INTERIOR', label: 'Renovar interior', icon: Sofa },
+  { id: 'COCINA', label: 'Cocina', icon: CookingPot },
+  { id: 'BANO', label: 'Baño', icon: ShowerHead },
+  { id: 'JARDIN', label: 'Jardín', icon: Leaf },
+  { id: 'VACIAR', label: 'Vaciar ambiente', icon: Package },
 ]
 
 const INSTRUCTION_EXAMPLES = [
@@ -141,7 +144,8 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
     )
   }
 
-  const escritura = Math.round(property.price * 0.035)
+  const closing = propertyClosingCosts(property)
+  const renovMin = result ? totalMin : 0
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
@@ -200,18 +204,29 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
         <div className="bg-white rounded-2xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
             <TrendingUp size={16} className="text-brand-500" />
-            <h2 className="font-bold text-slate-900 text-sm">Costo real de adquisición</h2>
+            <h2 className="font-bold text-slate-900 text-sm">Costo estimado de adquisición</h2>
           </div>
           <div className="space-y-2">
             <div className="flex justify-between text-xs"><span className="text-slate-500">Precio de lista</span><span className="font-semibold text-slate-700">{formatPrice(property.price, property.currency)}</span></div>
-            <div className="flex justify-between text-xs"><span className="text-slate-500">Gastos escritura (~3.5%)</span><span className="font-semibold text-slate-700">USD {escritura.toLocaleString('es-AR')}</span></div>
+            <div className="flex justify-between text-xs">
+              <span className="text-slate-500">{closing.known ? `Gastos de compra (estimados, ${closing.percentMin.toFixed(1)}–${closing.percentMax.toFixed(1)} %)` : 'Gastos de compra'}</span>
+              <span className="font-semibold text-slate-700">{closing.known ? `USD ${closing.min.toLocaleString('es-AR')} – ${closing.max.toLocaleString('es-AR')}` : <span className="text-slate-400 italic">{closing.reason === 'NOT_USD' ? 'Se calculan en dólares' : closing.reason === 'NO_PRICE' ? 'Cargá el precio' : 'Se calculan con tu escribano o notario'}</span>}</span>
+            </div>
             <div className="flex justify-between text-xs"><span className="text-slate-500">Renovación estimada</span><span className="font-semibold text-slate-700">{result ? `USD ${totalMin.toLocaleString()} – ${totalMax.toLocaleString()}` : <span className="text-slate-300 italic">Analizá un ambiente abajo ↓</span>}</span></div>
             <div className="flex justify-between items-center pt-2 border-t border-slate-100">
-              <span className="text-xs font-bold text-slate-900">Inversión total</span>
-              <span className="text-sm font-extrabold text-slate-900">USD {(property.price + escritura + (result ? totalMin : 0)).toLocaleString('es-AR')}+</span>
+              <span className="text-xs font-bold text-slate-900">Inversión total estimada</span>
+              <span className="text-sm font-extrabold text-slate-900">{closing.known ? `USD ${(property.price + closing.min + renovMin).toLocaleString('es-AR')} – ${(property.price + closing.max + renovMin).toLocaleString('es-AR')}` : `${formatPrice(property.price, property.currency)}+`}</span>
             </div>
+            {closing.known && (
+              <p className="text-[11px] leading-snug text-slate-500">
+                Cálculo de VARA para {closing.provinceName}{closing.confidence === 'VERIFIED' ? '' : ', con datos aún no confirmados con fuente oficial'}. Tu escribano o notario confirma los montos finales.
+              </p>
+            )}
           </div>
         </div>
+
+        {/* Camino de la propiedad: compra o venta según el modo de la persona. */}
+        {vara.loaded && <PropertyJourney mode={isSeller ? 'sell' : 'buy'} />}
 
         {/* Valor de referencia: rango según comparables parecidos que cargó la persona (motor en lib/valuation). */}
         <ValuationCard property={property} />
@@ -280,7 +295,7 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
                           : 'bg-white text-slate-500 border-slate-200 hover:border-amber-300'
                       )}
                     >
-                      {m.icon} {m.label}
+                      <Glyph icon={m.icon} size={14} className="mr-1" />{m.label}
                     </button>
                   ))}
                 </div>
@@ -352,7 +367,7 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
                   </div>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-amber-500 uppercase tracking-wider mb-1.5">Con reformas ✦</p>
+                  <p className="text-[10px] font-bold text-amber-500 uppercase tracking-wider mb-1.5">Con reformas <Glyph icon={Sparkles} size={11} /></p>
                   <div className="aspect-square rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center">
                     {result.transformedImageUrl ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
@@ -403,7 +418,7 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
                   <div key={i} className="bg-white border border-slate-100 rounded-xl p-3">
                     <div className="flex items-start justify-between gap-2 mb-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-sm">{categoryIcon[rec.category] ?? '🔧'}</span>
+                        <Glyph icon={categoryIcon[rec.category] ?? Wrench} tone="brand" size={16} />
                         <span className="font-semibold text-slate-900 text-sm">{rec.title}</span>
                       </div>
                       <ImpactBadge impact={rec.impact} />

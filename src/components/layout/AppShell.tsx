@@ -22,6 +22,7 @@ import { journeyToStored } from '@/lib/journey'
 import { forcedJourney } from '@/lib/routeContext'
 import { searchApp } from '@/lib/search/appSearch'
 import { clearAllAssistantMemories } from '@/lib/assistant/memory'
+import { clearGuidedJourney } from '@/hooks/useGuidedJourney'
 import { GuiameButton, GuiameTrigger } from '@/components/guidance/GuiameButton'
 import { VaraAIFloat } from '@/components/ai/VaraAIFloat'
 
@@ -135,18 +136,20 @@ function NavLink({
       title={collapsed ? item.label : undefined}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors',
+        'flex items-center gap-3 px-2 py-1.5 rounded-xl text-sm transition-colors',
         collapsed ? 'justify-center' : '',
         active
           ? 'bg-brand-50 text-brand-700 font-semibold'
           : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-100'
       )}
     >
-      <Icon
-        size={18}
-        strokeWidth={active ? 2.2 : 1.8}
-        className={cn('flex-shrink-0', active ? 'text-brand-600' : 'text-slate-400')}
-      />
+      {/* Ícono en una ficha suave (como los de Anyone): activo en violeta de marca, inactivo con contraste suficiente. */}
+      <span
+        aria-hidden="true"
+        className={cn('flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg transition-colors', active ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-600')}
+      >
+        <Icon size={18} strokeWidth={active ? 2 : 1.75} />
+      </span>
       {!collapsed && (
         <>
           <span className="truncate">{item.label}</span>
@@ -202,7 +205,9 @@ function MobileTabBar({ operationId }: { operationId: string }) {
               <Link href={item.href} aria-current={active ? 'page' : undefined}
                 className={cn('flex flex-col items-center gap-0.5 px-1 pt-2 pb-1.5 text-[10px] font-semibold',
                   active ? 'text-brand-700' : 'text-slate-500')}>
-                <Icon size={20} strokeWidth={active ? 2.2 : 1.8} aria-hidden="true" />
+                <span aria-hidden="true" className={cn('flex h-7 w-12 items-center justify-center rounded-full transition-colors', active ? 'bg-brand-100' : '')}>
+                  <Icon size={20} strokeWidth={active ? 2 : 1.75} />
+                </span>
                 <span className="truncate">{item.label}</span>
               </Link>
             </li>
@@ -375,10 +380,11 @@ function AuthFooter({ collapsed, userName }: { collapsed: boolean; userName: str
         'vara_property_url', 'vara_onboarding_done', 'vara_dismissed_guidance',
         'vara_country', 'vara_publish_requests', 'vara_publish_draft', 'vara_scoring_weights',
         // Mapas de ids de la migración invitado → cuenta: no deben pasar a la persona que entre después.
-        'vara_ops_idmap', 'vara_props_idmap', 'vara_props_promo_links', 'vara_save_banner_dismissed',
+        'vara_v3_comparables', 'vara_ops_idmap', 'vara_props_idmap', 'vara_props_promo_links', 'vara_save_banner_dismissed',
       ]
       keysToRemove.forEach(k => localStorage.removeItem(k))
       clearAllAssistantMemories()
+      clearGuidedJourney()
     } catch {}
     setEmail(null)
     router.push('/')
@@ -575,7 +581,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const sidebarWidth = collapsed ? 'w-[68px]' : 'w-[248px]'
 
   return (
-    <div className="flex min-h-screen bg-[var(--background)]">
+    <div className="app-warm flex min-h-screen bg-[var(--background)]">
       {/* Desktop sidebar */}
       <aside
         className={cn(

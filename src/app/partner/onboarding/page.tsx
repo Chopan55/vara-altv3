@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 import {
   ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, REFERENCE_QUESTIONS,
   MIN_REFERENCES_REQUIRED, QUIZ_PASSING_SCORE, MAX_QUIZ_ATTEMPTS,
-  PRICE_BANDS, bandFor,
+  PRICE_BANDS, bandFor, maxRateFor, TIER_PRICE_PREMIUM, tierLabel,
   type PartnerOnboardingStep, type PartnerPublicProfile,
   type PartnerReference, type PartnerTraining, type PartnerVerification,
   type VisitServiceType,
@@ -24,6 +24,7 @@ import {
 } from '@/lib/supabase/visits'
 import { isRateWithinBand } from '@/lib/varaVisit/pricing'
 import { resumeStep } from '@/lib/varaVisit/onboarding'
+import { PROFILE_LIMITS, profileCompleteness, profileProblems } from '@/lib/varaVisit/profile'
 
 /**
  * Alta de Visit Partner — 7 pasos.
@@ -86,6 +87,12 @@ function PersonalStep({
   const [profession, setProfession] = useState(partner?.profession ?? '')
   const [years, setYears] = useState(partner?.experienceYears?.toString() ?? '')
   const [bio, setBio] = useState(partner?.bio ?? '')
+  const [headline, setHeadline] = useState(partner?.headline ?? '')
+  const [specialties, setSpecialties] = useState<string[]>(partner?.specialties ?? [])
+  const [specDraft, setSpecDraft] = useState('')
+  const [aboutWhy, setAboutWhy] = useState(partner?.aboutWhy ?? '')
+  const [aboutFirst, setAboutFirst] = useState(partner?.aboutFirst ?? '')
+  const [aboutPromise, setAboutPromise] = useState(partner?.aboutPromise ?? '')
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
@@ -101,8 +108,22 @@ function PersonalStep({
     })
   }, [partner])
 
+  const fields = { headline, bio, profession, specialties, aboutWhy, aboutFirst, aboutPromise }
+  const problems = profileProblems(fields)
+  const hasProblems = Object.keys(problems).length > 0
+  const meter = profileCompleteness({
+    headline, specialties, aboutWhy, aboutFirst, aboutPromise, bio, profession,
+    experienceYears: years ? Number(years) : null,
+    languages: partner?.languages ?? [], coverageZones: partner?.coverageZones ?? [],
+  })
+  function addSpecialty() {
+    const v = specDraft.trim()
+    if (!v || specialties.includes(v) || specialties.length >= PROFILE_LIMITS.specialties) return
+    setSpecialties([...specialties, v]); setSpecDraft('')
+  }
+
   async function save() {
-    if (!name.trim()) return
+    if (!name.trim() || hasProblems) return
     setBusy(true)
     setError(null)
     const draft = {
@@ -110,6 +131,11 @@ function PersonalStep({
       profession: profession.trim() || undefined,
       experienceYears: years ? Number(years) : undefined,
       bio: bio.trim() || undefined,
+      headline: headline.trim(),
+      specialties,
+      aboutWhy: aboutWhy.trim(),
+      aboutFirst: aboutFirst.trim(),
+      aboutPromise: aboutPromise.trim(),
     }
     let id: string | null = partner?.id ?? null
     const ok = partner ? await updateMyPartner(partner.id, draft) : Boolean(id = await createMyPartner(draft))
@@ -129,7 +155,7 @@ function PersonalStep({
           <Field id="name" label="Nombre y apellido" value={name}
             onChange={e => setName(e.target.value)} placeholder="Como querés que te vean" />
           <Field id="prof" label="Profesión u ocupación" value={profession}
-            onChange={e => setProfession(e.target.value)} placeholder="Ej: Corredor inmobiliario" />
+            onChange={e => setProfession(e.target.value)} placeholder="Ej: Arquitecta, técnico en construcciones" />
           <Field id="years" label="Años de experiencia" type="number" min={0} max={60}
             value={years} onChange={e => setYears(e.target.value)} />
           <div>
@@ -141,6 +167,67 @@ function PersonalStep({
               placeholder="Qué zona conocés, cómo trabajás."
               className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm resize-none" />
           </div>
+        </div>
+      </Card>
+
+      <Card title="Tu marca en VARA" hint="Esto es lo que ven los clientes cuando te eligen. Un perfil completo se elige más.">
+        <div className="mb-4">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+            <span>Perfil completo</span><span className="tabular-nums">{meter.percent}%</span>
+          </div>
+          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={meter.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Perfil completo">
+            <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${meter.percent}%` }} />
+          </div>
+          {meter.missing.length > 0 && (
+            <ul className="mt-2 space-y-1 text-[11px] text-slate-500">
+              {meter.missing.slice(0, 3).map(m => <li key={m.key}><strong className="text-slate-700">{m.label}:</strong> {m.hint}</li>)}
+            </ul>
+          )}
+        </div>
+        <div className="space-y-3">
+          <Field id="headline" label="Titular (una línea)" value={headline} maxLength={PROFILE_LIMITS.headline}
+            onChange={e => setHeadline(e.target.value)} placeholder="Ej: Arquitecta en Pilar: miro cada propiedad como si fuera mía" />
+          {problems.headline && <SaveError>{problems.headline}</SaveError>}
+          <div>
+            <span className="text-xs font-semibold text-slate-600 block mb-1.5">Especialidades (hasta {PROFILE_LIMITS.specialties})</span>
+            {specialties.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                {specialties.map(sp => (
+                  <span key={sp} className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2 py-1 text-xs text-brand-800">
+                    {sp}
+                    <button onClick={() => setSpecialties(specialties.filter(x => x !== sp))} aria-label={`Quitar ${sp}`}><X size={11} aria-hidden="true" /></button>
+                  </span>
+                ))}
+              </div>
+            )}
+            <div className="flex gap-2">
+              <input value={specDraft} onChange={e => setSpecDraft(e.target.value)} maxLength={PROFILE_LIMITS.specialty}
+                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSpecialty() } }}
+                aria-label="Agregar especialidad" placeholder="Ej: casas en barrio cerrado, PH, terrenos"
+                className="flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+              <button onClick={addSpecialty} aria-label="Agregar especialidad" className="rounded-xl bg-slate-900 px-3.5 text-white">+</button>
+            </div>
+            {problems.specialties && <SaveError>{problems.specialties}</SaveError>}
+          </div>
+          {([
+            ['aboutWhy', 'Por qué hacés esto', aboutWhy, setAboutWhy, 'Ej: Me gusta que nadie compre una casa con miedo a lo que no vio.'],
+            ['aboutFirst', 'Qué mirás primero en una propiedad', aboutFirst, setAboutFirst, 'Ej: La humedad y la luz: dicen más que el living.'],
+            ['aboutPromise', 'Qué le decís a quien te contrata', aboutPromise, setAboutPromise, 'Ej: Te cuento exactamente lo que veo, sin adornos.'],
+          ] as const).map(([key, label, value, set, ph]) => (
+            <div key={key}>
+              <label htmlFor={key} className="text-xs font-semibold text-slate-600 block mb-1.5">{label}</label>
+              <textarea id={key} rows={2} maxLength={PROFILE_LIMITS.about} value={value} onChange={e => set(e.target.value)} placeholder={ph}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm resize-none" />
+              {problems[key] && <SaveError>{problems[key]}</SaveError>}
+            </div>
+          ))}
+          {(problems.bio || problems.profession) && <SaveError>{problems.bio ?? problems.profession}</SaveError>}
+        </div>
+        <div className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2.5">
+          <Lock size={13} className="text-slate-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="text-[11px] text-slate-600 leading-relaxed">
+            Tu perfil es público: no incluyas teléfono, mail, redes ni enlaces. El cliente te contacta a través de VARA, y así queda protegido el trato. Tampoco prometas resultados.
+          </p>
         </div>
       </Card>
 
@@ -164,7 +251,7 @@ function PersonalStep({
       </Card>
 
       {error && <SaveError>{error}</SaveError>}
-      <button onClick={save} disabled={busy || !name.trim()}
+      <button onClick={save} disabled={busy || !name.trim() || hasProblems}
         className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
         {busy
           ? <Loader2 size={15} className="animate-spin" aria-hidden="true" />
@@ -194,9 +281,12 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
   const [error, setError] = useState<string | null>(null)
 
   const band = bandFor(duration)
-  const rateOk = isRateWithinBand(Number(rate), duration)
+  const topRate = maxRateFor(duration, partner.tier)
+  const rateOk = isRateWithinBand(Number(rate), duration, partner.tier)
 
   async function save() {
+    const zp = profileProblems({ homeZoneLabel: homeZone, coverageZones: zones })
+    if (zp.homeZoneLabel || zp.coverageZones) { setError(zp.homeZoneLabel ?? zp.coverageZones ?? null); return }
     setBusy(true)
     setError(null)
     const ok = await updateMyPartner(partner.id, {
@@ -298,7 +388,9 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
 
       <Card
         title="Tu precio"
-        hint="VARA define una banda por duración. Podés elegir dentro de ese rango."
+        hint={partner.tier === 'PRO' || partner.tier === 'EXPERT' || partner.tier === 'ELITE'
+          ? `VARA define una banda por duración. Por tu nivel (${tierLabel(partner.tier)}) podés cobrar hasta un ${Math.round((TIER_PRICE_PREMIUM[partner.tier] - 1) * 100)}% por encima del tope.`
+          : 'VARA define una banda por duración. Podés elegir dentro de ese rango. Al subir de nivel (PRO, EXPERT, ELITE) el tope sube.'}
       >
         <div className="flex gap-2 mb-3">
           {PRICE_BANDS.map(b => (
@@ -314,12 +406,12 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
             </button>
           ))}
         </div>
-        <Field id="rate" label={`Tu precio (${band.currency} ${band.minPrice}–${band.maxPrice})`}
-          type="number" min={band.minPrice} max={band.maxPrice}
+        <Field id="rate" label={`Tu precio (${band.currency} ${band.minPrice}–${topRate})`}
+          type="number" min={band.minPrice} max={topRate}
           value={rate} onChange={e => setRate(e.target.value)} />
         {!rateOk && (
           <p className="text-[11px] text-red-600 mt-1">
-            Tiene que estar entre {band.currency} {band.minPrice} y {band.maxPrice}.
+            Tiene que estar entre {band.currency} {band.minPrice} y {topRate}.
           </p>
         )}
       </Card>
@@ -704,12 +796,27 @@ function TrainingStep({
         </ul>
       </Card>
 
-      {!certified && (
-        <button onClick={() => setQuizOpen(true)} disabled={!allDone || attemptsLeft <= 0}
+      {!certified && attemptsLeft <= 0 && allDone && (
+        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p className="font-semibold">Usaste todos los intentos del examen.</p>
+          <p className="mt-1 text-xs">
+            Para habilitar uno nuevo, VARA tiene que aprobarlo a mano. Todavía no hay un botón para pedirlo desde acá:
+            escribile a VARA por el mismo medio por el que te invitamos al programa y decile que querés otro intento.
+          </p>
+        </div>
+      )}
+
+      {!certified && attemptsLeft > 0 && (
+        <button onClick={() => setQuizOpen(true)} disabled={!allDone}
           className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors">
           {!allDone ? 'Leé todos los módulos para rendir'
-            : attemptsLeft <= 0 ? 'Sin intentos disponibles — contactá a VARA'
             : `Rendir el examen (${attemptsLeft} intento${attemptsLeft > 1 ? 's' : ''})`}
+        </button>
+      )}
+
+      {!certified && attemptsLeft <= 0 && !allDone && (
+        <button disabled className="w-full rounded-xl bg-brand-600 disabled:opacity-40 py-3 text-sm font-semibold text-white">
+          Leé todos los módulos para rendir
         </button>
       )}
 

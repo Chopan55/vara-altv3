@@ -15,6 +15,8 @@ export interface FinalPayload {
   draft?: string
   nextStep?: { operationId: string; target: 'documents' }
   documentsUnavailable?: boolean
+  /** Botón que ofrece el asistente (empezar o retomar el recorrido guiado). Lo decide el servidor; lo ejecuta la persona. */
+  journeyAction?: { kind: 'start'; goal: 'BUY' | 'SELL' | 'BOTH' | null; label: string } | { kind: 'resume'; label: string; href: string }
   sources?: { kind: 'operation' | 'calculator' | 'knowledge' | 'general'; label: string; detail?: string; href?: string }[]
 }
 

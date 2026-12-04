@@ -9,22 +9,14 @@
  * regulatorio (src/lib/regulations.ts) porque cambian; si se duplican, quedan viejos.
  */
 
-export type Audience = 'BUY' | 'SELL' | 'BOTH'
+import type { Audience, KnowledgeCountry, KnowledgeEntry, KnowledgeStage } from './knowledgeTypes'
+import { PRODUCT_KNOWLEDGE } from './knowledge/product'
+import { RISK_AR_KNOWLEDGE } from './knowledge/riskAr'
+import { RISK_MX_KNOWLEDGE } from './knowledge/riskMx'
+import { ARCHITECT_KNOWLEDGE } from './knowledge/architect'
+import { DECOR_KNOWLEDGE } from './knowledge/decor'
 
-export type KnowledgeCountry = 'AR' | 'MX'
-
-export type KnowledgeStage =
-  | 'Reserva'
-  | 'Documentación del vendedor'
-  | 'Documentación del comprador'
-  | 'Estudio de títulos y certificaciones'
-  | 'Boleto de compraventa'
-  | 'Escrituración'
-  // México
-  | 'Apartado'
-  | 'Certificados y avalúo'
-  | 'Promesa de compraventa'
-  | 'Firma ante notario'
+export type { Audience, KnowledgeCountry, KnowledgeEntry, KnowledgeStage, KnowledgeKind, Confidence } from './knowledgeTypes'
 
 /** Etapas en el orden en que se viven, por país (coinciden con generateChecklist). */
 export const STAGES_BY_COUNTRY: Record<KnowledgeCountry, KnowledgeStage[]> = {
@@ -32,21 +24,7 @@ export const STAGES_BY_COUNTRY: Record<KnowledgeCountry, KnowledgeStage[]> = {
   MX: ['Apartado', 'Documentación del vendedor', 'Documentación del comprador', 'Certificados y avalúo', 'Promesa de compraventa', 'Firma ante notario'],
 }
 
-export interface KnowledgeEntry {
-  id: string
-  title: string
-  /** Palabras con las que se busca esta entrada. En minúscula y sin tildes. */
-  terms: string[]
-  audience: Audience
-  /** País al que aplica. Sin valor: Argentina (el contenido original). */
-  country?: KnowledgeCountry
-  stage?: KnowledgeStage
-  summary: string
-  body: string
-  watchOut?: string[]
-}
-
-export const KNOWLEDGE: KnowledgeEntry[] = [
+const PROCESS_KNOWLEDGE: KnowledgeEntry[] = [
   {
     id: 'sena',
     title: 'Seña y reserva',
@@ -497,6 +475,20 @@ Eso suma tiempo. Conviene tener la precalificación antes del apartado y que la 
   },
 ]
 
+/**
+ * Todo el conocimiento del asistente: el proceso de compraventa (visible en /guia) más las fichas
+ * «solo asistente» (funciones de VARA, riesgos legales y prácticos, mirada de arquitecto, decoración).
+ */
+export const KNOWLEDGE: KnowledgeEntry[] = [
+  ...PROCESS_KNOWLEDGE,
+  ...PRODUCT_KNOWLEDGE,
+  ...RISK_AR_KNOWLEDGE,
+  ...RISK_MX_KNOWLEDGE,
+  ...ARCHITECT_KNOWLEDGE,
+  ...DECOR_KNOWLEDGE,
+]
+
+
 /** Normaliza para comparar: minúsculas y sin tildes. */
 function norm(s: string): string {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -508,29 +500,103 @@ export function entryCountry(e: KnowledgeEntry): KnowledgeCountry {
 
 /** Las entradas de un país. */
 export function knowledgeFor(country: KnowledgeCountry): KnowledgeEntry[] {
-  return KNOWLEDGE.filter(e => entryCountry(e) === country)
+  return KNOWLEDGE.filter(e => entryCountry(e) === country && !e.botOnly)
 }
 
-/** Busca entradas relevantes a una consulta, solo del país de la operación. */
+/** Raíz de una palabra para comparar variantes («murió», «muerte»; «heredaron», «herencia»). */
+function stem(w: string): string {
+  return w.length >= 7 ? w.slice(0, 5) : w
+}
+
+/** Palabras que aparecen en casi todas las consultas y no distinguen una ficha de otra. */
+const COMUNES = new Set([
+  'para', 'como', 'esta', 'este', 'esto', 'esos', 'esas', 'pero', 'porque', 'cuando', 'donde', 'quiero', 'quiere', 'tengo', 'tiene',
+  'puedo', 'puede', 'hacer', 'debo', 'sobre', 'cual', 'cuales', 'mucho', 'poco', 'algo', 'todo', 'tambien', 'ahora', 'antes', 'luego',
+  'casa', 'depto', 'departamento', 'propiedad', 'inmueble', 'vender', 'vende', 'venta', 'comprar', 'compra', 'compre', 'vendedor', 'comprador',
+  'operacion', 'persona', 'cosa', 'cosas', 'sirve', 'conviene',
+].map(stem))
+
+/** Palabras de una frase que sirven para comparar (largas y no comunes), ya con su raíz. */
+function palabrasClave(norm: string): string[] {
+  return norm.split(/[^a-z0-9ñ]+/).filter(w => w.length >= 4).map(stem).filter(w => !COMUNES.has(w))
+}
+
+/**
+ * Busca entradas relevantes a una consulta, solo del país de la operación.
+ *  - Una palabra de búsqueda (o frase) que aparece tal cual en el mensaje suma 2 (3 si es una frase).
+ *  - Una frase de búsqueda de varias palabras cuyas palabras clave aparecen casi todas en el mensaje, aunque
+ *    en otro orden o con otras palabras en el medio, suma 2 («seña en una cuenta de otra persona» encuentra
+ *    «transferir a otra cuenta»).
+ *  - Una palabra del mensaje con la misma raíz que una de búsqueda suma 1 (máx. 3): «heredaron» encuentra «herencia».
+ *  - Las palabras del título suman 1.
+ *  - Se descartan las fichas con mucho menos puntaje que la mejor (no se llena la respuesta con relleno) y,
+ *    para no mezclar solo un tipo de ficha, como mucho 2 de cada tipo salvo que no haya otras.
+ */
 export function findKnowledge(query: string, audience?: Audience, limit = 4, country: KnowledgeCountry = 'AR'): KnowledgeEntry[] {
   const q = norm(query)
+  const qKeys = new Set(palabrasClave(q))
 
   const scored = KNOWLEDGE.map(e => {
     if (entryCountry(e) !== country) return { e, score: 0 }
     if (audience && e.audience !== 'BOTH' && e.audience !== audience) return { e, score: 0 }
     let score = 0
-    for (const t of e.terms) if (q.includes(norm(t))) score += 2
+    const termKeys = new Set<string>()
+    for (const t of e.terms) {
+      const nt = norm(t)
+      const keys = palabrasClave(nt)
+      keys.forEach(k => termKeys.add(k))
+      if (q.includes(nt)) { score += nt.includes(' ') ? 3 : 2; continue }
+      if (keys.length >= 2) {
+        const hits = keys.filter(k => qKeys.has(k)).length
+        if (hits / keys.length >= 0.66) score += 2
+      }
+    }
+    let stemHits = 0
+    for (const k of qKeys) if (termKeys.has(k)) stemHits += 1
+    score += Math.min(stemHits, 3)
     for (const w of norm(e.title).split(/\s+/)) {
-      if (w.length > 4 && q.includes(w)) score += 1
+      if (w.length > 4 && q.includes(w) && !COMUNES.has(stem(w))) score += 1
     }
     return { e, score }
   })
 
-  return scored
-    .filter(s => s.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map(s => s.e)
+  const ranked = scored.filter(s => s.score > 0).sort((a, b) => b.score - a.score)
+  const top = ranked[0]?.score ?? 0
+  // Con una coincidencia fuerte se descarta el relleno; si lo único que hay es una coincidencia débil (una raíz), se
+  // devuelven pocas fichas en vez de ninguna.
+  const piso = top >= 2 ? Math.max(2, top * 0.4) : 1
+  const relevant = ranked.filter(s => s.score >= piso).map(s => s.e).slice(0, top >= 2 ? limit : Math.min(limit, 2))
+
+  const picked: KnowledgeEntry[] = []
+  const perKind = new Map<string, number>()
+  for (const e of relevant) {
+    if (picked.length >= limit) break
+    const k = e.kind ?? 'process'
+    if ((perKind.get(k) ?? 0) >= 2) continue
+    picked.push(e)
+    perKind.set(k, (perKind.get(k) ?? 0) + 1)
+  }
+  for (const e of relevant) {
+    if (picked.length >= limit) break
+    if (!picked.includes(e)) picked.push(e)
+  }
+  return picked
+}
+
+/**
+ * Acota cuánto conocimiento entra al prompt (cada ficha es texto que se paga en cada consulta).
+ * Se queda con las más relevantes (ya vienen ordenadas) hasta el tope de caracteres; la primera siempre entra.
+ */
+export function capKnowledge(entries: KnowledgeEntry[], maxChars = 7500): KnowledgeEntry[] {
+  const out: KnowledgeEntry[] = []
+  let used = 0
+  for (const e of entries) {
+    const size = e.summary.length + e.body.length + (e.watchOut ?? []).join('').length
+    if (out.length > 0 && used + size > maxChars) continue
+    out.push(e)
+    used += size
+  }
+  return out
 }
 
 export function getKnowledge(id: string): KnowledgeEntry | undefined {
@@ -538,5 +604,5 @@ export function getKnowledge(id: string): KnowledgeEntry | undefined {
 }
 
 export function knowledgeForStage(stage: string, country: KnowledgeCountry = 'AR'): KnowledgeEntry[] {
-  return KNOWLEDGE.filter(e => e.stage === stage && entryCountry(e) === country)
+  return KNOWLEDGE.filter(e => e.stage === stage && entryCountry(e) === country && !e.botOnly)
 }

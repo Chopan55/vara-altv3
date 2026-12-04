@@ -142,3 +142,36 @@ describe('formato de porcentajes', () => {
     expect(formatPercent(0)).toMatch(/0/)
   })
 })
+
+describe('documentos a gestionar en Argentina', () => {
+  const docs = (prov: string, country?: 'AR' | 'MX') =>
+    generateChecklist(prov, 'SELL_PROPERTY', VALUE, country).stages
+      .flatMap(st => st.tasks.flatMap(t => t.documents ?? []))
+
+  it('el informe de dominio es UN solo documento, sin duplicados', () => {
+    const d = docs('BUENOS_AIRES').filter(n => /informe de dominio/i.test(n))
+    expect(d).toEqual(['Informe de dominio'])
+  })
+
+  it('suma catastral, planos y reglamento de copropiedad', () => {
+    const d = docs('BUENOS_AIRES')
+    expect(d).toContain('Certificado catastral')
+    expect(d).toContain('Planos de obra aprobados')
+    expect(d).toContain('Reglamento de copropiedad')
+  })
+
+  it('una provincia sin documentos propios igual pide libre deuda de inmobiliario y tasas', () => {
+    const d = docs('SANTA_FE')
+    expect(d).toContain('Libre deuda impuesto inmobiliario')
+    expect(d).toContain('Libre deuda tasas municipales')
+  })
+
+  it('no duplica el libre deuda donde la provincia ya lo carga', () => {
+    expect(docs('BUENOS_AIRES')).not.toContain('Libre deuda impuesto inmobiliario')
+  })
+
+  it('México no recibe los documentos del vendedor argentino', () => {
+    const d = docs('CDMX', 'MX')
+    expect(d).not.toContain('Certificado catastral')
+  })
+})

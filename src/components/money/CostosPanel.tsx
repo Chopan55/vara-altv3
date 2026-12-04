@@ -7,6 +7,7 @@ import { useOperations } from '@/hooks/useOperations'
 import { useJurisdiction } from '@/hooks/useJurisdiction'
 import { generateChecklist, formatPercent, getProvinceListGrouped, resolveProvinceCode } from '@/lib/regulations'
 import type { ProvinceCode } from '@/data/regulations/types'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 const PROVINCE_GROUPS = getProvinceListGrouped()
 
@@ -96,14 +97,14 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
       <div className="max-w-4xl mx-auto px-4 py-4 space-y-4">
 
         {/* Precio de la propiedad */}
-        <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-4">
+        <div data-tour="buy-money" className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-4">
           <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Valor de la propiedad (USD)</p>
           <input
             type="number"
             min={0}
             step={1000}
             value={hasPrice ? propertyPrice : ''}
-            onChange={e => setPropertyPrice(Number(e.target.value) || 0)}
+            onChange={e => { const v = Number(e.target.value) || 0; setPropertyPrice(v); if (v > 0) markJourneyStepDone('buy-money') }}
             className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-brand-400"
             placeholder="Ej: 185000"
           />

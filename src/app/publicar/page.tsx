@@ -1,6 +1,6 @@
 'use client'
 import { useState, useCallback, useEffect } from 'react'
-import { useBrowserState } from '@/hooks/useHydrated'
+import { useBrowserState, useHydrated } from '@/hooks/useHydrated'
 import Link from 'next/link'
 import { ArrowLeft, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -9,8 +9,10 @@ import { ApiError, apiErrorMessage, safeJson, userFacingError } from '@/lib/api/
 import { DRAFT_KEY, EMPTY_FORM, buildAdText, type Portal, type PublishForm, type Tab } from '@/components/publicar/model'
 import { usePublishPhotos } from '@/components/publicar/usePublishPhotos'
 import { DatosStep } from '@/components/publicar/DatosStep'
+import { DatosWizard } from '@/components/publicar/DatosWizard'
 import { PreviewStep } from '@/components/publicar/PreviewStep'
 import { PublishStep } from '@/components/publicar/PublishStep'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 export default function PublicarPage() {
   const { operations, activeTransactionData } = useOperations()
@@ -37,6 +39,17 @@ export default function PublicarPage() {
     // EMPTY_FORM tal cual (misma referencia) para no guardar un borrador vacío.
     return Object.keys(partial).length > 0 ? { ...EMPTY_FORM, ...partial } : EMPTY_FORM
   }, EMPTY_FORM, sellOp?.id ?? null)
+  // La carga guiada (una pregunta por pantalla) es para quien llega con el aviso vacío; quien ya tiene borrador ve la página completa.
+  const hydrated = useHydrated()
+  const [guided, setGuided] = useState<boolean | null>(null)
+  if (hydrated && guided === null) {
+    let fresh = !activeTransactionData?.property?.price
+    try {
+      const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null') as Partial<PublishForm> | null
+      if (saved?.price || saved?.address) fresh = false
+    } catch { /* borrador ilegible: se ignora */ }
+    setGuided(fresh)
+  }
   const [copyLoading, setCopyLoading] = useState(false)
   const [copyError, setCopyError] = useState<string | null>(null)
   const [highlights, setHighlights] = useState<string[]>([])
@@ -102,6 +115,8 @@ export default function PublicarPage() {
   }, [form])
 
   const formComplete = Boolean(form.title && form.price && form.address && form.description)
+  // Cargar los datos del aviso de verdad = tenerlos completos Y avanzar a «Revisión» (un borrador precargado no cuenta).
+  useEffect(() => { if (formComplete && activeTab !== 'datos') markJourneyStepDone('sell-property') }, [formComplete, activeTab])
   const coverPhoto = photos.find(p => p.isCover) ?? photos[0] ?? null
 
   // Publicar es una secuencia, no tres secciones sueltas: primero cargás,
@@ -126,7 +141,7 @@ export default function PublicarPage() {
         </p>
 
         {/* Pasos numerados */}
-        <ol className="flex items-center gap-2 sm:gap-3 my-6">
+        <ol data-tour="sell-property" className="flex items-center gap-2 sm:gap-3 my-6">
           {steps.map((s, i) => {
             const done = i < currentStep
             const current = i === currentStep
@@ -165,7 +180,11 @@ export default function PublicarPage() {
 
       <div className="space-y-4">
 
-        {activeTab === 'datos' && (
+        {activeTab === 'datos' && guided && (
+          <DatosWizard form={form} set={set} toggleFeature={toggleFeature} onDone={() => setGuided(false)} />
+        )}
+
+        {activeTab === 'datos' && guided === false && (
           <DatosStep
             form={form} set={set} toggleFeature={toggleFeature} generateCopy={generateCopy}
             copyLoading={copyLoading} copyError={copyError} highlights={highlights}

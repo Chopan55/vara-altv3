@@ -1,4 +1,6 @@
 import { Suspense } from 'react'
+import { Check } from 'lucide-react'
+import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import { VaraLogo } from '@/components/ui/VaraLogo'
 import { Section } from '@/components/ui/Section'
@@ -37,7 +39,7 @@ function HeroFeatures() {
             <ul className="mt-2 space-y-1 text-sm text-ink-soft">
               {g.items.map(i => (
                 <li key={i.t} className="flex items-start gap-1.5">
-                  <span aria-hidden="true" className="mt-0.5 text-brand-700">✓</span>
+                  <Glyph icon={Check} tone="brand" size={14} className="mt-0.5" />
                   <span>{i.t}{i.beta && <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-800">Beta · por invitación</span>}</span>
                 </li>
               ))}
@@ -51,7 +53,7 @@ function HeroFeatures() {
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-surface text-ink">
+    <main className="home-warm min-h-screen bg-surface text-ink">
       {/* Navegación: agrupada por familia, un solo CTA. */}
       <header className="sticky top-0 z-50 border-b border-line/70 bg-surface/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
@@ -71,23 +73,48 @@ export default function LandingPage() {
       </header>
 
       {/* 1 · Hero: la promesa y el producto real. */}
-      <Section space="md" width="wide" className="pt-6 md:pt-10">
-        <div className="mx-auto max-w-5xl text-center">
+      <Section space="md" width="wide" className="pt-4 md:pt-8">
+        <div className="mx-auto max-w-6xl rounded-[2rem] border border-[#eadfc8] bg-[#fffdf8] px-5 pb-10 pt-10 text-center shadow-[0_1px_0_rgba(0,0,0,0.02)] sm:px-10 md:pb-14 md:pt-14">
           <Eyebrow>Argentina · México</Eyebrow>
           <h1 className="font-display mt-6 text-4xl font-black leading-[1.05] tracking-tight text-brand-900 text-balance sm:text-5xl lg:text-6xl">
             Comprá o vendé tu propiedad <span className="text-brand-gradient">sin inmobiliaria</span> y sin pagar comisión
           </h1>
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft text-balance md:text-xl">
-            VARA te guía en cada paso, con tu escribano o uno que te recomendemos.
+            VARA te guía en cada paso, a tu ritmo y con el control de cada decisión.
           </p>
-          {/* Dos caminos: llevan a lo que VARA hace en cada caso (no a crear cuenta: el único acceso es Entrar). */}
-          <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <Link href="#comprar" className="inline-flex min-h-11 items-center rounded-full border border-brand-200 bg-white px-5 text-sm font-semibold text-brand-800 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-400">Quiero comprar</Link>
-            <Link href="#vender" className="inline-flex min-h-11 items-center rounded-full border border-brand-200 bg-white px-5 text-sm font-semibold text-brand-800 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-400">Quiero vender</Link>
-          </div>
+          {/* La acción primero: pegar el link de un aviso y ver cuánto vale. */}
+          <p className="mx-auto mt-8 max-w-xl text-sm font-bold uppercase tracking-wide text-brand-800">Empezá ahora: pegá el link de un aviso</p>
           <div className="mx-auto max-w-3xl">
             <HeroAnalyze />
             <HeroFeatures />
+          </div>
+          {/* Dos caminos: llevan a lo que VARA hace en cada caso (no a crear cuenta: el único acceso es Entrar). */}
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <span className="self-center text-sm text-ink-soft">O mirá cómo funciona:</span>
+            <Link href="#comprar" className="inline-flex min-h-11 items-center rounded-full border border-brand-200 bg-white px-5 text-sm font-semibold text-brand-800 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Quiero comprar</Link>
+            <Link href="#vender" className="inline-flex min-h-11 items-center rounded-full border border-brand-200 bg-white px-5 text-sm font-semibold text-brand-800 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Quiero vender</Link>
+          </div>
+        </div>
+
+        {/* La forma de siempre vs. con VARA: se entiende en un segundo (sin cifras inventadas). */}
+        <div className="mx-auto mt-8 grid max-w-4xl gap-4 md:grid-cols-2" aria-label="La forma de siempre y la forma VARA">
+          <div className="rounded-3xl border border-line bg-white p-6 text-left">
+            <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">La forma de siempre</p>
+            <ul className="mt-3 space-y-2 text-sm text-ink">
+              <li>Muchas veces pagás una comisión por intermediar.</li>
+              <li>Te llegan papeles y a veces nadie te los explica.</li>
+              <li>Visitás sin saber bien qué mirar.</li>
+              <li>Puede que firmes con dudas y apurado.</li>
+            </ul>
+          </div>
+          <div className="rounded-3xl border border-[#eadfc8] bg-[#fbf7ee] p-6 text-left">
+            <p className="text-xs font-bold uppercase tracking-wide text-brand-800">Con VARA</p>
+            <ul className="mt-3 space-y-2 text-sm text-ink">
+              <li>Sin comisión de inmobiliaria.</li>
+              <li>Cada papel explicado en simple, con preguntas para tu escribano.</li>
+              <li>Un checklist de qué mirar y, si querés, VARA Visit: acompañamiento en la visita (servicio pago, según la zona).</li>
+              <li>Vos decidís el ritmo; la última palabra la tiene tu escribano.</li>
+            </ul>
           </div>
         </div>
         {/* El producto real arriba: el análisis de un aviso real, no datos de ejemplo. Tocarlo abre ese análisis. */}

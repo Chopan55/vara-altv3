@@ -2,14 +2,14 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { flag, access, getUser, docQuery, download, logs } = vi.hoisted(() => ({
-  flag: vi.fn(), access: vi.fn(), getUser: vi.fn(),
+const { flag, access, cap, getUser, docQuery, download, logs } = vi.hoisted(() => ({
+  flag: vi.fn(), access: vi.fn(), cap: vi.fn(), getUser: vi.fn(),
   docQuery: { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), maybeSingle: vi.fn() },
   download: vi.fn(), logs: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
 
 vi.mock('@/lib/flags', () => ({ isEnabled: flag }))
-vi.mock('@/lib/api/aiAccess', () => ({ requireAiAccess: access }))
+vi.mock('@/lib/api/aiAccess', () => ({ requireAiAllowed: access, withinDailyCap: cap }))
 vi.mock('@/lib/observability/logger', () => ({ log: logs }))
 vi.mock('next/headers', () => ({ cookies: async () => ({ getAll: () => [] }) }))
 vi.mock('@supabase/ssr', () => ({
@@ -29,9 +29,21 @@ describe('POST /api/documents/read', () => {
     vi.stubEnv('OPENAI_API_KEY', 'sk-test')
     flag.mockReturnValue(true)
     access.mockResolvedValue({ userId: 'u1' })
+    cap.mockReturnValue(true)
     getUser.mockResolvedValue({ data: { user: { id: 'u1' } } })
     docQuery.maybeSingle.mockResolvedValue({ data: { id: 'd1', storage_path: 'u1/op/escritura.pdf' } })
     download.mockResolvedValue({ data: new Blob([PDF]), error: null })
+  })
+
+  it('el tope diario se cuenta recién con un pedido válido y responde 429 al pasarse', async () => {
+    expect((await call({})).status).toBe(400)
+    expect(cap).not.toHaveBeenCalled()
+    docQuery.maybeSingle.mockResolvedValue({ data: null })
+    expect((await call({ documentId: 'd1' })).status).toBe(404)
+    expect(cap).not.toHaveBeenCalled()
+    docQuery.maybeSingle.mockResolvedValue({ data: { id: 'd1', storage_path: 'u1/op/escritura.pdf' } })
+    cap.mockReturnValue(false)
+    expect((await call({ documentId: 'd1' })).status).toBe(429)
   })
 
   it('apagado por el interruptor, no hace nada', async () => {

@@ -5,6 +5,7 @@ import { AlertCircle, ArrowLeft, Info, Send, Sparkles } from 'lucide-react'
 import { loadSellerPhotos } from '@/lib/sellerPhotos'
 import { advisePhotos, measurePhoto, type Advice } from '@/lib/photoAdvice'
 import { GENERATED_LABEL, VISUALIZE_MODES, humanError, noticeFor, photoToBase64, type VisualizeMode } from '@/lib/photoVisualize'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 interface Rec { title: string; description: string; estimatedCostMin: number; estimatedCostMax: number; timeWeeks: number; impact: string }
 interface Result { roomType: string; currentState: string; recommendations: Rec[]; transformedImageUrl: string; editMethod?: 'edit' | 'generated' | 'none'; imageNote?: string }
@@ -56,6 +57,7 @@ export default function FotosVentaPage() {
       if (!res.ok) { setError(humanError(res.status, data?.error)); return }
       const modeLabel = VISUALIZE_MODES.find(m => m.id === mode)?.label ?? mode
       setTurns(prev => [...prev, { id: Date.now(), modeLabel, instruction: asked, result: data as Result }])
+      markJourneyStepDone('sell-photos')
       setInstruction('')
     } catch (e) {
       setError(e instanceof Error ? e.message : humanError(500))
@@ -101,7 +103,7 @@ export default function FotosVentaPage() {
             </section>
 
             <h2 className="mt-8 text-sm font-bold text-slate-900">1. Elegí una foto</h2>
-            <ul className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
+            <ul data-tour="sell-photos" className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
               {photos.map(p => (
                 <li key={p.id}>
                   <button type="button" onClick={() => { setSelected(p.id); setTurns([]); setError(null) }} aria-pressed={selected === p.id} className={`block w-full overflow-hidden rounded-xl border-2 ${selected === p.id ? 'border-brand-500' : 'border-transparent'}`}>

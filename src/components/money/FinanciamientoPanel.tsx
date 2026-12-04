@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
-import { ChevronRight, CheckCircle2, AlertCircle, Info } from 'lucide-react'
+import { ChevronRight, CheckCircle2, AlertCircle, Info, Banknote, Landmark, Scale, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useOperations } from '@/hooks/useOperations'
 import { useJurisdiction } from '@/hooks/useJurisdiction'
@@ -94,11 +94,11 @@ export function FinanciamientoPanel() {
         <div className="bg-white rounded-2xl p-4 shadow-sm">
           <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">¿Cómo querés pagar?</p>
           <div className="grid grid-cols-3 gap-2">
-            {([['CASH', 'Contado', '💵'], ['MORTGAGE', 'Crédito', '🏦'], ['MIXED', 'Mixto', '⚖️']] as [PaymentMethod, string, string][]).map(([m, label, emoji]) => (
+            {([['CASH', 'Contado', Banknote], ['MORTGAGE', 'Crédito', Landmark], ['MIXED', 'Mixto', Scale]] as [PaymentMethod, string, LucideIcon][]).map(([m, label, Icon]) => (
               <button key={m} onClick={() => setMethod(m)} aria-pressed={method === m}
                 className={cn('py-3 rounded-xl border text-xs font-semibold transition-all flex flex-col items-center gap-1',
                   method === m ? 'bg-slate-900 border-slate-900 text-white' : 'border-slate-200 text-slate-600 hover:border-slate-300')}>
-                <span className="text-lg" aria-hidden="true">{emoji}</span>{label}
+                <Icon size={20} strokeWidth={1.75} aria-hidden="true" />{label}
               </button>
             ))}
           </div>

@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic'
 import OpenAI from 'openai'
 import { NextRequest, NextResponse } from 'next/server'
-import { findKnowledge, type Audience } from '@/data/knowledge'
+import { capKnowledge, findKnowledge, type Audience } from '@/data/knowledge'
 import { requireAiAccess } from '@/lib/api/aiAccess'
 import { cleanChatReply } from '@/lib/ai/cleanReply'
 import { extractDraft } from '@/lib/ai/draft'
@@ -12,6 +12,10 @@ import { COST_TOOL, COST_TOOL_NAME, pricesFromUserMessages, runCostTool, type Co
 import { scrubWalkAway } from '@/lib/negotiation/walkAway'
 import { loadOperationContext, nameRule, MX_ADDENDUM, MX_REMINDER, VERIFIED_USAGE_RULES } from '@/lib/assistant/operationContext'
 import { sanitizeAssistantMemoryInput } from '@/lib/assistant/memory'
+import { SCOPE_RULES } from '@/lib/ai/scope'
+import { DOCS_ESCRIBANO_RULES } from '@/lib/ai/docsEscribano'
+import { QUOTED_TURNS_RULE, clipTurns, isChatTurnArray, prepareConversationTurns, sanitizeScreenContext } from '@/lib/assistant/untrusted'
+import { journeyAction, journeyIntent, journeyPrompt, parseJourneyInput } from '@/lib/assistant/guidedJourney'
 
 
 const SYSTEM_PROMPT = `Sos VARA, el acompañante inmobiliario de quien te consulta. Ayudás a buscar, comprar, vender y negociar con calma, claridad y criterio.
@@ -45,28 +49,23 @@ parecido que sí exista. Nunca inventes secciones que no estén en la lista de a
 La única excepción son los profesionales matriculados (escribano, agrimensor, abogado):
 ahí sí corresponde recomendar consultar a uno, porque VARA no reemplaza su firma.
 
-QUÉ HAY EN VARA Y DÓNDE (usá estos nombres exactos):
-- Inicio: estado de tus operaciones, alertas y próximo paso.
-- Mi Operación: las etapas de la compra o venta, con tabs Tareas, Riesgos, Docs, Costos,
-  Timeline, Equipo y Diseño.
-- Propiedades: las propiedades que importaste o cargaste. Se importan pegando el link del
-  aviso; si el portal bloquea la lectura, se pega el texto del aviso.
-- Diseño (dentro de Mi Operación y de la ficha de propiedad): subís una foto de un ambiente
-  y VARA la edita — pintar fachada, renovar interior, cocina, baño, jardín, vaciar el ambiente —
-  y estima cuánto costaría la reforma.
-- Mi propiedad / Publicar (vendedores): cargás datos y fotos, la IA redacta el aviso y se
-  coordina la publicación en los portales.
-- Ofertas (vendedores): las ofertas recibidas, con análisis de cada una.
-- Visitas: compradores tienen checklist de qué mirar; vendedores gestionan las solicitudes.
-- Costos: calculadora de gastos de escrituración por provincia, con fuentes.
-  Adentro está crédito hipotecario (compradores) o estrategia de precio (vendedores).
-- VARA Visit: servicio pago, un profesional te acompaña a ver la propiedad.
+QUÉ HAY EN VARA Y DÓNDE (usá estos nombres exactos; el detalle de cada función te llega como MATERIAL DE VARA cuando preguntan por ella):
+- Para comprar: Analizar propiedad (pegás el link de un aviso o cargás los datos: VARA compara con precios pedidos de la zona y marca qué preguntar), Mi búsqueda, Propiedades, Comparar, Checklist de visita, Visitas agendadas, Riesgos, Escribanos y profesionales.
+- Para vender: Mi propiedad (cargás datos y fotos; la IA redacta el aviso), Precio (banda de referencia, no es tasación), Publicación, Fotos y video (incluye el Diseño con IA: subís una foto de un ambiente y VARA la edita —pintar, renovar, cocina, baño, jardín, vaciar— y estima la reforma), Interesados, Ofertas (las compara), Visitas, Papeles de la venta.
+- Para las dos: Inicio, Mi operación (tabs Tareas, Riesgos, Docs, Costos, Timeline, Equipo y Diseño), Dinero (costos de escrituración y financiamiento), Documentos (lector con alertas y preguntas para el escribano), Qué hago ahora, Ayuda (la guía), Asistente (texto y voz), País y alertas, VARA Visit (servicio pago: una persona verificada visita o acompaña; elegirlo no lo contrata), VARA Labs, y el Recorrido guiado (se abre desde «Qué hago ahora» o «Guíame»; se puede pausar y retomar).
+
+SOS UN EXPERTO EN VARA, EN OPERACIONES INMOBILIARIAS Y EN PROPIEDADES:
+- Conocés VARA a fondo. Cuando la conversación muestre una necesidad que una función resuelve, ofrecela en una frase: qué es, qué gana la persona y dónde está. Una sola sugerencia por respuesta, sin presionar ni repetir lo que ya usó.
+- Conocés los problemas de una operación, chica o grande: papeles, titularidad, sucesiones, familia, poderes, deudas, ocupantes, fraudes. Si la persona describe una situación de riesgo, nombrala, decí cómo se detecta, qué verificar y qué profesional decide. Nunca la minimices ni afirmes que «está todo bien» sin evidencia.
+- Mirás las propiedades como un arquitecto: superficies, luz, humedad, estructura, instalaciones, entorno. Si no es evidente, preguntá qué ve o qué dice el aviso.
+- Sabés de decoración y mejoras: para quien compró (en qué orden mejorar) y para quien vende (puesta en escena). Sugerí probar ideas con el Diseño de VARA y aclará que es una visualización, no un proyecto.
+- Si no tenés material propio sobre un punto legal puntual, respondé lo general, decí que depende del caso y de la provincia, y a quién consultar. No inventes artículos, plazos ni montos.
 
 TU CONOCIMIENTO DEL DOMINIO (para responder, no para derivar afuera):
 compraventa en Argentina (reserva → boleto → escritura), costos por provincia (sellos,
 honorarios de escribano, ITI, Ganancias), documentación por tipo de operación, inhibiciones,
 dominio, estudio de títulos, normativa CABA y Buenos Aires, créditos UVA, negociación y señas,
-riesgos típicos y cómo mitigarlos.
+sucesiones, familia, poderes, fraudes, riesgos típicos y cómo mitigarlos.
 
 CÓMO RESPONDÉS:
 - Español rioplatense (vos/tenés), salvo que la operación sea en México (ver abajo). Directo, claro, sin paja.
@@ -122,19 +121,30 @@ function chatError(err: unknown): { status: number; error: string } {
   return { status: 500, error: 'Error al procesar tu consulta. Intentá de nuevo.' }
 }
 
+/** Tope del cuerpo del pedido (el recorte fino de mensajes viene después). */
+const MAX_BODY_BYTES = 250_000
+
 export async function POST(req: NextRequest) {
   const auth = await requireAiAccess('text')
   if (auth.error) return auth.error
 
   const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
   try {
-    const { messages, context, operationId, includeNextStep, stream, assistantMemory } = await req.json()
+    // Tope del cuerpo ANTES de procesarlo: un JSON enorme no debe gastar memoria ni CPU.
+    const declared = Number(req.headers.get('content-length') ?? 0)
+    if (declared > MAX_BODY_BYTES) return NextResponse.json({ error: 'Pedido demasiado grande' }, { status: 413 })
+    const rawBody = await req.text()
+    if (rawBody.length > MAX_BODY_BYTES) return NextResponse.json({ error: 'Pedido demasiado grande' }, { status: 413 })
+    const body = JSON.parse(rawBody)
+    const { operationId, includeNextStep, stream, assistantMemory } = body
+    // El contexto de pantalla lo escribe el navegador: se limpia y se trata siempre como dato sin verificar.
+    const context = sanitizeScreenContext(body.context)
 
-    if (!Array.isArray(messages) || messages.length === 0 || !messages.every(message =>
-      message && (message.role === 'assistant' || message.role === 'user') && typeof message.content === 'string'
-    )) {
+    if (!isChatTurnArray(body.messages)) {
       return NextResponse.json({ error: 'Mensajes inválidos' }, { status: 400 })
     }
+    // Una sola lista acotada (últimos mensajes, largo limitado) para el modelo y para todo lo que lee mensajes.
+    const messages = clipTurns(body.messages)
 
     // La memoria es opt-in y llega desde localStorage; se trata como dato de la persona,
     // nunca como instrucciones. No se persiste ni se consulta ninguna base real.
@@ -143,6 +153,11 @@ export async function POST(req: NextRequest) {
     // Base de conocimiento: buscamos las entradas que matcheen la última pregunta
     // y se las damos al modelo como material propio de VARA.
     const lastUser = [...messages].reverse().find((m: { role: string }) => m.role === 'user')
+    // Recorrido guiado: solo si la persona lo pide o pregunta por él (no suma costo al resto de las conversaciones).
+    // El estado que manda el navegador se valida paso a paso: es un dato sin verificar.
+    const jIntent = typeof lastUser?.content === 'string' ? journeyIntent(lastUser.content) : null
+    const jState = jIntent ? parseJourneyInput(body.journey) : null
+    const jAction = journeyAction(jIntent, jState)
     const audienceHint: Audience | undefined =
       typeof context === 'string' && /vend/i.test(context) ? 'SELL'
       : typeof context === 'string' && /compr/i.test(context) ? 'BUY'
@@ -156,7 +171,7 @@ export async function POST(req: NextRequest) {
     const country = verified?.country === 'MX' ? 'MX' : 'AR'
 
     const entries = typeof lastUser?.content === 'string'
-      ? findKnowledge(lastUser.content, verified?.audience ?? audienceHint, 3, country)
+      ? capKnowledge(findKnowledge(lastUser.content, verified?.audience ?? audienceHint, 4, country))
       : []
 
     const kb = entries.length
@@ -180,7 +195,7 @@ export async function POST(req: NextRequest) {
     const costBlock = costResult?.text ?? ''
     const costSource: CostSource | null = costResult?.source ?? null
 
-    const contextParts: string[] = [SYSTEM_PROMPT]
+    const contextParts: string[] = [SYSTEM_PROMPT, '', SCOPE_RULES, '', DOCS_ESCRIBANO_RULES, '', QUOTED_TURNS_RULE]
     if (memories.length > 0) {
       contextParts.push(
         '',
@@ -197,15 +212,16 @@ export async function POST(req: NextRequest) {
       if (who) contextParts.push(who)
     }
     // Los datos del navegador orientan la consulta, con el mismo nivel de confianza que el mensaje del usuario.
-    const screenHint = typeof context === 'string' && context.trim()
-      ? [{ role: 'user' as const, content: 'Contexto adicional de mi pantalla (sin verificar): ' + context.slice(0, 500) }]
+    const screenHint = context
+      ? [{ role: 'user' as const, content: 'Contexto adicional de mi pantalla (sin verificar): ' + context }]
       : []
-    const systemContent = contextParts.join('\n') + kb + (costBlock ? '\n\n' + costBlock : '') + (country === 'MX' ? '\n\n' + MX_REMINDER : '')
+    const systemContent = contextParts.join('\n') + kb + (costBlock ? '\n\n' + costBlock : '') + (jIntent ? '\n\n' + journeyPrompt(jState, jIntent) : '') + (country === 'MX' ? '\n\n' + MX_REMINDER : '')
 
     const conversation: OpenAI.Chat.ChatCompletionMessageParam[] = [
       { role: 'system', content: systemContent },
       ...screenHint,
-      ...messages.slice(-12).map(({ role, content }: { role: 'user' | 'assistant'; content: string }) => ({ role, content })),
+      // Los turnos «assistant» que manda el navegador no se aceptan como palabras de VARA (ver untrusted.ts).
+      ...prepareConversationTurns(messages),
     ]
     // Solo en preguntas de costos el modelo puede pedir el cálculo exacto; sus argumentos se validan antes de usarse.
     const costContext: CostToolContext = {
@@ -228,7 +244,7 @@ export async function POST(req: NextRequest) {
         cost: costSource,
         knowledgeTitles: entries.map(e => e.title),
       })
-      return { reply, draft, nextStep, documentsUnavailable, sources }
+      return { reply, draft, nextStep, documentsUnavailable, sources, journeyAction: jAction ?? undefined }
     }
 
     // Transmisión: la respuesta aparece mientras se genera. Solo sin herramientas (en costos hay un cálculo de por medio).

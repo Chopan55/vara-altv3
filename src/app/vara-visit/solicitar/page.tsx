@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
-  SERVICE_LABELS, SERVICE_DESCRIPTIONS, PRICE_BANDS,
+  SERVICE_LABELS, SERVICE_DESCRIPTIONS, PRICE_BANDS, tierLabel,
   type VisitServiceType, type VisitBooking, type PartnerPublicProfile,
 } from '@/types/varaVisit'
 import { findMatches, zoneAffinity, type MatchCriteria, type MatchResult } from '@/lib/varaVisit/matching'
@@ -211,6 +211,7 @@ function SolicitarInner() {
     if (!selectedMatch || !date) return null
     return quote({
       partnerRate: selectedMatch.partner.ratePerVisit,
+      partnerTier: selectedMatch.partner.tier,
       currency: selectedMatch.partner.currency,
       durationMinutes: duration,
       date, time,
@@ -312,7 +313,7 @@ function SolicitarInner() {
   // ─────────────── Confirmación: la visita ya existe ───────────────
   if (booking) {
     return (
-      <div className="min-h-screen bg-slate-50 px-4 py-10">
+      <div className="min-h-screen bg-[var(--background)] px-4 py-10">
         <div className="max-w-md mx-auto bg-white rounded-2xl border border-slate-200/70 p-6">
           <div className="w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-4">
             <Check size={28} className="text-emerald-600" aria-hidden="true" />
@@ -361,7 +362,7 @@ function SolicitarInner() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--background)]">
       <div className="max-w-2xl mx-auto px-4 lg:px-6 py-6">
         <Link href="/vara-visit"
           className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-800 text-sm mb-4 transition-colors">
@@ -832,6 +833,11 @@ function SolicitarInner() {
                     {formatVisitPrice(priceBreakdown.base, priceBreakdown.currency)}
                   </dd>
                 </div>
+                {(selectedMatch.partner.tier === 'PRO' || selectedMatch.partner.tier === 'EXPERT' || selectedMatch.partner.tier === 'ELITE') && (
+                  <p className="text-[11px] text-slate-500">
+                    Este Visit Partner es de nivel {tierLabel(selectedMatch.partner.tier)}: por su trayectoria comprobada su tarifa puede ser mayor que la de la banda base.
+                  </p>
+                )}
                 {priceBreakdown.lines.map(l => (
                   <div key={l.label} className="flex justify-between">
                     <dt className="text-slate-600">
@@ -855,6 +861,17 @@ function SolicitarInner() {
                 El pago se coordina con VARA una vez confirmada la visita. Todavía no cobramos
                 desde la plataforma.
               </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+              <p className="text-xs font-semibold text-slate-700">Antes de confirmar</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] leading-relaxed text-slate-600">
+                <li>VARA Visit es un servicio pago e independiente. Ver cómo funciona no lo contrata.</li>
+                <li>El reporte describe lo que se observó; no garantiza el estado, la seguridad, el valor ni la documentación de la propiedad.</li>
+                <li>No reemplaza a un escribano, abogado, arquitecto, tasador ni inspector. El escribano decide sobre los documentos y la escritura.</li>
+                <li>El Visit Partner no es corredor ni representa a ninguna de las partes, y no negocia.</li>
+                <li>No le entregues llaves, señas ni dinero. Todo el contacto y el pago se mantienen dentro de VARA.</li>
+              </ul>
             </div>
 
             <div className="flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2.5">
@@ -912,7 +929,7 @@ const NO_PARTNERS: PartnerPublicProfile[] = []
 
 export default function SolicitarPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[var(--background)]" />}>
       <SolicitarInner />
     </Suspense>
   )

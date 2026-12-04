@@ -1,11 +1,11 @@
 'use client'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useLoad } from '@/hooks/useLoad'
 import Link from 'next/link'
+import { EmptyState } from '@/components/ui/EmptyState'
 import {
   MapPin, Clock, KeyRound, Eye, EyeOff, Star, ShieldAlert,
-  FileText, Loader2, Plus, Check, AlertTriangle,
-} from 'lucide-react'
+  FileText, Loader2, Plus, Check, AlertTriangle, CalendarCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   SERVICE_LABELS, VISIT_STATUS_LABELS, ACTIVE_VISIT_STATUSES,
@@ -18,6 +18,7 @@ import {
   submitPartnerReview, reportIncident,
 } from '@/lib/supabase/visits'
 import { tryCreateClient } from '@/lib/supabase/client'
+import { visitPhotoUrl } from '@/lib/supabase/visitPhotos'
 import { formatVisitPrice } from '@/lib/varaVisit/pricing'
 import { PartnerAvatar, TierBadge, VerificationList } from '@/components/visit/PartnerCard'
 
@@ -247,6 +248,38 @@ function ReportList({ title, items }: { title: string; items: string[] }) {
   )
 }
 
+/** Fotos del reporte, con enlace firmado que vence (el almacenamiento es privado). */
+function ReportPhotos({ paths }: { paths: string[] }) {
+  const [urls, setUrls] = useState<string[] | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    Promise.all(paths.slice(0, 12).map(visitPhotoUrl)).then(list => {
+      if (!cancelled) setUrls(list.filter((u): u is string => !!u))
+    })
+    return () => { cancelled = true }
+  }, [paths])
+  if (paths.length === 0) return null
+  return (
+    <div>
+      <p className="font-semibold text-slate-700 mb-1">Fotos</p>
+      {urls === null ? (
+        <p className="text-slate-500">Cargando fotos…</p>
+      ) : urls.length === 0 ? (
+        <p className="text-slate-500">No pudimos mostrar las fotos ahora. Probá de nuevo en un rato.</p>
+      ) : (
+        <ul className="grid grid-cols-3 gap-1.5">
+          {urls.map((u, i) => (
+            <li key={u}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={u} alt={`Foto ${i + 1} de la visita`} loading="lazy" className="aspect-square w-full rounded-lg object-cover" />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function ReportView({ report }: { report: VisitReport }) {
   return (
     <details className="mt-3 rounded-xl border border-slate-200 p-3">
@@ -261,6 +294,7 @@ function ReportView({ report }: { report: VisitReport }) {
         <ReportList title="Ambientes recorridos" items={report.roomsShown} />
         <ReportList title="Preguntas que hicieron" items={report.questionsAsked} />
         <ReportList title="Observaciones" items={report.observations} />
+        <ReportPhotos paths={report.photoPaths} />
         {report.issues.length > 0 && (
           <div>
             <p className="font-semibold text-slate-700 mb-1">Problemas detectados</p>
@@ -428,7 +462,7 @@ export default function MisVisitasPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
         <Loader2 size={24} className="animate-spin text-slate-400" aria-hidden="true" />
       </div>
     )
@@ -436,7 +470,7 @@ export default function MisVisitasPage() {
 
   if (signedIn === false) {
     return (
-      <div className="min-h-screen bg-slate-50 px-4 py-10">
+      <div className="min-h-screen bg-[var(--background)] px-4 py-10">
         <div className="max-w-md mx-auto bg-white rounded-2xl border border-slate-200/70 p-6 text-center">
           <h1 className="font-bold text-slate-900">Entrá para ver tus visitas</h1>
           <p className="text-sm text-slate-500 mt-2">
@@ -455,7 +489,7 @@ export default function MisVisitasPage() {
   const past = items.filter(i => !ACTIVE_VISIT_STATUSES.includes(i.booking.status))
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--background)]">
       <div className="max-w-3xl mx-auto px-4 lg:px-6 py-6">
         <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Mis visitas</h1>
         <p className="text-sm text-slate-500 mt-1">
@@ -463,16 +497,13 @@ export default function MisVisitasPage() {
         </p>
 
         {items.length === 0 ? (
-          <div className="mt-6 bg-white rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center">
-            <p className="font-semibold text-slate-700">Todavía no pediste ninguna visita</p>
-            <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
-              Un Visit Partner verificado puede mostrar tu propiedad o acompañarte a conocer una.
-            </p>
-            <Link href="/vara-visit/solicitar"
-              className="inline-flex items-center gap-1.5 mt-5 rounded-xl bg-brand-600 hover:bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors">
-              <Plus size={15} aria-hidden="true" /> Pedir una visita
-            </Link>
-          </div>
+          <EmptyState
+            icon={CalendarCheck}
+            title="Todavía no pediste ninguna visita"
+            description="Un Visit Partner verificado puede mostrar tu propiedad o acompañarte a conocer una. Es un servicio pago, con el precio completo a la vista antes de confirmar."
+            primary={{ label: 'Pedir una visita', href: '/vara-visit/solicitar' }}
+            className="mt-6"
+          />
         ) : (
           <>
             <div className="flex justify-end mt-4">

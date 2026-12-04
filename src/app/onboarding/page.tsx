@@ -1,5 +1,5 @@
 'use client'
-import { useState, useMemo, useCallback, useEffect, Suspense } from 'react'
+import { useState, useMemo, useCallback, useEffect, useRef, Suspense } from 'react'
 import { useCountryPreference, OPERABLE_COUNTRIES } from '@/hooks/useCountryPreference'
 import { getJurisdiction } from '@/lib/jurisdiction'
 import { useBrowserState, useHydrated } from '@/hooks/useHydrated'
@@ -16,6 +16,7 @@ import { accountUrl } from '@/lib/auth/entryJourney'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import type { OperationType, CountryCode } from '@/types'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
+import { queueGuidedOffer } from '@/hooks/useGuidedJourney'
 
 const TOTAL_STEPS = 4
 
@@ -167,6 +168,8 @@ function OnboardingInner() {
   )
 
   const [scrapeStatus, setScrapeStatus] = useState<ScrapeStatus>('idle')
+  const [starting, setStarting] = useState(false)
+  const startingRef = useRef(false)
   const [scrapeData, setScrapeData] = useState<ScrapeResult['data']>({})
   const [scrapePortal, setScrapePortal] = useState<string | null>(null)
   const [scrapeMissing, setScrapeMissing] = useState<string[]>([])
@@ -274,21 +277,41 @@ function OnboardingInner() {
   }, [hydrated, intentParam, handleScrape])
 
   async function handleStart() {
+    // Un segundo clic mientras se crea la operación duplicaba la venta/compra.
+    if (startingRef.current) return
+    startingRef.current = true
+    setStarting(true)
     saveToStorage({ name, type, province, propertyUrl })
     try { localStorage.setItem('vara_country', country) } catch {}
 
-    const op = await createOperationAnywhere({
-      type: type === 'SELL_PROPERTY' ? 'SELL' : 'BUY',
-      province,
-      provinceCode: resolveProvinceCode(province, country),
-      title: type === 'SELL_PROPERTY' ? 'Mi venta' : 'Mi compra',
-      country,
-    })
+    let op
+    try {
+      op = await createOperationAnywhere({
+        type: type === 'SELL_PROPERTY' ? 'SELL' : 'BUY',
+        province,
+        provinceCode: resolveProvinceCode(province, country),
+        title: type === 'SELL_PROPERTY' ? 'Mi venta' : 'Mi compra',
+        country,
+      })
+    } catch (err) {
+      // Si falló, se libera el botón para reintentar.
+      console.error('No se pudo crear la operación', err)
+      startingRef.current = false
+      setStarting(false)
+      return
+    }
     try { localStorage.setItem('vara_operation_id', op.id) } catch {}
+    queueGuidedOffer()
 
     // Sin cuenta no se entra a la plataforma: la operación queda guardada en este dispositivo
     // y se sube sola al crear la cuenta (createOperationAnywhere + migración al volver con sesión).
-    router.push(isSupabaseConfigured ? accountUrl('/dashboard', 'signup') : '/dashboard')
+    try {
+      router.push(isSupabaseConfigured ? accountUrl('/dashboard', 'signup') : '/dashboard')
+    } catch (err) {
+      console.error('No se pudo navegar', err)
+      startingRef.current = false
+      setStarting(false)
+    }
   }
 
   const progressWidth = `${(step / TOTAL_STEPS) * 100}%`
@@ -333,7 +356,7 @@ function OnboardingInner() {
               onClick={() => setStep(2)}
               className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-base py-4 rounded-2xl flex items-center justify-center gap-2 transition-colors"
             >
-              {name.trim() ? `Hola, ${name.trim().split(' ')[0]} 👋` : 'Continuar'} <ArrowRight size={18} />
+              {name.trim() ? `Hola, ${name.trim().split(' ')[0]}` : 'Continuar'} <ArrowRight size={18} />
             </button>
 
             <p className="mt-4 text-center text-xs text-slate-300">Podés omitir esto si preferís</p>
@@ -583,13 +606,13 @@ function OnboardingInner() {
 
             <button
               onClick={handleStart}
-              disabled={scrapeStatus === 'loading'}
+              disabled={scrapeStatus === 'loading' || starting}
               className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-base py-4 rounded-2xl flex items-center justify-center gap-2 transition-colors"
             >
               {scrapeStatus === 'loading' ? (
                 <><Loader2 size={18} className="animate-spin" /> Importando…</>
               ) : (
-                <>Empezar mi operación <ArrowRight size={18} /></>
+                starting ? <><Loader2 size={18} className="animate-spin" /> Creando tu operación…</> : <>Empezar mi operación <ArrowRight size={18} /></>
               )}
             </button>
 

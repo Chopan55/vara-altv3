@@ -17,6 +17,7 @@ import { PartnerCard } from '@/components/visit/PartnerCard'
 import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations } from '@/hooks/useOperations'
 import { cn } from '@/lib/utils'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 /**
  * VARA Visit — la capa humana del producto.
@@ -205,11 +206,12 @@ export default function VaraVisitPage() {
         </div>
 
         {/* Las dos entradas al servicio, la sugerida primero según el journey. */}
-        <div className="grid sm:grid-cols-2 gap-3 mt-4">
+        <div data-tour="buy-visit-vara sell-visit-vara" className="grid sm:grid-cols-2 gap-3 mt-4">
           {[suggested, other].map((st, i) => (
             <Link
               key={st}
               href={`/vara-visit/solicitar?servicio=${st}`}
+              onClick={() => markJourneyStepDone('buy-visit-vara', 'sell-visit-vara')}
               className={
                 i === 0 && !emptyNetwork
                   ? 'rounded-2xl bg-brand-600 hover:bg-brand-700 p-5 text-white transition-colors'
@@ -301,6 +303,9 @@ export default function VaraVisitPage() {
               </div>
             ))}
           </div>
+          <p className="text-[11px] text-slate-500 mt-2.5">
+            Los Visit Partners de mayor nivel (PRO, EXPERT y ELITE) pueden cobrar hasta un 10%, 20% y 30% por encima del tope, por su trayectoria comprobada: visitas hechas, calificaciones, puntualidad y cero incidentes. El precio final siempre lo ves completo antes de confirmar.
+          </p>
           <p className="text-[11px] text-slate-500 mt-2.5">
             Incluye al partner verificado, el registro de inicio y cierre, y el reporte. No reemplaza a un
             escribano, arquitecto o inspector. En el piloto el pago se coordina con VARA: nunca pagues por fuera.

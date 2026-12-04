@@ -5,6 +5,7 @@ import { useBrowserState, useHydrated } from '@/hooks/useHydrated'
 import { loadKnownLocation } from '@/lib/knownLocation'
 import { ArrowLeft } from 'lucide-react'
 import { CRITERIA, EMPTY_PROFILE, IMPORTANCE, loadProfile, saveProfile, summarize, type BuyerProfile, type Importance } from '@/lib/buyerProfile'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 const field = 'mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-800'
 const digits = (v: string) => v.replace(/[^\d]/g, '')
@@ -32,7 +33,7 @@ export default function MiBusquedaPage() {
         <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Mi búsqueda</h1>
         <p className="text-sm text-slate-500 mt-1">Contanos qué buscás y qué pesa más para vos. No existe la mejor propiedad: existe la mejor para vos. Completá solo lo que sepas.</p>
 
-        <section className="mt-6 grid gap-4 rounded-2xl border border-slate-100 bg-white p-5 sm:grid-cols-2">
+        <section data-tour="buy-search" className="mt-6 grid gap-4 rounded-2xl border border-slate-100 bg-white p-5 sm:grid-cols-2">
           <label className="text-sm font-medium text-slate-700">Tipo de propiedad<input className={field} value={p.type} onChange={e => set('type', e.target.value)} placeholder="Casa, departamento…" /></label>
           <label className="text-sm font-medium text-slate-700">Zona o barrios<input className={field} value={p.zone} onChange={e => set('zone', e.target.value)} placeholder="Pilar, Palermo…" /></label>
           <label className="text-sm font-medium text-slate-700">Presupuesto máximo
@@ -72,7 +73,7 @@ export default function MiBusquedaPage() {
         )}
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={() => { saveProfile(p); setSaved(true) }} className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Guardar</button>
+          <button type="button" onClick={() => { saveProfile(p); setSaved(true); markJourneyStepDone('buy-search') }} className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Guardar</button>
           <Link href="/comparar" className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700">Ir a comparar</Link>
           {saved && <span role="status" className="text-sm text-emerald-700">Guardado en este dispositivo.</span>}
         </div>
