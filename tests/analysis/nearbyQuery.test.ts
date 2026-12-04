@@ -55,6 +55,12 @@ describe('parseNearbyRequest', () => {
     expect(() => parseNearbyRequest(body)).toThrow(NearbyInputError)
   })
 
+  it('rechaza un país que no sea AR ni MX en vez de tomarlo como Argentina', () => {
+    expect(() => parseNearbyRequest({ ...valid, country: 'US' })).toThrow(NearbyInputError)
+    expect(() => parseNearbyRequest({ ...valid, country: 'ZZ' })).toThrow(NearbyInputError)
+    expect(parseNearbyRequest({ ...valid, country: undefined }).country).toBe('AR')
+  })
+
   it('acepta una dirección en lugar de coordenadas', () => {
     const r = parseNearbyRequest({ ...valid, lat: undefined, lng: undefined, address: 'Calle Test 123, Pilar', country: 'MX' })
     expect(r.lat).toBeUndefined()
@@ -91,33 +97,23 @@ describe('runNearbyQuery', () => {
     const out = await runNearbyQuery(fakeStore(fiveHouses()), resolved(valid))
     const json = JSON.stringify(out)
     expect(json).not.toMatch(/"lat"|"lng"|latitude|longitude/)
-    for (const l of out.listings) expect(l.distanceM % 50).toBe(0)
   })
 
-  it('no devuelve id ni título de terceros y solo links de portales conocidos, sin parámetros', async () => {
+  it('no devuelve ningún aviso individual de terceros: ni links, ni títulos, ni ids', async () => {
     const rows = [
       ...fiveHouses().slice(0, 3),
       listing({ title: 'Casa 555-1234 contactar', url: 'https://www.zonaprop.com.ar/propiedades/x-1.html?utm=1#a', ...north(120) }),
       listing({ url: 'https://evil.example/x', ...north(130) }),
-      listing({ url: 'http://www.zonaprop.com.ar/x', ...north(140) }),
     ]
     const out = await runNearbyQuery(fakeStore(rows), resolved(valid))
-    const json = JSON.stringify(out.listings)
-    expect(json).not.toMatch(/"id"|"title"|555-1234|evil\.example|utm=|#a/)
-    expect(out.listings.some(l => l.url === 'https://www.zonaprop.com.ar/propiedades/x-1.html')).toBe(true)
+    expect('listings' in out).toBe(false)
+    expect(JSON.stringify(out)).not.toMatch(/"id"|"title"|555-1234|evil\.example|zonaprop|https?:\/\//)
   })
 
   it('cuando se trunca, el propio resumen lo advierte', async () => {
     const rows = Array.from({ length: NEARBY_QUERY.storeLimit }, (_, i) => listing({ ...north(100 + (i % 50)) }))
     const out = await runNearbyQuery(fakeStore(rows), resolved(valid))
     expect(out.summary.notes.join(' ')).toMatch(/orientativo/)
-  })
-
-  it('limita los avisos que salen al navegador', async () => {
-    const many = Array.from({ length: 40 }, (_, i) => listing({ ...north(100 + i * 10) }))
-    const out = await runNearbyQuery(fakeStore(many), resolved(valid))
-    expect(out.listings).toHaveLength(NEARBY_QUERY.maxListingsOut)
-    expect(out.summary.found).toBe(40)
   })
 
   it('avisa cuando el almacén llegó al tope y puede haber más sin mirar', async () => {
@@ -130,7 +126,6 @@ describe('runNearbyQuery', () => {
   it('con el almacén vacío lo dice y no inventa nada', async () => {
     const out = await runNearbyQuery(fakeStore([]), resolved(valid))
     expect(out.summary.pricePerM2).toBeNull()
-    expect(out.listings).toEqual([])
     expect(out.notes.join(' ')).toMatch(/Todavía no hay avisos/)
   })
 

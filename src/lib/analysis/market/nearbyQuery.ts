@@ -2,7 +2,8 @@
  * Consulta «¿cómo está mi precio contra lo publicado a X metros?». SOLO servidor.
  *
  * Valida la entrada, trae los avisos de la ciudad del almacén, filtra por
- * distancia y devuelve un resumen más los avisos más cercanos SIN coordenadas.
+ * distancia y devuelve solo estadísticas (mediana y rango del precio por m², cantidad).
+ * No sale ningún aviso individual de terceros: ni coordenadas, ni link, ni precio exacto.
  * No toca la base: usa la interfaz `MarketStore` que ya existe.
  */
 
@@ -10,15 +11,13 @@ import type { ListingCurrency, PropertyKind } from '../types'
 import type { GeocodeCountry } from './geocode'
 import type { MarketStore } from './store'
 import {
-  NEARBY_LIMITS, clampRadius, isValidPoint, listingsWithin, summarizeNearby, toPublicNearby,
-  type NearbySummary, type PublicNearbyListing,
+  NEARBY_LIMITS, clampRadius, isValidPoint, listingsWithin, summarizeNearby,
+  type NearbySummary,
 } from './nearby'
 
 export const NEARBY_QUERY = {
   /** Avisos que se traen de la ciudad antes de filtrar por distancia. */
   storeLimit: 2_000,
-  /** Avisos cercanos que salen al navegador. */
-  maxListingsOut: 20,
   /** Tolerancia de superficie para considerar «parecida»: ±30 %. */
   areaTolerancePct: 0.3,
 } as const
@@ -53,7 +52,6 @@ export interface NearbyRequest {
 
 export interface NearbyResponse {
   summary: NearbySummary
-  listings: PublicNearbyListing[]
   /** El almacén devolvió el máximo: puede haber avisos de la ciudad sin mirar. */
   truncated: boolean
   /** Cuántos avisos de la ciudad se miraron. */
@@ -79,6 +77,10 @@ export function parseNearbyRequest(body: unknown): NearbyRequest {
   }
   if (!hasPoint && !address) {
     throw new NearbyInputError('Falta la ubicación de la propiedad: coordenadas o una dirección.')
+  }
+  // Sin país se asume Argentina; un país que no es AR ni MX se rechaza en vez de geocodificar en otro lado.
+  if (b.country !== undefined && b.country !== 'AR' && b.country !== 'MX') {
+    throw new NearbyInputError('El país no es válido (AR o MX).')
   }
   const country: GeocodeCountry = b.country === 'MX' ? 'MX' : 'AR'
 
@@ -145,7 +147,6 @@ export async function runNearbyQuery(store: MarketStore, req: ResolvedNearbyRequ
 
   return {
     summary,
-    listings: toPublicNearby(nearby.slice(0, NEARBY_QUERY.maxListingsOut)),
     truncated,
     scanned: found.length,
     notes,

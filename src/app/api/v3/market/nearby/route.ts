@@ -13,8 +13,8 @@ import { log } from '@/lib/observability/logger'
 /**
  * Comparación por radio: «¿cómo está mi precio contra lo publicado a X metros?».
  *
- * Solo con sesión. Devuelve un resumen y los avisos más cercanos con la
- * distancia redondeada: las coordenadas de terceros nunca salen del servidor.
+ * Solo con sesión. Devuelve solo estadísticas del precio por m² (mediana, rango,
+ * cantidad): ningún aviso individual de terceros sale del servidor.
  * Son precios pedidos, no de cierre; el resumen lo aclara en sus notas.
  *
  * El tope de consultas es por instancia del servidor: reduce el abuso, no lo elimina.
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   let body: unknown
   try {
     const raw = await req.text()
-    if (raw.length > NEARBY_MAX_BODY_BYTES) return NextResponse.json({ error: 'El pedido es demasiado grande.' }, { status: 413 })
+    if (new TextEncoder().encode(raw).byteLength > NEARBY_MAX_BODY_BYTES) return NextResponse.json({ error: 'El pedido es demasiado grande.' }, { status: 413 })
     body = JSON.parse(raw)
   } catch { return NextResponse.json({ error: 'Pedido inválido.' }, { status: 400 }) }
 

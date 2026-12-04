@@ -140,6 +140,8 @@ export function safeListingUrl(raw: string | undefined): string | undefined {
  * El título y el identificador interno del aviso NO salen: son texto de terceros
  * que puede traer direcciones o datos de contacto.
  */
+// Hoy la API no devuelve avisos individuales (política de no redistribuir datos de terceros);
+// se conserva saneado por si se decide mostrarlos con atribución.
 export function toPublicNearby(nearby: NearbyListing[]): PublicNearbyListing[] {
   return nearby.map(({ listing: l, distanceM }) => ({
     url: safeListingUrl(l.url), kind: l.kind, price: l.price, currency: l.currency,

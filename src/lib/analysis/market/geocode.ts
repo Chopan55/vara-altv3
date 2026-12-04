@@ -44,9 +44,11 @@ interface CacheEntry { point: GeoPoint | null; at: number }
 const cache = new Map<string, CacheEntry>()
 let queue: Promise<unknown> = Promise.resolve()
 let lastCallAt = 0
+const inflight = new Map<string, Promise<GeoPoint | null>>()
 
 export function resetGeocodeMemory(): void {
   cache.clear()
+  inflight.clear()
   queue = Promise.resolve()
   lastCallAt = 0
 }
@@ -112,7 +114,12 @@ export async function geocodeAddress(
     return point
   }
 
+  // Dos pedidos simultáneos por la misma dirección comparten una sola consulta al servicio.
+  const pending = inflight.get(key)
+  if (pending) return pending
   const result = queue.then(run, run)
   queue = result.catch(() => null)
+  inflight.set(key, result)
+  void result.finally(() => inflight.delete(key)).catch(() => undefined)
   return result
 }

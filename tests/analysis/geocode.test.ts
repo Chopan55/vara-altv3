@@ -31,6 +31,16 @@ describe('geocodeAddress', () => {
     expect(o.fetchImpl).toHaveBeenCalledTimes(1)
   })
 
+  it('dos pedidos simultáneos por la misma dirección hacen una sola consulta al servicio', async () => {
+    const o = opts()
+    const [a, b] = await Promise.all([
+      geocodeAddress('Av. Test 123, Pilar', 'AR', o),
+      geocodeAddress('av. test 123, PILAR', 'AR', o),
+    ])
+    expect(a).toEqual(b)
+    expect(o.fetchImpl).toHaveBeenCalledTimes(1)
+  })
+
   it('espera entre pedidos distintos (política de uso de OSM)', async () => {
     const o = opts()
     await geocodeAddress('Calle Uno 100, Pilar', 'AR', o)

@@ -101,6 +101,12 @@ describe('POST /api/v3/market/nearby', () => {
     expect(res.status).toBe(413)
   })
 
+  it('el tope de tamaño cuenta bytes, no caracteres: tildes y emojis no lo esquivan', async () => {
+    // Cada «ñ» pesa 2 bytes: menos caracteres que el tope, más bytes que el tope.
+    const res = await post({ ...ok, address: 'ñ'.repeat(Math.floor(NEARBY_MAX_BODY_BYTES / 2) + 50) })
+    expect(res.status).toBe(413)
+  })
+
   it('pasado el tope por hora: 429', async () => {
     const user = { id: 'tope-usuario', email: 'tope@example.com' }
     session.user = user
