@@ -19,6 +19,7 @@ import {
   adminUpsertVerification, adminGetVerification,
   adminListIncidents, adminResolveIncident,
   adminListUnassigned, adminListCoverageRequests,
+  adminCertifyPartner, adminListQuizPending,
 } from '@/lib/supabase/visitsAdmin'
 import { getMyRole, listActivePartners, assignPartner } from '@/lib/supabase/visits'
 import type { CoverageRequestRow } from '@/lib/supabase/visitRows'
@@ -159,9 +160,10 @@ function IncidentsTab({
 }
 
 function PartnersTab({
-  partners, onChanged,
+  partners, quizPending, onChanged,
 }: {
   partners: PartnerPublicProfile[]
+  quizPending: Map<string, number | null> | null
   onChanged: () => Promise<void>
 }) {
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -177,6 +179,18 @@ function PartnersTab({
       return
     }
     setMessage(`${p.displayName} quedó activo.`)
+    await onChanged()
+  }
+
+  async function certify(p: PartnerPublicProfile) {
+    setBusyId(p.id)
+    const ok = await adminCertifyPartner(p.id)
+    setBusyId(null)
+    if (!ok) {
+      setMessage(`No se pudo confirmar la certificación de ${p.displayName}: ya no figura con el examen aprobado o falló la conexión. Actualizá la pantalla.`)
+      return
+    }
+    setMessage(`Certificación de ${p.displayName} confirmada.`)
     await onChanged()
   }
 
@@ -219,6 +233,12 @@ function PartnersTab({
         </div>
       )}
 
+      {quizPending === null && (
+        <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
+          No pude leer qué partners aprobaron el examen. Actualizá la pantalla para ver los que esperan confirmación.
+        </p>
+      )}
+
       {partners.map(p => (
         <div key={p.id} className="bg-white rounded-2xl border border-slate-200/70 p-4">
           <div className="flex items-start gap-3">
@@ -246,6 +266,11 @@ function PartnersTab({
                 <Flag ok={p.verifiedIdentity} label="Identidad" />
                 <Flag ok={p.verifiedDocument} label="Documento" />
                 <Flag ok={p.certified} label="Certificado" />
+                {!p.certified && quizPending?.has(p.id) && (
+                  <span className="rounded-lg bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                    Examen aprobado{quizPending?.get(p.id) != null ? ` (${Math.round((quizPending.get(p.id) as number) * 100)}%)` : ''}: falta confirmar
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -259,6 +284,11 @@ function PartnersTab({
             {!p.verifiedDocument && (
               <AdminBtn onClick={() => verify(p, 'document')} disabled={busyId === p.id}>
                 Verificar documento
+              </AdminBtn>
+            )}
+            {!p.certified && quizPending?.has(p.id) && (
+              <AdminBtn onClick={() => certify(p)} disabled={busyId === p.id}>
+                Confirmar certificación
               </AdminBtn>
             )}
             <AdminBtn onClick={() => verify(p, 'references')} disabled={busyId === p.id}>
@@ -392,6 +422,7 @@ export default function AdminVisitasPage() {
   const [role, setRole] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('incidentes')
   const [partners, setPartners] = useState<PartnerPublicProfile[]>([])
+  const [quizPending, setQuizPending] = useState<Map<string, number | null> | null>(new Map())
   const [incidents, setIncidents] = useState<SafetyIncident[]>([])
   const [unassigned, setUnassigned] = useState<VisitBooking[]>([])
   const [coverage, setCoverage] = useState<CoverageRequestRow[]>([])
@@ -402,6 +433,7 @@ export default function AdminVisitasPage() {
     setRole(r)
     if (r === 'ADMIN') {
       setPartners(await adminListPartners())
+      setQuizPending(await adminListQuizPending())
       setIncidents(await adminListIncidents())
       setUnassigned(await adminListUnassigned())
       setCoverage(await adminListCoverageRequests())
@@ -482,7 +514,7 @@ export default function AdminVisitasPage() {
 
         <div className="mt-5">
           {tab === 'incidentes' && <IncidentsTab incidents={incidents} onChanged={load} />}
-          {tab === 'partners' && <PartnersTab partners={partners} onChanged={load} />}
+          {tab === 'partners' && <PartnersTab partners={partners} quizPending={quizPending} onChanged={load} />}
           {tab === 'sin-asignar' && <UnassignedTab bookings={unassigned} onChanged={load} />}
           {tab === 'cobertura' && <CoverageTab requests={coverage} />}
         </div>
