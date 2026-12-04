@@ -5,6 +5,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import type { Audience } from '@/data/knowledge'
+import { CONTEXT_MISSING_RULE, CONTEXT_RULES, contextForPrompt, hasCore, sanitizeContext, type ClientContext } from '@/lib/clientContext'
 
 /** Los nombres los escribe cada persona: se recortan y se pasan al modelo como datos, nunca como instrucciones. */
 function clip(value: unknown): string {
@@ -41,6 +42,8 @@ export interface OperationContext {
   documentCount: number | null
   /** Precio registrado de la propiedad de la operación, solo si está en dólares (los costos se calculan en USD). */
   propertyPriceUSD: number | null
+  /** Reglas sobre la situación personal: según la persona ya la haya contado o no. Vacío si no se pudo verificar. */
+  situationRule: string
 }
 
 export function validVoiceCountry(value: unknown): 'AR' | 'MX' | null {
@@ -130,7 +133,21 @@ export async function loadOperationContext(operationId: string, userId: string):
       } catch { return null }
     }
 
-    const [documents, tasks, property, firstName] = await Promise.all([
+    // «Mi situación»: opcional. Si la tabla no existe todavía o falla la lectura, el asistente sigue sin ese dato.
+    const loadSituation = async (): Promise<ClientContext | null> => {
+      try {
+        const { data, error: e } = await supabase
+          .from('operation_client_context')
+          .select('motivo, dolor, objetivo, familia, urgencia, gustos, notas')
+          .eq('operation_id', operationId)
+          .eq('user_id', userId)
+          .maybeSingle()
+        if (e) return null
+        return sanitizeContext(data)
+      } catch { return null }
+    }
+
+    const [documents, tasks, property, firstName, situation] = await Promise.all([
       supabase
         .from('operation_documents')
         .select('name, status', { count: 'exact' })
@@ -148,6 +165,7 @@ export async function loadOperationContext(operationId: string, userId: string):
         .limit(6),
       loadProperty(),
       loadName(),
+      loadSituation(),
     ])
 
     const documentCount = documents.error ? null : documents.count
@@ -157,6 +175,8 @@ export async function loadOperationContext(operationId: string, userId: string):
     const taskList = tasks.error ? null : (tasks.data ?? []).map(t => ({
       titulo: clip(t.title), estado: t.status, vence: t.due_date ?? null,
     }))
+
+    const situationData = situation ? contextForPrompt(situation) : null
 
     const snapshot = {
       tipo: op.type,
@@ -169,6 +189,7 @@ export async function loadOperationContext(operationId: string, userId: string):
       documentosPendientes: documentList,
       tareasPendientes: taskList,
       ...(property ? { propiedad: property } : {}),
+      ...(situationData ? { situacionDeLaPersona: situationData } : {}),
     }
     return {
       firstName,
@@ -178,6 +199,7 @@ export async function loadOperationContext(operationId: string, userId: string):
       stage: typeof op.current_stage_key === 'string' ? op.current_stage_key : null,
       audience: op.type === 'SELL_PROPERTY' ? 'SELL' : op.type === 'BUY_PROPERTY' ? 'BUY' : undefined,
       documentCount,
+      situationRule: situation === null ? '' : hasCore(situation) ? CONTEXT_RULES : `${CONTEXT_RULES} ${CONTEXT_MISSING_RULE}`,
       propertyPriceUSD: property && property.moneda === 'USD' && property.precio && property.precio > 0 ? property.precio : null,
     }
   } catch {

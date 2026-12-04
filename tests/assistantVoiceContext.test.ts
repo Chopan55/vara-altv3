@@ -6,7 +6,7 @@ import type { OperationContext } from '@/lib/assistant/operationContext'
 
 const op = (extra: Partial<OperationContext> = {}): OperationContext => ({
   text: 'Estado registrado de la operación (JSON de datos): {"etapa":"RESERVA"}',
-  firstName: null, country: 'AR', province: 'Buenos Aires', stage: 'RESERVA', audience: 'BUY', documentCount: 2, propertyPriceUSD: null, ...extra,
+  firstName: null, country: 'AR', province: 'Buenos Aires', stage: 'RESERVA', audience: 'BUY', documentCount: 2, propertyPriceUSD: null, situationRule: '', ...extra,
 })
 
 describe('contexto de la voz', () => {
@@ -124,5 +124,12 @@ describe('ruta de la voz con contexto', () => {
     await call({ operationId: 'x'.repeat(200) })
     expect(from.mock.calls.map(c => c[0])).not.toContain('operations')
     expect(from).toHaveBeenCalledWith('profiles')
+  })
+})
+
+describe('contexto de la voz: situación de la persona', () => {
+  it('incluye las reglas de situación cuando existen y no agrega nada cuando no', () => {
+    expect(voiceContext(op({ situationRule: 'REGLA-SITUACION' }), null)).toContain('REGLA-SITUACION')
+    expect(voiceContext(op(), null)).not.toContain('SITUACIÓN DE LA PERSONA')
   })
 })

@@ -6,6 +6,7 @@ import { journeyToStored } from '@/lib/journey'
 import { SaveOperationBanner } from '@/components/account/SaveOperationBanner'
 import { ProcessCountsBar } from '@/components/dashboard/ProcessCounts'
 import { NextStepAgent } from '@/components/operation/NextStepAgent'
+import { SituationCard } from '@/components/dashboard/SituationCard'
 import {
   AttentionCard, CostsCard, DashboardLoading, DocsRow, EmptyDashboard, NovedadesWidget, OperationHeader, OperationsPanel,
   PropertyCard, SellerChecklist, SellerReferences, UncertaintyNotice, UpNextList, estimatedDueDate,
@@ -127,6 +128,8 @@ function OperationView({ op, operations, onSelect, onDelete, getTransactionData 
 
       {/* La única acción principal. */}
       <NextStepAgent key={`${op.id}-${fv.primary.id}`} action={fv.primary} operationId={op.id} kind={kind} province={op.province} />
+
+      <SituationCard operationId={op.id} />
 
       <UncertaintyNotice items={fv.uncertainties} />
       <UpNextList actions={fv.upNext} />

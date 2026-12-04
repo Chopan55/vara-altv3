@@ -18,6 +18,7 @@ export function voiceContext(operation: OperationContext | null, costText: strin
   const parts = [VOICE_RULES]
   if (operation.country === 'MX') parts.push(MX_ADDENDUM)
   parts.push(operation.text, VERIFIED_USAGE_RULES)
+  if (operation.situationRule) parts.push(operation.situationRule)
   const who = nameRule(operation.firstName)
   if (who) parts.push(who + ' En el primer saludo, decile su nombre.')
   if (costText) parts.push(costText)
