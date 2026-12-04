@@ -8,7 +8,7 @@ import {
   ChevronLeft, ChevronRight, Menu, X, Inbox,
   LogIn, LogOut, BookOpen, Search, Plus, Sparkles,
   ShieldAlert, Users, MapPin, CalendarCheck,
-  ClipboardCheck, Zap, BarChart2, Globe, FolderOpen, LifeBuoy, ChevronDown, Wrench,
+  ClipboardCheck, Zap, BarChart2, Globe, FolderOpen, LifeBuoy, ChevronDown, Wrench, Ticket,
 } from 'lucide-react'
 import { tryCreateClient, isSupabaseConfigured } from '@/lib/supabase/client'
 import { hasSession } from '@/lib/supabase/visits'
@@ -25,6 +25,9 @@ import { clearAllAssistantMemories } from '@/lib/assistant/memory'
 import { clearGuidedJourney } from '@/hooks/useGuidedJourney'
 import { GuiameButton, GuiameTrigger } from '@/components/guidance/GuiameButton'
 import { VaraAIFloat } from '@/components/ai/VaraAIFloat'
+import { useBetaStatus } from '@/hooks/useBetaStatus'
+import { shouldShowBetaGate } from '@/lib/beta/rules'
+import { BetaGateScreen, isBetaGateAllowed } from '@/components/beta/BetaGateScreen'
 
 const NO_SHELL = new Set(['/', '/onboarding', '/login', '/demo', '/labs', '/empezar', '/property-pack', '/planes', '/como-usar'])
 
@@ -240,6 +243,7 @@ function SidebarContent({
   userName,
   operationId,
   onChangeJourney,
+  showInvites,
 }: {
   collapsed: boolean
   onClose?: () => void
@@ -248,7 +252,10 @@ function SidebarContent({
   userName: string
   operationId: string
   onChangeJourney: (j: JourneyType) => void
+  /** Solo quien es parte de la beta ve «Mis invitaciones». */
+  showInvites?: boolean
 }) {
+  const moreNav: NavItem[] = showInvites ? [...MORE_NAV, { href: '/invitaciones', icon: Ticket, label: 'Mis invitaciones' }] : MORE_NAV
   const primaryNav = getPrimaryNav(operationId)
   // Interruptor de rollback: sin las herramientas nuevas del recorrido.
   const tools = (journey === 'SELL' ? getSellTools(operationId) : getBuyTools(operationId))
@@ -260,7 +267,7 @@ function SidebarContent({
   // Un grupo plegado se abre solo si estás en una de sus pantallas. Con el menú agrupado
   // apagado (rollback), las herramientas quedan siempre a la vista.
   const inTools = tools.some(t => isActive(pathname, search, t.href))
-  const inMore = MORE_NAV.some(t => isActive(pathname, search, t.href))
+  const inMore = moreNav.some(t => isActive(pathname, search, t.href))
   const [toolsOpen, setToolsOpen] = useState(inTools || !isEnabled('groupedMenu'))
   const [moreOpen, setMoreOpen] = useState(inMore)
   const showTools = toolsOpen || inTools || collapsed
@@ -315,7 +322,7 @@ function SidebarContent({
         </NavGroup>
 
         <NavGroup label="Más" icon={BookOpen} open={showMore} collapsed={collapsed} onToggle={() => setMoreOpen(o => !o)}>
-          {MORE_NAV.map(item => (
+          {moreNav.map(item => (
             <NavLink key={`${item.href}|${item.label}`} item={item} collapsed={collapsed} onClick={onClose} pathname={pathname} search={search} />
           ))}
         </NavGroup>
@@ -533,6 +540,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [guiaMenuOpen, setGuiaMenuOpen] = useState(false)
 
   const { journey, activeOperationId, operations: allOps, loaded: opsLoaded } = useOperations()
+  const beta = useBetaStatus(pathname)
   // Sin cuenta no hay menú de la app: las páginas públicas muestran solo el marco simple con «Entrar».
   // El resultado se guarda con la ruta en la que se consultó: si cambia la ruta, vale «sin saber» hasta
   // que llegue la respuesta nueva, y una respuesta que llega tarde se descarta.
@@ -567,7 +575,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // de una casa, con una mano. Un sidebar ahi seria un estorbo.
   // El portal de partners (/partner) tampoco usa el menú del comprador o vendedor:
   // es otra puerta, con su propia barra (ver app/partner/layout.tsx).
-  if (NO_SHELL.has(pathname) || pathname.startsWith('/visit/') || pathname.startsWith('/partner')) {
+  if (NO_SHELL.has(pathname) || pathname.startsWith('/visit/') || pathname.startsWith('/partner') || pathname.startsWith('/beta/')) {
     return <>{children}</>
   }
   // Quien llega a analizar un aviso o a ver un análisis compartido, sin operación propia, no necesita el menú.
@@ -577,6 +585,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (PUBLIC_WHEN_NEW.has(pathname) && (!opsLoaded || allOps.length === 0)) {
     return <PublicFrame>{children}</PublicFrame>
   }
+
+  // Beta privada con invitación obligatoria: una cuenta nueva sin invitación ve esta pantalla en vez de la app.
+  if (shouldShowBetaGate(beta) && !isBetaGateAllowed(pathname)) return <BetaGateScreen />
 
   const sidebarWidth = collapsed ? 'w-[68px]' : 'w-[248px]'
 
@@ -599,6 +610,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             userName={vara.userName}
             operationId={activeOperationId ?? ''}
             onChangeJourney={changeJourney}
+            showInvites={Boolean(beta?.enabled && beta.member)}
           />
         </Suspense>
 
@@ -635,6 +647,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             userName={vara.userName}
             operationId={activeOperationId ?? ''}
             onChangeJourney={changeJourney}
+            showInvites={Boolean(beta?.enabled && beta.member)}
           />
         </Suspense>
       </aside>

@@ -9,6 +9,7 @@ import { getJurisdiction } from '@/lib/jurisdiction'
 import { journeyToStored } from '@/lib/journey'
 import { cn } from '@/lib/utils'
 import { EmailAlertsCard } from '@/components/settings/EmailAlertsCard'
+import { DeleteAccountCard } from '@/components/settings/DeleteAccountCard'
 
 export default function ConfiguracionPage() {
   const { country, setCountry } = useCountryPreference()
@@ -173,6 +174,7 @@ export default function ConfiguracionPage() {
         </div>
 
         <EmailAlertsCard />
+        <DeleteAccountCard />
 
         <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4">
           <p className="text-xs font-semibold text-slate-600 mb-1">Próximos mercados</p>

@@ -129,23 +129,11 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
           },
         })
 
-        // TEMPORAL: diagnóstico del registro. Sin el mail ni la clave. Quitar cuando
-        // el signup esté verificado en producción.
-        console.info('[signup]', {
-          error: error?.message ?? null,
-          userId: data?.user?.id ?? null,
-          confirmedAt: data?.user?.confirmed_at ?? null,
-          identities: data?.user?.identities?.length ?? null,
-          hasSession: Boolean(data?.session),
-        })
-
         if (error) throw error
 
-        // Con un mail que ya tiene cuenta, Supabase responde "éxito" sin mandar nada
-        // (para no revelar qué mails existen). Antes la pantalla decía "revisá tu mail".
-        if (data.user && data.user.identities?.length === 0) {
-          throw new Error('Ese mail ya tiene una cuenta. Entrá o recuperá tu contraseña.')
-        }
+        // Con un mail que ya tiene cuenta Supabase responde "éxito" sin mandar nada. La pantalla no lo
+        // distingue a propósito: decir "ese mail ya existe" permite averiguar quién tiene cuenta en VARA.
+        // El aviso de abajo ("¿ya tenés cuenta? entrá o recuperá tu contraseña") cubre ambos casos.
 
         // Si el proyecto no exige confirmar el mail, el registro ya trae sesión.
         if (data.session) {
@@ -193,12 +181,12 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
           )}
         </div>
         <p className="text-xs text-slate-400">
-          ¿No te llegó? Mirá en spam o promociones, o{' '}
+          ¿No te llegó? Mirá en spam o promociones. Si ya tenés cuenta con ese mail, entrá o recuperá tu contraseña. También podés{' '}
           <button
             onClick={() => { setSentTo(null); switchTo(sentTo.mode) }}
             className={`${th.link} font-semibold hover:underline`}
           >
-            probá con otro mail
+            probar con otro mail
           </button>.
         </p>
       </div>
