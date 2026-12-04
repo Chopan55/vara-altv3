@@ -26,6 +26,8 @@ const MIGRATIONS = [
   '20261202000001_visit_bloqueantes.sql',
   '20261202000003_visit_premium_por_nivel.sql',
   '20261202000004_visit_partner_perfil.sql',
+  '20261204000000_partner_quiz_server.sql',
+  '20261204000001_partner_quiz_guard.sql',
 ]
 
 const SUPABASE_STUB = `

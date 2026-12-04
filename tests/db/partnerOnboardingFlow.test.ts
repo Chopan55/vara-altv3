@@ -8,6 +8,7 @@
 
 import { describe, it, expect, beforeAll, vi } from 'vitest'
 import { createDb, as, asSystem, newUser, makeAdmin, type Db } from './harness'
+import { QUIZ_QUESTIONS, TRAINING_MODULES } from '@/data/visitTraining'
 
 vi.setConfig({ testTimeout: 30_000 })
 
@@ -58,11 +59,14 @@ describe('alta de Visit Partner, camino feliz', () => {
          values ($1, $2, $3, 'Colega', '11 4444', 'PENDING')`, [partnerId, u, name])
     }
 
-    // 6. Capacitación y examen (markModuleCompleted + saveQuizResult)
+    // 6. Capacitación y examen (markModuleCompleted + partner_submit_quiz)
     await db.query(
-      `update partner_training set modules_completed = '{m1,m2}', certification_status = 'IN_PROGRESS' where partner_id = $1`, [partnerId])
-    await db.query(
-      `update partner_training set quiz_score = 0.9, quiz_attempts = 1, certification_status = 'QUIZ_PENDING' where partner_id = $1`, [partnerId])
+      `update partner_training set modules_completed = $2, certification_status = 'IN_PROGRESS' where partner_id = $1`,
+      [partnerId, TRAINING_MODULES.map(m => m.id)])
+    const quiz = await db.query<{ r: { ok: boolean; passed: boolean } }>(
+      `select public.partner_submit_quiz($1::uuid, $2::jsonb) as r`,
+      [partnerId, JSON.stringify(Object.fromEntries(QUIZ_QUESTIONS.map(q => [q.id, q.correctIndex])))])
+    expect(quiz.rows[0].r).toMatchObject({ ok: true, passed: true })
 
     // Lo que hace VARA: referencias, certificación, identidad, entrevista y supervisadas.
     await as(db, admin)
