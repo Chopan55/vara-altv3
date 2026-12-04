@@ -433,6 +433,21 @@ export type AlertPreferencesRow = {
   updated_at: string
 }
 
+/** «Mi situación»: lo que la persona cuenta de su operación (todo opcional). Solo la ve su dueña. */
+export type OperationClientContextRow = {
+  operation_id: string
+  user_id: string
+  motivo: string | null
+  dolor: string | null
+  objetivo: string | null
+  familia: string | null
+  urgencia: string | null
+  gustos: string[]
+  notas: string | null
+  created_at: string
+  updated_at: string
+}
+
 type Tbl<R, Req extends keyof R> = {
   Row: R
   Insert: Insert<R, Req>
@@ -502,6 +517,7 @@ export type Database = {
       api_keys: Tbl<ApiKeyRow, 'user_id' | 'name' | 'prefix' | 'key_hash'>
       webhook_endpoints: Tbl<WebhookEndpointRow, 'user_id' | 'url' | 'secret'>
       alert_preferences: Tbl<AlertPreferencesRow, 'user_id'>
+      operation_client_context: Tbl<OperationClientContextRow, 'operation_id' | 'user_id'>
       user_comparables: Tbl<UserComparableRow, 'listing_id' | 'listing'>
       user_guided_journey: Tbl<UserGuidedJourneyRow, 'state'>
       visit_booking_access: Tbl<VisitBookingAccessRow, 'booking_id' | 'access_instructions'>

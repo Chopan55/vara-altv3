@@ -208,6 +208,7 @@ export async function POST(req: NextRequest) {
     if (country === 'MX') contextParts.push('', MX_ADDENDUM)
     if (verified) {
       contextParts.push('', verified.text, VERIFIED_USAGE_RULES)
+      if (verified.situationRule) contextParts.push(verified.situationRule)
       const who = nameRule(verified.firstName)
       if (who) contextParts.push(who)
     }

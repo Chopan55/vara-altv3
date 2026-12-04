@@ -30,7 +30,7 @@ describe('nombre de pila del asistente', () => {
   })
 
   it('la voz saluda por el nombre solo si lo tiene', () => {
-    const base: OperationContext = { text: 'Estado: {}', firstName: null, country: 'AR', province: null, stage: null, documentCount: 0, propertyPriceUSD: null }
+    const base: OperationContext = { text: 'Estado: {}', firstName: null, country: 'AR', province: null, stage: null, documentCount: 0, propertyPriceUSD: null, situationRule: '' }
     expect(voiceContext(base, null)).not.toContain('decile su nombre')
     expect(voiceContext({ ...base, firstName: 'Ana' }, null)).toContain('En el primer saludo, decile su nombre')
   })
