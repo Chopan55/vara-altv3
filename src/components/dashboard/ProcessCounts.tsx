@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Home, CalendarCheck, Handshake, BadgeCheck, type LucideIcon } from 'lucide-react'
-import { loadUserProperties } from '@/lib/userProperties'
-import { fetchAllOffers, hasOfferSession } from '@/lib/supabase/offers'
-import { listMyBookings } from '@/lib/supabase/visits'
+import { loadUserPropertiesOrThrow } from '@/lib/userProperties'
+import { fetchAllOffersOrThrow, hasOfferSession } from '@/lib/supabase/offers'
+import { listMyBookingsOrThrow } from '@/lib/supabase/visits'
 import { summarizeProcess, type ProcessCounts } from '@/lib/dashboard/processCounts'
 
 const ITEMS: { key: keyof ProcessCounts; label: string; href: string; Icon: LucideIcon }[] = [
@@ -23,7 +23,7 @@ export function ProcessCountsBar() {
     // Sin cuenta, visitas y ofertas devuelven vacío por falta de sesión (no porque no haya): mostrar ceros sería engañar.
     hasOfferSession().then(logged => {
       if (!logged || !alive) return
-      return Promise.allSettled([loadUserProperties(), listMyBookings(), fetchAllOffers()])
+      return Promise.allSettled([loadUserPropertiesOrThrow(), listMyBookingsOrThrow(), fetchAllOffersOrThrow()])
     }).then(res => {
       if (!res || !alive) return
       const [p, b, o] = res

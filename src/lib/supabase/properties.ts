@@ -64,6 +64,18 @@ export async function hasSession(): Promise<boolean> {
   return Boolean(data.session)
 }
 
+/** Igual que fetchUserProperties, pero si Supabase falla lanza el error: sirve para no mostrar ceros falsos. */
+export async function fetchUserPropertiesOrThrow(): Promise<UserProperty[]> {
+  const supabase = tryCreateClient()
+  if (!supabase) throw new Error('Supabase no disponible')
+  const { data, error } = await supabase
+    .from('properties')
+    .select('*')
+    .order('created_at', { ascending: false })
+  if (error || !data) throw error ?? new Error('Sin datos')
+  return data.map(rowToUserProperty)
+}
+
 export async function fetchUserProperties(): Promise<UserProperty[]> {
   const supabase = tryCreateClient()
   if (!supabase) return []

@@ -59,6 +59,18 @@ export async function fetchOffers(operationId: string): Promise<Offer[]> {
  * la pantalla de ofertas necesita ver la negociación completa aunque haya
  * varias operaciones abiertas.
  */
+/** Igual que fetchAllOffers, pero si Supabase falla lanza el error: sirve para no mostrar ceros falsos. */
+export async function fetchAllOffersOrThrow(): Promise<Offer[]> {
+  const supabase = tryCreateClient()
+  if (!supabase) throw new Error('Supabase no disponible')
+  const { data, error } = await supabase
+    .from('offers')
+    .select('*')
+    .order('created_at', { ascending: false })
+  if (error || !data) throw error ?? new Error('Sin datos')
+  return data.map(rowToOffer)
+}
+
 export async function fetchAllOffers(): Promise<Offer[]> {
   const supabase = tryCreateClient()
   if (!supabase) return []

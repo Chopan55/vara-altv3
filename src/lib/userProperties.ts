@@ -415,6 +415,21 @@ export function hasPendingPromotedLinks(): boolean {
 }
 
 /** Fuente única de propiedades: la cuenta si hay sesión (con lo que todavía no se pudo subir), el navegador si no. */
+/** Igual que loadUserProperties, pero con sesión y Supabase caído lanza el error (no cae a los datos locales): sirve para no mostrar ceros falsos. */
+export async function loadUserPropertiesOrThrow(): Promise<UserProperty[]> {
+  const { hasSession, fetchUserPropertiesOrThrow } = await remoteProperties()
+  if (await hasSession()) {
+    await migratePropertiesToSupabase()
+    const remote = (await fetchUserPropertiesOrThrow()).map(applyOverrides)
+    // Lo que no se pudo subir sigue siendo del usuario: no debe desaparecer.
+    const pending = collectGuestProperties()
+      .map(g => applyOverrides(g.prop))
+      .filter(p => !remote.some(r => r.id === p.id || (p.sourceUrl && r.sourceUrl === p.sourceUrl)))
+    return [...remote, ...pending]
+  }
+  return getUserProperties()
+}
+
 export async function loadUserProperties(): Promise<UserProperty[]> {
   try {
     const { hasSession, fetchUserProperties } = await remoteProperties()
