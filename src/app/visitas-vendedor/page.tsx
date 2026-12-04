@@ -1,9 +1,10 @@
 'use client'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { EmptyState } from '@/components/ui/EmptyState'
 import {
   ArrowLeft, Calendar, Clock, User, CheckCircle2, XCircle,
-  Phone, MapPin, ChevronDown, ChevronUp, Plus,
+  Phone, MapPin, ChevronDown, ChevronUp,
   Sparkles, Loader2, Copy, ShieldCheck,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -155,21 +156,12 @@ export default function VisitasVendedorPage() {
       <div className="max-w-4xl mx-auto px-4 py-5 pb-20 space-y-4">
 
         {loaded && solicitudes.length === 0 && (
-          <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-8 text-center">
-            <div className="w-14 h-14 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Calendar size={24} className="text-slate-300" />
-            </div>
-            <p className="font-bold text-slate-900 mb-1">Todavía no recibiste solicitudes</p>
-            <p className="text-sm text-slate-400 mb-5 max-w-sm mx-auto leading-relaxed">
-              Cuando publiques tu propiedad y un comprador pida verla, la solicitud aparece acá para que la confirmes o rechaces.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-2 justify-center">
-              <Link href="/publicar"
-                className="flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-900 text-sm font-bold px-4 py-2.5 rounded-xl transition-colors">
-                <Plus size={14} /> Publicar mi propiedad
-              </Link>
-            </div>
-          </div>
+          <EmptyState
+            icon={Calendar}
+            title="Todavía no recibiste solicitudes"
+            description="Cuando publiques tu propiedad y un comprador pida verla, la solicitud aparece acá para que la confirmes o rechaces."
+            primary={{ label: 'Publicar mi propiedad', href: '/publicar' }}
+          />
         )}
 
         {solicitudes.length > 0 && (

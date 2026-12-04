@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
+import { EmptyState } from '@/components/ui/EmptyState'
 import {
   ArrowLeft, Bell, CheckCircle2, AlertTriangle, AlertCircle,
   Clock, Loader2, ChevronRight, Info,
@@ -124,22 +125,12 @@ export default function AlertasPage() {
         )}
 
         {!isLoading && activeOps.length === 0 && (
-          <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-8 text-center">
-            <div className="w-12 h-12 bg-brand-50 rounded-2xl flex items-center justify-center mx-auto mb-3">
-              <Bell size={22} className="text-brand-500" />
-            </div>
-            <p className="text-sm font-semibold text-slate-800 mb-2">Sin operaciones activas</p>
-            <p className="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
-              Cuando tengas una operación activa, VARA monitoreará los documentos pendientes y
-              te avisará antes de que venzan.
-            </p>
-            <Link
-              href="/dashboard"
-              className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline"
-            >
-              Ir al dashboard <ChevronRight size={12} />
-            </Link>
-          </div>
+          <EmptyState
+            icon={Bell}
+            title="Sin operaciones activas"
+            description="Cuando tengas una operación activa, VARA monitoreará los documentos pendientes y te avisará antes de que venzan."
+            primary={{ label: 'Ir al dashboard', href: '/dashboard' }}
+          />
         )}
 
         {!isLoading && activeOps.length > 0 && (

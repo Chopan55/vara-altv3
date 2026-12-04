@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { resumeStep, type OnboardingSnapshot } from '@/lib/varaVisit/onboarding'
+import { resumeStep, hasPassedQuiz, type OnboardingSnapshot } from '@/lib/varaVisit/onboarding'
 import { contactPatch } from '@/lib/supabase/visits'
 
 const base: OnboardingSnapshot = {
@@ -38,5 +38,15 @@ describe('contactPatch', () => {
   it('mapea el domicilio a sus columnas', () => {
     expect(contactPatch({ addressLine: 'Calle 1', addressCity: 'Pilar' }))
       .toEqual({ address_line: 'Calle 1', address_city: 'Pilar' })
+  })
+})
+
+describe('examen de certificación', () => {
+  it('aprobado a confirmar o vigente cuenta como examen aprobado', () => {
+    expect(hasPassedQuiz('QUIZ_PENDING')).toBe(true)
+    expect(hasPassedQuiz('CERTIFIED')).toBe(true)
+    expect(hasPassedQuiz('FAILED')).toBe(false)
+    expect(hasPassedQuiz('IN_PROGRESS')).toBe(false)
+    expect(hasPassedQuiz(null)).toBe(false)
   })
 })

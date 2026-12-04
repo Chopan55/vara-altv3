@@ -158,6 +158,45 @@
     -webkit-text-fill-color: transparent;
   }
 
+
+  /* ── Animaciones del login (CSS puro; se apagan con prefers-reduced-motion) ── */
+  @keyframes vara-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes vara-pop { 0% { opacity: 0; transform: scale(0.4); } 70% { transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes vara-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+  @keyframes vara-float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-18px) rotate(calc(var(--r, 0deg) + 6deg)); } }
+  @keyframes vara-drift { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(40px, -30px) scale(1.12); } }
+  @keyframes vara-wobble { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg) translateY(-3px); } }
+  @keyframes vara-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+  @keyframes vara-twinkle { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.45; } }
+  @keyframes vara-shine { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+
+  .vara-rise { animation: vara-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .vara-pop { animation: vara-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  .vara-shake { animation: vara-shake 0.45s ease-in-out; }
+  .vara-float { animation: vara-float 7s ease-in-out infinite; }
+  .vara-drift { animation: vara-drift 14s ease-in-out infinite; }
+  .vara-wobble { animation: vara-wobble 3.6s ease-in-out infinite; transform-origin: 50% 90%; }
+  .vara-blink { animation: vara-blink 4.5s ease-in-out infinite; transform-box: fill-box; }
+  .vara-twinkle { animation: vara-twinkle 4.2s ease-in-out infinite; }
+  .vara-shine {
+    background-image: linear-gradient(110deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0) 70%);
+    background-size: 200% 100%;
+    animation: vara-shine 3.2s linear infinite;
+  }
+  /* Los hijos de un bloque "escalonado" entran uno tras otro. */
+  .vara-stagger > * { animation: vara-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .vara-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+  .vara-stagger > *:nth-child(2) { animation-delay: 0.12s; }
+  .vara-stagger > *:nth-child(3) { animation-delay: 0.19s; }
+  .vara-stagger > *:nth-child(4) { animation-delay: 0.26s; }
+  .vara-stagger > *:nth-child(5) { animation-delay: 0.33s; }
+
+  /* Con "menos movimiento": el login queda quieto y todo se ve desde el primer instante. */
+  @media (prefers-reduced-motion: reduce) {
+    .vara-rise, .vara-pop, .vara-shake, .vara-float, .vara-drift, .vara-wobble, .vara-blink, .vara-twinkle, .vara-shine,
+    .vara-stagger > * { animation: none !important; opacity: 1 !important; transform: none !important; }
+  }
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }

@@ -129,7 +129,8 @@ function VerificationPanel({
     { label: 'Entrevista', status: verification?.interviewStatus ?? 'NOT_STARTED' },
     {
       label: 'Capacitación',
-      status: training?.certificationStatus === 'CERTIFIED' ? 'VERIFIED' : 'NOT_STARTED',
+      status: training?.certificationStatus === 'CERTIFIED' ? 'VERIFIED'
+        : training?.certificationStatus === 'QUIZ_PENDING' ? 'IN_REVIEW' : 'NOT_STARTED',
     },
   ]
 
@@ -178,7 +179,8 @@ function BlockedBanner({
 }) {
   const missing: string[] = []
   if (!partner.verifiedIdentity) missing.push('Verificar tu identidad')
-  if (training?.certificationStatus !== 'CERTIFIED') missing.push('Aprobar la capacitación')
+  if (training?.certificationStatus === 'QUIZ_PENDING') missing.push('Que confirmemos tu examen (ya lo aprobaste)')
+  else if (training?.certificationStatus !== 'CERTIFIED') missing.push('Aprobar la capacitación')
   if (verification?.referenceCheckStatus !== 'VERIFIED') missing.push('Que confirmemos tus referencias')
   if (verification?.interviewStatus !== 'VERIFIED') missing.push('Hacer la entrevista')
 

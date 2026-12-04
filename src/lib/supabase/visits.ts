@@ -30,6 +30,7 @@ import type {
 } from '@/types/varaVisit'
 import type { Currency } from '@/types'
 import { buildVisitCode } from '@/types/varaVisit'
+import { hasPassedQuiz } from '@/lib/varaVisit/onboarding'
 
 // ───────────────────────────── Mappers ─────────────────────────────
 
@@ -448,36 +449,33 @@ export async function markModuleCompleted(partnerId: string, moduleId: string): 
   modules.add(moduleId)
   const { error } = await supabase.from('partner_training').update({
     modules_completed: [...modules],
-    certification_status: current?.certificationStatus === 'CERTIFIED' ? 'CERTIFIED' : 'IN_PROGRESS',
+    certification_status: hasPassedQuiz(current?.certificationStatus) ? current?.certificationStatus : 'IN_PROGRESS',
   }).eq('partner_id', partnerId)
   return !error
 }
 
-/**
- * Guarda el resultado del quiz.
- *
- * El quiz se corrige en el navegador, así que su resultado es evidencia y no
- * una certificación: aprobar deja la capacitación en QUIZ_PENDING y un admin
- * certifica (`adminCertifyPartner`). La base rechaza que el partner se
- * certifique solo. Tampoco activa al partner: eso requiere entrevista,
- * referencias y visitas supervisadas.
- */
-export async function saveQuizResult(
-  partnerId: string, score: number, passed: boolean,
-): Promise<boolean> {
-  const supabase = tryCreateClient()
-  if (!supabase) return false
-  const current = await getMyTraining(partnerId)
-  const attempts = (current?.quizAttempts ?? 0) + 1
-  const alreadyCertified = current?.certificationStatus === 'CERTIFIED'
+export type QuizSubmitResult =
+  | { ok: true; score: number; correct: number; total: number; passed: boolean; wrong: string[]; attemptsLeft: number }
+  | { ok: false; reason: 'NO_TRAINING' | 'ALREADY_PASSED' | 'EXPIRED' | 'NO_ATTEMPTS' | 'MODULES_PENDING' | 'ERROR' }
 
-  const { error } = await supabase.from('partner_training').update({
-    quiz_score: score,
-    quiz_attempts: attempts,
-    // Una certificación vigente no se baja por reintentar el quiz.
-    ...(alreadyCertified ? {} : { certification_status: passed ? 'QUIZ_PENDING' : 'FAILED' }),
-  }).eq('partner_id', partnerId)
-  return !error
+/**
+ * Entrega el examen: lo corrige la base (`partner_submit_quiz`), no el navegador.
+ *
+ * El resultado es evidencia y no una certificación: aprobar deja la capacitación en
+ * QUIZ_PENDING y un admin certifica (`adminCertifyPartner`). La base también aplica el
+ * máximo de intentos y rechaza que el partner escriba puntaje o estado por su cuenta.
+ * Tampoco activa al partner: eso requiere entrevista, referencias y visitas supervisadas.
+ */
+export async function submitQuiz(
+  partnerId: string, answers: Record<string, number>,
+): Promise<QuizSubmitResult> {
+  const supabase = tryCreateClient()
+  if (!supabase) return { ok: false, reason: 'ERROR' }
+  const { data, error } = await supabase.rpc('partner_submit_quiz', {
+    p_partner_id: partnerId, p_answers: answers,
+  })
+  if (error || !data || typeof data !== 'object') return { ok: false, reason: 'ERROR' }
+  return data as QuizSubmitResult
 }
 
 // ─────────────────── Verificación (lectura del partner) ───────────────────

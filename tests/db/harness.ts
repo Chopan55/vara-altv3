@@ -26,6 +26,8 @@ const MIGRATIONS = [
   '20261202000001_visit_bloqueantes.sql',
   '20261202000003_visit_premium_por_nivel.sql',
   '20261202000004_visit_partner_perfil.sql',
+  '20261204000000_partner_quiz_server.sql',
+  '20261204000001_partner_quiz_guard.sql',
 ]
 
 const SUPABASE_STUB = `
@@ -36,6 +38,7 @@ create table auth.users (
   id uuid primary key default gen_random_uuid(),
   email text,
   email_confirmed_at timestamptz,
+  created_at timestamptz not null default now(),
   raw_user_meta_data jsonb not null default '{}'::jsonb
 );
 create function auth.uid() returns uuid language sql stable as $$

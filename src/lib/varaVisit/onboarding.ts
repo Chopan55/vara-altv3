@@ -19,3 +19,8 @@ export function resumeStep(s: OnboardingSnapshot): PartnerOnboardingStep {
   if (s.certificationStatus !== 'CERTIFIED' && s.certificationStatus !== 'QUIZ_PENDING') return 'TRAINING'
   return 'SUPERVISED_VISITS'
 }
+
+/** Examen ya aprobado: vigente (CERTIFIED) o aprobado a la espera de que VARA lo confirme (QUIZ_PENDING). */
+export function hasPassedQuiz(status: string | null | undefined): boolean {
+  return status === 'CERTIFIED' || status === 'QUIZ_PENDING'
+}
