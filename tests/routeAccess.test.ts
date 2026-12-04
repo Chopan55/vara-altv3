@@ -3,7 +3,7 @@ import { isPublicPath, loginPathFor } from '@/lib/auth/routeAccess'
 
 describe('acceso a rutas', () => {
   it('mantiene públicas las entradas y el contenido informativo', () => {
-    for (const path of ['/', '/login', '/onboarding', '/analizar', '/como-usar', '/guia', '/compartido', '/labs', '/planes', '/vara-visit', '/partner/entrar', '/auth/callback', '/auth/nueva-clave', '/visit/ABC123', '/visit/ABC123/reporte', '/invitacion/ABC', '/beta/ABCD2345']) {
+    for (const path of ['/', '/login', '/onboarding', '/analizar', '/como-usar', '/guia', '/compartido', '/labs', '/planes', '/vara-visit', '/vara-visit/partners', '/partner/entrar', '/auth/callback', '/auth/nueva-clave', '/visit/ABC123', '/visit/ABC123/reporte', '/invitacion/ABC', '/beta/ABCD2345']) {
       expect(isPublicPath(path), path).toBe(true)
     }
   })

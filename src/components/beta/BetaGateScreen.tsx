@@ -3,7 +3,7 @@ import { KeyRound, Lock } from 'lucide-react'
 import { VaraLogo } from '@/components/ui/VaraLogo'
 
 /** Cuenta nueva sin invitación mientras la beta exige invitación: se explica y se ofrece el siguiente paso. */
-export const BETA_GATE_ALLOWED = ['/beta', '/planes', '/como-usar', '/analizar', '/compartido', '/compartida', '/invitacion', '/vara-visit/postular', '/auth', '/login'] as const
+export const BETA_GATE_ALLOWED = ['/beta', '/planes', '/como-usar', '/analizar', '/compartido', '/compartida', '/invitacion', '/vara-visit/postular', '/vara-visit/partners', '/auth', '/login'] as const
 
 export function isBetaGateAllowed(pathname: string): boolean {
   return BETA_GATE_ALLOWED.some(p => pathname === p || pathname.startsWith(p + '/'))
