@@ -62,7 +62,6 @@ export default function LandingPage() {
             <Link href="/vara-visit" className="transition-colors hover:text-ink">VARA Visit</Link>
             <Link href="/#como-funciona" className="transition-colors hover:text-ink">Cómo funciona</Link>
             <Link href="/planes" className="transition-colors hover:text-ink">Planes</Link>
-            <Link href="/?tema=escribano#contacto" className="transition-colors hover:text-ink">Pedí tu escribano</Link>
           </nav>
           <div className="flex items-center gap-2">
             <ButtonLink href="/login">Entrar</ButtonLink>

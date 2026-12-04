@@ -15,7 +15,7 @@ let db: Db
 type J = Record<string, unknown>
 
 beforeAll(async () => {
-  db = await createDb(['20261203000000_beta_fundadores.sql'])
+  db = await createDb(['20261203000000_beta_fundadores.sql', '20261203000001_delete_account_fks.sql'])
 }, 120_000)
 
 async function call(uid: string | null, sql: string, args: unknown[] = []): Promise<J> {
@@ -384,5 +384,26 @@ describe('VARA Visit: postulación', () => {
     expect(row.nominated_by).toBe(admin)
     // Un usuario común no puede crear nominaciones.
     expect((await call(a, `visit_partner_create_nomination()`)).reason).toBe('NOT_ALLOWED')
+  })
+})
+
+describe('eliminar cuenta: claves foráneas', () => {
+  it('las columnas reviewed_by ya no traban el borrado del usuario (ON DELETE SET NULL)', async () => {
+    await asSystem(db)
+    const r = await db.query<{ tbl: string; deltype: string }>(`
+      select c.conrelid::regclass::text as tbl, c.confdeltype as deltype
+        from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any (c.conkey)
+       where c.contype = 'f' and c.confrelid = 'auth.users'::regclass and a.attname = 'reviewed_by'`)
+    expect(r.rows.length).toBeGreaterThanOrEqual(3)
+    for (const row of r.rows) expect(row.deltype, row.tbl).toBe('n')
+  })
+
+  it('ninguna otra clave a auth.users queda sin ON DELETE (todo cae en cascada o se desasocia)', async () => {
+    await asSystem(db)
+    const r = await db.query<{ tbl: string; col: string }>(`
+      select c.conrelid::regclass::text as tbl, a.attname as col
+        from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any (c.conkey)
+       where c.contype = 'f' and c.confrelid = 'auth.users'::regclass and c.confdeltype in ('a','r')`)
+    expect(r.rows).toEqual([])
   })
 })

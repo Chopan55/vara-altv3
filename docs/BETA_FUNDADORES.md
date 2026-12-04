@@ -13,7 +13,7 @@ Beta privada por invitación + postulación de Visit Partners. **Nace apagada** 
 Cuenta como activado: crear una operación, guardar/analizar una propiedad, completar nombre + provincia (triggers en la base, no se pueden falsificar desde el navegador) . Solo cuenta evidencia verificable en la base: **no hay ninguna función que el navegador pueda llamar para declararse activado** (la revisión de Codex mostró que sería un atajo para conseguir las 7 invitaciones extra). Usar el asistente o dar feedback queda para cuando esas acciones dejen una fila en la base.
 
 ## Archivos
-- Base: `supabase/migrations/20261203000000_beta_fundadores.sql` (aditiva; solo agrega triggers en `operations`, `properties`, `profiles`, que nunca rompen el insert original).
+- Base: `supabase/migrations/20261203000000_beta_fundadores.sql` y `20261203000001_delete_account_fks.sql` (aditivas; solo agrega triggers en `operations`, `properties`, `profiles`, que nunca rompen el insert original).
 - Lógica: `src/lib/beta/rules.ts`, `src/lib/supabase/beta.ts`, `src/hooks/useBetaStatus.ts`.
 - Pantallas: `/beta/[code]` (invitado), `/beta/canjear`, `/invitaciones` (Mis invitaciones), `/admin/beta`, `/vara-visit/postular`; `src/components/beta/BetaGateScreen.tsx`.
 - Tocados: `AppShell.tsx` (gate + link «Mis invitaciones» solo para miembros), `AuthScreen.tsx` (se quitó el log temporal con `userId` y el aviso «ese mail ya tiene cuenta», que permitía averiguar quién tiene cuenta), `flags/index.ts` (`betaFounders`, rollback con `NEXT_PUBLIC_FLAGS_OFF=betaFounders`), `tests/db/harness.ts` (`auth.users.created_at`).
@@ -38,7 +38,7 @@ Cuenta como activado: crear una operación, guardar/analizar una propiedad, comp
 ## Pendientes y límites conocidos
 - **Registro con teléfono + código (como Instinct): no implementado.** Requiere contratar SMS y cambiar la configuración de Supabase Auth.
 - **Exigir invitación en el registro es un bloqueo de producto, no de servidor**: la pantalla de «beta privada» tapa la app a cuentas nuevas sin invitación, pero Supabase Auth sigue permitiendo crear la cuenta. Bloquearlo de verdad requiere un *auth hook* (before user created) o desactivar signups en Supabase (cambio de configuración de producción).
-- **Eliminación de cuenta y exportación de datos: no existen.** La pantalla de invitado ofrece pedir la eliminación por el formulario de contacto. Falta una función self-serve (requiere ruta de servidor con service role y limpieza de Storage de identidad).
+- **Eliminación de cuenta: construida, sin desplegar** (`POST /api/cuenta/eliminar`, tarjeta en `/configuracion`). Exige sesión, email escrito y contraseña actual; solo cuentas CLIENT (admin y partners se dan de baja con una persona); borra Auth (cascada de tablas) y luego los archivos de los 4 buckets. **Necesita `SUPABASE_SECRET_KEY` en el servidor de producción** (clave con acceso total a la base: agregarla es un cambio de variables de entorno que requiere aprobación de Pancho); sin ella responde 503 y no borra nada. La exportación de datos sigue sin existir. Va con una segunda migración (`20261203000001_delete_account_fks.sql`): tres columnas `reviewed_by` trababan el borrado de un usuario que hubiera revisado algo; pasan a `ON DELETE SET NULL`. **Si falla la limpieza de archivos** (la respuesta dice `pending` y queda un log `account.storage_cleanup_pending`), no hay reintento automático: quedan archivos huérfanos que hay que borrar a mano desde el panel de Storage de Supabase (carpetas `<uid>/` de usuarios que ya no existen).
 - **No existe política de privacidad.** Hay que redactarla con revisión legal (Ley 25.326) antes de abrir la beta a desconocidos.
 - Rate limit por IP de invitado anónimo (vista previa del link): el código es de 128 bits, pero no hay límite por IP en la base; se puede sumar en el borde (Vercel Firewall).
 - Usar el asistente o dar feedback todavía no activa a nadie (no dejan una fila verificable). Tampoco hay test de concurrencia real (dos canjes simultáneos): el canje usa `FOR UPDATE` y unicidad, pero PGlite corre una sola conexión y no lo prueba.
@@ -50,6 +50,6 @@ Cuenta como activado: crear una operación, guardar/analizar una propiedad, comp
 - [ ] Aplicar la migración en producción **antes** del deploy de la app (sin ella las pantallas muestran «todavía no está abierta» y no rompen nada).
 - [ ] Deploy con la beta apagada; verificar login, análisis, operaciones, asistente y VARA Visit.
 - [ ] Marcar a Pancho como fundador desde `/admin/beta` y probar el circuito completo con dos cuentas de prueba.
-- [ ] Definir la política de privacidad y la vía de eliminación de datos antes de invitar a desconocidos.
+- [ ] Definir la política de privacidad antes de invitar a desconocidos; decidir si se agrega `SUPABASE_SECRET_KEY` en Vercel para activar la eliminación automática (hasta entonces el formulario de contacto es la vía).
 - [ ] Decidir la fecha de fin de beta (`beta_ends_at`) y el texto de comunicación previo al cobro.
 - [ ] Recién entonces encender «Beta activada» y, si se quiere, «Cuentas nuevas solo con invitación».

@@ -104,7 +104,7 @@ const GUIDES: Guide[] = [
     intro: 'Nunca estás solo: el escribano decide lo legal y, si querés, alguien te acompaña a visitar.',
     steps: [
       { title: 'Llevale la consulta a tu escribano', body: <>Al final de cada análisis VARA te arma un mensaje con todo lo que tenés que preguntarle. Tocá <B>Copiar consulta</B> o <B>Abrir en WhatsApp</B>.</>, img: { src: `${M}05-escribano.jpg`, alt: 'Consulta armada para el escribano con botones para copiarla o abrirla en WhatsApp' } },
-      { title: '¿No tenés escribano?', body: <>Tocá <B>Pedirle un escribano a VARA</B> (o <strong>Pedí tu escribano</strong> en el menú de arriba de la página de inicio). Dejás tus datos y te respondemos por mail.</> },
+      { title: '¿No tenés escribano?', body: <>Tocá <B>Pedirle un escribano a VARA</B>. Dejás tus datos y te respondemos por mail.</> },
       { title: 'Pedí que te acompañen a una visita', body: <>Entrá a <strong>VARA Visit</strong> y tocá <B>Pedir una visita</B>. Primero elegís qué necesitás (que te acompañen o que muestren tu propiedad), después zona, día y hora, y ves el precio antes de confirmar. Para pedirla necesitás una cuenta. Si en tu zona todavía no hay acompañantes, con tu cuenta te podés anotar para que te avisemos.</>, img: { src: `${M}08-visit.jpg`, alt: 'Página de VARA Visit para pedir que alguien te acompañe a una visita' } },
     ],
     cta: { href: '/vara-visit', label: 'Conocer VARA Visit' },
