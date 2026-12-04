@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useState } from 'react'
 import Link from 'next/link'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { Check, Copy, Loader2, Lock, MessageCircle, Plus, Sparkles, X } from 'lucide-react'
 import { useLoad } from '@/hooks/useLoad'
 import { cancelInvite, createMyInvite, getMyStatus, listMyInvites, markInviteShared, type BetaError } from '@/lib/supabase/beta'
@@ -125,10 +126,12 @@ export default function InvitationsPage() {
       {notice && <p role="alert" className="mt-3 text-sm text-amber-700">{notice}</p>}
 
       {invites.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-          <p className="text-sm font-semibold text-slate-800">Todavía no generaste ninguna invitación</p>
-          <p className="mt-1 text-sm text-slate-500">Tocá «Generar nueva invitación», elegí a quién mandársela y compartila por WhatsApp.</p>
-        </div>
+        <EmptyState
+          className="mt-6"
+          icon={MessageCircle}
+          title="Todavía no generaste ninguna invitación"
+          description="Tocá «Generar nueva invitación», elegí a quién mandársela y compartila por WhatsApp."
+        />
       ) : (
         <ul className="mt-6 space-y-3">
           {invites.map(i => {
