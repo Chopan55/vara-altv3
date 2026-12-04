@@ -30,7 +30,7 @@ import type {
 } from '@/types/varaVisit'
 import type { Currency } from '@/types'
 import { buildVisitCode } from '@/types/varaVisit'
-import { certificationAfterQuiz } from '@/lib/varaVisit/onboarding'
+import { certificationAfterQuiz, hasPassedQuiz } from '@/lib/varaVisit/onboarding'
 
 // ───────────────────────────── Mappers ─────────────────────────────
 
@@ -449,7 +449,7 @@ export async function markModuleCompleted(partnerId: string, moduleId: string): 
   modules.add(moduleId)
   const { error } = await supabase.from('partner_training').update({
     modules_completed: [...modules],
-    certification_status: current?.certificationStatus === 'CERTIFIED' ? 'CERTIFIED' : 'IN_PROGRESS',
+    certification_status: hasPassedQuiz(current?.certificationStatus) ? current?.certificationStatus : 'IN_PROGRESS',
   }).eq('partner_id', partnerId)
   return !error
 }
