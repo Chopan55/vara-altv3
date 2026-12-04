@@ -16,6 +16,7 @@ import {
   type VisitServiceType,
 } from '@/types/varaVisit'
 import { TRAINING_MODULES, QUIZ_QUESTIONS, gradeQuiz } from '@/data/visitTraining'
+import { hasPassedQuiz } from '@/lib/varaVisit/onboarding'
 import {
   getMyPartner, createMyPartner, updateMyPartner, saveMyContact,
   listMyReferences, addReference, deleteReference,
@@ -735,6 +736,8 @@ function TrainingStep({
   const done = new Set(training?.modulesCompleted ?? [])
   const allDone = TRAINING_MODULES.every(m => done.has(m.id))
   const certified = training?.certificationStatus === 'CERTIFIED'
+  // Examen aprobado, a la espera de que VARA confirme: ya no se rinde de nuevo y se puede seguir.
+  const quizPassed = hasPassedQuiz(training?.certificationStatus)
   const attemptsLeft = MAX_QUIZ_ATTEMPTS - (training?.quizAttempts ?? 0)
 
   if (quizOpen) {
@@ -796,7 +799,7 @@ function TrainingStep({
         </ul>
       </Card>
 
-      {!certified && attemptsLeft <= 0 && allDone && (
+      {!quizPassed && attemptsLeft <= 0 && allDone && (
         <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <p className="font-semibold">Usaste todos los intentos del examen.</p>
           <p className="mt-1 text-xs">
@@ -806,7 +809,7 @@ function TrainingStep({
         </div>
       )}
 
-      {!certified && attemptsLeft > 0 && (
+      {!quizPassed && attemptsLeft > 0 && (
         <button onClick={() => setQuizOpen(true)} disabled={!allDone}
           className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors">
           {!allDone ? 'Leé todos los módulos para rendir'
@@ -814,13 +817,13 @@ function TrainingStep({
         </button>
       )}
 
-      {!certified && attemptsLeft <= 0 && !allDone && (
+      {!quizPassed && attemptsLeft <= 0 && !allDone && (
         <button disabled className="w-full rounded-xl bg-brand-600 disabled:opacity-40 py-3 text-sm font-semibold text-white">
           Leé todos los módulos para rendir
         </button>
       )}
 
-      {certified && (
+      {quizPassed && (
         <button onClick={onNext}
           className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
           Continuar <ArrowRight size={15} aria-hidden="true" />
