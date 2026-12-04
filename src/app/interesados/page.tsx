@@ -2,7 +2,8 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { useBrowserState } from '@/hooks/useHydrated'
-import { ArrowLeft, Trash2 } from 'lucide-react'
+import { ArrowLeft, Trash2, UserPlus, Home } from 'lucide-react'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { useSellOperation } from '@/hooks/useSellOperation'
 import { newOperationHref } from '@/lib/newOperation'
 import { LEAD_SOURCES, LEAD_STATUSES, addLead, leadCounts, loadLeads, removeLead, setLeadStatus, type Lead, type LeadStatus } from '@/lib/sellerLeads'
@@ -29,10 +30,13 @@ export default function InteresadosPage() {
         <p className="text-sm text-slate-500 mt-1">Anotá quién consultó, de dónde vino y en qué etapa está. Solo lo necesario, sin planillas.</p>
 
         {loaded && !op && (
-          <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-6">
-            <p className="text-sm text-slate-700">Primero necesitás una venta en VARA.</p>
-            <Link href={newOperationHref()} className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Empezar una venta</Link>
-          </div>
+          <EmptyState
+            className="mt-6"
+            icon={Home}
+            title="Primero necesitás una venta en VARA"
+            description="Los interesados se anotan dentro de cada venta, para saber quién consultó y en qué etapa está."
+            primary={{ label: 'Empezar una venta', href: newOperationHref() }}
+          />
         )}
 
         {op && (
@@ -52,7 +56,12 @@ export default function InteresadosPage() {
             </form>
 
             {leads.length === 0 ? (
-              <p className="mt-6 text-sm text-slate-500">Todavía no anotaste a nadie.</p>
+              <EmptyState
+                className="mt-6"
+                icon={UserPlus}
+                title="Todavía no anotaste a nadie"
+                description="Cuando alguien consulte por tu propiedad, anotalo arriba con su nombre y de dónde vino. Acá lo vas a ver con su etapa."
+              />
             ) : (
               <ul className="mt-6 space-y-3">
                 {leads.map(l => (
