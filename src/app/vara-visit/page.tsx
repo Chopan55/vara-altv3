@@ -380,11 +380,11 @@ export default function VaraVisitPage() {
           </section>
         )}
 
-        <Link href="/partner"
+        <Link href="/vara-visit/partners"
           className="mt-8 flex items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-3.5 hover:border-slate-400 transition-colors">
           <span>
             <span className="block text-sm font-bold text-slate-900">¿Querés ser Visit Partner?</span>
-            <span className="block text-xs text-slate-500">Generá ingresos haciendo visitas en tu zona.</span>
+            <span className="block text-xs text-slate-500">Sumá ingresos variables haciendo visitas en tu zona.</span>
           </span>
           <ArrowRight size={15} className="text-slate-400 flex-shrink-0" aria-hidden="true" />
         </Link>

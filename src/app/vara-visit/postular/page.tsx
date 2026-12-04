@@ -1,7 +1,8 @@
 'use client'
 import { useCallback, useState } from 'react'
 import Link from 'next/link'
-import { CheckCircle2, Loader2 } from 'lucide-react'
+import { CheckCircle2, Loader2, Sparkles } from 'lucide-react'
+import { VaraVisitLogo } from '@/components/ui/VaraVisitLogo'
 import { useLoad } from '@/hooks/useLoad'
 import { applyAsPartner, myPartnerApplication, type MyApplication } from '@/lib/supabase/beta'
 import { hasSession } from '@/lib/supabase/visits'
@@ -60,16 +61,29 @@ export default function PartnerApplyPage() {
   const input = 'mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200'
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-8 pb-16">
-      <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Postulate a VARA Visit</h1>
-      <p className="mt-2 text-sm text-slate-600">
-        Los Visit Partners muestran propiedades y acompañan visitas. Cada postulación la revisa una persona de VARA: no alcanza con una invitación.
-      </p>
+    <div className="min-h-screen bg-[#fbf8f2]">
+    <div className="relative isolate overflow-hidden bg-brand-950 px-4 pb-24 pt-6 text-white">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute -left-24 -top-32 h-96 w-96 rounded-full bg-brand-600/40 blur-3xl" />
+        <div className="absolute -right-20 top-0 h-80 w-80 rounded-full bg-teal-400/25 blur-3xl" />
+      </div>
+      <div className="mx-auto max-w-xl">
+        <VaraVisitLogo size={30} tone="light" href="/vara-visit/partners" />
+        <p className="mt-10 flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-200 ring-1 ring-white/15">
+          <Sparkles size={12} aria-hidden="true" /> Primera red · CABA y Gran Buenos Aires
+        </p>
+        <h1 className="font-display mt-4 text-3xl font-black tracking-tight text-balance sm:text-4xl">Postulate a VARA Visit</h1>
+        <p className="mt-3 text-base leading-relaxed text-slate-300">
+          Los Visit Partners muestran propiedades y acompañan visitas. Cada postulación la revisa una persona de VARA: no alcanza con una invitación. Ingresos variables, sin garantía de cantidad de visitas y sin exclusividad.
+        </p>
+      </div>
+    </div>
+    <main id="main-content" tabIndex={-1} className="relative z-10 mx-auto -mt-14 max-w-xl px-4 pb-16">
 
       {!signedIn && (
-        <div className="mt-6 rounded-2xl border border-slate-200/70 bg-white p-5 text-center shadow-card">
+        <div className="mt-6 rounded-3xl border border-[#eadfc8] bg-[#fffdf8] p-6 text-center shadow-elevated">
           <p className="text-sm text-slate-600">Para postularte necesitás una cuenta con el email confirmado.</p>
-          <Link href={accountUrl('/vara-visit/postular', 'signup')} className="mt-4 inline-block rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Entrar o crear cuenta</Link>
+          <Link href={accountUrl('/vara-visit/postular', 'signup')} className="mt-4 inline-block rounded-full bg-amber-300 px-6 py-2.5 text-sm font-bold text-brand-950 hover:bg-amber-200">Entrar o crear cuenta</Link>
         </div>
       )}
 
@@ -77,7 +91,7 @@ export default function PartnerApplyPage() {
       {signedIn && app && app.status === 'APPLICANT' && <Status status="APPLICANT" />}
 
       {signedIn && !app && (
-        <form onSubmit={submit} className="mt-6 space-y-4 rounded-2xl border border-slate-200/70 bg-white p-5 shadow-card">
+        <form onSubmit={submit} className="mt-6 space-y-4 rounded-3xl border border-[#eadfc8] bg-[#fffdf8] p-6 shadow-elevated">
           <label className="block text-sm font-semibold text-slate-800">Zona donde podrías trabajar
             <input value={zone} onChange={e => setZone(e.target.value)} maxLength={120} className={input} placeholder="Ej.: Pilar y Escobar" />
           </label>
@@ -92,10 +106,11 @@ export default function PartnerApplyPage() {
             <span>Acepto que VARA revise estos datos y me pida verificar mi identidad, mi zona y mi experiencia. Puedo retirar mi postulación y pedir que borren mis datos cuando quiera.</span>
           </label>
           {error && <p role="alert" className="text-sm text-amber-700">{error}</p>}
-          <button type="submit" disabled={busy} className="w-full rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50">{busy ? 'Enviando…' : 'Enviar postulación'}</button>
+          <button type="submit" disabled={busy} className="w-full rounded-full bg-amber-300 px-5 py-3 text-sm font-bold text-brand-950 hover:bg-amber-200 disabled:opacity-50">{busy ? 'Enviando…' : 'Enviar postulación'}</button>
         </form>
       )}
     </main>
+    </div>
   )
 }
 

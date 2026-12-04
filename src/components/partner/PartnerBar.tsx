@@ -35,19 +35,19 @@ export function PartnerBar() {
   if (pathname === '/partner/entrar') return null
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-white/10 bg-brand-950/95 text-white backdrop-blur">
       <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3 lg:px-6">
-        <VaraVisitLogo size={30} href="/partner" />
-        <span className="hidden rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 sm:inline">Partners</span>
+        <VaraVisitLogo size={30} tone="light" href="/partner" />
+        <span className="hidden rounded-full bg-emerald-400/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200 ring-1 ring-emerald-300/20 sm:inline">Partners</span>
 
         <div className="ml-auto flex items-center gap-3">
           {email ? (
             <>
-              <span className="hidden max-w-[200px] truncate text-xs text-slate-500 sm:inline">{email}</span>
+              <span className="hidden max-w-[200px] truncate text-xs text-slate-300 sm:inline">{email}</span>
               <button
                 type="button"
                 onClick={logout}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-brand-500"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-brand-500"
               >
                 <LogOut size={13} aria-hidden="true" /> Salir
               </button>
@@ -55,7 +55,7 @@ export function PartnerBar() {
           ) : (
             <Link
               href="/partner/entrar"
-              className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
+              className="rounded-lg bg-amber-300 px-3 py-1.5 text-xs font-bold text-brand-950 transition-colors hover:bg-amber-200"
             >
               Entrar
             </Link>
