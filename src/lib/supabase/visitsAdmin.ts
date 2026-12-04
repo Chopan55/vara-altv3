@@ -121,15 +121,30 @@ export async function adminApprovePartner(partnerId: string): Promise<
  *
  * Solo un admin puede: el partner no se certifica a sí mismo (la base lo
  * rechaza). `visit_partners.certified` se actualiza solo, como espejo.
+ * Solo confirma un examen ya aprobado (QUIZ_PENDING): no se certifica a quien
+ * no rindió o desaprobó. Devuelve false si no había nada para confirmar.
  */
 export async function adminCertifyPartner(partnerId: string): Promise<boolean> {
   const supabase = tryCreateClient()
   if (!supabase) return false
-  const { error } = await supabase.from('partner_training').update({
+  const { data, error } = await supabase.from('partner_training').update({
     certification_status: 'CERTIFIED',
     certification_date: new Date().toISOString(),
-  }).eq('partner_id', partnerId)
-  return !error
+  }).eq('partner_id', partnerId).eq('certification_status', 'QUIZ_PENDING').select('partner_id')
+  return !error && (data?.length ?? 0) > 0
+}
+
+/**
+ * Partners que aprobaron el examen y esperan que VARA confirme la certificación, con su puntaje (fracción de 0 a 1, como lo guarda la base).
+ * Devuelve null si la consulta falló: no es lo mismo «no hay pendientes» que «no pude mirar».
+ */
+export async function adminListQuizPending(): Promise<Map<string, number | null> | null> {
+  const supabase = tryCreateClient()
+  if (!supabase) return null
+  const { data, error } = await supabase.from('partner_training').select('partner_id, quiz_score')
+    .eq('certification_status', 'QUIZ_PENDING')
+  if (error) return null
+  return new Map((data ?? []).map(r => [r.partner_id as string, typeof r.quiz_score === 'number' ? r.quiz_score : null]))
 }
 
 /** Después de un bloqueo por intentos, soporte genera un PIN nuevo. */
