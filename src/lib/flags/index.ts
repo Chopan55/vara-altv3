@@ -11,8 +11,8 @@
  */
 
 const ALL_FLAGS = {
-  /** P2: IA lee escrituras PDF y extrae titularidad, cargas, restricciones. */
-  docIntelligence: false,
+  /** Lector de PDF con citas por página (/api/documents/read). Encendido 2026-11-30 tras revisión de Codex. Rollback: NEXT_PUBLIC_FLAGS_OFF=docIntelligence. */
+  docIntelligence: true,
   /** P3: API pública v1 expuesta a integraciones externas. */
   publicApi: false,
 

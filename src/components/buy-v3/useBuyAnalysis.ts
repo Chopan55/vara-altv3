@@ -8,7 +8,7 @@
  * valor sin esperar al final) y registra las señales de producto.
  */
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
 import type { SurfaceWarning } from '@/lib/scrape/surfaces'
 import { analyzeProperty } from '@/lib/analysis/run'
@@ -19,7 +19,7 @@ import type { ListingFacts } from '@/lib/analysis/types'
 import { withSubjectLocation } from '@/lib/scrape/locationFromTitle'
 import { exampleLocation } from '@/data/exampleListing'
 import {
-  addUserComparable, candidatesProvider, readUserComparables, removeUserComparable,
+  addUserComparable, candidatesProvider, readUserComparables, removeUserComparable, removeUserComparableRemote, syncUserComparables,
   userListingsProvider, userPropertyFromScrape,
 } from '@/lib/analysis/providers'
 import { marketProvider } from '@/lib/analysis/market/provider'
@@ -30,14 +30,17 @@ import type {
 } from '@/lib/analysis/types'
 import type { ManualListing } from './Entry'
 import { resolveProvinceCode } from '@/lib/regulations'
+import { ENTRY_COPY } from '@/lib/copy'
+import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
-export type Phase = 'idle' | 'reading' | 'blocked' | 'analyzing' | 'done' | 'error'
+export type Phase = 'idle' | 'reading' | 'brightdata' | 'blocked' | 'analyzing' | 'done' | 'error'
 
 export interface BuyState {
   phase: Phase
   url: string
   /** Mensaje para mostrar; nunca un error interno. */
   message?: string
+  brightDataProgress?: { status: string; records?: number; errors?: number }
   subject?: SubjectProperty
   extraction?: ExtractionQuality
   insight?: string
@@ -74,6 +77,12 @@ export function useBuyAnalysis() {
   const startedAt = useRef(0)
   /** Número de la última lectura pedida: si la persona pega el texto mientras se lee el link, gana la más nueva. */
   const seqRef = useRef(0)
+  /** Guardado del análisis: se define más abajo; el análisis terminado lo llama para que un invitado no lo pierda al ir a «Entrar». */
+  const autoSaveRef = useRef<(() => Promise<boolean>) | null>(null)
+  /** El análisis en pantalla es el ejemplo de la portada (no es una propiedad de la persona). */
+  const isExampleRef = useRef(false)
+  /** Lectura ya guardada: guardar dos veces el mismo análisis no crea un segundo candidato. */
+  const savedScrapeRef = useRef<ScrapeResult | null>(null)
 
   const ev = useCallback((name: EventName, props?: Parameters<typeof track>[2]) => {
     track(name, sessionId(), props)
@@ -81,6 +90,7 @@ export function useBuyAnalysis() {
 
   const run = useCallback(async (scrape: ScrapeResult, refresh: boolean, seq: number) => {
     scrapeRef.current = scrape
+    if (scrape.brightDataWarnings?.length) setState(s => ({ ...s, message: scrape.brightDataWarnings!.join(' ') }))
     // Latencia medida desde que la persona pegó el link (incluye leer el aviso).
     const t0 = refresh ? Date.now() : startedAt.current || Date.now()
 
@@ -120,12 +130,15 @@ export function useBuyAnalysis() {
               ...s, phase: 'done', analysis: e.analysis, subject: e.analysis.subjectProperty,
               evidence: e.analysis.comparableEvidence, refreshing: false,
             }))
+            // Un invitado no pierde el análisis al ir a «Entrar»: se guarda solo en este navegador. Con sesión o con el ejemplo, no se guarda sin que lo pida.
+            if (!refresh && !isExampleRef.current) void autoSaveRef.current?.()
             if (!refresh) {
               trackFunnel('analyze_done', {
                 country: e.analysis.subjectProperty.country,
                 confidence: e.analysis.pricePositioning.confidence,
                 has_total: e.analysis.estimatedTransactionCost.totalRange !== null,
               })
+              if (!refresh && !isExampleRef.current) markJourneyStepDone('buy-analyze') // un análisis de VERDAD, no el ejemplo ni una actualización
               ev('analysis_completed', {
                 ms: Date.now() - t0,
                 confidence: e.analysis.pricePositioning.confidence,
@@ -152,6 +165,7 @@ export function useBuyAnalysis() {
     const clean = url.trim()
     if (!clean) return
     exampleComparablesRef.current = []
+    isExampleRef.current = !!opts?.example
     // El ejemplo de la portada no es una propiedad de la persona: no cuenta en las métricas.
     if (!opts?.example) {
       ev('listing_submitted', { listingKey: clean })
@@ -176,9 +190,41 @@ export function useBuyAnalysis() {
       if (seq !== seqRef.current) return // llegó una lectura más nueva (texto pegado): esta ya no vale
       const readable = scrape.status === 'success' || scrape.status === 'partial' || scrape.status === 'expired'
       if (!readable) {
+        let brightDataState: string | undefined
+        let brightDataError: string | undefined
+        if (scrape.portal === 'Zonaprop' && !scrape.status.startsWith('error')) {
+          // La bandera se evalúa en el servidor: apagada significa que este POST
+          // devuelve disabled y no realiza ninguna llamada externa.
+          try {
+            const started = await fetch('/api/brightdata/zonaprop', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: clean }),
+            }).then(r => r.json() as Promise<{ state?: string; error?: string; jobId?: string; data?: { data: ScrapeResult['data']; photos: string[]; warnings: string[] } }>)
+            brightDataState = started.state
+            brightDataError = started.error
+            if (seq !== seqRef.current) return
+            if (started.state === 'cached' && started.data) {
+              await run({ status: 'success', url: clean, portal: 'Zonaprop', method: 'brightdata', data: started.data.data, photos: started.data.photos, missingFields: [], brightDataWarnings: started.data.warnings }, false, seq)
+              return
+            }
+            if (started.state === 'starting' && started.jobId) {
+              setState(s => ({ ...s, phase: 'brightdata', message: 'Zonaprop está tardando; seguimos leyendo el aviso.', brightDataProgress: { status: 'starting' } }))
+              for (let attempt = 0; attempt < 24; attempt++) {
+                await new Promise(resolve => setTimeout(resolve, 5000))
+                const status = await fetch(`/api/brightdata/zonaprop?jobId=${encodeURIComponent(started.jobId!)}`).then(r => r.json() as Promise<{ state?: string; progress?: { status: string; records?: number; errors?: number }; data?: { data: ScrapeResult['data']; photos: string[]; warnings: string[] } }>)
+                if (seq !== seqRef.current) return
+                setState(s => ({ ...s, brightDataProgress: status.progress ?? { status: status.state ?? 'running' } }))
+                if (status.state === 'ready' && status.data) {
+                  await run({ status: 'success', url: clean, portal: 'Zonaprop', method: 'brightdata', data: status.data.data, photos: status.data.photos, missingFields: [], brightDataWarnings: status.data.warnings }, false, seq)
+                  return
+                }
+                if (status.state === 'failed' || status.state === 'expired') break
+              }
+            }
+          } catch { /* plan B: pegar encabezado o cargar datos */ }
+        }
         setState(s => ({
           ...s, phase: 'blocked',
-          message: scrape.errorMessage ?? 'No pudimos leer ese aviso. Probá pegando el texto de la publicación.',
+          message: scrape.portal === 'Zonaprop' ? (brightDataState === 'disabled' ? ENTRY_COPY.portalBlockedBody : brightDataError ?? scrape.errorMessage ?? ENTRY_COPY.portalBlockedBody) : scrape.errorMessage ?? 'No pudimos leer ese aviso. Probá pegando el texto de la publicación.',
         }))
         return
       }
@@ -258,6 +304,7 @@ export function useBuyAnalysis() {
         return { ok: false, message: scrape.errorMessage ?? 'Ese aviso no trae precio, así que no sirve para comparar.' }
       }
       addUserComparable(listing)
+      await syncUserComparables() // con sesión, pasa a la cuenta antes de recalcular; sin sesión o sin tabla no hace nada
       ev('missing_data_action', { kind: 'add_comparable' })
       await rerun()
       // Sin barrio ni ciudad el aviso no se puede ubicar entre los comparables: se dice, en vez de prometer un recálculo que no lo cuenta.
@@ -272,6 +319,7 @@ export function useBuyAnalysis() {
 
   const removeComparable = useCallback(async (id: string) => {
     removeUserComparable(id)
+    void removeUserComparableRemote(id)
     await rerun()
   }, [rerun])
 
@@ -294,12 +342,17 @@ export function useBuyAnalysis() {
 
   /** Devuelve true solo si la propiedad quedó guardada de verdad: la pantalla no debe confirmar un guardado que falló. */
   const save = useCallback(async (): Promise<boolean> => {
-    if (!scrapeRef.current) return false
+    const scrape = scrapeRef.current
+    if (!scrape) return false
+    if (savedScrapeRef.current === scrape) return true // ya guardado (p. ej. automáticamente)
+    const seq = seqRef.current
     try {
       const { addCandidate } = await import('@/lib/candidates/store')
-      const saved = await addCandidate(userPropertyFromScrape(scrapeRef.current))
+      const saved = await addCandidate(userPropertyFromScrape(scrape))
       if (!saved) return false // con sesión puede volver null; sin sesión, el navegador puede rechazar la escritura
-      setState(s => ({ ...s, saved: true }))
+      savedScrapeRef.current = scrape
+      // Si mientras tanto se analizó otra propiedad, el «guardada» no le corresponde.
+      if (seqRef.current === seq && scrapeRef.current === scrape) setState(s => ({ ...s, saved: true }))
       ev('property_saved')
       return true
     } catch {
@@ -307,6 +360,19 @@ export function useBuyAnalysis() {
       return false
     }
   }, [ev])
+
+  /** Solo invitados: sin sesión se guarda en el navegador; con sesión no se escribe en la cuenta sin que la persona lo pida. */
+  const autoSaveGuest = useCallback(async (): Promise<boolean> => {
+    try {
+      const scrape = scrapeRef.current
+      if (!scrape || scrape.url.startsWith('https://aviso.pegado/')) return false
+      const { hasSession } = await import('@/lib/supabase/candidates')
+      if (await hasSession()) return false
+      return await save()
+    } catch { return false }
+  }, [save])
+
+  useEffect(() => { autoSaveRef.current = autoSaveGuest }, [autoSaveGuest])
 
   const discard = useCallback((reason?: string) => {
     setState(s => ({ ...s, discarded: true }))

@@ -1,9 +1,11 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { promises as fs } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {
   BrightDataError, clampSweep, downloadSweep, startSweep, sweepProgress, SWEEP_LIMITS, ZONAPROP_DATASET_ID,
+  brightDataAnonymousKey, isBrightDataLiveEnabled, brightDataListingStatus, brightDataQuotaIdentity, canStartBrightDataListing,
+  mapBrightDataRecord, resetBrightDataListingMemory, startBrightDataListing,
 } from '@/lib/analysis/market/brightdata'
 import { createFileStore, matchesZone, mergeListing } from '@/lib/analysis/market/store'
 import { listingFromZonaprop, listingsFromZonaprop, parseZonapropDate } from '@/lib/analysis/market/zonaprop'
@@ -154,6 +156,7 @@ describe('store: primera vez vista y cambios de precio', () => {
 describe('cliente de Bright Data: protege el crédito y la clave', () => {
   const KEY = 'clave-de-prueba-123456'
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+  const anon = (key: string) => ({ plan: 'anonymous' as const, key })
 
   it('arma el pedido de descubrimiento con tope por zona', async () => {
     const calls: { url: string; body?: string }[] = []
@@ -196,6 +199,194 @@ describe('cliente de Bright Data: protege el crédito y la clave', () => {
     expect(String(err.message)).not.toContain(KEY)
     expect(err.status).toBe(401)
   })
+
+  afterEach(() => {
+    delete process.env.VARA_BRIGHTDATA_LIVE_ENABLED
+    delete process.env.VARA_BRIGHTDATA_GLOBAL_DAILY_LIMIT
+    resetBrightDataListingMemory()
+  })
+
+  it('valida superficies contra la descripción y omite teléfonos', () => {
+    const mapped = mapBrightDataRecord({
+      Title: 'Casa en Pilar', Description: 'Casa de 160 m2 sobre lote de 1.789 m2. Tel +54 11 5555-0000',
+      Dimension_terreno: '160', Dimension_propiedad: '1789', Precio: 500000, Currency: 'USD',
+      Imagenes: ['https://img.test/foto.jpg'], Phone1: '+54 11 5555-0000', Seller_name: 'Inmobiliaria',
+      expenses: 950000,
+    })
+    expect(mapped.data.coveredM2).toBe(160)
+    expect(mapped.data.lotM2).toBe(1789)
+    expect(mapped.warnings.join(' ')).toMatch(/invertida|expensas/i)
+    expect(JSON.stringify(mapped)).not.toMatch(/5555|Inmobiliaria/i)
+  })
+
+  it('redacta contactos en todos los campos de texto que conserva', () => {
+    const mapped = mapBrightDataRecord({
+      Title: 'Casa +54 11 5555-0000', Description: 'mail@test.com', Currency: 'USD mail2@test.com',
+      address: 'Calle +54 11 4444-1111', Zona: 'Norte mail3@test.com', Tipo: 'Casa +54 11 3333-2222',
+      Nueva_usada: 'A estrenar mail4@test.com',
+    })
+    const json = JSON.stringify(mapped.data)
+    expect(json).not.toMatch(/5555|4444|3333|test\.com/i)
+    expect(json).toMatch(/contacto omitido|teléfono omitido/)
+  })
+
+  it('no llama a Bright Data cuando el interruptor está apagado', async () => {
+    const fetchImpl = async () => { throw new Error('no debería llamar') }
+    const result = await startBrightDataListing({ apiKey: KEY, fetchImpl }, 'https://www.zonaprop.com.ar/propiedades/aviso-1.html')
+    expect(result.state).toBe('disabled')
+  })
+
+  it('deriva la identidad en servidor: sesión es free y visitante usa hash sin IP', () => {
+    expect(brightDataQuotaIdentity({ id: 'user-123' }, '203.0.113.9')).toEqual({ plan: 'free', key: 'user:user-123' })
+    const anonymous = brightDataQuotaIdentity(null, '203.0.113.9')
+    expect(anonymous.plan).toBe('anonymous')
+    expect(anonymous.key).toBe(brightDataAnonymousKey('203.0.113.9'))
+    expect(anonymous.key).not.toContain('203.0.113.9')
+  })
+
+  it('ignora cualquier plan enviado por el navegador: la sesión verificada sigue siendo free', () => {
+    // La ruta no recibe body.plan para resolver la cuota; solo usa la sesión verificada.
+    // Rotar el user-agent ya no crea otra identidad: la clave depende sólo de la IP.
+    expect(brightDataQuotaIdentity(null, '198.51.100.4').key).toBe(brightDataQuotaIdentity(null, '198.51.100.4').key)
+    expect(brightDataQuotaIdentity({ id: 'user-123' }, '198.51.100.4')).toMatchObject({ plan: 'free' })
+  })
+
+  it('el interruptor tolera espacios, comillas y mayúsculas, pero cualquier otro valor lo deja apagado', () => {
+    const prev = process.env.VARA_BRIGHTDATA_LIVE_ENABLED
+    try {
+      for (const on of ['true', ' true ', 'true\n', '"true"', "'true'", 'TRUE', 'True']) {
+        process.env.VARA_BRIGHTDATA_LIVE_ENABLED = on
+        expect(isBrightDataLiveEnabled(), JSON.stringify(on)).toBe(true)
+      }
+      for (const off of ['', 'false', '1', 'yes', 'truee', 'bd_abc123secret']) {
+        process.env.VARA_BRIGHTDATA_LIVE_ENABLED = off
+        expect(isBrightDataLiveEnabled(), JSON.stringify(off)).toBe(false)
+      }
+      delete process.env.VARA_BRIGHTDATA_LIVE_ENABLED
+      expect(isBrightDataLiveEnabled()).toBe(false)
+    } finally {
+      if (prev === undefined) delete process.env.VARA_BRIGHTDATA_LIVE_ENABLED
+      else process.env.VARA_BRIGHTDATA_LIVE_ENABLED = prev
+    }
+  })
+
+  it('el id del trabajo funciona en cualquier instancia (sin memoria), y uno inventado o alterado se rechaza', async () => {
+    process.env.VARA_BRIGHTDATA_LIVE_ENABLED = 'true'
+    resetBrightDataListingMemory()
+    const rows = [{ url: 'https://www.zonaprop.com.ar/propiedades/clasificado/veclcain-casa-58971124.html', title: 'Casa', price: 100000, currency: 'USD' }]
+    const fetchImpl = async (input: RequestInfo | URL) => {
+      const u = String(input)
+      if (u.includes('/trigger')) return json({ snapshot_id: 'sd_abc123' })
+      if (u.includes('/progress/')) return json({ status: 'ready', records: 1, errors: 0 })
+      return json(rows)
+    }
+    const started = await startBrightDataListing({ apiKey: KEY, fetchImpl }, 'https://www.zonaprop.com.ar/propiedades/clasificado/veclcain-casa-58971124.html')
+    // «Otra instancia»: se borra toda la memoria local y el id igual se resuelve.
+    resetBrightDataListingMemory()
+    expect((await brightDataListingStatus({ apiKey: KEY, fetchImpl }, started.jobId!)).state).toBe('ready')
+    // Se puede consultar de nuevo sin perder el trabajo y sin volver a llamar a Bright Data.
+    const again: string[] = []
+    const countingFetch = async (input: RequestInfo | URL) => { again.push(String(input)); return fetchImpl(input) }
+    expect((await brightDataListingStatus({ apiKey: KEY, fetchImpl: countingFetch }, started.jobId!)).state).toBe('ready')
+    expect(again).toEqual([])
+    // La URL del aviso no viaja dentro del id, y los ids/URLs enormes se rechazan.
+    expect(Buffer.from(started.jobId!.split('.')[1], 'base64url').toString('utf8')).not.toContain('zonaprop')
+    expect((await brightDataListingStatus({ apiKey: KEY, fetchImpl }, `bd.${'a'.repeat(5000)}.x`)).state).toBe('expired')
+    await expect(startBrightDataListing({ apiKey: KEY, fetchImpl }, `https://www.zonaprop.com.ar/propiedades/${'a'.repeat(500)}-1.html`)).rejects.toThrow()
+    // Alterado, firmado con otra clave o inventado: expirado, sin llamar a Bright Data.
+    const calls: string[] = []
+    const spy = async (input: RequestInfo | URL) => { calls.push(String(input)); return json({}) }
+    const [prefix, payload, sig] = started.jobId!.split('.')
+    for (const bad of [`${prefix}.${payload}.${sig.slice(0, -1)}${sig.endsWith('x') ? 'y' : 'x'}`, `${prefix}.${Buffer.from('{"snapshotId":"sd_otro"}').toString('base64url')}.${sig}`, 'bd_abc123', 'x', '']) {
+      expect((await brightDataListingStatus({ apiKey: KEY, fetchImpl: spy }, bad)).state, bad).toBe('expired')
+    }
+    expect((await brightDataListingStatus({ apiKey: 'otra-clave', fetchImpl: spy }, started.jobId!)).state).toBe('expired')
+    expect(calls).toEqual([])
+  })
+
+  it('la ruta no lee plan ni user-agent del navegador para el cupo', async () => {
+    const { readFileSync } = await import('node:fs')
+    const route = readFileSync('src/app/api/brightdata/zonaprop/route.ts', 'utf8')
+    expect(route).not.toMatch(/body\.plan/)
+    expect(route).not.toContain("get('user-agent')")
+    expect(route).toContain('serverSessionUser()')
+    expect(route).toContain("brightDataQuotaIdentity(user ? { id: user.id } : null, ip)")
+  })
+
+  it('acepta únicamente URLs HTTPS de avisos de zonaprop con id numérico', async () => {
+    process.env.VARA_BRIGHTDATA_LIVE_ENABLED = 'true'
+    const fetchImpl = async () => json({ snapshot_id: 'sd_url123' })
+    const cfg = { apiKey: KEY, fetchImpl }
+    for (const url of [
+      'https://evil.zonaprop.com.ar/propiedades/aviso-1.html',
+      'https://zonaprop.com.ar.evil.com/propiedades/aviso-1.html',
+      'http://zonaprop.com.ar/propiedades/aviso-1.html',
+      'https://zonaprop.com.ar/buscar/aviso-1.html',
+    ]) {
+      await expect(startBrightDataListing(cfg, url, anon('url-test'))).rejects.toThrow(/HTTPS|avisos/i)
+    }
+    await expect(startBrightDataListing(cfg, 'https://www.zonaprop.com.ar/propiedades/aviso-1.html', anon('url-test'))).resolves.toMatchObject({ state: 'starting' })
+  })
+
+  it('inicia por URL, sondea progreso y reutiliza el caché sin otro trigger', async () => {
+    process.env.VARA_BRIGHTDATA_LIVE_ENABLED = 'true'
+    const calls: string[] = []
+    const fetchImpl = async (url: string, init?: RequestInit) => {
+      calls.push(`${init?.method ?? 'GET'} ${url}`)
+      if (url.includes('/trigger?')) return json({ snapshot_id: 'sd_url123' })
+      if (url.includes('/progress/')) return json({ status: 'ready', records: 1, errors: 0 })
+      return json([{ Title: 'Casa', Description: 'Casa de 160 m2 sobre lote de 1.789 m2', Dimension_terreno: 160, Dimension_propiedad: 1789, Precio: 1, Currency: 'USD' }])
+    }
+    const started = await startBrightDataListing({ apiKey: KEY, fetchImpl }, 'https://www.zonaprop.com.ar/propiedades/aviso-1.html', anon('cache-test'))
+    expect(started.state).toBe('starting')
+    const status = await brightDataListingStatus({ apiKey: KEY, fetchImpl }, started.jobId!)
+    expect(status.state).toBe('ready')
+    expect(status.data?.data.coveredM2).toBe(160)
+    expect(status.data?.data.price).toBeUndefined()
+    expect(status.data?.data.currency).toBeUndefined()
+    expect(status.data?.warnings.join(' ')).toMatch(/consultar/)
+    const cached = await startBrightDataListing({ apiKey: KEY, fetchImpl }, 'https://www.zonaprop.com.ar/propiedades/aviso-1.html', anon('cache-test'))
+    expect(cached.state).toBe('cached')
+    expect(calls.filter(c => c.includes('/trigger?'))).toHaveLength(1)
+  })
+
+  it('expira el caché de avisos después de 24 horas', async () => {
+    process.env.VARA_BRIGHTDATA_LIVE_ENABLED = 'true'
+    vi.useFakeTimers()
+    const fetchImpl = async (url: string) => {
+      if (url.includes('/trigger?')) return json({ snapshot_id: `sd_${Date.now()}` })
+      if (url.includes('/progress/')) return json({ status: 'ready', records: 1, errors: 0 })
+      return json([{ Title: 'Casa', Precio: 1 }])
+    }
+    const cfg = { apiKey: KEY, fetchImpl }
+    const first = await startBrightDataListing(cfg, 'https://zonaprop.com.ar/propiedades/aviso-24.html', anon('expiry-test'))
+    await brightDataListingStatus(cfg, first.jobId!)
+    expect((await startBrightDataListing(cfg, 'https://zonaprop.com.ar/propiedades/aviso-24.html', anon('expiry-test'))).state).toBe('cached')
+    vi.advanceTimersByTime(24 * 60 * 60 * 1000)
+    expect((await startBrightDataListing(cfg, 'https://zonaprop.com.ar/propiedades/aviso-24.html', anon('expiry-test'))).state).toBe('starting')
+    vi.useRealTimers()
+  })
+
+  it('aplica topes por persona y tope diario global', async () => {
+    process.env.VARA_BRIGHTDATA_LIVE_ENABLED = 'true'
+    process.env.VARA_BRIGHTDATA_GLOBAL_DAILY_LIMIT = '1'
+    const fetchImpl = async (url: string) => url.includes('/trigger?') ? json({ snapshot_id: 'sd_quota1' }) : json({})
+    await startBrightDataListing({ apiKey: KEY, fetchImpl }, 'https://www.zonaprop.com.ar/propiedades/a-1.html', anon('person-a'))
+    await expect(startBrightDataListing({ apiKey: KEY, fetchImpl }, 'https://www.zonaprop.com.ar/propiedades/b-2.html', anon('person-b'))).rejects.toThrow(/tope/i)
+  })
+
+  it('no comparte el cupo mensual entre personas y respeta el global mensual', () => {
+    const now = new Date('2026-11-28T12:00:00Z')
+    process.env.BRIGHTDATA_MONTHLY_GLOBAL_LIMIT = '100'
+    for (let i = 0; i < 20; i++) expect(canStartBrightDataListing({ plan: 'free', key: 'user-a' }, now)).toBe(true)
+    expect(canStartBrightDataListing({ plan: 'free', key: 'user-a' }, now)).toBe(false)
+    expect(canStartBrightDataListing({ plan: 'free', key: 'user-b' }, now)).toBe(true)
+    resetBrightDataListingMemory()
+    process.env.BRIGHTDATA_MONTHLY_GLOBAL_LIMIT = '2'
+    expect(canStartBrightDataListing({ plan: 'free', key: 'user-a' }, now)).toBe(true)
+    expect(canStartBrightDataListing({ plan: 'free', key: 'user-b' }, now)).toBe(true)
+    expect(canStartBrightDataListing({ plan: 'free', key: 'user-c' }, now)).toBe(false)
+  })
 })
 
 describe('endpoint público de mercado: tope de uso y datos mínimos', () => {
@@ -206,7 +397,7 @@ describe('endpoint público de mercado: tope de uso y datos mínimos', () => {
     delete process.env.SUPABASE_SERVICE_ROLE_KEY
     try {
       await createFileStore(dir).upsert([listingFromZonaprop(rec(), NOW)!], NOW)
-      const { GET, MARKET_RATE } = await import('@/app/api/v3/market/route')
+      const { GET } = await import('@/app/api/v3/market/route')
       const call = (ip: string) => GET(new Request('http://localhost/api/v3/market?city=Pilar', { headers: { 'x-forwarded-for': ip } }))
 
       const first = await call('10.0.0.1')
@@ -217,7 +408,7 @@ describe('endpoint público de mercado: tope de uso y datos mínimos', () => {
       expect(body.listings[0]).not.toHaveProperty('lng')
       expect(JSON.stringify(body)).not.toMatch(/5555|Seller|Phone/i)
 
-      for (let i = 1; i < MARKET_RATE.perHour; i++) await call('10.0.0.1')
+      for (let i = 1; i < 40; i++) await call('10.0.0.1')
       const blocked = await call('10.0.0.1')
       expect(blocked.status).toBe(429)
       expect(blocked.headers.get('Retry-After')).toBeTruthy()

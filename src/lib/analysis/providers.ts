@@ -88,6 +88,56 @@ export function removeUserComparable(id: string): ListingFacts[] {
   return next
 }
 
+/**
+ * Une los avisos del navegador con los de la cuenta: sin duplicados por id, lo local primero (es lo último que tocó la persona)
+ * y con el tope de siempre.
+ */
+export function mergeComparables(local: ListingFacts[], remote: ListingFacts[]): ListingFacts[] {
+  const seen = new Set<string>()
+  const out: ListingFacts[] = []
+  for (const l of [...local, ...remote]) {
+    if (!l || typeof l.id !== 'string' || seen.has(l.id)) continue
+    seen.add(l.id)
+    out.push(l)
+  }
+  return out.slice(0, MAX_USER_COMPARABLES)
+}
+
+/** Tabla ausente o corte: no se vuelve a intentar por unos minutos (evita pedidos fallidos en cada pantalla). */
+let comparablesUnavailableUntil = 0
+
+/**
+ * Con sesión: sube a la cuenta los avisos del navegador (los locales ganan) y trae los que solo están en la cuenta.
+ * Si algo falla (sin sesión, sin tabla, corte) no cambia nada y devuelve false: el navegador sigue siendo la copia de trabajo.
+ * Si la sesión cambia mientras espera (salió y entró otra persona), no escribe nada en el navegador.
+ */
+export async function syncUserComparables(): Promise<boolean> {
+  try {
+    if (Date.now() < comparablesUnavailableUntil) return false
+    const { currentUserId, fetchRemoteComparables, upsertRemoteComparables } = await import('@/lib/supabase/comparables')
+    const uid = await currentUserId()
+    if (!uid) return false
+    const remote = await fetchRemoteComparables()
+    if (remote === null) { comparablesUnavailableUntil = Date.now() + 10 * 60_000; return false }
+    const local = readUserComparables()
+    if (!(await upsertRemoteComparables(local))) return false
+    if ((await currentUserId()) !== uid) return false
+    const merged = mergeComparables(readUserComparables(), remote)
+    try { localStorage.setItem(COMPARABLES_KEY, JSON.stringify(merged)) } catch { /* sin almacenamiento */ }
+    return true
+  } catch { return false }
+}
+
+/** Saca el aviso de la cuenta (si hay sesión y tabla); nunca rompe. */
+export async function removeUserComparableRemote(id: string): Promise<void> {
+  try {
+    const { hasSession } = await import('@/lib/supabase/properties')
+    if (!(await hasSession())) return
+    const { deleteRemoteComparable } = await import('@/lib/supabase/comparables')
+    await deleteRemoteComparable(id)
+  } catch { /* queda solo en el navegador */ }
+}
+
 export function userListingsProvider(listings: ListingFacts[]): ComparableProvider {
   return { name: 'Avisos que sumaste', fetch: async () => listings }
 }

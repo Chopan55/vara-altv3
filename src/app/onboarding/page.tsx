@@ -1,5 +1,5 @@
 'use client'
-import { useState, useMemo, useCallback, useEffect, Suspense } from 'react'
+import { useState, useMemo, useCallback, useEffect, useRef, Suspense } from 'react'
 import { useCountryPreference, OPERABLE_COUNTRIES } from '@/hooks/useCountryPreference'
 import { getJurisdiction } from '@/lib/jurisdiction'
 import { useBrowserState, useHydrated } from '@/hooks/useHydrated'
@@ -12,8 +12,11 @@ import { cn } from '@/lib/utils'
 import { VaraLogo } from '@/components/ui/VaraLogo'
 import { resolveProvinceCode, generateChecklist } from '@/lib/regulations'
 import { createOperationAnywhere } from '@/lib/userOperations'
+import { accountUrl } from '@/lib/auth/entryJourney'
+import { isSupabaseConfigured } from '@/lib/supabase/client'
 import type { OperationType, CountryCode } from '@/types'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
+import { queueGuidedOffer } from '@/hooks/useGuidedJourney'
 
 const TOTAL_STEPS = 4
 
@@ -165,6 +168,8 @@ function OnboardingInner() {
   )
 
   const [scrapeStatus, setScrapeStatus] = useState<ScrapeStatus>('idle')
+  const [starting, setStarting] = useState(false)
+  const startingRef = useRef(false)
   const [scrapeData, setScrapeData] = useState<ScrapeResult['data']>({})
   const [scrapePortal, setScrapePortal] = useState<string | null>(null)
   const [scrapeMissing, setScrapeMissing] = useState<string[]>([])
@@ -272,19 +277,41 @@ function OnboardingInner() {
   }, [hydrated, intentParam, handleScrape])
 
   async function handleStart() {
+    // Un segundo clic mientras se crea la operación duplicaba la venta/compra.
+    if (startingRef.current) return
+    startingRef.current = true
+    setStarting(true)
     saveToStorage({ name, type, province, propertyUrl })
     try { localStorage.setItem('vara_country', country) } catch {}
 
-    const op = await createOperationAnywhere({
-      type: type === 'SELL_PROPERTY' ? 'SELL' : 'BUY',
-      province,
-      provinceCode: resolveProvinceCode(province, country),
-      title: type === 'SELL_PROPERTY' ? 'Mi venta' : 'Mi compra',
-      country,
-    })
+    let op
+    try {
+      op = await createOperationAnywhere({
+        type: type === 'SELL_PROPERTY' ? 'SELL' : 'BUY',
+        province,
+        provinceCode: resolveProvinceCode(province, country),
+        title: type === 'SELL_PROPERTY' ? 'Mi venta' : 'Mi compra',
+        country,
+      })
+    } catch (err) {
+      // Si falló, se libera el botón para reintentar.
+      console.error('No se pudo crear la operación', err)
+      startingRef.current = false
+      setStarting(false)
+      return
+    }
     try { localStorage.setItem('vara_operation_id', op.id) } catch {}
+    queueGuidedOffer()
 
-    router.push('/dashboard')
+    // Sin cuenta no se entra a la plataforma: la operación queda guardada en este dispositivo
+    // y se sube sola al crear la cuenta (createOperationAnywhere + migración al volver con sesión).
+    try {
+      router.push(isSupabaseConfigured ? accountUrl('/dashboard', 'signup') : '/dashboard')
+    } catch (err) {
+      console.error('No se pudo navegar', err)
+      startingRef.current = false
+      setStarting(false)
+    }
   }
 
   const progressWidth = `${(step / TOTAL_STEPS) * 100}%`
@@ -329,7 +356,7 @@ function OnboardingInner() {
               onClick={() => setStep(2)}
               className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-base py-4 rounded-2xl flex items-center justify-center gap-2 transition-colors"
             >
-              {name.trim() ? `Hola, ${name.trim().split(' ')[0]} 👋` : 'Continuar'} <ArrowRight size={18} />
+              {name.trim() ? `Hola, ${name.trim().split(' ')[0]}` : 'Continuar'} <ArrowRight size={18} />
             </button>
 
             <p className="mt-4 text-center text-xs text-slate-300">Podés omitir esto si preferís</p>
@@ -351,7 +378,8 @@ function OnboardingInner() {
               {operationTypes.map(({ id, icon: Icon, title, desc }) => (
                 <button
                   key={id}
-                  onClick={() => { setType(id); setStep(3) }}
+                  onClick={() => setType(id)}
+                  aria-pressed={type === id}
                   className={cn(
                     'w-full flex items-center gap-4 p-4 rounded-2xl border-2 text-left transition-all',
                     type === id ? 'border-brand-500 bg-brand-50' : 'border-slate-100 hover:border-slate-200 bg-white'
@@ -370,7 +398,15 @@ function OnboardingInner() {
               ))}
             </div>
 
-            <button onClick={() => setStep(1)} className="mt-6 text-sm text-slate-400 hover:text-slate-600">← Volver</button>
+            <button
+              type="button"
+              onClick={() => setStep(3)}
+              disabled={!type}
+              className="mt-6 w-full rounded-2xl bg-brand-600 py-4 text-base font-bold text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Continuar <ArrowRight size={18} className="ml-1 inline" />
+            </button>
+            <button type="button" onClick={() => setStep(1)} className="mt-4 text-sm text-slate-400 hover:text-slate-600">← Volver</button>
           </>
         )}
 
@@ -396,6 +432,7 @@ function OnboardingInner() {
                   <button
                     key={c.code}
                     onClick={() => { setCountry(c.code); setProvince('') }}
+                    aria-pressed={country === c.code}
                     className={cn(
                       'p-3 rounded-2xl border-2 font-semibold text-sm transition-all flex items-center gap-2',
                       country === c.code ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-100 text-slate-600 hover:border-slate-200'
@@ -415,7 +452,8 @@ function OnboardingInner() {
                 {(PROVINCES_BY_COUNTRY[country] ?? PROVINCES_BY_COUNTRY.AR).map(p => (
                   <button
                     key={p}
-                    onClick={() => { setProvince(p); setStep(4) }}
+                    onClick={() => setProvince(p)}
+                    aria-pressed={province === p}
                     className={cn(
                       'p-4 rounded-2xl border-2 font-semibold text-sm transition-all text-left',
                       province === p ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-100 text-slate-600 hover:border-slate-200'
@@ -425,9 +463,18 @@ function OnboardingInner() {
                   </button>
                 ))}
               </div>
+              {!province && <p className="mt-3 text-sm font-medium text-amber-700">Elegí una provincia para seguir</p>}
             </div>
 
-            <button onClick={() => setStep(2)} className="mt-6 text-sm text-slate-400 hover:text-slate-600">← Volver</button>
+            <button
+              type="button"
+              onClick={() => setStep(4)}
+              disabled={!province}
+              className="mt-6 w-full rounded-2xl bg-brand-600 py-4 text-base font-bold text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Continuar <ArrowRight size={18} className="ml-1 inline" />
+            </button>
+            <button type="button" onClick={() => setStep(2)} className="mt-4 text-sm text-slate-400 hover:text-slate-600">← Volver</button>
           </>
         )}
 
@@ -559,13 +606,13 @@ function OnboardingInner() {
 
             <button
               onClick={handleStart}
-              disabled={scrapeStatus === 'loading'}
+              disabled={scrapeStatus === 'loading' || starting}
               className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-bold text-base py-4 rounded-2xl flex items-center justify-center gap-2 transition-colors"
             >
               {scrapeStatus === 'loading' ? (
                 <><Loader2 size={18} className="animate-spin" /> Importando…</>
               ) : (
-                <>Empezar mi operación <ArrowRight size={18} /></>
+                starting ? <><Loader2 size={18} className="animate-spin" /> Creando tu operación…</> : <>Empezar mi operación <ArrowRight size={18} /></>
               )}
             </button>
 

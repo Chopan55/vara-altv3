@@ -17,6 +17,8 @@ import {
   PRICE_SURCHARGES,
   bandFor,
   computePrice,
+  maxRateFor,
+  type PartnerTier,
   type PriceSurcharge,
   type VisitCurrency,
 } from '@/types/varaVisit'
@@ -24,6 +26,8 @@ import {
 export interface PriceContext {
   /** Precio base del partner, ya dentro de la banda. */
   partnerRate: number
+  /** Nivel del partner: define cuánto por encima del tope de la banda puede cobrar. */
+  partnerTier?: PartnerTier
   currency: VisitCurrency
   durationMinutes: number
   /** YYYY-MM-DD */
@@ -105,7 +109,7 @@ export function quote(ctx: PriceContext): PriceBreakdown {
   const band = bandFor(ctx.durationMinutes)
   // El precio del partner se acota a la banda: nadie cobra fuera del rango
   // que VARA publicó, ni por arriba ni por abajo.
-  const base = Math.min(Math.max(ctx.partnerRate, band.minPrice), band.maxPrice)
+  const base = Math.min(Math.max(ctx.partnerRate, band.minPrice), maxRateFor(ctx.durationMinutes, ctx.partnerTier))
 
   const surcharges = detectSurcharges(ctx)
   const lines: PriceLine[] = []
@@ -150,9 +154,9 @@ export function cancellationCharge(
 }
 
 /** ¿El precio que quiere cobrar el partner está dentro de lo que VARA publica? */
-export function isRateWithinBand(rate: number, durationMinutes: number): boolean {
+export function isRateWithinBand(rate: number, durationMinutes: number, tier: PartnerTier = 'TRAINEE'): boolean {
   const band = bandFor(durationMinutes)
-  return rate >= band.minPrice && rate <= band.maxPrice
+  return rate >= band.minPrice && rate <= maxRateFor(durationMinutes, tier)
 }
 
 export function formatVisitPrice(amount: number, currency: VisitCurrency): string {

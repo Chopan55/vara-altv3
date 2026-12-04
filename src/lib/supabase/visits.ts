@@ -45,6 +45,11 @@ export function rowToPublicProfile(r: VisitPartnerRow): PartnerPublicProfile {
     initials: r.initials,
     photoUrl: r.photo_path,
     bio: r.bio,
+    headline: r.headline ?? null,
+    specialties: r.specialties ?? [],
+    aboutWhy: r.about_why ?? null,
+    aboutFirst: r.about_first ?? null,
+    aboutPromise: r.about_promise ?? null,
     profession: r.profession,
     experienceYears: r.experience_years,
     languages: r.languages ?? [],
@@ -211,6 +216,11 @@ export interface PartnerDraft {
   displayName: string
   profession?: string
   bio?: string
+  headline?: string
+  specialties?: string[]
+  aboutWhy?: string
+  aboutFirst?: string
+  aboutPromise?: string
   experienceYears?: number
   languages?: string[]
   homeZoneLabel?: string
@@ -245,6 +255,11 @@ export async function createMyPartner(d: PartnerDraft): Promise<string | null> {
       initials: initialsOf(d.displayName),
       profession: d.profession ?? null,
       bio: d.bio ?? null,
+      headline: d.headline ?? null,
+      specialties: d.specialties ?? [],
+      about_why: d.aboutWhy ?? null,
+      about_first: d.aboutFirst ?? null,
+      about_promise: d.aboutPromise ?? null,
       experience_years: d.experienceYears ?? null,
       languages: d.languages ?? [],
       home_zone_label: d.homeZoneLabel ?? '',
@@ -279,6 +294,11 @@ export async function updateMyPartner(partnerId: string, d: Partial<PartnerDraft
   if (d.displayName !== undefined) { patch.display_name = d.displayName; patch.initials = initialsOf(d.displayName) }
   if (d.profession !== undefined) patch.profession = d.profession
   if (d.bio !== undefined) patch.bio = d.bio
+  if (d.headline !== undefined) patch.headline = d.headline
+  if (d.specialties !== undefined) patch.specialties = d.specialties
+  if (d.aboutWhy !== undefined) patch.about_why = d.aboutWhy
+  if (d.aboutFirst !== undefined) patch.about_first = d.aboutFirst
+  if (d.aboutPromise !== undefined) patch.about_promise = d.aboutPromise
   if (d.experienceYears !== undefined) patch.experience_years = d.experienceYears
   if (d.languages !== undefined) patch.languages = d.languages
   if (d.homeZoneLabel !== undefined) patch.home_zone_label = d.homeZoneLabel
@@ -566,12 +586,27 @@ export async function createBooking(d: BookingDraft): Promise<VisitBooking | nul
   return rowToBooking(data)
 }
 
+/**
+ * «Cómo entrar» vive en una tabla aparte: la base solo se la muestra a quien pidió la visita y al
+ * partner cuando la visita ya está confirmada. Si la tabla todavía no existe, queda como estaba.
+ */
+async function withAccess(bookings: VisitBooking[]): Promise<VisitBooking[]> {
+  const supabase = tryCreateClient()
+  if (!supabase || bookings.length === 0) return bookings
+  const { data, error } = await supabase.from('visit_booking_access')
+    .select('booking_id, access_instructions')
+    .in('booking_id', bookings.map(b => b.id))
+  if (error || !data) return bookings
+  const byId = new Map(data.map(r => [r.booking_id as string, r.access_instructions as string]))
+  return bookings.map(b => ({ ...b, accessInstructions: byId.get(b.id) ?? b.accessInstructions }))
+}
+
 export async function listMyBookings(): Promise<VisitBooking[]> {
   const supabase = tryCreateClient()
   if (!supabase) return []
   const { data } = await supabase.from('visit_bookings').select('*')
     .order('requested_date', { ascending: false })
-  return (data ?? []).map(rowToBooking)
+  return withAccess((data ?? []).map(rowToBooking))
 }
 
 export async function getBookingByCode(code: string): Promise<VisitBooking | null> {
@@ -579,7 +614,8 @@ export async function getBookingByCode(code: string): Promise<VisitBooking | nul
   if (!supabase) return null
   const { data } = await supabase.from('visit_bookings').select('*')
     .eq('visit_code', code).maybeSingle()
-  return data ? rowToBooking(data) : null
+  if (!data) return null
+  return (await withAccess([rowToBooking(data)]))[0]
 }
 
 /** El PIN solo lo obtiene el cliente dueño de la visita: la RPC lo valida y deja registro. */
@@ -608,7 +644,7 @@ export async function listPartnerBookings(partnerId: string): Promise<VisitBooki
   const { data } = await supabase.from('visit_bookings').select('*')
     .eq('assigned_partner_id', partnerId)
     .order('requested_date')
-  return (data ?? []).map(rowToBooking)
+  return withAccess((data ?? []).map(rowToBooking))
 }
 
 export async function acceptAssignment(bookingId: string, partnerId: string): Promise<boolean> {

@@ -52,6 +52,11 @@ export type VisitPartnerRow = {
   initials: string
   photo_path: string | null
   bio: string | null
+  headline: string | null
+  specialties: string[] | null
+  about_why: string | null
+  about_first: string | null
+  about_promise: string | null
   profession: string | null
   experience_years: number | null
   languages: string[]

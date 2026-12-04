@@ -10,6 +10,10 @@
  */
 
 import type { ZonapropRecord } from './zonaprop'
+import { isPlausiblePrice } from '../priceIntelligence'
+import type { ListingCurrency } from '../types'
+import type { ScrapedData } from '@/app/api/scrape-property/route'
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 
 const BASE = 'https://api.brightdata.com/datasets/v3'
 
@@ -34,6 +38,222 @@ type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 export interface BrightDataConfig {
   apiKey: string
   fetchImpl?: FetchLike
+}
+
+/**
+ * Lectura individual por URL. Está apagada salvo que la variable valga `true`.
+ * Tolera lo que suele pasar al cargarla a mano: espacios, saltos de línea, comillas y mayúsculas.
+ * Cualquier otro valor (`false`, `1`, `yes`, una clave pegada por error) la deja apagada.
+ */
+export const isBrightDataLiveEnabled = () =>
+  (process.env.VARA_BRIGHTDATA_LIVE_ENABLED ?? '').trim().replace(/^["']|["']$/g, '').trim().toLowerCase() === 'true'
+
+export type BrightDataPlan = 'anonymous' | 'free' | 'plan'
+export type ListingReadState = 'disabled' | 'cached' | 'starting' | 'running' | 'ready' | 'failed' | 'expired'
+
+export interface BrightDataMappedListing {
+  data: ScrapedData
+  photos: string[]
+  warnings: string[]
+}
+
+interface ListingJob { listingId: string; snapshotId: string; createdAt: number }
+const MAX_JOB_ID_LENGTH = 600
+const MAX_LISTING_URL_LENGTH = 400
+interface Quota { day: string; dayCount: number; month: string; monthCount: number }
+interface ListingCacheEntry { listing: BrightDataMappedListing; expiresAt: number }
+export interface BrightDataQuotaIdentity { plan: BrightDataPlan; key: string }
+
+export const LISTING_CACHE_TTL_MS = 24 * 60 * 60 * 1000
+
+// El almacenamiento es en memoria por instancia serverless: se pierde al reiniciar
+// y no coordina réplicas. El tope global y el propio límite de crédito de Bright Data
+// son la defensa real; esto no reemplaza un contador persistente.
+const listingCache = new Map<string, ListingCacheEntry>()
+const listingQuota = new Map<string, Quota>()
+
+export function resetBrightDataListingMemory(): void {
+  listingCache.clear(); listingQuota.clear()
+}
+
+export function brightDataListingId(rawUrl: string): string {
+  const url = new URL(rawUrl)
+  return url.pathname.replace(/\/+$/, '').split('/').filter(Boolean).pop() ?? url.pathname
+}
+
+export function brightDataQuotaLimit(plan: BrightDataPlan): number {
+  return plan === 'anonymous' ? 3 : plan === 'free' ? 20 : 100
+}
+
+/** Hash corto para visitantes sin sesión: nunca guardamos la IP en claro. */
+export function brightDataAnonymousKey(ip: string): string {
+  return `anon:${createHash('sha256').update(ip).digest('hex').slice(0, 24)}`
+}
+
+/** Sólo la IP: el user-agent se rota sin costo y reiniciaría el cupo. */
+export function brightDataQuotaIdentity(user: { id: string } | null, ip: string): BrightDataQuotaIdentity {
+  return user
+    ? { plan: 'free', key: `user:${user.id}` }
+    : { plan: 'anonymous', key: brightDataAnonymousKey(ip) }
+}
+
+export function canStartBrightDataListing(identity: BrightDataQuotaIdentity, now = new Date()): boolean {
+  const { plan, key } = identity
+  const day = now.toISOString().slice(0, 10)
+  const month = now.toISOString().slice(0, 7)
+  const old = listingQuota.get(key)
+  const dayCount = old?.day === day ? old.dayCount : 0
+  const monthCount = old?.month === month ? old.monthCount : 0
+  const globalDailyLimit = Math.max(1, Number(process.env.VARA_BRIGHTDATA_GLOBAL_DAILY_LIMIT ?? 100) || 100)
+  const globalMonthlyLimit = Math.max(1, Number(process.env.BRIGHTDATA_MONTHLY_GLOBAL_LIMIT ?? 1000) || 1000)
+  const globalDaily = [...listingQuota.values()].reduce((n, q) => n + (q.day === day ? q.dayCount : 0), 0)
+  const globalMonthly = [...listingQuota.values()].reduce((n, q) => n + (q.month === month ? q.monthCount : 0), 0)
+  const personLimited = plan === 'anonymous'
+    ? dayCount >= brightDataQuotaLimit(plan)
+    : monthCount >= brightDataQuotaLimit(plan)
+  if (personLimited || globalDaily >= globalDailyLimit || globalMonthly >= globalMonthlyLimit) return false
+  listingQuota.set(key, { day, dayCount: dayCount + 1, month, monthCount: monthCount + 1 })
+  return true
+}
+
+function numberValue(...values: unknown[]): number | undefined {
+  const value = values.find(v => typeof v === 'number' || (typeof v === 'string' && v.trim()))
+  if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? value : undefined
+  if (typeof value !== 'string') return undefined
+  const cleaned = value.replace(/[^\d.,]/g, '')
+  if (!cleaned) return undefined
+  const normalized = cleaned.includes('.') && cleaned.includes(',')
+    ? cleaned.lastIndexOf('.') > cleaned.lastIndexOf(',') ? cleaned.replace(/,/g, '') : cleaned.replace(/\./g, '').replace(',', '.')
+    : cleaned.replace(/[.,](?=\d{3}(?:\D|$))/g, '').replace(',', '.')
+  const n = Number(normalized)
+  return Number.isFinite(n) && n > 0 ? n : undefined
+}
+
+function textValue(...values: unknown[]): string | undefined {
+  const value = values.find(v => typeof v === 'string' && v.trim())
+  return typeof value === 'string' ? value.trim() : undefined
+}
+
+/** Evita retener teléfonos, emails y campos de vendedor que Bright Data pueda devolver. */
+function redactContacts(value: string | undefined): string | undefined {
+  return value?.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, '[contacto omitido]')
+    .replace(/(?:\+?\d[\d\s().-]{7,}\d)/g, '[teléfono omitido]')
+    .slice(0, 6000)
+}
+
+function safeText(...values: unknown[]): string | undefined {
+  return redactContacts(textValue(...values))
+}
+
+function textNumber(value: string): number | undefined { return numberValue(value) }
+
+/** Mapea los nombres reales del dataset y valida superficies contra la descripción. */
+export function mapBrightDataRecord(record: Record<string, unknown>): BrightDataMappedListing {
+  const title = safeText(record.Title, record.title)
+  const description = safeText(record.Description, record.description)
+  const terrain = numberValue(record.Dimension_terreno)
+  const property = numberValue(record.Dimension_propiedad)
+  const sourceText = `${title ?? ''} ${description ?? ''}`
+  const explicit = sourceText.match(/(?:casa|propiedad|vivienda)[^\d]{0,40}(\d[\d.,]*)\s*m[²2][^\d]{0,50}(?:sobre|en)\s+(?:un\s+)?lote[^\d]{0,20}(\d[\d.,]*)\s*m[²2]/i)
+  const coveredM2 = explicit ? textNumber(explicit[1]) : property
+  const lotM2 = explicit ? textNumber(explicit[2]) : terrain
+  const warnings: string[] = []
+  if (explicit || (terrain !== undefined && property !== undefined && terrain > property * 3)) {
+    warnings.push('La superficie de terreno y propiedad podría estar invertida; revisá la descripción y confirmá los m².')
+  }
+  if (record.expenses !== undefined || record.Expenses !== undefined) {
+    warnings.push('Las expensas provienen del aviso y quedan a confirmar; no son un dato verificado.')
+  }
+  const rawPhotos = [record.Imagenes, record.images, record.Images].flatMap(value => Array.isArray(value) ? value : typeof value === 'string' ? [value] : [])
+  const photos = rawPhotos.filter((value): value is string => typeof value === 'string' && /^https?:\/\//.test(value)).slice(0, 12)
+  const neighborhood = safeText(record.Zona, record.Zona2, record.Zona3)
+  // «Consultar precio» llega como USD 1: no es un precio de venta, no se afirma.
+  const rawPrice = numberValue(record.Precio, record.price)
+  const rawCurrency = safeText(record.Currency, record.currency)
+  const pricePlausible = rawPrice !== undefined && isPlausiblePrice(rawPrice, rawCurrency as ListingCurrency | undefined)
+  if (rawPrice !== undefined && !pricePlausible) warnings.push('El aviso no informa un precio de venta claro (figura «consultar»); queda a confirmar.')
+  return {
+    data: {
+      title, description, price: pricePlausible ? rawPrice : undefined, currency: pricePlausible ? rawCurrency : undefined,
+      address: safeText(record.address, record.Address), neighborhood,
+      propertyType: safeText(record.Tipo, record.type), totalM2: coveredM2, coveredM2, lotM2,
+      rooms: numberValue(record.Ambientes, record.rooms), bedrooms: numberValue(record.Dormitorios, record.bedrooms),
+      bathrooms: numberValue(record.Banos, record.Bathrooms), expenses: numberValue(record.expenses, record.Expenses),
+      features: [safeText(record.Nueva_usada)].filter((v): v is string => !!v),
+    }, photos, warnings,
+  }
+}
+
+function validListingUrl(rawUrl: string): URL {
+  if (rawUrl.length > MAX_LISTING_URL_LENGTH) throw new BrightDataError('Solo se pueden leer links HTTPS de avisos de zonaprop.com.ar.')
+  const url = new URL(rawUrl)
+  if (
+    url.protocol !== 'https:' ||
+    !['zonaprop.com.ar', 'www.zonaprop.com.ar'].includes(url.hostname.toLowerCase()) ||
+    url.username || url.password || url.port ||
+    !/^\/propiedades\/.+-\d+\.html$/i.test(url.pathname)
+  ) throw new BrightDataError('Solo se pueden leer links HTTPS de avisos de zonaprop.com.ar.')
+  return url
+}
+
+export async function startBrightDataListing(cfg: BrightDataConfig, rawUrl: string, identity: BrightDataQuotaIdentity = { plan: 'anonymous', key: 'legacy:anonymous' }):
+  Promise<{ state: ListingReadState; listingId: string; jobId?: string; data?: BrightDataMappedListing }> {
+  if (!isBrightDataLiveEnabled()) return { state: 'disabled', listingId: brightDataListingId(rawUrl) }
+  const url = validListingUrl(rawUrl)
+  const listingId = brightDataListingId(url.toString())
+  const cached = listingCache.get(listingId)
+  if (cached && cached.expiresAt > Date.now()) return { state: 'cached', listingId, data: cached.listing }
+  if (cached) listingCache.delete(listingId)
+  if (!canStartBrightDataListing(identity)) throw new BrightDataError('Se alcanzó el tope de lecturas de Bright Data. Pegá el encabezado del aviso para seguir.', 429)
+  const qs = new URLSearchParams({ dataset_id: ZONAPROP_DATASET_ID, include_errors: 'true' })
+  const response = await call(cfg, `/trigger?${qs}`, { method: 'POST', body: JSON.stringify([{ url: url.toString() }]) })
+  const body = await response.json() as { snapshot_id?: string }
+  if (!body.snapshot_id || !/^sd_[A-Za-z0-9]+$/.test(body.snapshot_id)) throw new BrightDataError('Bright Data no devolvió un id de lectura.')
+  const jobId = signListingJob(cfg.apiKey, { listingId, snapshotId: body.snapshot_id, createdAt: Date.now() })
+  return { state: 'starting', listingId, jobId }
+}
+
+/**
+ * El id del trabajo lleva el estado y va firmado con la clave de Bright Data (que sólo vive en el servidor):
+ * cualquier instancia serverless puede consultarlo, y nadie puede inventar uno para leer otro snapshot.
+ */
+function signListingJob(secret: string, job: ListingJob): string {
+  const payload = Buffer.from(JSON.stringify(job)).toString('base64url')
+  const sig = createHmac('sha256', secret).update(payload).digest('base64url').slice(0, 22)
+  return `bd.${payload}.${sig}`
+}
+
+function readListingJob(secret: string, jobId: string): ListingJob | null {
+  if (typeof jobId !== 'string' || jobId.length > MAX_JOB_ID_LENGTH) return null
+  const [prefix, payload, sig, extra] = jobId.split('.')
+  if (prefix !== 'bd' || !payload || !sig || extra !== undefined) return null
+  const expected = createHmac('sha256', secret).update(payload).digest('base64url').slice(0, 22)
+  const a = Buffer.from(sig)
+  const b = Buffer.from(expected)
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null
+  try {
+    const job = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Partial<ListingJob>
+    if (typeof job.snapshotId !== 'string' || !/^sd_[A-Za-z0-9]+$/.test(job.snapshotId)) return null
+    if (typeof job.listingId !== 'string' || typeof job.createdAt !== 'number') return null
+    return { listingId: job.listingId, snapshotId: job.snapshotId, createdAt: job.createdAt }
+  } catch { return null }
+}
+
+export async function brightDataListingStatus(cfg: BrightDataConfig, jobId: string): Promise<{ state: ListingReadState; progress?: SweepProgress; data?: BrightDataMappedListing }> {
+  const job = readListingJob(cfg.apiKey, jobId)
+  if (!job || Date.now() - job.createdAt > 10 * 60_000) return { state: 'expired' }
+  // Ya leído en esta instancia: se sirve lo guardado y no se vuelve a llamar a Bright Data.
+  const cached = listingCache.get(job.listingId)
+  if (cached && cached.expiresAt > Date.now()) return { state: 'ready', data: cached.listing }
+  const progress = await sweepProgress(cfg, job.snapshotId)
+  if (progress.status === 'failed') return { state: 'failed', progress }
+  if (progress.status !== 'ready') return { state: 'running', progress }
+  const records = await downloadSweep(cfg, job.snapshotId)
+  const raw = records.find(record => typeof record === 'object' && record !== null) as Record<string, unknown> | undefined
+  if (!raw) return { state: 'failed', progress }
+  const mapped = mapBrightDataRecord(raw)
+  listingCache.set(job.listingId, { listing: mapped, expiresAt: Date.now() + LISTING_CACHE_TTL_MS })
+  return { state: 'ready', progress, data: mapped }
 }
 
 export interface StartSweepInput {

@@ -1,11 +1,10 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Sparkles, BookOpen, ListChecks } from 'lucide-react'
+import { Sparkles, BookOpen, ListChecks, Compass } from 'lucide-react'
 import { useGuidance } from '@/hooks/useGuidance'
-import { useTour } from '@/hooks/useTour'
 import { GuidancePanel } from './GuidancePanel'
-import { TourOverlay } from './TourOverlay'
+import { useGuidedJourney, openGuidedJourney } from '@/hooks/useGuidedJourney'
 
 /**
  * Guíame vive en dos piezas a propósito:
@@ -53,32 +52,37 @@ interface GuiameHostProps {
 
 export function GuiameButton({ menuOpen, onMenuOpenChange }: GuiameHostProps) {
   const [panelOpen, setPanelOpen] = useState(false)
+  const guided = useGuidedJourney()
   const { allSteps } = useGuidance()
-  const { activeTour, stepIndex, isActive, next, prev, close } = useTour()
   const count = allSteps.length
 
   useEffect(() => {
     if (!menuOpen) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onMenuOpenChange(false) }
+    // Al abrir, el foco entra al primer ítem; al cerrar, vuelve a quien lo abrió (teclado y lector de pantalla).
+    const opener = document.activeElement as HTMLElement | null
+    const items = () => Array.from(document.querySelectorAll<HTMLElement>('[role="menu"][aria-label="Guíame"] [role="menuitem"]'))
+    requestAnimationFrame(() => items()[0]?.focus())
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Tab') { onMenuOpenChange(false); return }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
+      const list = items()
+      if (list.length === 0) return
+      e.preventDefault()
+      const at = list.indexOf(document.activeElement as HTMLElement)
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1
+        : e.key === 'ArrowDown' ? (at + 1) % list.length : (at <= 0 ? list.length - 1 : at - 1)
+      list[next].focus()
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (opener && document.contains(opener)) opener.focus()
+    }
   }, [menuOpen, onMenuOpenChange])
 
   return (
     <>
-      {isActive && activeTour && (
-        <TourOverlay
-          step={activeTour.pasos[stepIndex]}
-          stepIndex={stepIndex}
-          totalSteps={activeTour.pasos.length}
-          tourName={activeTour.nombre}
-          onNext={next}
-          onPrev={prev}
-          onClose={close}
-        />
-      )}
-
-      {menuOpen && !isActive && (
+      {menuOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => onMenuOpenChange(false)} aria-hidden="true" />
           <div
@@ -88,6 +92,20 @@ export function GuiameButton({ menuOpen, onMenuOpenChange }: GuiameHostProps) {
           >
             {/* El tour de 5 pasos no cambiaba de pantalla y se veía una sola vez.
                 La guía real son las etapas del proceso, siempre disponibles. */}
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => { onMenuOpenChange(false); if (guided.state) guided.reopen(); openGuidedJourney() }}
+              className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-slate-50"
+            >
+              <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                <Compass size={15} aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-slate-900">Recorrido guiado</span>
+                <span className="block text-xs text-slate-500">{guided.state ? 'Seguí donde quedaste' : 'Conocé VARA paso a paso'}</span>
+              </span>
+            </button>
             <Link
               role="menuitem"
               href="/guia"

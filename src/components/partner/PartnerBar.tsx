@@ -26,6 +26,7 @@ export function PartnerBar() {
 
   async function logout() {
     await tryCreateClient()?.auth.signOut()
+    try { localStorage.removeItem('vara_v3_comparables') } catch { /* sin almacenamiento */ }
     router.push('/partner/entrar')
     router.refresh()
   }

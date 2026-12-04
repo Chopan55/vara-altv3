@@ -23,6 +23,9 @@ const MIGRATIONS = [
   '20260919000000_initial_schema.sql',
   '20260921000000_vara_visit.sql',
   '20261005000000_visit_hardening.sql',
+  '20261202000001_visit_bloqueantes.sql',
+  '20261202000003_visit_premium_por_nivel.sql',
+  '20261202000004_visit_partner_perfil.sql',
 ]
 
 const SUPABASE_STUB = `

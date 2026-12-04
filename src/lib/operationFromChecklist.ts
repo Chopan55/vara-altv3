@@ -96,8 +96,8 @@ export function buildTransaction(op: StoredOperation, propertyPrice = 0): Transa
   function inferDocCategory(name: string): Document['category'] {
     const n = name.toLowerCase()
     if (/escritura/.test(n)) return 'ESCRITURA'
-    if (/plano|mensura|catastro/.test(n)) return 'PLANOS'
-    if (/inhibici[oó]n|dominio|gravamen|libre deuda|expensa/.test(n)) return 'INFORMES'
+    if (/plano|mensura|catastr/.test(n)) return 'PLANOS'
+    if (/inhibici[oó]n|dominio|gravamen|libre deuda|expensa|t[ií]tulos/.test(n)) return 'INFORMES'
     if (/dni|cuit|cuil|ine|rfc|pasaporte|situaci[oó]n fiscal|estado civil|libreta|divorcio|nacimiento/.test(n)) return 'CERTIFICADOS'
     if (/sello|impuesto|sellado|registro|inscripci[oó]n/.test(n)) return 'IMPUESTOS'
     if (/boleto|reserva/.test(n)) return 'CONTRATOS'

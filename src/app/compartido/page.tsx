@@ -3,7 +3,8 @@
 import { useEffect } from 'react'
 import { useBrowserValue } from '@/hooks/useHydrated'
 import Link from 'next/link'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, Check, TriangleAlert } from 'lucide-react'
+import { Glyph } from '@/components/ui/Glyph'
 import { decodeShared, type SharedAnalysis } from '@/lib/analysis/share'
 import { sharedCost } from '@/lib/analysis/sharedCost'
 import { sellerQuestions } from '@/lib/analysis/sellerQuestions'
@@ -120,8 +121,8 @@ export default function CompartidoPage() {
                     <span className="float-right text-sm font-semibold text-brand-700">{m.score}</span>
                   </summary>
                   <ul className="mt-3 space-y-1 text-sm text-slate-700">
-                    {m.reasons.map(r => <li key={r}>✓ {r}</li>)}
-                    {m.diffs.map(r => <li key={r} className="text-amber-700">⚠ {r}</li>)}
+                    {m.reasons.map(r => <li key={r} className="flex items-start gap-1.5"><Glyph icon={Check} tone="ok" size={14} className="mt-0.5" />{r}</li>)}
+                    {m.diffs.map(r => <li key={r} className="text-amber-700 flex items-start gap-1.5"><Glyph icon={TriangleAlert} tone="warn" size={14} className="mt-0.5" />{r}</li>)}
                     {m.fresh && <li className="text-slate-500">{m.fresh}</li>}
                   </ul>
                   {m.url && (
