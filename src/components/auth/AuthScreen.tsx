@@ -3,9 +3,10 @@ import { useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { postLoginTarget } from '@/lib/auth/entryJourney'
-import { Mail, Lock, User, ArrowRight, Loader2, AlertCircle, CheckCircle2, Calculator, ShieldCheck, Sparkles, Eye, EyeOff, Briefcase, ClipboardCheck, KeyRound, MapPin, Scale, Layers, Compass } from 'lucide-react'
+import { Mail, Lock, User, ArrowRight, Loader2, AlertCircle, CheckCircle2, Calculator, ShieldCheck, Sparkles, Eye, EyeOff, Briefcase, ClipboardCheck, KeyRound, MapPin, Scale, Layers, Compass, Home, FileText } from 'lucide-react'
 import { VaraLogo } from '@/components/ui/VaraLogo'
 import { VaraVisitLogo } from '@/components/ui/VaraVisitLogo'
+import { LlavecitaMascot } from '@/components/auth/LlavecitaMascot'
 import { tryCreateClient, isSupabaseConfigured } from '@/lib/supabase/client'
 
 type Mode = 'login' | 'signup' | 'reset'
@@ -28,7 +29,7 @@ const THEME = {
 } as const
 
 const FIELD_BASE =
-  'w-full pl-11 py-3.5 rounded-2xl border-2 border-slate-100 outline-none text-slate-800 text-sm placeholder:text-slate-300 transition-colors'
+  'w-full pl-11 py-3.5 rounded-2xl border-2 border-slate-100 outline-none text-slate-800 text-sm placeholder:text-slate-300 transition-all duration-200 focus:shadow-[0_0_0_4px_rgba(110,111,237,0.15)]'
 
 function translateError(raw: string): string {
   const m = raw.toLowerCase()
@@ -81,6 +82,13 @@ const TITLES: Titles = {
     sub: 'Poné tu mail y te mandamos un link para elegir una nueva.',
     cta: 'Mandar link',
   },
+}
+
+/** Lo que dice Llavecita en cada pantalla. Nada de promesas ni montos: solo compañía. */
+const MASCOT_SAYS: Record<Mode, string> = {
+  login: '¡Qué bueno verte de nuevo! Tu operación te está esperando.',
+  signup: '¡Vamos! Yo te acompaño en cada paso.',
+  reset: 'Pasa seguido. Te ayudo a volver a entrar.',
 }
 
 function LoginForm({ audience }: { audience: AuthAudience }) {
@@ -163,7 +171,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
     const isReset = sentTo.mode === 'reset'
     return (
       <div className="text-center space-y-4">
-        <div className="w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center mx-auto">
+        <div className="vara-pop w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center mx-auto">
           <CheckCircle2 size={28} className="text-emerald-500" aria-hidden="true" />
         </div>
         <div>
@@ -197,19 +205,30 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
 
   return (
     <>
-      <div className="mb-7">
+      <div key={`head-${mode}`} className="vara-rise mb-7">
+        {audience === 'client' && (
+          <div className="mb-5 flex items-end gap-3">
+            <LlavecitaMascot size={46} className="flex-shrink-0" />
+            <p
+              className="relative rounded-2xl rounded-bl-sm bg-brand-50 px-3.5 py-2.5 text-[13px] font-medium leading-snug text-brand-800"
+              data-testid="mascot-says"
+            >
+              {MASCOT_SAYS[mode]}
+            </p>
+          </div>
+        )}
         <h1 className="text-2xl font-extrabold text-slate-900 mb-1">{t.heading}</h1>
         <p className="text-slate-400 text-sm">{t.sub}</p>
       </div>
 
-      <form onSubmit={submit} className="space-y-3">
+      <form key={`form-${mode}`} onSubmit={submit} className="vara-stagger space-y-3">
         {mode === 'signup' && (
           <div className="relative">
             <label htmlFor="name" className="sr-only">Tu nombre</label>
             <User size={16} aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
             <input
               id="name" type="text" value={name} onChange={e => setName(e.target.value)}
-              placeholder="Tu nombre" autoComplete="name"
+              placeholder="Tu nombre" autoComplete="name" autoFocus
               className={`${field} pr-4`}
             />
           </div>
@@ -250,7 +269,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
 
         <div aria-live="polite">
           {error && (
-            <div role="alert" className="flex items-start gap-2 bg-red-50 border border-red-100 rounded-xl px-3 py-2.5">
+            <div role="alert" className="vara-shake flex items-start gap-2 bg-red-50 border border-red-100 rounded-xl px-3 py-2.5">
               <AlertCircle size={13} aria-hidden="true" className="text-red-400 flex-shrink-0 mt-0.5" />
               <p className="text-xs text-red-600">{error}</p>
             </div>
@@ -259,11 +278,14 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
 
         <button
           type="submit" disabled={loading}
-          className={`w-full ${th.btn} disabled:opacity-50 text-white font-bold text-base py-4 rounded-2xl flex items-center justify-center gap-2 transition-colors`}
+          className={`group relative w-full overflow-hidden ${th.btn} disabled:opacity-50 text-white font-bold text-base py-4 rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:scale-[0.99]`}
         >
-          {loading
-            ? <><Loader2 size={18} aria-hidden="true" className="animate-spin" /> Un segundo…</>
-            : <>{t.cta} <ArrowRight size={18} aria-hidden="true" /></>}
+          {!loading && <span aria-hidden="true" className="vara-shine pointer-events-none absolute inset-0 z-0" />}
+          <span className="relative z-10 flex items-center justify-center gap-2">
+            {loading
+              ? <><Loader2 size={18} aria-hidden="true" className="animate-spin" /> Un segundo…</>
+              : <>{t.cta} <ArrowRight size={18} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" /></>}
+          </span>
         </button>
       </form>
 
@@ -405,12 +427,21 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
     <div className="min-h-screen bg-[var(--background)] lg:grid lg:grid-cols-2">
       {/* Panel de marca. En celular se esconde: ahí lo único que importa es el formulario. */}
       <aside
-        className={`hidden lg:flex flex-col justify-between text-white p-10 xl:p-14 ${partner ? '' : 'bg-brand-700'}`}
+        className={`relative hidden overflow-hidden lg:flex flex-col justify-between text-white p-10 xl:p-14 ${partner ? '' : 'bg-brand-700'}`}
         style={partner ? { background: 'linear-gradient(160deg,#0b3f3c 0%,#115e59 55%,#0f766e 100%)' } : undefined}
       >
-        {partner ? <VaraVisitLogo size={56} tone="light" /> : <VaraLogo size={28} showText={false} />}
+        {/* Fondo vivo: manchas de luz que se mueven despacio y cosas de la operación flotando. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <span className={`vara-drift absolute -left-24 -top-24 h-80 w-80 rounded-full blur-3xl ${partner ? 'bg-teal-300/25' : 'bg-fuchsia-400/30'}`} />
+          <span className={`vara-drift absolute -bottom-28 -right-20 h-96 w-96 rounded-full blur-3xl ${partner ? 'bg-emerald-300/20' : 'bg-sky-400/25'}`} style={{ animationDelay: '-6s' }} />
+          <span className="vara-float absolute right-14 top-24 text-white/20" style={{ ['--r' as string]: '-8deg' }}><Home size={46} /></span>
+          <span className="vara-float absolute bottom-40 right-24 text-white/15" style={{ ['--r' as string]: '10deg', animationDelay: '-2s' }}><KeyRound size={38} /></span>
+          <span className="vara-float absolute right-1/3 top-1/2 text-white/10" style={{ ['--r' as string]: '4deg', animationDelay: '-4s' }}><FileText size={34} /></span>
+        </div>
 
-        <div className="max-w-md">
+        <div className="relative">{partner ? <VaraVisitLogo size={56} tone="light" /> : <VaraLogo size={28} showText={false} />}</div>
+
+        <div className="relative max-w-md">
           {partner && (
             <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
               <Briefcase size={12} aria-hidden="true" /> Para Visit Partners
@@ -423,7 +454,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
             {partner ? PARTNER_SUB : CLIENT_SUB}
           </p>
 
-          <ul className="mt-9 space-y-5">
+          <ul className="vara-stagger mt-9 space-y-5">
             {valueProps.map(({ icon: Icon, title, detail }) => (
               <li key={title} className="flex gap-3.5">
                 <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-white/15">
@@ -440,7 +471,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
           {!partner && <p className="mt-7 text-[13px] leading-relaxed text-brand-200">{CLIENT_NOT}</p>}
         </div>
 
-        <p className={`text-xs ${partner ? 'text-teal-200' : 'text-brand-300'}`}>
+        <p className={`relative text-xs ${partner ? 'text-teal-200' : 'text-brand-300'}`}>
           {partner
             ? 'El alta tiene 7 pasos y ninguno se saltea: subir documentos no alcanza para quedar habilitado.'
             : 'Software cuando alcanza. Personas cuando agregan valor. Especialistas cuando hacen falta. Tu cuenta guarda operaciones, documentos y fotos; sin cuenta, todo vive solo en este navegador.'}
