@@ -53,3 +53,9 @@ Cuenta como activado: crear una operación, guardar/analizar una propiedad, comp
 - [ ] Definir la política de privacidad antes de invitar a desconocidos; decidir si se agrega `SUPABASE_SECRET_KEY` en Vercel para activar la eliminación automática (hasta entonces el formulario de contacto es la vía).
 - [ ] Decidir la fecha de fin de beta (`beta_ends_at`) y el texto de comunicación previo al cobro.
 - [ ] Recién entonces encender «Beta activada» y, si se quiere, «Cuentas nuevas solo con invitación».
+
+## Prueba en un Supabase real (2026-12-03, proyecto `vara-prueba`, no producción)
+- Se aplicaron las 3 migraciones nuevas (`20261203000000`, `…01`, `…02`) sobre las 24 anteriores en un proyecto vacío: sin errores.
+- Probado con cuentas inventadas y la app local: panel admin (activar beta, agregar fundador), «Mis invitaciones» (generar, copiar), pantalla «Te invitaron a probar VARA» sin sesión, canje al entrar (invitación pasa a aceptada y se registran los eventos), y eliminación de cuenta (usuario, perfil y archivos de Storage borrados).
+- Hallazgos: (1) los proyectos Supabase nuevos no dan permisos automáticos sobre tablas → migración `20261203000002_table_grants.sql`; antes de correrla en producción comparar los permisos reales (consulta en el encabezado del archivo). (2) `service_role` no tiene `usage` sobre el esquema `private`, por lo que escribir `profiles` con la clave secreta falla cuando un trigger lo usa; la app no lo hace (la eliminación usa la API de Auth).
+- Sin probar: carreras de canje simultáneo, registro nuevo con confirmación por mail, vista del fundador tras la aceptación.
