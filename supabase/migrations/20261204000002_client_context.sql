@@ -39,3 +39,5 @@ create policy "operation_client_context_own" on operation_client_context
 
 revoke all on operation_client_context from anon;
 grant select, insert, update, delete on operation_client_context to authenticated;
+-- Supabase da por defecto más permisos de los necesarios (truncate, references, trigger): se recortan.
+revoke truncate, references, trigger on operation_client_context from authenticated, anon;
