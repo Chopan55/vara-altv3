@@ -599,6 +599,16 @@ async function withAccess(bookings: VisitBooking[]): Promise<VisitBooking[]> {
   return bookings.map(b => ({ ...b, accessInstructions: byId.get(b.id) ?? b.accessInstructions }))
 }
 
+/** Igual que listMyBookings, pero si Supabase falla lanza el error: sirve para no mostrar ceros falsos. */
+export async function listMyBookingsOrThrow(): Promise<VisitBooking[]> {
+  const supabase = tryCreateClient()
+  if (!supabase) throw new Error('Supabase no disponible')
+  const { data, error } = await supabase.from('visit_bookings').select('*')
+    .order('requested_date', { ascending: false })
+  if (error) throw error
+  return withAccess((data ?? []).map(rowToBooking))
+}
+
 export async function listMyBookings(): Promise<VisitBooking[]> {
   const supabase = tryCreateClient()
   if (!supabase) return []
