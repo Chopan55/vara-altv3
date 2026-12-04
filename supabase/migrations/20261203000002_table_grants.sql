@@ -9,16 +9,28 @@
 -- Qué hace: deja los permisos como los tenían los proyectos viejos (el acceso
 -- real lo siguen decidiendo las políticas RLS) y vuelve a aplicar, al final,
 -- los recortes que ya hacían las migraciones, para no abrir nada de más.
--- Es idempotente: correrla dos veces, o en el proyecto actual, no cambia nada.
+-- Es idempotente y NO hace nada en un proyecto que ya tiene permisos (los proyectos viejos, como
+-- producción, los traen y algunas tablas los tienen recortados a propósito): solo actúa cuando
+-- `authenticated` no tiene ningún permiso sobre `profiles`, que es lo que pasa en un proyecto nuevo.
 --
 -- OJO: da `select` a anon sobre todas las tablas de public; hoy todas tienen RLS. Toda tabla nueva
 -- debe nacer con `enable row level security` o quedaría legible sin sesión.
 --
--- Antes de correrla en producción: revisar con
---   select grantee, table_name, privilege_type from information_schema.role_table_grants
---   where table_schema = 'public' and grantee in ('anon','authenticated');
--- y comparar con lo que queda después en un proyecto de prueba.
+-- Producción (2026-12-03): ya tenía permisos, con recortes propios (user_guided_journey,
+-- visit_booking_access, user_comparables) y sin la tabla alert_preferences; por eso esta migración
+-- se auto-omite ahí en vez de ensanchar permisos o fallar.
 
+do $mig$
+begin
+  if exists (
+    select 1 from information_schema.role_table_grants
+    where table_schema = 'public' and table_name = 'profiles' and grantee = 'authenticated'
+  ) then
+    raise notice 'table_grants: el proyecto ya tiene permisos sobre las tablas; no se cambia nada.';
+    return;
+  end if;
+
+  execute $q$
 grant usage on schema public to anon, authenticated, service_role;
 
 do $$
@@ -64,3 +76,7 @@ begin
 end $$;
 revoke all on sequence beta_events_id_seq, beta_audit_log_id_seq, beta_redeem_attempts_id_seq from anon, authenticated;
 grant select on beta_members, beta_invites to authenticated;
+
+  $q$;
+end
+$mig$;

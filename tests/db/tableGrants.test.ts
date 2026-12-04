@@ -116,6 +116,23 @@ describe('permisos de tablas en un proyecto nuevo', () => {
     expect(await fails(con.query(`insert into operations (user_id, type, title) values ($1, 'BUY_PROPERTY', 'x')`, [UID]))).toBe(true)
   })
 
+  it('en un proyecto viejo (con permisos ya otorgados) no cambia nada, ni lo recortado a propósito', async () => {
+    const viejo = await build(false)
+    await viejo.exec('reset role')
+    await viejo.exec('grant usage on schema public to anon, authenticated, service_role')
+    await viejo.exec('grant all on all tables in schema public to anon, authenticated, service_role')
+    await viejo.exec('revoke all on operations from anon')
+    await viejo.exec('revoke truncate, references, trigger on operations from authenticated')
+    const antes = await viejo.query(
+      `select grantee, table_name, privilege_type from information_schema.role_table_grants
+       where table_schema = 'public' order by 1, 2, 3`)
+    await viejo.exec(readFileSync(join(process.cwd(), 'supabase', 'migrations', GRANTS), 'utf8'))
+    const despues = await viejo.query(
+      `select grantee, table_name, privilege_type from information_schema.role_table_grants
+       where table_schema = 'public' order by 1, 2, 3`)
+    expect(despues.rows).toEqual(antes.rows)
+  })
+
   it('es idempotente: correrla dos veces no falla', async () => {
     await con.exec('reset role')
     await con.exec(readFileSync(join(process.cwd(), 'supabase', 'migrations', GRANTS), 'utf8'))
