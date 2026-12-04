@@ -18,8 +18,13 @@ const PUBLIC_EXACT = new Set([
 /** Rutas con un código o flujo propio que no usan la cuenta principal. */
 const PUBLIC_PREFIXES = ['/visit/', '/invitacion/', '/visitador/']
 
+/** Invitación a la beta (/beta/<código>): la ve quien todavía no tiene cuenta. /beta/canjear sí pide sesión. */
+const BETA_PREFIX = '/beta/'
+const BETA_PRIVATE = new Set(['/beta/canjear'])
+
 /** Demo y producto operativo sí requieren una sesión válida. */
 export function isPublicPath(pathname: string): boolean {
+  if (pathname.startsWith(BETA_PREFIX)) return !BETA_PRIVATE.has(pathname.replace(/\/+$/, ''))
   return PUBLIC_EXACT.has(pathname) || PUBLIC_PREFIXES.some(prefix => pathname.startsWith(prefix))
 }
 
