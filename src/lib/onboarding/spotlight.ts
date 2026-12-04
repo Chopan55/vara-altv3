@@ -45,10 +45,10 @@ export function hrefAfterPrev(state: GuidedState): string | null {
 
 /**
  * Pantallas donde la barra del recorrido guiado NO se muestra: la portada (taparía el botón principal) y las de entrada
- * (login, alta, invitaciones, recuperar clave). Ahí la persona todavía no está dentro de la plataforma y una barra fija
+ * (login, alta, invitaciones, recuperar clave) y todo el portal de Visit Partners (/partner, postulación): el recorrido es del cliente que compra o vende y ahí no corresponde. Ahí la persona todavía no está dentro de la plataforma y una barra fija
  * flotando tapa el formulario. El recorrido se retoma desde adentro.
  */
-const NO_BAR_ROUTES = ['/login', '/auth', '/onboarding', '/empezar', '/invitacion', '/beta'] as const
+const NO_BAR_ROUTES = ['/login', '/auth', '/onboarding', '/empezar', '/invitacion', '/beta', '/partner', '/vara-visit/postular'] as const
 
 export function guidedBarHidden(pathname: string): boolean {
   if (pathname === '/') return true
