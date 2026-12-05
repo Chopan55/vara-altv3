@@ -575,8 +575,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // de una casa, con una mano. Un sidebar ahi seria un estorbo.
   // La landing y la postulación de Visit Partners (/vara-visit/partners y /postular) tienen su propia cara: sin menú de cliente.
   // El portal de partners (/partner) tampoco usa el menú del comprador o vendedor:
-  // es otra puerta, con su propia barra (ver app/partner/layout.tsx).
-  if (NO_SHELL.has(pathname) || pathname.startsWith('/visit/') || pathname.startsWith('/partner') || pathname.startsWith('/beta/') || pathname === '/vara-visit/partners' || pathname === '/vara-visit/postular') {
+  // es otra puerta, con su propia barra (ver app/partner/layout.tsx). El panel de administración (/admin) tiene
+  // su propia barra y su propio ingreso (/admin/entrar): ver components/admin/AdminShell.tsx.
+  if (NO_SHELL.has(pathname) || pathname.startsWith('/visit/') || pathname.startsWith('/partner') || pathname.startsWith('/admin') || pathname.startsWith('/beta/') || pathname === '/vara-visit/partners' || pathname === '/vara-visit/postular') {
     return <>{children}</>
   }
   // Quien llega a analizar un aviso o a ver un análisis compartido, sin operación propia, no necesita el menú.

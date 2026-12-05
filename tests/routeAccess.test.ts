@@ -17,6 +17,10 @@ describe('acceso a rutas', () => {
   it('el portal de partners manda a su propia entrada y el resto al login general', () => {
     expect(loginPathFor('/partner')).toBe('/partner/entrar')
     expect(loginPathFor('/partner/onboarding')).toBe('/partner/entrar')
+    expect(loginPathFor('/admin')).toBe('/admin/entrar')
+    expect(loginPathFor('/admin/cuentas')).toBe('/admin/entrar')
+    expect(loginPathFor('/administrador')).toBe('/login')
+    expect(loginPathFor('/dashboard')).toBe('/login')
     expect(loginPathFor('/dashboard')).toBe('/login')
     expect(loginPathFor('/partnerx')).toBe('/login')
   })

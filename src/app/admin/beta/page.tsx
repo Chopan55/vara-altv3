@@ -84,8 +84,8 @@ export default function AdminBetaPage() {
   const num = (k: 'initial' | 'max' | 'ttl') => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: Number(e.target.value) })
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-6 pb-16">
-      <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">VARA Beta Fundadores · administración</h1>
+    <main className="mx-auto w-full max-w-[1100px] px-4 py-6 pb-16 sm:px-8 sm:py-8">
+      <h1 className="text-[26px] font-bold tracking-tight text-slate-900">VARA Beta Fundadores · administración</h1>
       {msg && <p role="status" className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-800">{msg}</p>}
 
       <section className="mt-5 rounded-2xl border border-slate-200/70 bg-white p-5 shadow-card">

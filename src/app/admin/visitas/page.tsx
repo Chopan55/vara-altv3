@@ -470,9 +470,9 @@ export default function AdminVisitasPage() {
   const pendingPartners = partners.filter(p => p.status !== 'ACTIVE' && p.status !== 'DEACTIVATED')
 
   return (
-    <div className="min-h-screen bg-[var(--background)]">
-      <div className="max-w-5xl mx-auto px-4 lg:px-6 py-6">
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+    <div className="min-h-screen bg-slate-50">
+      <div className="mx-auto w-full max-w-[1100px] px-4 py-6 sm:px-8 sm:py-8">
+        <h1 className="text-[26px] font-bold text-slate-900 tracking-tight">
           Trust &amp; Safety
         </h1>
         <p className="text-sm text-slate-500 mt-1">
