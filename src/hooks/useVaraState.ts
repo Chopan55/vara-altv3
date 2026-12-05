@@ -56,6 +56,8 @@ function readFromStorage(): VaraState {
  * hasta recargar. Cada cambio avisa a las demás copias y todas releen lo guardado.
  */
 const CHANGE_EVENT = 'vara-state-changed'
+/** Lo emite «Mi perfil» al guardar el nombre. */
+export const USER_NAME_EVENT = 'vara-user-name-changed'
 function announce() {
   try { window.dispatchEvent(new Event(CHANGE_EVENT)) } catch { /* sin window */ }
 }
@@ -70,6 +72,9 @@ export function useVaraState(): VaraState & VaraStateActions {
       return { ...fresh, userName: s.userName || fresh.userName }
     })
     window.addEventListener(CHANGE_EVENT, sync)
+    // «Mi perfil» cambió el nombre: el menú lo muestra al instante, sin recargar.
+    const onName = () => setState(s => { const n = localStorage.getItem('vara_user_name') || ''; return s.userName === n ? s : { ...s, userName: n } })
+    window.addEventListener(USER_NAME_EVENT, onName)
 
     // Con sesión, el nombre de la cuenta manda sobre el que quedó en este navegador.
     // Si no, alguien que se registra con un nombre sigue viendo el de un onboarding anterior.
@@ -82,7 +87,7 @@ export function useVaraState(): VaraState & VaraStateActions {
         setState(s => (s.userName === name ? s : { ...s, userName: name }))
       })
       .catch(() => {})
-    return () => { alive = false; window.removeEventListener(CHANGE_EVENT, sync) }
+    return () => { alive = false; window.removeEventListener(CHANGE_EVENT, sync); window.removeEventListener(USER_NAME_EVENT, onName) }
   }, [setState])
 
   const setPropertyUrl = useCallback((url: string) => {
