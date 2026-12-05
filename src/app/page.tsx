@@ -13,6 +13,7 @@ import { HeroAnalyze } from '@/components/home/HeroAnalyze'
 import { FaqList } from '@/components/home/FaqList'
 import { StickyCta } from '@/components/home/StickyCta'
 import { RealCases } from '@/components/home/RealCases'
+import { ExampleVoices } from '@/components/home/ExampleVoices'
 import {
   ParadigmSection, BenefitsSection, AnalyzeSection, CompareSection, OperationSection,
   NegotiateSection, VisitSection, JourneySection, AiSection, ProductsSection, TrustSection,
@@ -131,6 +132,7 @@ export default function LandingPage() {
       </Section>
 
       <RealCases />
+      <ExampleVoices />
 
       {/* 2 · Cambio de paradigma → 3 · Tres ideas. */}
       <ParadigmSection />
