@@ -13,6 +13,7 @@ const PUBLIC_EXACT = new Set([
   '/vara-visit/partners',
   '/vara-visit/postular',
   '/partner/entrar',
+  '/admin/entrar',
   '/auth/callback',
   '/auth/nueva-clave',
 ])
@@ -30,7 +31,9 @@ export function isPublicPath(pathname: string): boolean {
   return PUBLIC_EXACT.has(pathname) || PUBLIC_PREFIXES.some(prefix => pathname.startsWith(prefix))
 }
 
-/** A qué pantalla de entrada manda el filtro: el portal de partners tiene la suya. */
+/** A qué pantalla de entrada manda el filtro: el portal de partners y el panel de administración tienen la suya. */
 export function loginPathFor(pathname: string): string {
-  return pathname === '/partner' || pathname.startsWith('/partner/') ? '/partner/entrar' : '/login'
+  if (pathname === '/partner' || pathname.startsWith('/partner/')) return '/partner/entrar'
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return '/admin/entrar'
+  return '/login'
 }

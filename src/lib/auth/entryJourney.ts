@@ -18,7 +18,7 @@ export const ENTRY = {
 export type EntryAudience = 'client' | 'partner'
 
 /** Pantallas de entrada: mandar ahí a quien ya entró (o volver a ellas) sería un loop. */
-const LOGIN_PATHS: readonly string[] = [ENTRY.login, ENTRY.partnerLogin]
+const LOGIN_PATHS: readonly string[] = [ENTRY.login, ENTRY.partnerLogin, '/admin/entrar']
 
 /**
  * Destino seguro después de entrar. Un `next` externo, protocol-relative (`//`), con barra

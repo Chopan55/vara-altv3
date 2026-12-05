@@ -1,10 +1,16 @@
 'use client'
-import { Loader2, Lock } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ERROR_TEXT, type AdminError, type AccountStatus, type BillingStatus, type PlanId } from '@/lib/supabase/adminAccounts'
 
 export function Loading() {
-  return <div role="status" className="flex min-h-[40vh] items-center justify-center"><Loader2 size={22} className="animate-spin text-slate-300" aria-label="Cargando" /></div>
+  return (
+    <div role="status" aria-label="Cargando" className="animate-pulse space-y-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map(i => <div key={i} className="h-[132px] rounded-2xl bg-slate-200/60" />)}</div>
+      <div className="h-64 rounded-2xl bg-slate-200/60" />
+      <span className="sr-only">Cargando</span>
+    </div>
+  )
 }
 
 export function ErrorBox({ error, message }: { error: AdminError; message?: string }) {
@@ -20,23 +26,33 @@ export function Page({ title, subtitle, actions, children, wide }: {
   title: string; subtitle?: string; actions?: React.ReactNode; children: React.ReactNode; wide?: boolean
 }) {
   return (
-    <main className={cn('mx-auto px-4 py-6', wide ? 'max-w-6xl' : 'max-w-4xl')}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <main className={cn('mx-auto w-full px-4 py-6 sm:px-8 sm:py-8', wide ? 'max-w-[1240px]' : 'max-w-4xl')}>
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">{title}</h1>
+          <h1 className="text-[26px] font-bold tracking-tight text-slate-900">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
         </div>
         {actions}
       </div>
-      <div className="mt-5">{children}</div>
+      <div className="mt-6">{children}</div>
     </main>
   )
 }
 
-export function Card({ title, children, className }: { title?: string; children: React.ReactNode; className?: string }) {
+export function Card({ title, subtitle, aside, children, className }: {
+  title?: string; subtitle?: string; aside?: React.ReactNode; children: React.ReactNode; className?: string
+}) {
   return (
-    <section className={cn('rounded-2xl border border-slate-200/70 bg-white p-5 shadow-card', className)}>
-      {title && <h2 className="mb-3 text-sm font-bold text-slate-800">{title}</h2>}
+    <section className={cn('rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card', className)}>
+      {(title || aside) && (
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            {title && <h2 className="text-sm font-semibold text-slate-900">{title}</h2>}
+            {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
+          </div>
+          {aside}
+        </div>
+      )}
       {children}
     </section>
   )
@@ -44,11 +60,11 @@ export function Card({ title, children, className }: { title?: string; children:
 
 export function PeriodPicker({ value, onChange, options = [7, 30, 90, 365] }: { value: number; onChange: (n: number) => void; options?: number[] }) {
   return (
-    <div className="flex gap-2" role="group" aria-label="Período">
+    <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shadow-card" role="group" aria-label="Período">
       {options.map(p => (
         <button key={p} type="button" onClick={() => onChange(p)} aria-pressed={value === p}
-          className={cn('rounded-full border px-3 py-1.5 text-xs font-semibold',
-            value === p ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300')}>
+          className={cn('rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors',
+            value === p ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100')}>
           {p === 365 ? '1 año' : `${p} días`}
         </button>
       ))}

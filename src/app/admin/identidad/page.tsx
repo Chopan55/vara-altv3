@@ -1,8 +1,7 @@
 'use client'
 import { useCallback, useState } from 'react'
 import { useLoad } from '@/hooks/useLoad'
-import Link from 'next/link'
-import { ArrowLeft, Check, ExternalLink, Loader2, Lock, X } from 'lucide-react'
+import { Check, ExternalLink, Loader2, Lock, X } from 'lucide-react'
 import { getMyRole } from '@/lib/supabase/visits'
 import { adminListIdentity, adminReviewIdentity, adminSignedUrls } from '@/lib/supabase/identity'
 import type { IdentityVerificationRow } from '@/lib/supabase/types'
@@ -81,11 +80,8 @@ export default function AdminIdentidadPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6">
-      <Link href="/admin/visitas" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800">
-        <ArrowLeft size={14} aria-hidden="true" /> Admin
-      </Link>
-      <h1 className="mt-3 text-2xl font-extrabold text-slate-900">Verificación de identidad</h1>
+    <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
+      <h1 className="text-[26px] font-bold tracking-tight text-slate-900">Verificación de identidad</h1>
       <p className="mt-1 text-sm text-slate-500">{rows.length} pendiente{rows.length !== 1 ? 's' : ''}. Compará el DNI con la selfie antes de verificar.</p>
       {rows.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-slate-200/70 bg-white p-5 text-center text-sm text-slate-500">No hay identidades para revisar.</p>
