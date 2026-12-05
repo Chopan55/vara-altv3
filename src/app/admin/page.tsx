@@ -6,7 +6,7 @@ import { useLoad } from '@/hooks/useLoad'
 import { getMetrics, type AdminError, type Metrics } from '@/lib/supabase/adminAccounts'
 import { Card, ErrorBox, Loading, Page, PeriodPicker } from '@/components/admin/ui'
 import { Kpi, MultiLineChart, PALETTE, BarChart, delta, fmtMoney, fmtNum } from '@/components/admin/charts'
-import { pct, sum } from '@/lib/admin/chartMath'
+import { movingAverage, pct, sum } from '@/lib/admin/chartMath'
 
 /** Resumen: lo que pasó, lo que anda bien y lo que pide atención hoy. */
 export default function AdminHome() {
@@ -40,6 +40,7 @@ export default function AdminHome() {
     { n: a.never_signed_in_7d, text: 'cuentas que nunca entraron (más de 7 días)', href: '/admin/cuentas' },
   ].filter(x => x.n > 0)
   const activePct = pct(m.totals.active_30d, m.totals.accounts)
+  const smooth = days >= 14
 
   return (
     <Page wide title="Resumen" subtitle="Cuentas, actividad y plata de VARA, de un vistazo." actions={<PeriodPicker value={days} onChange={setDays} options={[7, 30, 90]} />}>
@@ -51,10 +52,10 @@ export default function AdminHome() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card title="Actividad" subtitle="Cuentas nuevas y cuentas activas por día" className="lg:col-span-2">
+        <Card title="Actividad" subtitle={smooth ? 'Cuentas nuevas y activas · promedio de los últimos 7 días' : 'Cuentas nuevas y cuentas activas por día'} className="lg:col-span-2">
           <MultiLineChart days={labels} series={[
-            { name: 'Cuentas activas', color: PALETTE.aqua, values: active },
-            { name: 'Altas', color: PALETTE.blue, values: signups },
+            { name: 'Cuentas activas', color: PALETTE.aqua, values: smooth ? movingAverage(active) : active, total: sum(active) },
+            { name: 'Altas', color: PALETTE.blue, values: smooth ? movingAverage(signups) : signups, total: sum(signups) },
           ]} />
         </Card>
         <Card title="Requiere atención" subtitle={attention.length ? 'Tocá para resolver' : undefined}>
