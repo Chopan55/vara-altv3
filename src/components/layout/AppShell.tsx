@@ -427,15 +427,20 @@ function AuthFooter({ collapsed, userName }: { collapsed: boolean; userName: str
   return (
     <div className="px-3 pt-3 border-t border-slate-200 mt-1">
       <div className={cn('flex items-center gap-3 px-2 py-2 rounded-xl', collapsed ? 'justify-center' : '')}>
-        <div className="w-7 h-7 rounded-full bg-brand-100 flex items-center justify-center flex-shrink-0">
-          <span className="text-[11px] font-bold text-brand-700">{initial}</span>
-        </div>
-        {!collapsed && (
-          <>
+        {/* La foto (inicial) y el nombre llevan a «Mi perfil»: datos, clave y accesos a la cuenta. */}
+        <Link href="/perfil" aria-label="Mi perfil" title="Mi perfil" className="flex min-w-0 flex-1 items-center gap-3 rounded-lg hover:bg-slate-100 transition-colors -m-1 p-1">
+          <div className="w-7 h-7 rounded-full bg-brand-100 flex items-center justify-center flex-shrink-0">
+            <span className="text-[11px] font-bold text-brand-700">{initial}</span>
+          </div>
+          {!collapsed && (
             <div className="min-w-0 flex-1">
               <p className="text-slate-800 font-semibold text-xs truncate">{userName?.split(' ')[0] || 'Mi cuenta'}</p>
               <p className="text-slate-400 text-[10px] truncate">{email ?? 'Verificando sesión…'}</p>
             </div>
+          )}
+        </Link>
+        {!collapsed && (
+          <>
             {email && (
               <button
                 onClick={logout}
