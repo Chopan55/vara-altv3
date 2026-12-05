@@ -129,7 +129,8 @@ export function BarChart({ values, days, name, color = PALETTE.blue, height = 17
   )
 }
 
-export type LineSeries = { name: string; color: string; values: number[] }
+/** `total`: el número de la leyenda cuando `values` está suavizado (si no, es la suma de `values`). */
+export type LineSeries = { name: string; color: string; values: number[]; total?: number }
 
 /** Varias series en una línea de tiempo, con leyenda, cruz que sigue el puntero y un solo globito con todas. */
 export function MultiLineChart({ series, days, height = 220 }: { series: LineSeries[]; days: string[]; height?: number }) {
@@ -159,12 +160,12 @@ export function MultiLineChart({ series, days, height = 220 }: { series: LineSer
         {series.map(s => (
           <span key={s.name} className="inline-flex items-center gap-2 text-xs text-slate-600">
             <span className="h-[3px] w-4 rounded-full" style={{ background: s.color }} />{s.name}
-            <b className="tabular-nums text-slate-900">{fmtNum(sum(s.values))}</b>
+            <b className="tabular-nums text-slate-900">{fmtNum(s.total ?? sum(s.values))}</b>
           </span>
         ))}
       </div>
       <div ref={wrap} className="relative" style={{ height }}>
-        <svg width={width} height={height} className="block overflow-visible" role="img" aria-label={series.map(s => `${s.name}: ${sum(s.values)}`).join('; ')}>
+        <svg width={width} height={height} className="block overflow-visible" role="img" aria-label={series.map(s => `${s.name}: ${s.total ?? sum(s.values)}`).join('; ')}>
           {ticks.map(t => (
             <g key={t}>
               <line x1={padL} x2={width - padR} y1={yAt(t)} y2={yAt(t)} stroke={t === 0 ? '#cbd5e1' : '#f1f5f9'} />
@@ -233,11 +234,11 @@ export function DeltaBadge({ trend }: { trend: number | null | undefined }) {
   const up = trend > 0, down = trend < 0
   const Icon = up ? ArrowUpRight : ArrowDownRight
   return (
-    <span className={cn('inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums',
+    <span title="Segunda mitad del período contra la primera" className={cn('inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums',
       up ? 'bg-emerald-50 text-emerald-700' : down ? 'bg-red-50 text-red-700' : 'bg-slate-100 text-slate-500')}>
       {(up || down) && <Icon size={12} aria-hidden="true" />}
       {up ? '+' : ''}{trend}%
-      <span className="sr-only">{up ? ' más que antes' : down ? ' menos que antes' : ' sin cambios'}</span>
+      <span className="sr-only">{up ? ' más que en la primera mitad del período' : down ? ' menos que en la primera mitad del período' : ' sin cambios entre las dos mitades del período'}</span>
     </span>
   )
 }
@@ -261,34 +262,33 @@ export function Kpi({ label, value, sub, trend, tone, spark, sparkColor }: {
 
 export type FunnelRow = { key: string; label: string; count: number; fromPrevious: number | null; fromVisitors: number | null }
 
-/** Embudo: cada paso es una barra proporcional al primero, con cuánto pasa del paso anterior. */
+/** Embudo: cada paso es una barra proporcional al paso más grande (normalmente el primero). Apilado (no en columnas) para que entre en cualquier ancho. */
 export function FunnelChart({ rows }: { rows: FunnelRow[] }) {
   const max = Math.max(1, ...rows.map(r => r.count))
   const pctText = (v: number | null) => (v === null ? '—' : `${v.toLocaleString('es-AR')}%`)
   return (
-    <ol className="space-y-2.5">
+    <ol className="space-y-4">
       {rows.map((r, i) => {
-        const w = Math.max(r.count > 0 ? 3 : 0, (r.count / max) * 100)
-        const inside = w > 14
+        const w = Math.max(r.count > 0 ? 2 : 0, (r.count / max) * 100)
+        const prev = i > 0 ? rows[i - 1].count : 0
+        const lost = i > 0 ? Math.max(0, prev - r.count) : 0
+        const grew = i > 0 && r.count > prev
         return (
-          <li key={r.key} className="group relative grid items-center gap-x-4 gap-y-1 sm:grid-cols-[170px_1fr_auto]">
-            <span className="text-sm text-slate-600"><span className="mr-1.5 text-xs text-slate-400">{i + 1}</span>{r.label}</span>
-            <div className="relative h-9 rounded-lg bg-slate-100">
-              <div className="flex h-9 items-center rounded-lg px-3 transition-[width] duration-300" style={{ width: `${w}%`, background: PALETTE.blue, opacity: 1 - i * 0.09 }}>
-                {inside && <b className="text-sm tabular-nums text-white">{fmtNum(r.count)}</b>}
-              </div>
-              {!inside && <b className="absolute top-1/2 -translate-y-1/2 text-sm tabular-nums text-slate-700" style={{ left: `calc(${w}% + 8px)` }}>{fmtNum(r.count)}</b>}
+          <li key={r.key}>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 truncate text-sm text-slate-700"><span className="mr-1.5 text-xs text-slate-400">{i + 1}</span>{r.label}</span>
+              <b className="shrink-0 text-base tabular-nums text-slate-900">{fmtNum(r.count)}</b>
             </div>
-            <span className="min-w-[132px] text-xs text-slate-500">
-              {i === 0 ? <span className="text-slate-400">Punto de partida</span> : (
-                <><b className="text-sm tabular-nums text-slate-800">{pctText(r.fromPrevious)}</b> del paso anterior</>
+            <div className="mt-1.5 h-2.5 rounded-full bg-slate-100" role="img" aria-label={i === 0 ? `${r.label}: ${fmtNum(r.count)}, punto de partida` : `${r.label}: ${fmtNum(r.count)}, ${pctText(r.fromVisitors)} de las visitas`}>
+              <div className="h-2.5 rounded-full transition-[width] duration-300" style={{ width: `${w}%`, background: PALETTE.blue, opacity: 1 - i * 0.12 }} />
+            </div>
+            <p className="mt-1 text-xs text-slate-500">
+              {i === 0 ? 'Punto de partida' : (
+                grew ? <span className="text-amber-700">Subió respecto del paso anterior: revisá cómo se cuenta este dato.</span> : <><b className="tabular-nums text-slate-800">{pctText(r.fromPrevious)}</b> sigue del paso anterior
+                  {lost > 0 && <> · <span className="tabular-nums">{fmtNum(lost)}</span> se pierden acá</>}
+                  {i > 1 && <> · <span className="tabular-nums">{pctText(r.fromVisitors)}</span> de las visitas</>}</>
               )}
-            </span>
-            {i > 0 && (
-              <div role="tooltip" className="pointer-events-none absolute -top-1 right-0 z-20 hidden w-max rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs text-white shadow-lg group-hover:block">
-                <b className="tabular-nums">{pctText(r.fromVisitors)}</b> <span className="text-slate-300">de las visitas llegaron hasta acá</span>
-              </div>
-            )}
+            </p>
           </li>
         )
       })}

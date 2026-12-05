@@ -58,3 +58,13 @@ export function pct(part: number, whole: number): number | null {
 export function linePath(points: ReadonlyArray<readonly [number, number]>): string {
   return points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
 }
+
+/** Promedio móvil de `window` días (con menos días al principio). Alisa el ruido diario sin cambiar el largo de la serie. */
+export function movingAverage(values: number[], window = 7): number[] {
+  const w = Number.isFinite(window) && window >= 1 ? Math.floor(window) : 1
+  return values.map((_, i) => {
+    const from = Math.max(0, i - w + 1)
+    const slice = values.slice(from, i + 1)
+    return Math.round((slice.reduce((a, b) => a + b, 0) / slice.length) * 10) / 10
+  })
+}
