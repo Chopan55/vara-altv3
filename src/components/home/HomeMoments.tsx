@@ -4,7 +4,7 @@ import { LoopVideo } from '@/components/ui/LoopVideo'
 
 /**
  * Tres escenas cortas de lo que VARA busca que se sienta: firmar tranquilo, recibir las llaves, mudarse.
- * Son videos ilustrativos generados con IA; se avisa en pantalla. Sin sonido ni texto adentro.
+ * Son videos ilustrativos generados con IA, sin sonido ni texto adentro.
  */
 const MOMENTS = [
   { id: 'escribano', title: 'Firmás tranquilo', body: 'Con tu escribano y cada papel explicado antes de la firma.', alt: 'Escena de ejemplo: un escribano revisa documentos con una pareja' },
@@ -34,7 +34,6 @@ export function HomeMoments() {
           </li>
         ))}
       </ul>
-      <p className="mt-6 text-center text-xs text-ink-soft">Videos ilustrativos generados con IA. Las personas no existen.</p>
     </Section>
   )
 }
