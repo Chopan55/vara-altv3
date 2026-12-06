@@ -9,6 +9,7 @@
 
 import { clientAppEnv } from '@/lib/config/env'
 import { tryCreateClient } from '@/lib/supabase/client'
+import { measurementAllowed } from '@/lib/cookiePrefs'
 
 export type FunnelStep =
   | 'visit' | 'analyze_start' | 'analyze_done' | 'share' | 'shared_view'
@@ -45,6 +46,19 @@ export function anonId(): string | null {
   }
 }
 
+/**
+ * Identificador del dispositivo para prevenir abusos al canjear invitaciones (función necesaria).
+ * Si la persona apagó la medición, usa uno aparte: así «apagar» nunca vuelve a crear el de medición.
+ */
+export function deviceId(): string | null {
+  if (measurementAllowed()) return anonId()
+  try {
+    let id = localStorage.getItem('vara_device_id')
+    if (!id || !UUID.test(id)) { id = randomId(); localStorage.setItem('vara_device_id', id) }
+    return id
+  } catch { return null }
+}
+
 /** Limpia las props: claves y valores cortos, sin nada que parezca un dato personal. */
 export function cleanProps(props: FunnelProps = {}): FunnelProps {
   const out: FunnelProps = {}
@@ -76,6 +90,7 @@ export function refFromSearch(search: string): string | null {
 
 export function trackFunnel(step: FunnelStep, props?: FunnelProps): void {
   if (typeof window === 'undefined') return
+  if (!measurementAllowed()) return
   try {
     const anon = anonId()
     const supabase = tryCreateClient()
@@ -93,6 +108,7 @@ export function trackFunnel(step: FunnelStep, props?: FunnelProps): void {
 /** Una visita por navegador y por día: sirve para medir quién vuelve. */
 export function trackDailyVisit(now: Date = new Date()): boolean {
   try {
+    if (!measurementAllowed()) return false
     const day = now.toISOString().slice(0, 10)
     if (localStorage.getItem(LAST_VISIT_KEY) === day) return false
     localStorage.setItem(LAST_VISIT_KEY, day)

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Inter, Plus_Jakarta_Sans, Fraunces } from 'next/font/google'
 import './globals.css'
 import { AppShell } from '@/components/layout/AppShell'
+import { SiteFooter } from '@/components/layout/SiteFooter'
 import { FunnelBeacon } from '@/components/layout/FunnelBeacon'
 import { GuidedJourneyDock } from '@/components/guidance/GuidedJourneyDock'
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AppShell>
           {children}
         </AppShell>
+        <SiteFooter />
         <GuidedJourneyDock />
       </body>
     </html>
