@@ -4,11 +4,12 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { postLoginTarget } from '@/lib/auth/entryJourney'
-import { Mail, Lock, User, ArrowRight, Loader2, AlertCircle, CheckCircle2, Calculator, ShieldCheck, Sparkles, Eye, EyeOff, Briefcase, ClipboardCheck, KeyRound, MapPin, Scale, Layers, Compass, Home, FileText } from 'lucide-react'
-import { VaraLogo } from '@/components/ui/VaraLogo'
+import { Mail, Lock, User, ArrowRight, Loader2, CheckCircle2, Calculator, ShieldCheck, Sparkles, Eye, EyeOff, Briefcase, ClipboardCheck, KeyRound, MapPin, Scale, Layers, Compass, Home, FileText } from 'lucide-react'
+import { VaraLogo, VaraMark } from '@/components/ui/VaraLogo'
 import { VaraVisitLogo } from '@/components/ui/VaraVisitLogo'
 import { LlavecitaMascot } from '@/components/auth/LlavecitaMascot'
 import { LoginBarrio } from '@/components/auth/LoginBarrio'
+import { LoopBackground } from '@/components/auth/LoopBackground'
 import { tryCreateClient, isSupabaseConfigured } from '@/lib/supabase/client'
 
 type Mode = 'login' | 'signup' | 'reset'
@@ -272,8 +273,8 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
         <div aria-live="polite">
           {error && (
             <div role="alert" className="vara-shake flex items-start gap-2 bg-red-50 border border-red-100 rounded-xl px-3 py-2.5">
-              <AlertCircle size={13} aria-hidden="true" className="text-red-400 flex-shrink-0 mt-0.5" />
-              <p className="text-xs text-red-600">{error}</p>
+              <Image src="/vara/llavecita/lupa.jpg" alt="" width={36} height={36} className="size-9 flex-shrink-0 rounded-lg" />
+              <p className="text-xs text-red-700">{error}</p>
             </div>
           )}
         </div>
@@ -436,6 +437,9 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           {/* Foto de fondo generada con IA, muy tenue para que el texto se lea siempre. */}
           <Image src={partner ? '/marketing/ia/login-partner.webp' : '/marketing/ia/login-cliente.webp'} alt="" fill sizes="50vw" className="object-cover opacity-[0.18] mix-blend-luminosity" />
+          {/* Video en bucle sobre la foto de respaldo + velo para que el texto blanco cumpla contraste AA. */}
+          <LoopBackground src={partner ? '/vara/video/fondo-partner.mp4' : '/vara/video/fondo-cliente.mp4'} className="absolute inset-0 h-full w-full object-cover opacity-[0.28] mix-blend-luminosity" />
+          <span className={`absolute inset-0 ${partner ? 'bg-teal-950/35' : 'bg-brand-900/35'}`} />
           <span className={`vara-drift absolute -left-24 -top-24 h-80 w-80 rounded-full blur-3xl ${partner ? 'bg-teal-300/25' : 'bg-fuchsia-400/30'}`} />
           <span className={`vara-drift absolute -bottom-28 -right-20 h-96 w-96 rounded-full blur-3xl ${partner ? 'bg-emerald-300/20' : 'bg-sky-400/25'}`} style={{ animationDelay: '-6s' }} />
           <span className="vara-float absolute right-14 top-24 text-white/20" style={{ ['--r' as string]: '-8deg' }}><Home size={46} /></span>
@@ -453,7 +457,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
           </div>
         )}
 
-        <div className="relative">{partner ? <VaraVisitLogo size={56} tone="light" /> : <VaraLogo size={28} showText={false} />}</div>
+        <div className="relative">{partner ? <VaraVisitLogo size={56} tone="light" /> : <VaraMark size={30} color="currentColor" />}</div>
 
         <div className="relative max-w-md">
           {partner && (
