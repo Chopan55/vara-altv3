@@ -1,9 +1,10 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import {
   AlertTriangle, ArrowRight, BarChart2, Building2, Calendar, CheckCircle2, CheckSquare, ChevronRight, Clock, DollarSign, FileText, Home,
-  Loader2, MapPin, Plus, ShieldAlert, Sparkles, Trash2,
+  Loader2, MapPin, ShieldAlert, Sparkles, Trash2,
 } from 'lucide-react'
 import { Progress } from '@/components/ui/Progress'
 import { cn, formatPrice } from '@/lib/utils'
@@ -97,7 +98,7 @@ export function OperationHeader({ fv, title, place, country, operations, activeI
 export function UncertaintyNotice({ items }: { items: Uncertainty[] }) {
   if (items.length === 0) return null
   return (
-    <section aria-label="Lo que falta saber" className="rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3">
+    <section aria-label="Lo que falta saber" className="rounded-[var(--radius-panel)] border-b-[length:var(--stick-width)] border-night text-ink bg-pastel-sand px-5 py-4">
       <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-amber-700">Lo que falta saber</p>
       <ul className="space-y-2">
         {items.map(u => (
@@ -123,7 +124,7 @@ export function UncertaintyNotice({ items }: { items: Uncertainty[] }) {
 export function UpNextList({ actions }: { actions: NextAction[] }) {
   if (actions.length === 0) return null
   return (
-    <section aria-label="Después de esto" className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-card">
+    <section aria-label="Después de esto" className="rounded-[var(--radius-panel)] border border-cream-line bg-white p-5">
       <h2 className="mb-1 text-sm font-bold text-slate-900">Después de esto</h2>
       <ul>
         {actions.map(a => (
@@ -146,7 +147,7 @@ export function UpNextList({ actions }: { actions: NextAction[] }) {
 export function AttentionCard({ items }: { items: AttentionItem[] }) {
   if (items.length === 0) return null
   return (
-    <section aria-label="Lo que frena la operación" className="rounded-2xl border border-red-100 bg-white p-4 shadow-card">
+    <section aria-label="Lo que frena la operación" className="rounded-[var(--radius-panel)] border-b-[length:var(--stick-width)] border-night text-ink bg-pastel-rose p-5">
       <div className="mb-2 flex items-center gap-2">
         <ShieldAlert size={15} className="text-red-500" aria-hidden="true" />
         <h2 className="text-sm font-bold text-slate-900">Qué la frena</h2>
@@ -168,7 +169,7 @@ export function AttentionCard({ items }: { items: AttentionItem[] }) {
 
 export function PropertyCard({ property, label }: { property: DashboardProperty; label: string }) {
   return (
-    <section aria-label={label} className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-card">
+    <section aria-label={label} className="overflow-hidden rounded-[var(--radius-panel)] border border-cream-line bg-white">
       <div className="flex gap-3 p-4">
         {property.images?.[0] ? (
           <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl bg-slate-100">
@@ -206,7 +207,7 @@ const CONFIDENCE_LABEL = { VERIFIED: 'Verificado', PARTIAL: 'Parcial', ESTIMATED
 export function CostsCard({ costs }: { costs: BuyerCosts }) {
   if (!costs.known) return null
   return (
-    <section aria-label="Costos estimados" className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-card">
+    <section aria-label="Costos estimados" className="rounded-[var(--radius-panel)] border border-cream-line bg-white p-5">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-slate-900">Cuánto te sale</h2>
@@ -273,23 +274,21 @@ export function DocsRow({ operationId }: { operationId: string }) {
 export function EmptyDashboard() {
   return (
     <div className="mx-auto min-h-[70vh] max-w-xl px-4 py-12">
-      <div className="rounded-3xl border border-slate-200/70 bg-white p-7 text-center shadow-card">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50">
-          <Plus size={24} className="text-brand-600" aria-hidden="true" />
-        </div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Empezá tu operación</h1>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-500">
+      <div className="rounded-[var(--radius-panel)] border-b-[length:var(--stick-width)] border-night bg-pastel-lilac p-7 text-center text-ink">
+        <Image src="/vara/llavecita/casa.jpg" alt="" width={112} height={112} className="mx-auto mb-4 size-28 rounded-full object-cover" />
+        <h1 className="font-display text-2xl font-extrabold tracking-tight">Empezá tu operación</h1>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-soft">
           Contanos si comprás o vendés y en qué provincia. VARA arma tu plan, tus costos y tus próximos pasos.
         </p>
         <Link
           href="/onboarding"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-600 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-700"
+          className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-sun px-6 py-3 text-sm font-bold text-ink transition-colors hover:bg-sun-hover"
         >
           Crear mi operación <ArrowRight size={16} aria-hidden="true" />
         </Link>
-        <p className="mt-4 text-xs text-slate-400">
+        <p className="mt-4 text-xs text-ink-soft">
           ¿Tenés un aviso para revisar?{' '}
-          <Link href="/analizar" className="font-semibold text-brand-600 hover:underline">Analizar una propiedad</Link>
+          <Link href="/analizar" className="font-semibold text-brand-700 underline">Analizar una propiedad</Link>
         </p>
       </div>
     </div>
@@ -364,7 +363,7 @@ export function NovedadesWidget({ operationId }: { operationId: string }) {
   }
 
   return (
-    <section aria-label="Novedades" className="overflow-hidden rounded-2xl border border-brand-100 bg-white shadow-card">
+    <section aria-label="Novedades" className="overflow-hidden rounded-[var(--radius-panel)] border-b-[length:var(--stick-width)] border-night text-ink bg-pastel-lilac">
       <div className="flex items-center gap-2 border-b border-slate-50 bg-brand-50/40 px-4 py-3">
         <Sparkles size={13} className="text-brand-500" aria-hidden="true" />
         <h2 className="text-sm font-semibold text-slate-800">
@@ -421,7 +420,7 @@ export function SellerChecklist({ tasks, onToggle, onDate, onEstimate, type = 'S
   const done = tasks.filter(t => t.done).length
   const planLabel = type === 'BUY' ? 'Tu plan de compra' : 'Tu plan de venta'
   return (
-    <section aria-label={planLabel} className="overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-card">
+    <section aria-label={planLabel} className="overflow-hidden rounded-[var(--radius-panel)] border border-cream-line bg-white">
       <div className="flex items-center justify-between border-b border-slate-50 px-4 py-3.5">
         <div className="flex items-center gap-2.5">
           <CheckSquare size={15} className="text-amber-500" aria-hidden="true" />
