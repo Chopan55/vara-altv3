@@ -14,6 +14,7 @@ import { FaqList } from '@/components/home/FaqList'
 import { StickyCta } from '@/components/home/StickyCta'
 import { RealCases } from '@/components/home/RealCases'
 import { ExampleVoices } from '@/components/home/ExampleVoices'
+import { HomeMoments } from '@/components/home/HomeMoments'
 import {
   ParadigmSection, BenefitsSection, AnalyzeSection, CompareSection, OperationSection,
   NegotiateSection, VisitSection, JourneySection, AiSection, ProductsSection, TrustSection,
@@ -133,6 +134,7 @@ export default function LandingPage() {
 
       <RealCases />
       <ExampleVoices />
+      <HomeMoments />
 
       {/* 2 · Cambio de paradigma → 3 · Tres ideas. */}
       <ParadigmSection />

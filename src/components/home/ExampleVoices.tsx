@@ -46,7 +46,6 @@ export function ExampleVoices() {
       <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">Cómo se siente</p>
       <h2 className="font-display mt-2 text-3xl font-extrabold text-brand-900 text-balance md:text-4xl">Comprar o vender, sin los nervios.</h2>
       <p className="mt-3 max-w-2xl text-ink-soft">Así queremos que se sienta usar VARA. Estos son escenarios de ejemplo, no opiniones de clientes reales.</p>
-      <p className="mt-3 inline-block rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">Ejemplos ilustrativos · personas y textos inventados · caras generadas con IA</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {VOICES.map((v, i) => (
           <Reveal key={v.name} delay={i * 100}>
