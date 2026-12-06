@@ -1,51 +1,7 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-@theme {
-  /* Marca. 700 es el relleno de las acciones (texto blanco, 6,8:1); 600 queda para foco, íconos y acentos; 900 el navy de los titulares de marketing.
-     El violeta tiene que significar algo (acción, estado activo, un resaltado): no es el color de las superficies. */
-  --color-brand-50: #f3f3fe;
-  --color-brand-100: #e8e8fc;
-  --color-brand-200: #d3d4f9;
-  --color-brand-300: #b2b4f4;
-  --color-brand-400: #8a8cf0;
-  --color-brand-500: #6e6fed;
-  --color-brand-600: #5b5ceb;
-  --color-brand-700: #4748cf;
-  --color-brand-800: #363a8f;
-  --color-brand-900: #262a56;
-  --color-brand-950: #181a3a;
-
-  /* Acentos con función. teal = acompañamiento y VARA AI; ok = completo; warn = atención; danger = bloqueo. */
-  --color-accent: #14b8a6;
-  --color-accent-soft: #e6f7f5;
-  --color-ok: #22c55e;
-  --color-ok-soft: #e8f8ee;
-  --color-warn: #d98e04;
-  --color-warn-soft: #fdf4e1;
-  --color-danger: #d64545;
-  --color-danger-soft: #fceded;
-
-  /* Superficies y texto semánticos (usar estos, no hex sueltos). */
-  --color-surface: #fbfbfc;
-  --color-surface-alt: #f5f6f8;
-  --color-ink: #111827;
-  --color-ink-soft: #667085;
-  --color-line: #e6e8f0;
-
-  --font-family-sans: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
-  --font-family-display: var(--font-jakarta), 'Plus Jakarta Sans', var(--font-inter), system-ui, sans-serif;
-  --font-family-serif: var(--font-fraunces), Georgia, 'Times New Roman', serif;
-
-  /* Una sombra por nivel. */
-  --shadow-soft: 0 1px 2px 0 rgba(17,24,39,0.04), 0 1px 3px 0 rgba(17,24,39,0.06);
-  --shadow-card: 0 1px 2px 0 rgba(17,24,39,0.05);
-  --shadow-elevated: 0 8px 24px -4px rgba(17,24,39,0.10);
-  --shadow-product: 0 2px 4px rgba(17,24,39,0.04), 0 24px 64px -16px rgba(38,42,86,0.22);
-
-  /* Un radio para objetos, uno para controles. */
-  --radius-card: 14px;
-  --radius-control: 10px;
-}
+/* Tokens: ver src/styles/tokens.css (única fuente de verdad del diseño). */
 
 @layer base {
   * {

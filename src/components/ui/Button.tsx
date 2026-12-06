@@ -1,17 +1,19 @@
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 
-type Variant = 'primary' | 'secondary' | 'ghost'
+type Variant = 'primary' | 'sun' | 'dark' | 'secondary' | 'ghost'
 type Size = 'md' | 'lg'
 
 const VARIANT: Record<Variant, string> = {
   primary: 'bg-brand-600 text-white hover:bg-brand-700 shadow-soft',
+  sun: 'bg-sun text-ink hover:bg-sun-hover shadow-soft',
+  dark: 'bg-night text-white hover:bg-night-soft',
   secondary: 'bg-white text-ink border border-line hover:border-brand-300 hover:text-brand-700',
   ghost: 'text-brand-700 hover:bg-brand-50',
 }
 const SIZE: Record<Size, string> = {
-  md: 'px-4 py-2.5 text-sm',
-  lg: 'px-6 py-3.5 text-base',
+  md: 'min-h-11 px-4 py-2.5 text-sm',
+  lg: 'min-h-12 px-6 py-3.5 text-base',
 }
 
 interface Props {
@@ -35,5 +37,25 @@ export function ButtonLink({ href, variant = 'primary', size = 'md', className, 
     >
       {children}
     </Link>
+  )
+}
+
+interface BtnProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: Variant
+  size?: Size
+}
+
+/** Botón de acción (no navega). Mismas variantes que ButtonLink; táctil mínimo 44 px. */
+export function Button({ variant = 'primary', size = 'md', className, type = 'button', ...rest }: BtnProps) {
+  return (
+    <button
+      type={type}
+      className={cn(
+        'inline-flex items-center justify-center gap-2 rounded-[var(--radius-btn)] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2',
+        VARIANT[variant], SIZE[size], className,
+      )}
+      {...rest}
+    />
   )
 }
