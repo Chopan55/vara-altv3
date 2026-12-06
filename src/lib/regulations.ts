@@ -77,6 +77,9 @@ export const MX_CODES = new Set([
 /** Trámites del notario que van en la etapa de firma; el resto, antes. */
 const MX_SIGNING_TASK_IDS = new Set(['mxn-4', 'mxn-5'])
 
+/** IVA sobre los honorarios del escribano. */
+const AR_VAT_RATE = 0.21
+
 function makeCostLine(label: string, min: number, max: number, source: string, notes?: string): CostLine {
   return { label, minAmount: min, maxAmount: max, currency: 'USD', isEstimate: true, source, notes }
 }
@@ -113,11 +116,17 @@ export function generateChecklist(
 
   const rateMax = reg.stampTax.totalRateMax ?? reg.stampTax.totalRate
   const stampBuyerUSD = propertyValueUSD * reg.stampTax.totalRate * reg.stampTax.buyerShare
-  const stampSellerUSD = propertyValueUSD * reg.stampTax.totalRate * reg.stampTax.sellerShare
-  const stampBuyerMaxUSD = propertyValueUSD * rateMax * reg.stampTax.buyerShare
+  // Si el comprador suele pagar los dos sellos, el vendedor puede terminar sin pagar ninguno: su piso es 0, así los rangos no cuentan dos veces la misma mitad.
+  const stampSellerUSD = reg.stampTax.buyerOftenPaysAll ? 0 : propertyValueUSD * reg.stampTax.totalRate * reg.stampTax.sellerShare
+  // Si en la práctica el comprador suele pagar los dos sellos, el tope del rango los suma (el piso queda en su mitad legal).
+  const stampBuyerShareMax = reg.stampTax.buyerOftenPaysAll
+    ? reg.stampTax.buyerShare + reg.stampTax.sellerShare : reg.stampTax.buyerShare
+  const stampBuyerMaxUSD = propertyValueUSD * rateMax * stampBuyerShareMax
   const stampSellerMaxUSD = propertyValueUSD * rateMax * reg.stampTax.sellerShare
-  const notaryMin = propertyValueUSD * reg.notaryFee.minRate
-  const notaryMax = propertyValueUSD * reg.notaryFee.maxRate
+  // Los honorarios del escribano llevan IVA (Argentina): sin sumarlo el costo queda corto.
+  const vat = !isMX && reg.notaryFee.vatApplies ? 1 + AR_VAT_RATE : 1
+  const notaryMin = propertyValueUSD * reg.notaryFee.minRate * vat
+  const notaryMax = propertyValueUSD * reg.notaryFee.maxRate * vat
   const notaryBuyerMin = notaryMin * reg.notaryFee.buyerShare
   const notaryBuyerMax = notaryMax * reg.notaryFee.buyerShare
   const notarySellerMin = notaryMin * reg.notaryFee.sellerShare
@@ -153,12 +162,13 @@ export function generateChecklist(
       `Honorarios ${notary} (parte comprador)`,
       notaryBuyerMin, notaryBuyerMax,
       reg.entities.find(e => e.role === 'COLEGIO_ESCRIBANOS')?.url ?? (isMX ? 'Colegio de Notarios del estado' : 'Colegio de Escribanos provincial'),
-      reg.notaryFee.notes
+      [reg.notaryFee.notes, vat > 1 ? 'Incluye IVA (21%).' : ''].filter(Boolean).join(' ') || undefined
     ),
     notaryFeeSeller: makeCostLine(
       `Honorarios ${notary} (parte vendedor)`,
       notarySellerMin, notarySellerMax,
       reg.entities.find(e => e.role === 'COLEGIO_ESCRIBANOS')?.url ?? (isMX ? 'Colegio de Notarios del estado' : 'Colegio de Escribanos provincial'),
+      vat > 1 ? 'Incluye IVA (21%).' : undefined,
     ),
     registryFee: makeCostLine(
       isMX ? 'Derechos de inscripción en el RPP' : 'Inscripción Registro de la Propiedad',
