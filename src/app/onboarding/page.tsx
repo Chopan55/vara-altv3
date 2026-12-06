@@ -406,7 +406,7 @@ function OnboardingInner() {
             >
               Continuar <ArrowRight size={18} className="ml-1 inline" />
             </button>
-            <button type="button" onClick={() => setStep(1)} className="mt-4 text-sm text-slate-400 hover:text-slate-600">← Volver</button>
+            <button type="button" onClick={() => setStep(1)} className="mt-4 text-sm text-slate-400 hover:text-slate-600">← Volver a tu nombre</button>
           </>
         )}
 
@@ -474,7 +474,7 @@ function OnboardingInner() {
             >
               Continuar <ArrowRight size={18} className="ml-1 inline" />
             </button>
-            <button type="button" onClick={() => setStep(2)} className="mt-4 text-sm text-slate-400 hover:text-slate-600">← Volver</button>
+            <button type="button" onClick={() => setStep(2)} className="mt-4 text-sm text-slate-400 hover:text-slate-600">← Volver a «¿Qué querés hacer?»</button>
           </>
         )}
 
@@ -616,7 +616,7 @@ function OnboardingInner() {
               )}
             </button>
 
-            <button onClick={() => setStep(3)} className="mt-4 text-sm text-slate-400 hover:text-slate-600 text-center w-full">← Volver</button>
+            <button onClick={() => setStep(3)} className="mt-4 text-sm text-slate-400 hover:text-slate-600 text-center w-full">← Volver a país y provincia</button>
           </>
         )}
       </div>
