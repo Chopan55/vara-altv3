@@ -12,6 +12,7 @@
 
 import { describe, it, expect } from 'vitest'
 import {
+  getRegulation,
   generateChecklist, resolveProvinceCode, getProvinceList, formatPercent,
 } from '@/lib/regulations'
 
@@ -173,5 +174,49 @@ describe('documentos a gestionar en Argentina', () => {
   it('México no recibe los documentos del vendedor argentino', () => {
     const d = docs('CDMX', 'MX')
     expect(d).not.toContain('Certificado catastral')
+  })
+})
+
+describe('gastos de compra: IVA del escribano y sellos en Buenos Aires', () => {
+  const price = 520_000
+  const c = generateChecklist('BUENOS_AIRES', 'BUY_PROPERTY', price, 'AR').costs
+
+  it('los honorarios del escribano incluyen el IVA del 21 %', () => {
+    // 1,5 % a 2,5 % del precio, parte compradora 60 %, más 21 % de IVA.
+    expect(c.notaryFeeBuyer.minAmount).toBeCloseTo(price * 0.015 * 0.6 * 1.21, 2)
+    expect(c.notaryFeeBuyer.maxAmount).toBeCloseTo(price * 0.025 * 0.6 * 1.21, 2)
+    expect(c.notaryFeeBuyer.notes).toContain('IVA')
+  })
+
+  it('el piso de sellos es la mitad legal y el tope suma los dos sellos', () => {
+    expect(c.stampTaxBuyer.minAmount).toBeCloseTo(price * 0.036 * 0.5, 2)
+    expect(c.stampTaxBuyer.maxAmount).toBeCloseTo(price * 0.036, 2)
+  })
+
+  it('el total del comprador sube respecto del cálculo viejo (3,0–3,7 %)', () => {
+    expect(c.totalBuyer.percentMin).toBeGreaterThan(3.0)
+    expect(c.totalBuyer.percentMax).toBeGreaterThan(5)
+    expect(c.totalBuyer.percentMax).toBeLessThan(7)
+  })
+
+  it('el vendedor puede no pagar sellos (piso 0) y su tope sigue siendo su mitad: no se cuenta dos veces', () => {
+    expect(c.stampTaxSeller.minAmount).toBe(0)
+    expect(c.stampTaxSeller.maxAmount).toBeCloseTo(price * 0.036 * 0.5, 2)
+    expect(c.notaryFeeSeller.notes).toContain('IVA')
+  })
+
+  it('otra provincia sin la costumbre no duplica los sellos del comprador', () => {
+    const reg = getRegulation('CORDOBA', 'AR')
+    const cba = generateChecklist('CORDOBA', 'BUY_PROPERTY', price, 'AR').costs
+    const rateMax = reg.stampTax.totalRateMax ?? reg.stampTax.totalRate
+    expect(reg.stampTax.buyerOftenPaysAll).toBeUndefined()
+    expect(cba.stampTaxBuyer.maxAmount).toBeCloseTo(price * rateMax * reg.stampTax.buyerShare, 2)
+  })
+
+  it('México no suma el IVA argentino a los honorarios del notario', () => {
+    const reg = getRegulation('CDMX', 'MX')
+    const mx = generateChecklist('CDMX', 'BUY_PROPERTY', price, 'MX').costs
+    expect(mx.notaryFeeBuyer.minAmount).toBeCloseTo(price * reg.notaryFee.minRate * reg.notaryFee.buyerShare, 2)
+    expect(mx.notaryFeeBuyer.notes ?? '').not.toContain('Incluye IVA (21%)')
   })
 })

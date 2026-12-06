@@ -58,6 +58,7 @@ export const ALL_PROVINCES: ProvinceRegulation[] = [
     ],
     stampTax: {
       totalRate: 0.036,
+      buyerOftenPaysAll: true,
       buyerShare: 0.5,
       sellerShare: 0.5,
       base: 'PRICE_OR_FISCAL',

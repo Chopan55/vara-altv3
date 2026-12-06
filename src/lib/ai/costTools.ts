@@ -4,7 +4,7 @@
  * de la misma función que usa la pantalla de Costos (`generateChecklist`). Sus argumentos se validan acá: lo que
  * manda el modelo nunca se usa sin revisar.
  */
-import { generateChecklist, resolveProvinceCode } from '@/lib/regulations'
+import { generateChecklist, getRegulation, resolveProvinceCode } from '@/lib/regulations'
 import { effectiveCountry } from './costFacts'
 import type { CountryCode } from '@/types'
 
@@ -152,6 +152,12 @@ export function runCostTool(rawArgs: unknown, ctx: CostToolContext): CostToolRes
     moneda_de_los_valores: 'USD',
     ...(ctx.audience !== 'SELL' ? { comprador: buyer } : {}),
     ...(ctx.audience !== 'BUY' ? { vendedor: seller } : {}),
+    ...(mx ? {} : { notas: [
+      'Los honorarios del escribano incluyen IVA (21%).',
+      ...(getRegulation(checklist.province, 'AR').stampTax.buyerOftenPaysAll
+        ? ['En esta provincia el tope de sellos del comprador suma también la parte del vendedor (suele pagarlas el comprador y se negocia); el piso es solo su mitad legal.']
+        : []),
+    ] }),
     aviso: 'Valores aproximados. No incluyen comisión inmobiliaria, ganancias ni gastos del crédito. Confirmalos con el profesional a cargo.',
   }
   if (!mx && rate && ctx.audience !== 'SELL') {

@@ -27,6 +27,8 @@ export interface StampTaxRule {
    * municipio o las fuentes no coinciden. Los costos se muestran como rango.
    */
   totalRateMax?: number
+  /** En la práctica el comprador suele pagar también la parte del vendedor: el tope del rango suma las dos. */
+  buyerOftenPaysAll?: boolean
   buyerShare: number
   sellerShare: number
   base: 'PRICE_OR_FISCAL' | 'VIR' | 'FISCAL_ONLY' | 'PRICE_ONLY'

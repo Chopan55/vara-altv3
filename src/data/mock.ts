@@ -54,7 +54,7 @@ export const mockTransaction: Transaction = {
   progress: 42, province: 'Buenos Aires', provinceCode: 'BUENOS_AIRES', city: 'Pilar', currentStageId: 'stage-04',
   stages: [
     { id: 'stage-01', key: 'NEEDS', label: 'Definir necesidades', description: 'Establecer qué buscás y cuánto podés invertir', order: 1, status: 'COMPLETED', tasks: [
-      { id: 't-01', title: 'Definir presupuesto máximo', description: 'Establecé tu presupuesto incluyendo todos los costos', why: 'Sin presupuesto claro podés comprometerte a más de lo que podés pagar', status: 'DONE', priority: 'HIGH', responsibleRole: 'Comprador', documentsRequired: [], stageId: 'stage-01', warnings: [], recommendations: ['Incluí gastos de escritura (~3-5%)'] },
+      { id: 't-01', title: 'Definir presupuesto máximo', description: 'Establecé tu presupuesto incluyendo todos los costos', why: 'Sin presupuesto claro podés comprometerte a más de lo que podés pagar', status: 'DONE', priority: 'HIGH', responsibleRole: 'Comprador', documentsRequired: [], stageId: 'stage-01', warnings: [], recommendations: ['Incluí gastos de escritura (~4-6%)'] },
       { id: 't-02', title: 'Definir criterios de búsqueda', description: 'Zona, tipo, ambientes, características esenciales', why: 'Acotar la búsqueda ahorra tiempo', status: 'DONE', priority: 'HIGH', responsibleRole: 'Comprador', documentsRequired: [], stageId: 'stage-01', warnings: [] },
     ]},
     { id: 'stage-02', key: 'SEARCH', label: 'Buscar propiedad', description: 'Explorar opciones y hacer visitas', order: 2, status: 'COMPLETED', tasks: [
