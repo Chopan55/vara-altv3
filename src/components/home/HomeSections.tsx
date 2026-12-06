@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { Reveal } from '@/components/ui/Reveal'
 import { ArrowRight, Check, KeyRound, ShieldCheck, FileText, Eye, Hand, Users } from 'lucide-react'
 import { Section } from '@/components/ui/Section'
@@ -54,13 +55,18 @@ function Showcase({
 
 export function ParadigmSection() {
   return (
-    <Section tone="alt" width="narrow">
-      <p className="text-center font-display text-3xl md:text-5xl font-extrabold leading-[1.1] text-brand-900 text-balance">
-        Encontrar una propiedad ya es digital.
-        <span className="text-ink-soft"> Comprar o venderla todavía no.</span>
-      </p>
-      <p className="mt-8 text-center text-xl text-brand-700 font-semibold">VARA empieza donde terminan los portales.</p>
-    </Section>
+    <section className="relative isolate overflow-hidden bg-brand-900">
+      {/* Foto ilustrativa de un barrio, generada con IA, oscurecida para que el texto se lea siempre. */}
+      <Image src="/marketing/ia/barrio.webp" alt="" fill sizes="100vw" className="-z-10 object-cover opacity-45" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-900/70 via-brand-900/40 to-brand-900/80" />
+      <div className="mx-auto max-w-3xl px-5 py-24 md:px-8 md:py-36">
+        <p className="text-center font-display text-3xl md:text-5xl font-extrabold leading-[1.1] text-white text-balance">
+          Encontrar una propiedad ya es digital.
+          <span className="text-brand-200"> Comprar o venderla todavía no.</span>
+        </p>
+        <p className="mt-8 text-center text-xl font-semibold text-white">VARA empieza donde terminan los portales.</p>
+      </div>
+    </section>
   )
 }
 
