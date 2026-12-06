@@ -39,7 +39,7 @@ export function ProcessCountsBar() {
     <nav aria-label="Tu proceso en números" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {ITEMS.map(({ key, label, href, Icon }) => (
         <Link key={key} href={href}
-          className="flex min-h-14 items-center gap-3 rounded-2xl border border-[#eadfc8] bg-white px-3 py-2 hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+          className="flex min-h-14 items-center gap-3 rounded-2xl border border-cream-line bg-white px-3 py-2 hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
           <Icon size={20} strokeWidth={1.75} aria-hidden="true" className="flex-shrink-0 text-brand-600" />
           <span className="min-w-0">
             <span className="block text-xl font-bold leading-none text-slate-900">{counts[key]}</span>

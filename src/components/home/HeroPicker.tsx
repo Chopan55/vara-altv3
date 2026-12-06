@@ -1,0 +1,36 @@
+'use client'
+import { useState } from 'react'
+import Image from 'next/image'
+import { Tabs } from '@/components/ui/Tabs'
+import { ButtonLink } from '@/components/ui/Button'
+
+const COPY = {
+  comprar: { line: 'Pegá el link de un aviso y mirá el costo real antes de avanzar.', cta: 'Ver cómo comprar con VARA', href: '#comprar' },
+  vender: { line: 'Prepará tu propiedad, publicala y negociá con el control en tus manos.', cta: 'Ver cómo vender con VARA', href: '#vender' },
+} as const
+
+/** Selector Comprar / Vender del hero: cambia la bajada y a dónde lleva el botón amarillo. Llavecita siempre entera. */
+export function HeroPicker() {
+  const [side, setSide] = useState<keyof typeof COPY>('comprar')
+  const c = COPY[side]
+  return (
+    <div className="mx-auto mt-8 flex max-w-3xl flex-col items-center gap-5">
+      <Tabs tabs={[{ id: 'comprar', label: 'Quiero comprar' }, { id: 'vender', label: 'Quiero vender' }]} value={side} onChange={v => setSide(v as keyof typeof COPY)} />
+      <p className="max-w-xl text-base text-ink-soft" aria-live="polite">{c.line}</p>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <ButtonLink href={c.href} variant="sun" size="lg">{c.cta}</ButtonLink>
+        <ButtonLink href="#como-funciona" variant="primary" size="lg">Cómo funciona</ButtonLink>
+      </div>
+    </div>
+  )
+}
+
+/** Llavecita saluda en la parte alta del hero (imagen completa, nunca recortada). */
+export function HeroLlavecita() {
+  return (
+    <div className="mx-auto flex items-center justify-center gap-3">
+      <Image src="/vara/llavecita/saludo.jpg" alt="Llavecita, la mascota de VARA, saludando" width={112} height={112} priority className="size-24 rounded-[var(--radius-panel)] sm:size-28" />
+      <p className="rounded-2xl rounded-bl-sm bg-pastel-lilac px-4 py-2 text-left text-sm font-semibold text-brand-900">¡Hola! Soy Llavecita.<br />Te acompaño paso a paso.</p>
+    </div>
+  )
+}

@@ -159,7 +159,7 @@ export default function PartnersLandingPage() {
               { icon: MapPin, t: 'Tu zona', d: 'Elegís dónde trabajar. Tu conocimiento local es lo que el cliente busca.' },
               { icon: UserRoundCheck, t: 'Tu marca', d: 'Tenés un perfil público con tu nombre, tus reseñas y tu nivel.' },
             ].map(({ icon: Icon, t, d }) => (
-              <div key={t} className="rounded-3xl border border-[#eadfc8] bg-[#fffdf8] p-6 shadow-card">
+              <div key={t} className="rounded-3xl border border-cream-line bg-[#fffdf8] p-6 shadow-card">
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><Icon size={20} aria-hidden="true" /></span>
                 <h3 className="mt-4 text-lg font-extrabold text-brand-900">{t}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{d}</p>
@@ -219,7 +219,7 @@ export default function PartnersLandingPage() {
             return (
               <div
                 key={c.tier}
-                className={`relative flex flex-col rounded-3xl border border-[#eadfc8] bg-[#fffdf8] p-6 shadow-card ${['lg:mt-[42px]', 'lg:mt-7', 'lg:mt-3.5', 'lg:mt-0'][i]}`}
+                className={`relative flex flex-col rounded-3xl border border-cream-line bg-[#fffdf8] p-6 shadow-card ${['lg:mt-[42px]', 'lg:mt-7', 'lg:mt-3.5', 'lg:mt-0'][i]}`}
               >
                 <span className="inline-flex w-fit items-center rounded-full bg-brand-900 px-3 py-1 text-xs font-bold text-white">{c.label}</span>
                 <p className="mt-4 text-sm font-semibold text-brand-900">
@@ -264,7 +264,7 @@ export default function PartnersLandingPage() {
         </div>
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {TRUST.map(({ icon: Icon, title, body }) => (
-            <div key={title} className="rounded-3xl border border-[#eadfc8] bg-[#fffdf8] p-6 shadow-card">
+            <div key={title} className="rounded-3xl border border-cream-line bg-[#fffdf8] p-6 shadow-card">
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-700"><Icon size={20} aria-hidden="true" /></span>
               <h3 className="mt-4 font-extrabold text-brand-900">{title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{body}</p>
@@ -295,7 +295,7 @@ export default function PartnersLandingPage() {
         <h2 className="font-display text-center text-3xl font-extrabold tracking-tight text-brand-900 md:text-4xl">Preguntas frecuentes</h2>
         <div className="mt-10 space-y-3">
           {FAQ.map(({ q, a }) => (
-            <details key={q} className="group rounded-2xl border border-[#eadfc8] bg-[#fffdf8] open:shadow-card">
+            <details key={q} className="group rounded-2xl border border-cream-line bg-[#fffdf8] open:shadow-card">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 text-base font-bold text-brand-900">
                 {q}
                 <ChevronDown size={18} className="flex-shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />

@@ -17,7 +17,7 @@ export function EmptyState({ icon: Icon, title, description, primary, secondary,
   as?: 'h1' | 'h2'
 }) {
   return (
-    <div className={cn('rounded-3xl border border-[#eadfc8] bg-white p-8 text-center', className)}>
+    <div className={cn('rounded-3xl border border-cream-line bg-white p-8 text-center', className)}>
       <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand-50">
         <Icon size={26} strokeWidth={1.75} className="text-brand-600" aria-hidden="true" />
       </div>

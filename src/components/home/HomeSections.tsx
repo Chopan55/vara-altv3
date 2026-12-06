@@ -6,6 +6,7 @@ import { Eyebrow } from '@/components/ui/Eyebrow'
 import { ButtonLink } from '@/components/ui/Button'
 import { ProductFrame } from '@/components/ui/ProductFrame'
 import { Card } from '@/components/ui/Card'
+import { PastelCard, type PastelTone } from '@/components/ui/PastelCard'
 
 /**
  * Secciones de la home pública. Orden: promesa → resultados → producto → profundidad.
@@ -74,13 +75,13 @@ export function BenefitsSection() {
   return (
     <Section id="como-funciona">
       <Heading title="Tres ideas para comprar o vender con más tranquilidad." />
-      <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-12">
-        {BENEFITS.map(b => (
-          <div key={b.n} className="border-t-2 border-brand-600 pt-6">
-            <p className="font-display text-sm font-bold text-brand-600">0{b.n}</p>
-            <h3 className="font-display mt-3 text-xl font-bold text-brand-900">{b.t}</h3>
-            <p className="mt-3 leading-relaxed text-ink-soft">{b.d}</p>
-          </div>
+      <div className="mt-12 grid gap-5 md:grid-cols-3">
+        {BENEFITS.map((b, i) => (
+          <PastelCard key={b.n} tone={(['lilac', 'rose', 'mint'] as PastelTone[])[i]} className="p-7">
+            <p className="font-display text-sm font-bold text-brand-800">0{b.n}</p>
+            <h3 className="font-display mt-3 text-xl font-bold text-ink">{b.t}</h3>
+            <p className="mt-3 leading-relaxed text-ink">{b.d}</p>
+          </PastelCard>
         ))}
       </div>
     </Section>

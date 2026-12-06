@@ -13,6 +13,9 @@ import { HeroAnalyze } from '@/components/home/HeroAnalyze'
 import { FaqList } from '@/components/home/FaqList'
 import { StickyCta } from '@/components/home/StickyCta'
 import { RealCases } from '@/components/home/RealCases'
+import { HeroPicker, HeroLlavecita } from '@/components/home/HeroPicker'
+import { LlavecitaBanner } from '@/components/home/LlavecitaBanner'
+import { PastelCard } from '@/components/ui/PastelCard'
 import { ExampleVoices } from '@/components/home/ExampleVoices'
 import {
   ParadigmSection, BenefitsSection, AnalyzeSection, CompareSection, OperationSection,
@@ -75,30 +78,26 @@ export default function LandingPage() {
       {/* 1 · Hero: la promesa y el producto real. */}
       <Section space="md" width="wide" className="pt-4 md:pt-8">
         <div className="mx-auto max-w-6xl rounded-[2rem] border border-[#eadfc8] bg-[#fffdf8] px-5 pb-10 pt-10 text-center shadow-[0_1px_0_rgba(0,0,0,0.02)] sm:px-10 md:pb-14 md:pt-14">
-          <Eyebrow>Argentina · México</Eyebrow>
+          <HeroLlavecita />
+          <div className="mt-5"><Eyebrow>Argentina · México</Eyebrow></div>
           <h1 className="font-display mt-6 text-4xl font-black leading-[1.05] tracking-tight text-brand-900 text-balance sm:text-5xl lg:text-6xl">
             Comprá o vendé tu propiedad <span className="text-brand-gradient">sin inmobiliaria</span> y sin pagar comisión
           </h1>
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft text-balance md:text-xl">
             VARA te guía en cada paso, a tu ritmo y con el control de cada decisión.
           </p>
+          <HeroPicker />
           {/* La acción primero: pegar el link de un aviso y ver cuánto vale. */}
           <p className="mx-auto mt-8 max-w-xl text-sm font-bold uppercase tracking-wide text-brand-800">Empezá ahora: pegá el link de un aviso</p>
           <div className="mx-auto max-w-3xl">
             <HeroAnalyze />
             <HeroFeatures />
           </div>
-          {/* Dos caminos: llevan a lo que VARA hace en cada caso (no a crear cuenta: el único acceso es Entrar). */}
-          <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <span className="self-center text-sm text-ink-soft">O mirá cómo funciona:</span>
-            <Link href="#comprar" className="inline-flex min-h-11 items-center rounded-full border border-brand-200 bg-white px-5 text-sm font-semibold text-brand-800 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Quiero comprar</Link>
-            <Link href="#vender" className="inline-flex min-h-11 items-center rounded-full border border-brand-200 bg-white px-5 text-sm font-semibold text-brand-800 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Quiero vender</Link>
-          </div>
         </div>
 
         {/* La forma de siempre vs. con VARA: se entiende en un segundo (sin cifras inventadas). */}
         <div className="mx-auto mt-8 grid max-w-4xl gap-4 md:grid-cols-2" aria-label="La forma de siempre y la forma VARA">
-          <div className="rounded-3xl border border-line bg-white p-6 text-left">
+          <PastelCard tone="rose" className="text-left">
             <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">La forma de siempre</p>
             <ul className="mt-3 space-y-2 text-sm text-ink">
               <li>Muchas veces pagás una comisión por intermediar.</li>
@@ -106,8 +105,8 @@ export default function LandingPage() {
               <li>Visitás sin saber bien qué mirar.</li>
               <li>Puede que firmes con dudas y apurado.</li>
             </ul>
-          </div>
-          <div className="rounded-3xl border border-[#eadfc8] bg-[#fbf7ee] p-6 text-left">
+          </PastelCard>
+          <PastelCard tone="mint" className="text-left">
             <p className="text-xs font-bold uppercase tracking-wide text-brand-800">Con VARA</p>
             <ul className="mt-3 space-y-2 text-sm text-ink">
               <li>Sin comisión de inmobiliaria.</li>
@@ -115,7 +114,7 @@ export default function LandingPage() {
               <li>Un checklist de qué mirar y, si querés, VARA Visit: acompañamiento en la visita (servicio pago, según la zona).</li>
               <li>Vos decidís el ritmo; la última palabra la tiene tu escribano.</li>
             </ul>
-          </div>
+          </PastelCard>
         </div>
         {/* El producto real arriba: el análisis de un aviso real, no datos de ejemplo. Tocarlo abre ese análisis. */}
         <div className="mx-auto mt-14 max-w-2xl md:mt-20">
@@ -131,6 +130,7 @@ export default function LandingPage() {
         </div>
       </Section>
 
+      <LlavecitaBanner />
       <RealCases />
       <ExampleVoices />
 
@@ -181,15 +181,15 @@ export default function LandingPage() {
       </Section>
 
       <StickyCta />
-      <footer className="border-t border-line bg-surface px-5 py-10 md:px-8">
+      <footer className="relative -mt-8 rounded-t-[2rem] bg-night px-5 py-10 text-brand-200 md:-mt-12 md:rounded-t-[3.5rem] md:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 md:flex-row">
           <VaraLogo size={22} />
-          <p className="text-xs text-ink-soft">© 2026 VARA · Plataforma inmobiliaria</p>
-          <nav aria-label="Pie" className="flex flex-wrap items-center justify-center gap-5 text-xs text-ink-soft">
-            <Link href="/como-usar" className="hover:text-ink">Cómo usar VARA</Link>
-            <Link href="/labs" className="hover:text-ink">Labs</Link>
-            <Link href="/vara-visit" className="hover:text-ink">VARA Visit</Link>
-            <Link href="/partner/entrar" className="hover:text-ink">Visit Partners</Link>
+          <p className="text-xs text-brand-200">© 2026 VARA · Plataforma inmobiliaria</p>
+          <nav aria-label="Pie" className="flex flex-wrap items-center justify-center gap-5 text-xs text-brand-200">
+            <Link href="/como-usar" className="hover:text-white">Cómo usar VARA</Link>
+            <Link href="/labs" className="hover:text-white">Labs</Link>
+            <Link href="/vara-visit" className="hover:text-white">VARA Visit</Link>
+            <Link href="/partner/entrar" className="hover:text-white">Visit Partners</Link>
           </nav>
         </div>
       </footer>
