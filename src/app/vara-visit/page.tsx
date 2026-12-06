@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { LoopVideo } from '@/components/ui/LoopVideo'
 import {
   Home, User, Shield, Check, ArrowRight, Loader2,
   KeyRound, FileText, MapPin, Clock, ChevronDown,
@@ -178,7 +179,10 @@ export default function VaraVisitPage() {
         </p>
 
         <figure className="mt-5 overflow-hidden rounded-2xl border border-slate-200/70 bg-white">
-          <Image src="/marketing/ia/visita.webp" alt="Imagen de ejemplo: una persona le muestra un departamento a una pareja" width={1600} height={905} sizes="(min-width: 768px) 720px, 100vw" className="h-auto w-full object-cover" preload />
+          <div className="relative">
+            <Image src="/marketing/ia/visita.webp" alt="Imagen de ejemplo: una persona le muestra un departamento a una pareja" width={1600} height={905} sizes="(min-width: 768px) 720px, 100vw" className="h-auto w-full object-cover" preload />
+            <LoopVideo src="/marketing/video/visita.mp4" className="absolute inset-0 h-full w-full object-cover" />
+          </div>
           <figcaption className="px-4 py-2 text-[11px] text-slate-500">Imagen ilustrativa generada con IA.</figcaption>
         </figure>
 
