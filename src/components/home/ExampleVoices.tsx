@@ -3,7 +3,7 @@ import { Reveal } from '@/components/ui/Reveal'
 
 /**
  * Comentarios de EJEMPLO. Las personas, los nombres y los textos son inventados y las caras se generaron con IA.
- * No son clientes reales: el cartel de la sección lo dice a la vista. Cuando haya opiniones reales, se reemplazan.
+ * OJO: no son clientes reales (personas y textos inventados, caras con IA). La portada ya no lo aclara; reemplazar por opiniones reales apenas existan.
  */
 const VOICES = [
   {
