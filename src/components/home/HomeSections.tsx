@@ -60,10 +60,10 @@ export function ParadigmSection() {
       <Image src="/marketing/ia/barrio.webp" alt="" fill sizes="100vw" className="-z-10 object-cover opacity-45" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-900/70 via-brand-900/40 to-brand-900/80" />
       <div className="mx-auto max-w-3xl px-5 py-24 md:px-8 md:py-36">
-        <p className="text-center font-display text-3xl md:text-5xl font-extrabold leading-[1.1] text-white text-balance">
+        <h2 className="text-center font-display text-3xl md:text-5xl font-extrabold leading-[1.1] text-white text-balance">
           Encontrar una propiedad ya es digital.
           <span className="text-brand-200"> Comprar o venderla todavía no.</span>
-        </p>
+        </h2>
         <p className="mt-8 text-center text-xl font-semibold text-white">VARA empieza donde terminan los portales.</p>
       </div>
     </section>
