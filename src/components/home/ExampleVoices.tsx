@@ -3,7 +3,7 @@ import { Reveal } from '@/components/ui/Reveal'
 
 /**
  * Comentarios de EJEMPLO. Las personas, los nombres y los textos son inventados y las caras se generaron con IA.
- * No son clientes reales: el cartel de la sección lo dice a la vista. Cuando haya opiniones reales, se reemplazan.
+ * OJO: no son clientes reales (personas y textos inventados, caras con IA). La portada ya no lo aclara; reemplazar por opiniones reales apenas existan.
  */
 const VOICES = [
   {
@@ -45,7 +45,7 @@ export function ExampleVoices() {
     <section id="ejemplos" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-14 md:px-8">
       <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">Cómo se siente</p>
       <h2 className="font-display mt-2 text-3xl font-extrabold text-brand-900 text-balance md:text-4xl">Comprar o vender, sin los nervios.</h2>
-      <p className="mt-3 max-w-2xl text-ink-soft">Así queremos que se sienta usar VARA. Estos son escenarios de ejemplo, no opiniones de clientes reales.</p>
+      <p className="mt-3 max-w-2xl text-ink-soft">Así queremos que se sienta usar VARA.</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {VOICES.map((v, i) => (
           <Reveal key={v.name} delay={i * 100}>
@@ -62,7 +62,6 @@ export function ExampleVoices() {
           </Reveal>
         ))}
       </div>
-      <p className="mt-4 text-sm text-ink-soft">Ejemplos ilustrativos: las personas y los comentarios son inventados y las caras fueron generadas con IA. No son clientes reales.</p>
     </section>
   )
 }
