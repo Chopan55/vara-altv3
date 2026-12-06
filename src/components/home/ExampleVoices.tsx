@@ -7,20 +7,36 @@ import { Reveal } from '@/components/ui/Reveal'
  */
 const VOICES = [
   {
-    name: 'Laura', role: 'Compra su primer depto', img: '/marketing/ejemplos/laura.png', alt: 'Retrato de ejemplo de una mujer sonriendo, generado con IA',
+    name: 'Laura', role: 'Compra su primer depto', img: '/marketing/ia/laura.webp', alt: 'Retrato de ejemplo de una mujer sonriendo, generado con IA',
     quote: 'Me daba pánico equivocarme con los papeles. VARA me los ordenó y me dejó las preguntas listas para el escribano. Llegué más tranquila.',
   },
   {
-    name: 'Martín', role: 'Vende su casa', img: '/marketing/ejemplos/martin.png', alt: 'Retrato de ejemplo de un hombre sonriendo, generado con IA',
+    name: 'Martín', role: 'Vende su casa', img: '/marketing/ia/martin.webp', alt: 'Retrato de ejemplo de un hombre sonriendo, generado con IA',
     quote: 'Pude comparar ofertas sin que nadie tenga interés en que cierre rápido. Me sentí acompañado, no empujado.',
   },
   {
-    name: 'Ana y Diego', role: 'Se mudan con su hijo', img: '/marketing/ejemplos/familia.png', alt: 'Foto de ejemplo de una familia con un bebé, generada con IA',
-    quote: 'Éramos tres cabezas distintas mirando avisos. VARA nos ayudó a ordenar qué nos gustaba a cada uno y a decidir juntos, sin pelearnos.',
+    name: 'Ana y Diego', role: 'Se mudan con sus hijos', img: '/marketing/ia/ana-diego.webp', alt: 'Foto de ejemplo de una familia con dos chicos, generada con IA',
+    quote: 'Éramos cuatro cabezas distintas mirando avisos. VARA nos ayudó a ordenar qué nos gustaba a cada uno y a decidir juntos, sin pelearnos.',
   },
   {
-    name: 'Marta', role: 'Vende para mudarse más cerca de su familia', img: '/marketing/ejemplos/marta.png', alt: 'Retrato de ejemplo de una mujer mayor sonriendo, generado con IA',
+    name: 'Marta', role: 'Vende para mudarse más cerca de su familia', img: '/marketing/ia/marta.webp', alt: 'Retrato de ejemplo de una mujer sonriendo, generado con IA',
     quote: 'Yo no sé nada de internet y me explicaron todo paso a paso. Quería saber qué venía después, y lo tenía claro.',
+  },
+  {
+    name: 'Gonzalo', role: 'Recibe las llaves de su primer depto', img: '/marketing/ia/gonzalo.webp', alt: 'Retrato de ejemplo de un hombre joven con unas llaves, generado con IA',
+    quote: 'Nadie en mi familia había comprado antes. Cada paso tenía su explicación y yo sabía qué firmaba y por qué.',
+  },
+  {
+    name: 'Rosa y Carlos', role: 'Pasan de casa a depto', img: '/marketing/ia/rosa-carlos.webp', alt: 'Retrato de ejemplo de una pareja mayor sonriendo, generado con IA',
+    quote: 'La casa nos quedó grande. Queríamos algo más cómodo y que no nos apuren. Nos ayudaron a ir a nuestro ritmo.',
+  },
+  {
+    name: 'Julieta', role: 'Vende para comprar más grande', img: '/marketing/ia/julieta.webp', alt: 'Retrato de ejemplo de una mujer joven sonriendo, generado con IA',
+    quote: 'Vender y comprar a la vez me tenía mareada. Ver las dos operaciones juntas, con lo que faltaba de cada una, me ordenó la cabeza.',
+  },
+  {
+    name: 'Nicolás', role: 'Vende y compra a la vez', img: '/marketing/ia/nicolas.webp', alt: 'Retrato de ejemplo de un hombre sonriendo, generado con IA',
+    quote: 'Lo que más valoré fue la claridad: qué papeles faltaban, qué podía esperar y qué le tenía que preguntar al escribano.',
   },
 ]
 

@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import {
   Home, User, Shield, Check, ArrowRight, Loader2,
   KeyRound, FileText, MapPin, Clock, ChevronDown,
@@ -175,6 +176,11 @@ export default function VaraVisitPage() {
             ? 'Muestra tu propiedad a los interesados cuando vos no podés estar, y te deja un reporte.'
             : 'Te acompaña a conocer una propiedad, revisa lo que le pidas y te deja un reporte.'}
         </p>
+
+        <figure className="mt-5 overflow-hidden rounded-2xl border border-slate-200/70 bg-white">
+          <Image src="/marketing/ia/visita.webp" alt="Imagen de ejemplo: una persona le muestra un departamento a una pareja" width={1600} height={905} sizes="(min-width: 768px) 720px, 100vw" className="h-auto w-full object-cover" preload />
+          <figcaption className="px-4 py-2 text-[11px] text-slate-500">Imagen ilustrativa generada con IA.</figcaption>
+        </figure>
 
         {/* Estado real de la red, antes de que alguien empiece a pedir. */}
         <div role="status" className={cn(

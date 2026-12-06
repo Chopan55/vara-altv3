@@ -2,6 +2,7 @@
 import { useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { postLoginTarget } from '@/lib/auth/entryJourney'
 import { Mail, Lock, User, ArrowRight, Loader2, AlertCircle, CheckCircle2, Calculator, ShieldCheck, Sparkles, Eye, EyeOff, Briefcase, ClipboardCheck, KeyRound, MapPin, Scale, Layers, Compass, Home, FileText } from 'lucide-react'
 import { VaraLogo } from '@/components/ui/VaraLogo'
@@ -433,6 +434,8 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
       >
         {/* Fondo vivo: manchas de luz que se mueven despacio y cosas de la operación flotando. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          {/* Foto de fondo generada con IA, muy tenue para que el texto se lea siempre. */}
+          <Image src={partner ? '/marketing/ia/login-partner.webp' : '/marketing/ia/login-cliente.webp'} alt="" fill sizes="50vw" className="object-cover opacity-[0.18] mix-blend-luminosity" />
           <span className={`vara-drift absolute -left-24 -top-24 h-80 w-80 rounded-full blur-3xl ${partner ? 'bg-teal-300/25' : 'bg-fuchsia-400/30'}`} />
           <span className={`vara-drift absolute -bottom-28 -right-20 h-96 w-96 rounded-full blur-3xl ${partner ? 'bg-emerald-300/20' : 'bg-sky-400/25'}`} style={{ animationDelay: '-6s' }} />
           <span className="vara-float absolute right-14 top-24 text-white/20" style={{ ['--r' as string]: '-8deg' }}><Home size={46} /></span>
