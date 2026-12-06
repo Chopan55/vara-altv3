@@ -1,5 +1,5 @@
 import { tryCreateClient } from './client'
-import { anonId } from '@/lib/funnel/track'
+import { deviceId } from '@/lib/funnel/track'
 import type { BetaStatus, MyInvite } from '@/lib/beta/rules'
 
 /**
@@ -47,7 +47,7 @@ export const markInviteShared = (id: string) => call<boolean>('beta_mark_shared'
 export const cancelInvite = (id: string) => call<boolean>('beta_cancel_invite', { p_invite: id })
 
 export type RedeemResult = { ok: boolean; reason?: string; already?: boolean; inReview?: boolean }
-export const redeemInvite = (code: string) => call<RedeemResult>('beta_redeem_invite', { p_code: code, p_device: anonId() })
+export const redeemInvite = (code: string) => call<RedeemResult>('beta_redeem_invite', { p_code: code, p_device: deviceId() })
 
 export const reportAbuse = (code: string, reason: 'SPAM' | 'UNWANTED' | 'FAKE' | 'OTHER') =>
   call<boolean>('beta_report_abuse', { p_code: code, p_reason: reason })
