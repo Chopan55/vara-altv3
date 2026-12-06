@@ -71,7 +71,7 @@ export function DatosWizard({ form, set, toggleFeature, onDone }: {
   const back = () => { setShowProblem(false); setI(n => Math.max(0, n - 1)) }
 
   return (
-    <section aria-labelledby="wizard-q" className="rounded-2xl border border-[#eadfc8] bg-white p-5 shadow-card">
+    <section aria-labelledby="wizard-q" className="rounded-2xl border border-cream-line bg-white p-5 shadow-card">
       <div className="mb-4 flex items-center justify-between text-xs text-slate-600">
         <span>Paso {i + 1} de {STEPS.length}</span>
         <button type="button" onClick={onDone} className="min-h-11 font-semibold text-brand-700 hover:text-brand-800">Prefiero completar todo en una página</button>

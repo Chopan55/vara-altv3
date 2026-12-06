@@ -75,7 +75,7 @@ export function GuidancePanel({ open, onClose }: GuidancePanelProps) {
       >
         <header
           className="relative overflow-hidden px-5 pb-5 pt-5 text-white"
-          style={{ background: 'linear-gradient(155deg, #0a45d6 0%, #1357ec 52%, #2a6df5 100%)' }}
+          style={{ background: 'linear-gradient(155deg, var(--color-brand-800) 0%, var(--color-brand-600) 52%, var(--color-brand-500) 100%)' }}
         >
           <div aria-hidden="true" className="pointer-events-none absolute -right-14 -top-16 h-44 w-44 rounded-full bg-white/20 blur-3xl" />
           <div className="relative flex items-start justify-between gap-3">

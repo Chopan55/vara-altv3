@@ -34,11 +34,11 @@ export default function VisitadorPage() {
   }
 
   if (partner === undefined) {
-    return <main className="min-h-screen bg-[#fbf7ee] px-4 py-16 text-center text-sm text-slate-500">Cargando perfil…</main>
+    return <main className="min-h-screen bg-cream px-4 py-16 text-center text-sm text-slate-500">Cargando perfil…</main>
   }
   if (!partner) {
     return (
-      <main className="min-h-screen bg-[#fbf7ee] px-4 py-16 text-center">
+      <main className="min-h-screen bg-cream px-4 py-16 text-center">
         <h1 className="font-display text-2xl font-black text-slate-900">Este perfil no está disponible</h1>
         <p className="mt-2 text-sm text-slate-600">Puede que todavía no esté publicado o que el enlace sea incorrecto.</p>
         <Link href="/vara-visit" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-5 text-sm font-bold text-white">Conocer VARA Visit</Link>
@@ -55,7 +55,7 @@ export default function VisitadorPage() {
   const m = partner.metrics
 
   return (
-    <main className="min-h-screen bg-[#fbf7ee] pb-16">
+    <main className="min-h-screen bg-cream pb-16">
       {partner.status !== 'ACTIVE' && (
         <p role="status" className="bg-amber-100 px-4 py-2 text-center text-xs font-semibold text-amber-900">
           Así te ven los clientes. Tu perfil se publica cuando VARA te habilite.
@@ -89,7 +89,7 @@ export default function VisitadorPage() {
           <section aria-labelledby="sobre" className="mt-8 space-y-3">
             <h2 id="sobre" className="font-display text-xl font-black text-slate-900">Sobre mí</h2>
             {about.filter(([, v]) => v?.trim()).map(([t, v]) => (
-              <div key={t} className="rounded-2xl border border-[#eadfc8] bg-white p-4">
+              <div key={t} className="rounded-2xl border border-cream-line bg-white p-4">
                 <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{t}</p>
                 <p className="mt-1 text-sm leading-relaxed text-slate-800">{v}</p>
               </div>
@@ -109,14 +109,14 @@ export default function VisitadorPage() {
         <section aria-labelledby="como" className="mt-8">
           <h2 id="como" className="font-display text-xl font-black text-slate-900">Cómo trabajo</h2>
           <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-            <div className="rounded-2xl border border-[#eadfc8] bg-white p-4"><dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500"><MapPin size={12} aria-hidden="true" />Zonas</dt><dd className="mt-1 text-slate-800">{[partner.homeZoneLabel, ...partner.coverageZones].filter(Boolean).join(', ') || 'A confirmar'}</dd></div>
-            <div className="rounded-2xl border border-[#eadfc8] bg-white p-4"><dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500"><Clock size={12} aria-hidden="true" />Servicios</dt><dd className="mt-1 text-slate-800">{partner.serviceTypes.map(s => SERVICE_LABELS[s]).join(' · ') || 'A confirmar'}</dd></div>
-            <div className="rounded-2xl border border-[#eadfc8] bg-white p-4"><dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500"><Star size={12} aria-hidden="true" />Trayectoria</dt><dd className="mt-1 text-slate-800">{m.completedVisits > 0 ? `${m.completedVisits} visitas${m.averageRating != null ? ` · ${m.averageRating.toFixed(1)} de promedio (${m.reviewCount} ${m.reviewCount === 1 ? 'reseña' : 'reseñas'})` : ''}` : 'Recién empieza en VARA'}</dd></div>
-            <div className="rounded-2xl border border-[#eadfc8] bg-white p-4"><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">Tarifa de la visita</dt><dd className="mt-1 text-slate-800">{partner.ratePerVisit > 0 ? `Desde ${formatVisitPrice(partner.ratePerVisit, partner.currency)}` : 'La ves antes de confirmar'}<span className="block text-[11px] text-slate-500">El precio final lo ves completo antes de confirmar.</span></dd></div>
+            <div className="rounded-2xl border border-cream-line bg-white p-4"><dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500"><MapPin size={12} aria-hidden="true" />Zonas</dt><dd className="mt-1 text-slate-800">{[partner.homeZoneLabel, ...partner.coverageZones].filter(Boolean).join(', ') || 'A confirmar'}</dd></div>
+            <div className="rounded-2xl border border-cream-line bg-white p-4"><dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500"><Clock size={12} aria-hidden="true" />Servicios</dt><dd className="mt-1 text-slate-800">{partner.serviceTypes.map(s => SERVICE_LABELS[s]).join(' · ') || 'A confirmar'}</dd></div>
+            <div className="rounded-2xl border border-cream-line bg-white p-4"><dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500"><Star size={12} aria-hidden="true" />Trayectoria</dt><dd className="mt-1 text-slate-800">{m.completedVisits > 0 ? `${m.completedVisits} visitas${m.averageRating != null ? ` · ${m.averageRating.toFixed(1)} de promedio (${m.reviewCount} ${m.reviewCount === 1 ? 'reseña' : 'reseñas'})` : ''}` : 'Recién empieza en VARA'}</dd></div>
+            <div className="rounded-2xl border border-cream-line bg-white p-4"><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">Tarifa de la visita</dt><dd className="mt-1 text-slate-800">{partner.ratePerVisit > 0 ? `Desde ${formatVisitPrice(partner.ratePerVisit, partner.currency)}` : 'La ves antes de confirmar'}<span className="block text-[11px] text-slate-500">El precio final lo ves completo antes de confirmar.</span></dd></div>
           </dl>
         </section>
 
-        <section aria-labelledby="conf" className="mt-8 rounded-2xl border border-[#eadfc8] bg-white p-4">
+        <section aria-labelledby="conf" className="mt-8 rounded-2xl border border-cream-line bg-white p-4">
           <h2 id="conf" className="flex items-center gap-2 font-display text-lg font-black text-slate-900"><ShieldCheck size={18} className="text-emerald-600" aria-hidden="true" />Por qué podés confiar</h2>
           <div className="mt-2"><VerificationList partner={partner} /></div>
           <p className="mt-3 text-[11px] leading-relaxed text-slate-500">

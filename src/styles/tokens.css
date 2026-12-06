@@ -48,6 +48,17 @@
   --color-cream: #fbf7ee;        /* lienzo cálido (igual a la portada actual) */
   --color-cream-deep: #f4ecdb;
   --color-cream-line: #eadfc8;
+  --color-white: #ffffff;
+  --color-line-strong: #cbd5e1;
+  /* paleta de gráficos del admin */
+  --color-chart-blue: #257de0;
+  --color-chart-aqua: #00b894;
+  --color-chart-violet: #6a4ce2;
+  --color-chart-orange: #f47230;
+  --color-chart-magenta: #ee7fac;
+  --color-chart-green: #008a17;
+  --color-cream-ink: #6a6354;    /* texto suave sobre crema */
+  --color-cream-card: #fffdf8;   /* tarjeta sobre crema */
   --color-sun: #ffdf3d;          /* acento de acción secundaria; texto siempre ink */
   --color-sun-hover: #f5d21a;
   --color-night: #1d1f3f;        /* superficies oscuras: footer, banner de Llavecita */

@@ -74,7 +74,7 @@ export default function LandingPage() {
 
       {/* 1 · Hero: la promesa y el producto real. */}
       <Section space="md" width="wide" className="pt-4 md:pt-8">
-        <div className="mx-auto max-w-6xl rounded-[2rem] border border-[#eadfc8] bg-[#fffdf8] px-5 pb-10 pt-10 text-center shadow-[0_1px_0_rgba(0,0,0,0.02)] sm:px-10 md:pb-14 md:pt-14">
+        <div className="mx-auto max-w-6xl rounded-[2rem] border border-cream-line bg-cream-card px-5 pb-10 pt-10 text-center shadow-[0_1px_0_rgba(0,0,0,0.02)] sm:px-10 md:pb-14 md:pt-14">
           <Eyebrow>Argentina · México</Eyebrow>
           <h1 className="font-display mt-6 text-4xl font-black leading-[1.05] tracking-tight text-brand-900 text-balance sm:text-5xl lg:text-6xl">
             Comprá o vendé tu propiedad <span className="text-brand-gradient">sin inmobiliaria</span> y sin pagar comisión
@@ -107,7 +107,7 @@ export default function LandingPage() {
               <li>Puede que firmes con dudas y apurado.</li>
             </ul>
           </div>
-          <div className="rounded-3xl border border-[#eadfc8] bg-[#fbf7ee] p-6 text-left">
+          <div className="rounded-3xl border border-cream-line bg-cream p-6 text-left">
             <p className="text-xs font-bold uppercase tracking-wide text-brand-800">Con VARA</p>
             <ul className="mt-3 space-y-2 text-sm text-ink">
               <li>Sin comisión de inmobiliaria.</li>
