@@ -1,5 +1,6 @@
 'use client'
 import { Suspense, useState } from 'react'
+import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react'
 import { VaraMark } from '@/components/ui/VaraLogo'
@@ -132,6 +133,7 @@ function Form() {
 export function AdminLogin() {
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-10">
+      <Image src="/marketing/ia/login-admin.webp" alt="" fill sizes="100vw" preload className="pointer-events-none object-cover opacity-60" />
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[720px] -translate-x-1/2 rounded-full bg-brand-600/20 blur-3xl" />
       <div className="relative w-full max-w-[400px]">
         <div className="mb-7 flex items-center justify-center gap-2.5">
