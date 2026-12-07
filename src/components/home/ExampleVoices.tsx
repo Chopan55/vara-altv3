@@ -3,7 +3,7 @@ import { Reveal } from '@/components/ui/Reveal'
 
 /**
  * Comentarios de EJEMPLO. Las personas, los nombres y los textos son inventados y las caras se generaron con IA.
- * OJO: no son clientes reales (personas y textos inventados, caras con IA). La portada ya no lo aclara; reemplazar por opiniones reales apenas existan.
+ * OJO: no son clientes reales (personas y textos inventados, caras con IA). La portada lo aclara en una línea chica; reemplazar por opiniones reales apenas existan.
  */
 const VOICES = [
   {
@@ -21,22 +21,6 @@ const VOICES = [
   {
     name: 'Marta', role: 'Vende para mudarse más cerca de su familia', img: '/marketing/ia/marta.webp', alt: 'Retrato de ejemplo de una mujer sonriendo, generado con IA',
     quote: 'Yo no sé nada de internet y me explicaron todo paso a paso. Quería saber qué venía después, y lo tenía claro.',
-  },
-  {
-    name: 'Gonzalo', role: 'Recibe las llaves de su primer depto', img: '/marketing/ia/gonzalo.webp', alt: 'Retrato de ejemplo de un hombre joven con unas llaves, generado con IA',
-    quote: 'Nadie en mi familia había comprado antes. Cada paso tenía su explicación y yo sabía qué firmaba y por qué.',
-  },
-  {
-    name: 'Rosa y Carlos', role: 'Pasan de casa a depto', img: '/marketing/ia/rosa-carlos.webp', alt: 'Retrato de ejemplo de una pareja mayor sonriendo, generado con IA',
-    quote: 'La casa nos quedó grande. Queríamos algo más cómodo y que no nos apuren. Nos ayudaron a ir a nuestro ritmo.',
-  },
-  {
-    name: 'Julieta', role: 'Vende para comprar más grande', img: '/marketing/ia/julieta.webp', alt: 'Retrato de ejemplo de una mujer joven sonriendo, generado con IA',
-    quote: 'Vender y comprar a la vez me tenía mareada. Ver las dos operaciones juntas, con lo que faltaba de cada una, me ordenó la cabeza.',
-  },
-  {
-    name: 'Nicolás', role: 'Vende y compra a la vez', img: '/marketing/ia/nicolas.webp', alt: 'Retrato de ejemplo de un hombre sonriendo, generado con IA',
-    quote: 'Lo que más valoré fue la claridad: qué papeles faltaban, qué podía esperar y qué le tenía que preguntar al escribano.',
   },
 ]
 
@@ -62,6 +46,7 @@ export function ExampleVoices() {
           </Reveal>
         ))}
       </div>
+      <p className="mt-4 text-xs text-ink-soft">Ejemplos ilustrativos, no opiniones de clientes reales.</p>
     </section>
   )
 }
