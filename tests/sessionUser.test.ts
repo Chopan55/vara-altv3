@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { forgetSessionUser, getSessionUser, SESSION_USER_TTL_MS } from '@/lib/supabase/sessionUser'
+import { bumpSessionEpoch, forgetSessionUser, getSessionUser, SESSION_USER_TTL_MS } from '@/lib/supabase/sessionUser'
 
 type Result = { data: { user: { id: string } | null }; error: null | { message: string } }
 
@@ -67,6 +67,14 @@ describe('una sola consulta de usuario por pantalla', () => {
     await getSessionUser(client, 1_000 + SESSION_USER_TTL_MS - 1)
     expect(getUser).toHaveBeenCalledTimes(1)
     await getSessionUser(client, 1_000 + SESSION_USER_TTL_MS)
+    expect(getUser).toHaveBeenCalledTimes(2)
+  })
+
+  it('al volver a la pestaña se renueva (cambio hecho en otra pestaña o sesión revocada)', async () => {
+    const { client, getUser } = fakeClient()
+    await getSessionUser(client)
+    bumpSessionEpoch()
+    await getSessionUser(client)
     expect(getUser).toHaveBeenCalledTimes(2)
   })
 

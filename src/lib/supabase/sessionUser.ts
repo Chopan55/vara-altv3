@@ -8,6 +8,7 @@
  *  - un resultado bueno se reutiliza `SESSION_USER_TTL_MS` (es un tope: nunca queda guardado «para siempre»);
  *  - cualquier cambio de sesión (entrar, salir, cambiar de cuenta, actualizar el usuario) lo borra al instante
  *    por `onAuthStateChange`, así que cerrar sesión o cambiar de cuenta nunca devuelve al usuario anterior;
+ *  - al volver a la pestaña (visibilitychange) se renueva: cubre cambios hechos en otra pestaña o sesiones revocadas;
  *  - un error no se guarda: el próximo pedido reintenta.
  *
  * Solo guarda en el navegador: en el servidor cada llamada va directo a `getUser()`.
@@ -27,9 +28,20 @@ export interface SessionClient<R extends object = object> {
 
 export const SESSION_USER_TTL_MS = 30_000
 
-interface Entry { promise: Promise<unknown>; at: number }
+interface Entry { promise: Promise<unknown>; at: number; epoch: number }
 
 /** Por cliente: una copia por clave (`user`, `profile-name`…). Todas se borran juntas al cambiar la sesión. */
+/**
+ * Sube cada vez que la pestaña vuelve a estar visible: lo guardado antes ya no sirve. Cubre un cambio de sesión hecho en otra
+ * pestaña o una sesión revocada mientras la pestaña estaba en segundo plano.
+ */
+let epoch = 0
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) epoch++ })
+}
+/** Solo para pruebas. */
+export function bumpSessionEpoch(): void { epoch++ }
+
 const entries = new WeakMap<object, Map<string, Entry>>()
 const subscribed = new WeakSet<object>()
 
@@ -58,10 +70,10 @@ export function sharedForSession<R>(
   watch(client)
   const mine = slot(client)
   const hit = mine.get(key)
-  if (hit && now - hit.at < SESSION_USER_TTL_MS) return hit.promise as Promise<R>
+  if (hit && hit.epoch === epoch && now - hit.at < SESSION_USER_TTL_MS) return hit.promise as Promise<R>
 
   const promise = load()
-  const entry: Entry = { promise, at: now }
+  const entry: Entry = { promise, at: now, epoch }
   mine.set(key, entry)
   const forget = () => { if (mine.get(key) === entry) mine.delete(key) }
   promise.then(r => { if (r && typeof r === 'object' && 'error' in r && (r as { error?: unknown }).error) forget() }, forget)
