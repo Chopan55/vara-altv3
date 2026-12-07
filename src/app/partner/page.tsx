@@ -80,10 +80,10 @@ function Metric({
 }) {
   return (
     <div className="rounded-2xl bg-pastel-lilac p-3 text-ink">
-      <Icon size={13} className="text-slate-400 mb-1" aria-hidden="true" />
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
+      <Icon size={13} className="text-ink-soft mb-1" aria-hidden="true" />
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-soft">{label}</p>
       <p className="text-base font-bold text-slate-900 mt-0.5">{value}</p>
-      <p className="text-[10px] text-slate-400">{sub}</p>
+      <p className="text-[10px] text-ink-soft">{sub}</p>
     </div>
   )
 }
