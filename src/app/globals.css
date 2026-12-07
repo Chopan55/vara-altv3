@@ -10,11 +10,11 @@
   }
 
   :root {
-    --background: #fbfbfc;
-    --foreground: #111827;
+    --background: var(--color-surface);
+    --foreground: var(--color-ink);
     --card: #ffffff;
-    --border: #e6e8f0;
-    --muted: #f5f6f8;
+    --border: var(--color-line);
+    --muted: var(--color-surface-alt);
   }
 
   body {
@@ -64,18 +64,18 @@
 
   /* Marcador de lugar mientras llega un dato real: no simula contenido, solo reserva el espacio. */
   .vara-shimmer {
-    background: linear-gradient(90deg, #e6e8f0 25%, #f5f6f8 37%, #e6e8f0 63%);
+    background: linear-gradient(90deg, var(--color-line) 25%, var(--color-surface-alt) 37%, var(--color-line) 63%);
     background-size: 400% 100%;
     animation: vara-shimmer 1.4s ease-in-out infinite;
   }
 
   /* Portada cálida: toda la página en crema, con títulos de carácter (serif). Solo la portada. */
   .home-warm {
-    --color-surface: #fbf7ee;
-    --color-surface-alt: #f4ecdb;
-    --color-line: #eadfc8;
+    --color-surface: var(--color-cream);
+    --color-surface-alt: var(--color-cream-deep);
+    --color-line: var(--color-cream-line);
     --color-ink-soft: #6a6354;
-    background-color: #fbf7ee;
+    background-color: var(--color-cream);
   }
   .home-warm .font-display {
     font-family: var(--font-family-serif);
@@ -87,9 +87,9 @@
      Las tarjetas siguen blancas. Serif solo en títulos grandes (text-2xl o más): no toca etiquetas, estados ni números. */
   .app-warm {
     --background: #fdfaf4;
-    --color-surface: #fdfaf4;
-    --color-surface-alt: #f4ecdb;
-    --color-line: #eadfc8;
+    --color-surface: var(--color-cream);
+    --color-surface-alt: var(--color-cream-deep);
+    --color-line: var(--color-cream-line);
   }
   .app-warm :is(h1, h2):is([class*='text-2xl'], [class*='text-3xl'], [class*='text-4xl'], .font-display) {
     font-family: var(--font-family-serif);

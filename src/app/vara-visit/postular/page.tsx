@@ -81,7 +81,7 @@ export default function PartnerApplyPage() {
     <main id="main-content" tabIndex={-1} className="relative z-10 mx-auto -mt-14 max-w-xl px-4 pb-16">
 
       {!signedIn && (
-        <div className="mt-6 rounded-3xl border border-[#eadfc8] bg-[#fffdf8] p-6 text-center shadow-elevated">
+        <div className="mt-6 rounded-3xl border border-cream-line bg-[#fffdf8] p-6 text-center shadow-elevated">
           <p className="text-sm text-slate-600">Para postularte necesitás una cuenta con el email confirmado.</p>
           <Link href={accountUrl('/vara-visit/postular', 'signup')} className="mt-4 inline-block rounded-full bg-amber-300 px-6 py-2.5 text-sm font-bold text-brand-950 hover:bg-amber-200">Entrar o crear cuenta</Link>
         </div>
@@ -91,7 +91,7 @@ export default function PartnerApplyPage() {
       {signedIn && app && app.status === 'APPLICANT' && <Status status="APPLICANT" />}
 
       {signedIn && !app && (
-        <form onSubmit={submit} className="mt-6 space-y-4 rounded-3xl border border-[#eadfc8] bg-[#fffdf8] p-6 shadow-elevated">
+        <form onSubmit={submit} className="mt-6 space-y-4 rounded-3xl border border-cream-line bg-[#fffdf8] p-6 shadow-elevated">
           <label className="block text-sm font-semibold text-slate-800">Zona donde podrías trabajar
             <input value={zone} onChange={e => setZone(e.target.value)} maxLength={120} className={input} placeholder="Ej.: Pilar y Escobar" />
           </label>
