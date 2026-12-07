@@ -1,4 +1,5 @@
 import { tryCreateClient } from './client'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 export interface WorkflowOverride {
   ruleId: string
@@ -17,7 +18,7 @@ export async function fetchWorkflowOverrides(): Promise<WorkflowOverride[]> {
 export async function upsertWorkflowOverride(ruleId: string, enabled: boolean): Promise<boolean> {
   const supabase = tryCreateClient()
   if (!supabase) return false
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getSessionUser(supabase)
   if (!user) return false
   const { error } = await supabase
     .from('workflow_rule_overrides')

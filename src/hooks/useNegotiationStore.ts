@@ -3,6 +3,7 @@ import { useBrowserState, useHydrated } from '@/hooks/useHydrated'
 import { useLoad } from '@/hooks/useLoad'
 import { tryCreateClient } from '@/lib/supabase/client'
 import type { NegotiationContext, NegotiationMode, NegotiationResponse } from '@/app/api/negotiation/route'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 const LS_KEY    = 'vara_neg_ctx_v1'
 const LS_NEXT   = 'vara_neg_next_v1'
@@ -87,7 +88,7 @@ export function useNegotiationStore() {
   useEffect(() => {
     if (!supabase) return
     let alive = true
-    supabase.auth.getUser().then(({ data }) => {
+    getSessionUser(supabase).then(({ data }) => {
       if (alive) setUserId(data.user?.id ?? null)
     })
     return () => { alive = false }

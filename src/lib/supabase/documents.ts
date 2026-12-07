@@ -5,6 +5,7 @@ import {
   checkFile, canTransitionDocument,
   type DocumentCategory, type DocumentStatus, type OperationDocument,
 } from '@/lib/documents/model'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /**
  * Documentos en Supabase Storage.
@@ -39,7 +40,7 @@ function rowToDocument(r: OperationDocumentRow): OperationDocument {
 export async function hasDocumentSession(): Promise<boolean> {
   const supabase = tryCreateClient()
   if (!supabase) return false
-  const { data } = await supabase.auth.getUser()
+  const { data } = await getSessionUser(supabase)
   return Boolean(data.user)
 }
 
@@ -67,7 +68,7 @@ export async function createDocumentRequest(input: {
 }): Promise<OperationDocument | null> {
   const supabase = tryCreateClient()
   if (!supabase) return null
-  const { data: u } = await supabase.auth.getUser()
+  const { data: u } = await getSessionUser(supabase)
   const userId = u.user?.id
   if (!userId) return null
 
@@ -122,7 +123,7 @@ export async function uploadDocument(
 
   const supabase = tryCreateClient()
   if (!supabase) return { ok: false, error: 'No hay conexión con la base.' }
-  const { data: u } = await supabase.auth.getUser()
+  const { data: u } = await getSessionUser(supabase)
   const userId = u.user?.id
   if (!userId) return { ok: false, error: 'Necesitás iniciar sesión para subir documentos.' }
 

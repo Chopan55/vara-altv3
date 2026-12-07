@@ -13,6 +13,7 @@ import { useJurisdiction } from '@/hooks/useJurisdiction'
 import { tryCreateClient } from '@/lib/supabase/client'
 import type { ParticipantRoleDb } from '@/lib/supabase/types'
 import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 interface Participant {
   id: string
@@ -32,7 +33,7 @@ function useParticipants(operationId: string | null) {
     const supabase = tryCreateClient()
     if (!supabase) return
     let alive = true
-    void supabase.auth.getUser().then(({ data }) => { if (alive) setUserId(data.user?.id ?? null) })
+    void getSessionUser(supabase).then(({ data }) => { if (alive) setUserId(data.user?.id ?? null) })
     return () => { alive = false }
   }, [])
 

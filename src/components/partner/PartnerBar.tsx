@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { LogOut } from 'lucide-react'
 import { VaraVisitLogo } from '@/components/ui/VaraVisitLogo'
 import { tryCreateClient } from '@/lib/supabase/client'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /**
  * Barra del portal de Visit Partners.
@@ -21,7 +22,7 @@ export function PartnerBar() {
   useEffect(() => {
     const supabase = tryCreateClient()
     if (!supabase) return
-    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null))
+    getSessionUser(supabase).then(({ data }) => setEmail(data.user?.email ?? null))
   }, [])
 
   async function logout() {

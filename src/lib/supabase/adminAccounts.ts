@@ -1,4 +1,5 @@
 import { tryCreateClient } from './client'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /**
  * Cliente de las funciones de administración de cuentas (migración
@@ -123,7 +124,7 @@ export function mapError(e: { code?: string; message: string }): { error: AdminE
 async function call<T>(fn: string, args?: Record<string, unknown>): Promise<AdminResult<T>> {
   const supabase = tryCreateClient() as unknown as RpcClient | null
   if (!supabase) return { error: 'NOT_READY', message: 'Supabase no está configurado.' }
-  const { data: auth } = await supabase.auth.getUser()
+  const { data: auth } = await getSessionUser(supabase)
   if (!auth.user) return { error: 'NO_SESSION', message: 'Iniciá sesión con una cuenta del equipo.' }
   const { data, error } = await supabase.rpc(fn, args)
   if (error) return mapError(error)

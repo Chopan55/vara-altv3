@@ -21,6 +21,7 @@ import { tryCreateClient } from '@/lib/supabase/client'
 import { visitPhotoUrl } from '@/lib/supabase/visitPhotos'
 import { formatVisitPrice } from '@/lib/varaVisit/pricing'
 import { PartnerAvatar, TierBadge, VerificationList } from '@/components/visit/PartnerCard'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /**
  * Mis visitas — el lado del cliente.
@@ -99,7 +100,7 @@ function ReviewDialog({
     const supabase = tryCreateClient()
     if (!supabase) return
     setBusy(true)
-    const { data } = await supabase.auth.getUser()
+    const { data } = await getSessionUser(supabase)
     if (data.user) {
       await submitPartnerReview({
         bookingId,
@@ -444,7 +445,7 @@ export default function MisVisitasPage() {
   const load = useCallback(async () => {
     const supabase = tryCreateClient()
     if (!supabase) { setSignedIn(false); setLoading(false); return }
-    const { data } = await supabase.auth.getUser()
+    const { data } = await getSessionUser(supabase)
     if (!data.user) { setSignedIn(false); setLoading(false); return }
     setSignedIn(true)
 

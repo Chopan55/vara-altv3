@@ -28,6 +28,7 @@ import { VaraAIFloat } from '@/components/ai/VaraAIFloat'
 import { useBetaStatus } from '@/hooks/useBetaStatus'
 import { shouldShowBetaGate } from '@/lib/beta/rules'
 import { BetaGateScreen, isBetaGateAllowed } from '@/components/beta/BetaGateScreen'
+import { forgetSessionUser, getSessionUser } from '@/lib/supabase/sessionUser'
 
 const NO_SHELL = new Set(['/', '/onboarding', '/login', '/demo', '/labs', '/empezar', '/property-pack', '/planes', '/como-usar'])
 
@@ -368,7 +369,7 @@ function AuthFooter({ collapsed, userName }: { collapsed: boolean; userName: str
     const supabase = tryCreateClient()
     if (!supabase) return
     let alive = true
-    supabase.auth.getUser()
+    getSessionUser(supabase)
       .then(({ data }) => { if (alive) setEmail(data.user?.email ?? null) })
       .finally(() => { if (alive) setDone(true) })
     return () => { alive = false }
@@ -378,6 +379,7 @@ function AuthFooter({ collapsed, userName }: { collapsed: boolean; userName: str
     const supabase = tryCreateClient()
     if (!supabase) return
     await supabase.auth.signOut()
+    forgetSessionUser(supabase) // sin esperar el evento: la próxima consulta ya no devuelve a la persona que salió
     // Limpiar datos locales VARA del usuario saliente (H15)
     try {
       const keysToRemove = [

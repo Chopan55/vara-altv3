@@ -2,6 +2,7 @@ import { tryCreateClient } from './client'
 import type {
   AcceptInviteResult, OperationMemberRow, ParticipantRoleDb, SharedOperationSummary, SharedOperationView,
 } from './types'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /**
  * Acceso compartido a una operación (migración 20261104000000_operation_sharing).
@@ -38,7 +39,7 @@ export async function createInvite(
 ): Promise<{ data?: OperationMemberRow; error?: SharingError }> {
   const supabase = tryCreateClient()
   if (!supabase) return { error: 'NO_SESSION' }
-  const { data: auth } = await supabase.auth.getUser()
+  const { data: auth } = await getSessionUser(supabase)
   if (!auth.user) return { error: 'NO_SESSION' }
   const { data, error } = await supabase.from('operation_members')
     .insert({ operation_id: operationId, owner_id: auth.user.id, invited_email: email.trim().toLowerCase(), role })

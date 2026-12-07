@@ -10,6 +10,7 @@ import { getMyIdentity } from '@/lib/supabase/identity'
 import type { IdentityVerificationRow } from '@/lib/supabase/types'
 import { IdentityVerificationCard } from '@/components/trust/IdentityVerificationCard'
 import { cn } from '@/lib/utils'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 interface TrustSignal {
   id: string
@@ -49,7 +50,7 @@ export default function TrustPassportPage() {
       setIdentity(r.data); setIdentityNotReady(r.error === 'NOT_READY')
     })
     Promise.all([
-      client.auth.getUser(),
+      getSessionUser(client),
       client.from('profiles').select('full_name, phone').maybeSingle(),
       client.from('operations').select('id', { count: 'exact', head: true }),
     ]).then(([{ data: authData }, { data: profileData }, { count }]) => {

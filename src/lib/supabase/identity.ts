@@ -1,5 +1,6 @@
 import { tryCreateClient } from './client'
 import type { IdentityVerificationRow, OperationTrustEntry } from './types'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /**
  * Verificación de identidad del Trust Passport (migración 20261105000000).
@@ -30,7 +31,7 @@ export function checkIdentityFile(f: { type: string; size: number }): boolean {
 export async function getMyIdentity(): Promise<{ data: IdentityVerificationRow | null; error?: IdentityError }> {
   const supabase = tryCreateClient()
   if (!supabase) return { data: null, error: 'NO_SESSION' }
-  const { data: auth } = await supabase.auth.getUser()
+  const { data: auth } = await getSessionUser(supabase)
   if (!auth.user) return { data: null, error: 'NO_SESSION' }
   const { data, error } = await supabase.from('identity_verifications').select('*').eq('user_id', auth.user.id).maybeSingle()
   if (error) return { data: null, error: isMissingSchema(error) ? 'NOT_READY' : 'FAILED' }
@@ -41,7 +42,7 @@ export async function submitIdentity(document: File, selfie: File): Promise<{ ok
   if (!checkIdentityFile(document) || !checkIdentityFile(selfie)) return { ok: false, error: 'BAD_FILE' }
   const supabase = tryCreateClient()
   if (!supabase) return { ok: false, error: 'NO_SESSION' }
-  const { data: auth } = await supabase.auth.getUser()
+  const { data: auth } = await getSessionUser(supabase)
   const uid = auth.user?.id
   if (!uid) return { ok: false, error: 'NO_SESSION' }
 

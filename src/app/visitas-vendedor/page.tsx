@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { tryCreateClient, isSupabaseConfigured } from '@/lib/supabase/client'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 type SolicitudEstado = 'PENDIENTE' | 'CONFIRMADA' | 'RECHAZADA' | 'REALIZADA'
 
@@ -61,7 +62,7 @@ export default function VisitasVendedorPage() {
     let alive = true
     void (async () => {
       try {
-        const { data: auth } = await supabase.auth.getUser()
+        const { data: auth } = await getSessionUser(supabase)
         const userId = auth.user?.id
         if (!userId) return
         const { data: rows } = await supabase

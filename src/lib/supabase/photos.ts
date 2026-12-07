@@ -1,5 +1,6 @@
 import { tryCreateClient } from './client'
 import { log } from '@/lib/observability/logger'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /**
  * Fotos en Supabase Storage.
@@ -22,14 +23,14 @@ export interface RemotePhoto {
 export async function hasPhotoSession(): Promise<boolean> {
   const supabase = tryCreateClient()
   if (!supabase) return false
-  const { data } = await supabase.auth.getUser()
+  const { data } = await getSessionUser(supabase)
   return Boolean(data.user)
 }
 
 export async function uploadPhoto(file: Blob, label: string, isCover: boolean, propertyId?: string): Promise<RemotePhoto | null> {
   const supabase = tryCreateClient()
   if (!supabase) return null
-  const { data: u } = await supabase.auth.getUser()
+  const { data: u } = await getSessionUser(supabase)
   const userId = u.user?.id
   if (!userId) return null
 
@@ -119,7 +120,7 @@ export async function updatePhotoRemote(
 export async function setCoverRemote(id: string): Promise<void> {
   const supabase = tryCreateClient()
   if (!supabase) return
-  const { data: u } = await supabase.auth.getUser()
+  const { data: u } = await getSessionUser(supabase)
   if (!u.user) return
   await supabase.from('property_photos').update({ is_cover: false }).eq('user_id', u.user.id)
   await supabase.from('property_photos').update({ is_cover: true }).eq('id', id)

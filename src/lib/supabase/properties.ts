@@ -4,6 +4,7 @@ import { isUuid } from '@/lib/operationIds'
 import type { PropertyRow, PropertyTypeDb, CurrencyDb } from './types'
 import type { UserProperty } from '@/lib/userProperties'
 import type { Property } from '@/types'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /**
  * Propiedades contra Supabase. Se usa solo cuando hay sesión;
@@ -125,7 +126,7 @@ export async function insertProperty(input: NewPropertyInput): Promise<string | 
   const supabase = tryCreateClient()
   if (!supabase) return null
 
-  const { data: userData } = await supabase.auth.getUser()
+  const { data: userData } = await getSessionUser(supabase)
   const userId = userData.user?.id
   if (!userId) return null
 

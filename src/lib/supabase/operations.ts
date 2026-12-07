@@ -4,6 +4,7 @@ import { isUuid } from '@/lib/operationIds'
 import type { OperationRow } from './types'
 import { countryOfProvince } from '@/lib/regulations'
 import type { StoredOperation } from '@/lib/userOperations'
+import { getSessionUser, sharedForSession } from '@/lib/supabase/sessionUser'
 
 /** Operaciones contra Supabase. Solo se usa cuando hay sesión. */
 
@@ -66,7 +67,7 @@ export async function fetchOperations(): Promise<StoredOperation[]> {
 export async function insertOperation(op: StoredOperation): Promise<string | null> {
   const supabase = tryCreateClient()
   if (!supabase) return null
-  const { data: u } = await supabase.auth.getUser()
+  const { data: u } = await getSessionUser(supabase)
   const userId = u.user?.id
   if (!userId) return null
 
@@ -123,7 +124,12 @@ export async function removeOperationRemote(id: string): Promise<boolean> {
 export async function fetchProfileName(): Promise<string | null> {
   const supabase = tryCreateClient()
   if (!supabase) return null
-  const { data: u } = await supabase.auth.getUser()
+  // Muchos componentes piden el nombre a la vez: comparten una sola consulta (se renueva al cambiar la sesión o guardar el perfil).
+  return sharedForSession(supabase, 'profile-name', () => loadProfileName(supabase))
+}
+
+async function loadProfileName(supabase: NonNullable<ReturnType<typeof tryCreateClient>>): Promise<string | null> {
+  const { data: u } = await getSessionUser(supabase)
   if (!u.user) return null
   const { data } = await supabase
     .from('profiles')
