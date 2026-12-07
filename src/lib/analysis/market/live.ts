@@ -111,15 +111,22 @@ export async function pollLiveComparables(url: string, deps: LiveDeps): Promise<
   if (row.status === 'ingested') return { state: 'ready' }
   if (row.status === 'failed') return { state: 'failed' }
   if (!row.snapshotId) return { state: 'wait' }
+  let progress
   try {
-    const progress = await sweepProgress(deps.bd, row.snapshotId)
-    if (progress.status === 'failed') { await deps.db.finish(linkKey, 'failed'); return { state: 'failed' } }
-    if (progress.status !== 'ready') return { state: 'wait' }
+    progress = await sweepProgress(deps.bd, row.snapshotId)
+  } catch {
+    return { state: 'wait' } // error de red al preguntar el avance: se vuelve a preguntar
+  }
+  if (progress.status === 'failed') { await deps.db.finish(linkKey, 'failed').catch(() => undefined); return { state: 'failed' } }
+  if (progress.status !== 'ready') return { state: 'wait' }
+  try {
     const listings = listingsFromZonaprop(await downloadSweep(deps.bd, row.snapshotId))
     await deps.store.upsert(listings)
     await deps.db.finish(linkKey, 'ingested')
     return { state: 'ready' }
   } catch {
-    return { state: 'wait' }
+    // El barrido terminó pero no se pudo bajar o guardar: se cierra como fallido para que no quede «en curso» para siempre.
+    await deps.db.finish(linkKey, 'failed').catch(() => undefined)
+    return { state: 'failed' }
   }
 }

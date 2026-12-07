@@ -68,3 +68,21 @@ describe('comparables en vivo: tope y caché en la base', () => {
     await asSystem(db)
   })
 })
+
+describe('enfriamiento de zona: un barrido colgado o fallido no permite pedirla de nuevo enseguida', () => {
+  it('un pedido en curso de hace 20 minutos sigue bloqueando la zona para otros avisos', async () => {
+    expect(await claim('zq-1', 'caballito', 50)).toBe('start')
+    await asSystem(db)
+    await db.query(`update market_live_requests set created_at = now() - interval '20 minutes' where link_key = 'zq-1'`)
+    expect(await claim('zq-2', 'caballito', 50)).toBe('zone_fresh')
+  })
+
+  it('un pedido fallido bloquea la zona 6 horas y después la libera', async () => {
+    expect(await claim('zq-3', 'almagro', 50)).toBe('start')
+    await asSystem(db)
+    await db.query(`update market_live_requests set status = 'failed' where link_key = 'zq-3'`)
+    expect(await claim('zq-4', 'almagro', 50)).toBe('zone_fresh')
+    await db.query(`update market_live_requests set created_at = now() - interval '7 hours' where link_key = 'zq-3'`)
+    expect(await claim('zq-4', 'almagro', 50)).toBe('start')
+  })
+})

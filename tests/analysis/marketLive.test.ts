@@ -164,6 +164,14 @@ describe('comparables en vivo', () => {
     expect(db.rows.get(liveLinkKey(SUBJECT_URL))!.status).toBe('failed')
   })
 
+  it('si el barrido terminó pero no se puede guardar, el pedido se cierra como fallido (no queda en curso para siempre)', async () => {
+    const db = memoryDb(); const { bd } = fakeBrightData(palermoRecords())
+    const brokenStore: MarketStore = { ...store, upsert: async () => { throw new Error('base caída') } }
+    await ensureLiveComparables(where, { db, store, bd, env: ON })
+    expect((await pollLiveComparables(SUBJECT_URL, { db, store: brokenStore, bd, env: ON })).state).toBe('failed')
+    expect(db.rows.get(liveLinkKey(SUBJECT_URL))!.status).toBe('failed')
+  })
+
   it('mientras el barrido no terminó, sigue esperando', async () => {
     const db = memoryDb(); const { bd } = fakeBrightData(palermoRecords(), false)
     await ensureLiveComparables(where, { db, store, bd, env: ON })
