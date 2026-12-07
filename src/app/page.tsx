@@ -57,7 +57,7 @@ function HeroFeatures() {
 
 export default function LandingPage() {
   return (
-    <main className="home-warm min-h-screen bg-surface text-ink">
+    <main id="main-content" tabIndex={-1} className="home-warm min-h-screen bg-surface text-ink">
       {/* Navegación: agrupada por familia, un solo CTA. */}
       <header className="sticky top-0 z-50 border-b border-line/70 bg-surface/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
@@ -118,7 +118,7 @@ export default function LandingPage() {
         </div>
         {/* El producto real arriba: el análisis de un aviso real, no datos de ejemplo. Tocarlo abre ese análisis. */}
         <div className="mx-auto mt-14 max-w-2xl md:mt-20">
-          <Link href="/analizar?ejemplo=1" aria-label="Abrir el análisis real de este departamento en Palermo"
+          <Link href="/analizar?ejemplo=1" aria-label="Análisis real de VARA de un aviso de Zonaprop (22/11/2026). Tocalo para verlo completo."
             className="block rounded-[var(--radius-card)] transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600">
             <ProductFrame
               src="/marketing/real/analisis-palermo.jpg"
@@ -183,7 +183,7 @@ export default function LandingPage() {
       <StickyCta />
       <footer className="relative -mt-8 rounded-t-[2rem] bg-night px-5 py-10 text-brand-200 md:-mt-12 md:rounded-t-[3.5rem] md:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 md:flex-row">
-          <VaraLogo size={22} />
+          <VaraLogo size={22} textColor="#ffffff" />
           <p className="text-xs text-brand-200">© 2026 VARA · Plataforma inmobiliaria</p>
           <nav aria-label="Pie" className="flex flex-wrap items-center justify-center gap-5 text-xs text-brand-200">
             <Link href="/como-usar" className="hover:text-white">Cómo usar VARA</Link>
