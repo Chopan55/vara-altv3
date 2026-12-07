@@ -191,7 +191,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
             </p>
           )}
         </div>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-slate-500">
           ¿No te llegó? Mirá en spam o promociones. Si ya tenés cuenta con ese mail, entrá o recuperá tu contraseña. También podés{' '}
           <button
             onClick={() => { setSentTo(null); switchTo(sentTo.mode) }}
@@ -221,7 +221,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
           </div>
         )}
         <h1 className="text-2xl font-extrabold text-slate-900 mb-1">{t.heading}</h1>
-        <p className="text-slate-400 text-sm">{t.sub}</p>
+        <p className="text-slate-500 text-sm">{t.sub}</p>
       </div>
 
       <form key={`form-${mode}`} onSubmit={submit} className="vara-stagger space-y-3">
@@ -294,13 +294,13 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
 
       {mode === 'login' && (
         <p className="mt-3 text-center">
-          <button onClick={() => switchTo('reset')} className="text-xs text-slate-400 hover:text-slate-600 hover:underline">
+          <button onClick={() => switchTo('reset')} className="text-xs text-slate-500 hover:text-slate-600 hover:underline">
             Me olvidé la contraseña
           </button>
         </p>
       )}
 
-      <p className="mt-5 text-center text-sm text-slate-400">
+      <p className="mt-5 text-center text-sm text-slate-500">
         {mode === 'reset' ? (
           <button onClick={() => switchTo('login')} className={`${th.link} font-semibold hover:underline`}>
             Volver a entrar
@@ -496,7 +496,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
         </p>
       </aside>
 
-      <main className="flex flex-col justify-center px-6 py-12 lg:px-12">
+      <main id="main-content" tabIndex={-1} className="flex flex-col justify-center px-6 py-12 lg:px-12">
         <div className="w-full max-w-sm mx-auto">
           <div className="mb-8 lg:hidden">
             {partner ? <VaraVisitLogo size={44} /> : <VaraLogo size={26} />}
@@ -536,7 +536,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
                 </li>
               ))}
             </ul>
-            {!partner && <p className="mt-5 text-xs leading-relaxed text-slate-400">{CLIENT_NOT}</p>}
+            {!partner && <p className="mt-5 text-xs leading-relaxed text-slate-500">{CLIENT_NOT}</p>}
           </section>
         </div>
       </main>
