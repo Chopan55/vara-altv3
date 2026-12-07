@@ -31,7 +31,7 @@
   --color-line: #e6e8f0;
 
   --font-family-sans: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
-  --font-family-display: var(--font-jakarta), 'Plus Jakarta Sans', var(--font-inter), system-ui, sans-serif;
+  --font-family-display: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
   --font-family-serif: var(--font-fraunces), Georgia, 'Times New Roman', serif;
 
   /* Una sombra por nivel. */
@@ -59,8 +59,8 @@
   --color-chart-green: #008a17;
   --color-cream-ink: #6a6354;    /* texto suave sobre crema */
   --color-cream-card: #fffdf8;   /* tarjeta sobre crema */
-  --color-sun: #ffdf3d;          /* acento de acción secundaria; texto siempre ink */
-  --color-sun-hover: #f5d21a;
+  --color-sun: #f9b233;          /* ámbar propio de VARA (no amarillo limón); acento de acción secundaria; texto siempre ink (9,7:1) */
+  --color-sun-hover: #eda21a;
   --color-night: #1d1f3f;        /* superficies oscuras: footer, banner de Llavecita */
   --color-night-soft: #2a2d57;
   /* Pasteles de tarjeta por función (texto ink encima: contraste > 12:1) */

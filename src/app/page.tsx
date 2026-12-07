@@ -122,7 +122,9 @@ export default function LandingPage() {
           <Link href="/analizar?ejemplo=1" aria-label="Análisis real de VARA de un aviso de Zonaprop (22/11/2026). Tocalo para verlo completo."
             className="block rounded-[var(--radius-card)] transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600">
             <ProductFrame
-              src="/marketing/real/analisis-palermo.jpg"
+              src="/marketing/real/analisis-palermo.webp"
+              width={1120}
+              height={1091}
               alt="Análisis de VARA de un departamento real en Palermo: precio publicado USD 149.000, total para avanzar USD 153.721 a 155.115 con gastos, y rango de avisos parecidos de USD 115.000 a 230.000"
               caption="Análisis real de VARA de un aviso de Zonaprop (22/11/2026). Tocalo para verlo completo."
               priority

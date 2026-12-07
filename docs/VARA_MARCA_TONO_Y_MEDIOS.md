@@ -1,0 +1,53 @@
+# VARA — Marca, tono y reglas de video e imagen
+
+> Origen: informe «anyone.com a fondo» (07/12/2026) + auditoría de la pila de rediseño (#165–#170).
+> De anyone.com se adopta el **método** (mostrar el producto real, un solo camino principal, pruebas en vez de promesas), **no** su estética: ni su amarillo, ni su violeta, ni su mascota, ni sus textos.
+
+## 1. Sistema visual (se define una vez, se aplica en todas las pantallas)
+
+| Tema | Regla |
+|---|---|
+| Tipografía | **Dos familias**: Fraunces (títulos de carácter en portada y pantallas cálidas) e Inter (todo lo demás, incluidos los títulos de producto en negrita). No sumar una tercera. |
+| Violeta de marca | `brand-600` `#5b5ceb`: acción, estado activo, un resaltado. No es el color de las superficies. |
+| Color de acción secundaria | «Sol» = ámbar propio `#f9b233` (hover `#eda21a`), texto siempre `ink` (contraste 9,7:1). No usar amarillo limón. |
+| Superficies | crema (`cream`), blanco para tarjetas, `night` para bloques oscuros. Pasteles por función con texto `ink`. |
+| Color | Siempre por token (`tokens.css`); no hex sueltos ni `slate-*` en pantallas nuevas. |
+| Piezas | Usar `Button`/`ButtonLink`, `PastelCard`, `Card`, `Field`, `Chip`, `StatusBadge`, `Tabs`, `Modal`, `Table`, `Toast`, `Skeleton`, `EmptyState` de `src/components/ui`. Un `<button>` armado a mano en una pantalla nueva necesita una razón escrita. |
+| Táctil | Mínimo 44 px de alto (`--size-touch`). |
+| Un solo botón principal | Un primario por vista; el resto, secundario o ghost. |
+
+## 2. Tono (rioplatense, de vos; México sin voseo)
+
+- **Resultado primero.** Titulares de 3 a 8 palabras que prometen algo concreto. Ej.: «Mirá cuánto sale de verdad».
+- **Botones: verbo + objeto.** «Pegar el link», «Ver cuánto sale», «Hablar con una persona». Nunca «Enviar» ni «Aceptar» solos.
+- **Honestidad antes que brillo.** No se promete garantía. «La última palabra la tienen vos y tu escribano.»
+- **Sin números que no tenemos.** Nada de «+10.000 usuarios», premios ni prensa inventada. Prueba = avisos reales analizados y, con permiso, citas reales de fundadores.
+- **Sin testimonios ni caras inventadas.** Si una cara es ilustrativa, se dice; preferible no usarla.
+- **Un chiste, uno solo, en un solo lugar.** El resto, claro y cálido.
+- **Preguntas frecuentes en cada página de público**, empezando por la objeción de plata («¿Es gratis?», «¿Cobran comisión?») y la del escribano («¿Reemplaza al escribano?»).
+- **Errores y vacíos:** decir qué pasó, qué puede hacer la persona ahora y que no es su culpa.
+- **Lenguaje para quien nunca usó la plataforma:** explicar qué es un link o un PDF si hace falta; sin jerga.
+
+## 3. Reglas de video
+
+| Uso | Formato | Peso máximo | Reproducción |
+|---|---|---|---|
+| Loop de producto (pantalla real) | WebM (VP9/AV1), 720p, sin audio, 4–8 s | 400 KB + poster ≤ 80 KB | Mudo, en bucle, descarga recién al verse (`LoopVideo`), sin descarga con «reducir movimiento» o «ahorro de datos» |
+| Fondo decorativo (login, bloques) | MP4/WebM sin audio | ≤ 150 KB | `LoopVideo` + velo que garantice contraste AA del texto |
+| Video explicativo (persona + pantalla) | MP4 1080p, subtítulos siempre | sin tope, pero carga **solo al tocar play** (fachada: imagen + botón) | No se descarga el reproductor hasta tocar |
+
+- **Nada arriba de todo que pese más de 150 KB.** El primer elemento que pinta tiene que ser texto (LCP meta < 2,5 s en celular frenado).
+- Un solo componente de video de fondo: `LoopVideo`. No crear variantes paralelas.
+- El producto que se muestra es **real**: avisos reales analizados. Si es un aviso de prueba, el video lo dice en pantalla.
+- No se graba el video «pegás el link y te dice si el precio está bien» hasta que un aviso real reciba veredicto.
+
+## 4. Reglas de imagen
+
+- Formato WebP o AVIF; arriba de todo ≤ 150 KB, con `width` y `height` (o `next/image`) para no mover la página.
+- Capturas del producto: reales, con la leyenda de si los datos son de ejemplo.
+- Sin caras generadas con IA presentadas como clientes. Las fotos de personas reales solo con permiso y con nombre.
+- Mascota (Llavecita): tiene que acercar, nunca verse seria; revisar cualquier rasgo sobre los ojos.
+
+## 5. Estructura de las páginas de público (plantilla)
+
+Hero (titular + acción única + una línea de confianza) → antes / con VARA → cómo funciona en 3 pasos → casos reales → video explicativo → preguntas frecuentes (5–7) → cierre con la misma acción. Comprar, Vender, VARA Visit y Planes usan la misma plantilla.
