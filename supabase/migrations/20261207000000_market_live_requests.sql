@@ -67,11 +67,16 @@ begin
     end if;
   end if;
 
+  -- Enfriamiento de la zona: un barrido terminado la bloquea `p_zone_cooldown_hours`; uno en curso o
+  -- fallido la bloquea 6 horas (así un barrido colgado o que falla rápido no permite pedir la zona
+  -- de nuevo cada 15 minutos).
   if exists (
     select 1 from market_live_requests
     where zone_slug = p_zone_slug and link_key <> p_link_key
-      and (status = 'ingested' or (status = 'started' and created_at > now() - interval '15 minutes'))
-      and created_at > now() - make_interval(hours => greatest(1, p_zone_cooldown_hours))
+      and (
+        (status = 'ingested' and created_at > now() - make_interval(hours => greatest(1, p_zone_cooldown_hours)))
+        or (status in ('started', 'failed') and created_at > now() - interval '6 hours')
+      )
   ) then
     return 'zone_fresh';
   end if;
