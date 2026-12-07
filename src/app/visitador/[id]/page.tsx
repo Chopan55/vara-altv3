@@ -55,7 +55,7 @@ export default function VisitadorPage() {
   const m = partner.metrics
 
   return (
-      <main className="min-h-screen bg-cream pb-16">
+    <main className="min-h-screen bg-cream pb-16">
       {partner.status !== 'ACTIVE' && (
         <p role="status" className="bg-amber-100 px-4 py-2 text-center text-xs font-semibold text-amber-900">
           Así te ven los clientes. Tu perfil se publica cuando VARA te habilite.

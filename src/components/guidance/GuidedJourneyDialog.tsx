@@ -107,7 +107,7 @@ export function GuidedJourneyDialog({ open, state, onClose, onStart, onNext, onP
         aria-labelledby="guided-title"
         className="vara-dialog-in relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl outline-none sm:max-w-lg sm:rounded-3xl"
       >
-        <div className="relative px-6 pb-5 pt-6 text-white" style={{ background: 'linear-gradient(155deg, #0a45d6 0%, #1357ec 55%, #2a6df5 100%)' }}>
+        <div className="relative px-6 pb-5 pt-6 text-white" style={{ background: 'linear-gradient(155deg, var(--color-brand-800) 0%, var(--color-brand-600) 55%, var(--color-brand-500) 100%)' }}>
           <button type="button" onClick={onClose} aria-label="Cerrar recorrido" className="absolute right-2 top-2 rounded-full p-3 text-white/80 hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-white">
             <X size={18} aria-hidden="true" />
           </button>

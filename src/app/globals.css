@@ -12,7 +12,7 @@
   :root {
     --background: var(--color-surface);
     --foreground: var(--color-ink);
-    --card: #ffffff;
+    --card: var(--color-white);
     --border: var(--color-line);
     --muted: var(--color-surface-alt);
   }
@@ -74,7 +74,7 @@
     --color-surface: var(--color-cream);
     --color-surface-alt: var(--color-cream-deep);
     --color-line: var(--color-cream-line);
-    --color-ink-soft: #6a6354;
+    --color-ink-soft: var(--color-cream-ink);
     background-color: var(--color-cream);
   }
   .home-warm .font-display {
@@ -86,7 +86,7 @@
   /* Interior de la plataforma: lienzo crema y títulos serif (mismo lenguaje cálido que la portada).
      Las tarjetas siguen blancas. Serif solo en títulos grandes (text-2xl o más): no toca etiquetas, estados ni números. */
   .app-warm {
-    --background: #fdfaf4;
+    --background: var(--color-cream);
     --color-surface: var(--color-cream);
     --color-surface-alt: var(--color-cream-deep);
     --color-line: var(--color-cream-line);
@@ -108,7 +108,7 @@
 
   /* Palabra resaltada de un titular (el degradé de marca, usado una vez por pantalla). */
   .text-brand-gradient {
-    background: linear-gradient(120deg, #5b5ceb 0%, #7c7ff2 100%);
+    background: linear-gradient(120deg, var(--color-brand-600) 0%, var(--color-brand-500) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -171,10 +171,10 @@
 .driver-popover.vara-driver {
   max-width: 380px;
   padding: 18px 18px 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-line);
   border-radius: 20px;
-  background: #fff;
-  color: #334155;
+  background: var(--color-white);
+  color: var(--color-ink);
   box-shadow: 0 24px 60px -12px rgba(11, 20, 55, 0.45);
   font-family: inherit;
   animation: vara-driver-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -183,23 +183,23 @@
   font-size: 17px;
   font-weight: 800;
   line-height: 1.25;
-  color: #0f172a;
+  color: var(--color-ink);
 }
 .vara-driver .driver-popover-description {
   margin-top: 8px;
   font-size: 14px;
   line-height: 1.5;
-  color: #475569;
+  color: var(--color-ink-soft);
 }
 .vara-driver .driver-popover-description p + p { margin-top: 10px; }
 .vara-driver .vara-driver-do {
   padding: 8px 10px;
   border-radius: 12px;
   background: var(--color-brand-50);
-  color: #1e3a8a;
+  color: var(--color-brand-800);
   font-weight: 600;
 }
-.vara-driver .vara-driver-done { font-weight: 700; color: #047857; }
+.vara-driver .vara-driver-done { font-weight: 700; color: var(--color-ok); }
 .vara-driver .driver-popover-progress-text {
   display: flex;
   align-items: center;
@@ -209,20 +209,20 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #64748b;
+  color: var(--color-ink-soft);
 }
 .vara-driver .vara-driver-bar {
   flex: 1;
   height: 4px;
   overflow: hidden;
   border-radius: 9999px;
-  background: #e2e8f0;
+  background: var(--color-line);
 }
 .vara-driver .vara-driver-bar > span {
   display: block;
   height: 100%;
   border-radius: 9999px;
-  background: #1357ec;
+  background: var(--color-brand-600);
   transition: width 500ms ease;
 }
 .vara-driver .driver-popover-footer { margin-top: 10px; gap: 4px; align-items: center; justify-content: flex-end; flex-wrap: nowrap; }
@@ -237,18 +237,18 @@
   cursor: pointer;
 }
 .driver-popover.vara-driver .driver-popover-footer .driver-popover-next-btn,
-.driver-popover.vara-driver .driver-popover-footer .driver-popover-next-btn:focus { background: #1357ec; color: #fff; }
-.driver-popover.vara-driver .driver-popover-footer .driver-popover-next-btn:hover { background: #0a45d6; color: #fff; }
-.driver-popover.vara-driver .driver-popover-footer .driver-popover-prev-btn { background: transparent; color: #475569; }
+.driver-popover.vara-driver .driver-popover-footer .driver-popover-next-btn:focus { background: var(--color-brand-600); color: var(--color-white); }
+.driver-popover.vara-driver .driver-popover-footer .driver-popover-next-btn:hover { background: var(--color-brand-700); color: var(--color-white); }
+.driver-popover.vara-driver .driver-popover-footer .driver-popover-prev-btn { background: transparent; color: var(--color-ink-soft); }
 .driver-popover.vara-driver .driver-popover-footer .driver-popover-prev-btn:hover,
-.driver-popover.vara-driver .driver-popover-footer .driver-popover-prev-btn:focus { background: #f1f5f9; color: #475569; }
-.driver-popover.vara-driver .driver-popover-footer .vara-driver-later { margin-right: auto; background: transparent; color: #64748b; }
+.driver-popover.vara-driver .driver-popover-footer .driver-popover-prev-btn:focus { background: var(--color-surface-alt); color: var(--color-ink-soft); }
+.driver-popover.vara-driver .driver-popover-footer .vara-driver-later { margin-right: auto; background: transparent; color: var(--color-ink-soft); }
 .driver-popover.vara-driver .driver-popover-footer .vara-driver-later:hover,
-.driver-popover.vara-driver .driver-popover-footer .vara-driver-later:focus { background: #f1f5f9; color: #64748b; }
-.vara-driver .driver-popover-close-btn { color: #64748b; }
-.vara-driver button:focus-visible { outline: 2px solid #1357ec; outline-offset: 2px; }
-.driver-popover.vara-driver .driver-popover-arrow-side-bottom.driver-popover-arrow-align-start { border-bottom-color: #fff; }
-.driver-popover.vara-driver .driver-popover-arrow-side-top.driver-popover-arrow-align-start { border-top-color: #fff; }
+.driver-popover.vara-driver .driver-popover-footer .vara-driver-later:focus { background: var(--color-surface-alt); color: var(--color-ink-soft); }
+.vara-driver .driver-popover-close-btn { color: var(--color-ink-soft); }
+.vara-driver button:focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
+.driver-popover.vara-driver .driver-popover-arrow-side-bottom.driver-popover-arrow-align-start { border-bottom-color: var(--color-white); }
+.driver-popover.vara-driver .driver-popover-arrow-side-top.driver-popover-arrow-align-start { border-top-color: var(--color-white); }
 
 /* Toque cómodo: botones de al menos 44 px de alto en pantallas táctiles. */
 @media (pointer: coarse) {
