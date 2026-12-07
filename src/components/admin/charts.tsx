@@ -248,7 +248,7 @@ export function Kpi({ label, value, sub, trend, tone, spark, sparkColor }: {
   spark?: number[]; sparkColor?: string
 }) {
   return (
-    <div className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card">
+    <div className="flex flex-col rounded-[var(--radius-panel)] border border-cream-line bg-white p-4">
       <div className="flex items-start justify-between gap-2">
         <p className="text-[13px] font-medium text-slate-500">{label}</p>
         <DeltaBadge trend={trend} />

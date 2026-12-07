@@ -133,7 +133,7 @@ function Form() {
 
 export function AdminLogin() {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-10">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-night px-4 py-10">
       <Image src="/marketing/ia/login-admin.webp" alt="" fill sizes="100vw" preload className="pointer-events-none object-cover opacity-60" />
       <LoopVideo src="/marketing/video/fondo-admin.mp4" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-60" />
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[720px] -translate-x-1/2 rounded-full bg-brand-600/20 blur-3xl" />
@@ -142,7 +142,7 @@ export function AdminLogin() {
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600"><VaraMark size={20} /></span>
           <span className="text-lg font-bold tracking-tight text-white">VARA <span className="font-medium text-slate-500">Admin</span></span>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-7 shadow-2xl backdrop-blur">
+        <div className="rounded-2xl border border-white/10 bg-night-soft/80 p-7 shadow-2xl backdrop-blur">
           {isSupabaseConfigured ? <Suspense fallback={null}><Form /></Suspense> : <p className="text-sm text-slate-300">La base todavía no está configurada.</p>}
         </div>
         <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-slate-500"><ShieldCheck size={13} aria-hidden="true" /> Zona restringida · solo para el equipo de VARA</p>

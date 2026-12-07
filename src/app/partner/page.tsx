@@ -36,7 +36,7 @@ type Tab = 'visitas' | 'perfil'
 
 function BookingRow({ booking, children }: { booking: VisitBooking; children?: React.ReactNode }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/70 p-4">
+    <div className="bg-white rounded-[var(--radius-panel)] border border-cream-line p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-[10px] text-slate-400">{booking.visitCode}</p>
@@ -79,11 +79,11 @@ function Metric({
   sub: string
 }) {
   return (
-    <div className="rounded-xl bg-slate-50 p-3">
-      <Icon size={13} className="text-slate-400 mb-1" aria-hidden="true" />
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
+    <div className="rounded-2xl bg-pastel-lilac p-3 text-ink">
+      <Icon size={13} className="text-ink-soft mb-1" aria-hidden="true" />
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-soft">{label}</p>
       <p className="text-base font-bold text-slate-900 mt-0.5">{value}</p>
-      <p className="text-[10px] text-slate-400">{sub}</p>
+      <p className="text-[10px] text-ink-soft">{sub}</p>
     </div>
   )
 }
@@ -91,7 +91,7 @@ function Metric({
 function MetricsPanel({ partner }: { partner: PartnerPublicProfile }) {
   const m = partner.metrics
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/70 p-4">
+    <div className="bg-white rounded-[var(--radius-panel)] border border-cream-line p-4">
       <h2 className="text-sm font-bold text-slate-900 mb-3">Cómo venís</h2>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Metric icon={Star} label="Calificación"
@@ -135,7 +135,7 @@ function VerificationPanel({
   ]
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/70 p-4">
+    <div className="bg-white rounded-[var(--radius-panel)] border border-cream-line p-4">
       <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 mb-1">
         <ShieldCheck size={14} className="text-brand-600" aria-hidden="true" /> Verificaciones
       </h2>
@@ -280,7 +280,7 @@ export default function PartnerPortalPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-cream flex items-center justify-center">
         <Loader2 size={24} className="animate-spin text-slate-400" aria-hidden="true" />
       </div>
     )
@@ -289,7 +289,7 @@ export default function PartnerPortalPage() {
   // Sin perfil de partner: invitación a sumarse, con el proceso a la vista.
   if (!partner) {
     return (
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen bg-cream">
         <div className="max-w-2xl mx-auto px-4 lg:px-6 py-8">
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
             Todavía no sos Visit Partner
@@ -300,7 +300,7 @@ export default function PartnerPortalPage() {
           </p>
 
           <div className="mt-4 grid sm:grid-cols-2 gap-3 text-xs text-slate-600">
-            <div className="rounded-2xl bg-white border border-slate-200/70 p-4">
+            <div className="rounded-[var(--radius-panel)] bg-white border border-cream-line p-4">
               <p className="font-bold text-slate-900 text-sm">Qué hacés</p>
               <ul className="mt-1.5 space-y-1">
                 <li>• Llegás a horario y pedís el PIN antes de empezar.</li>
@@ -308,7 +308,7 @@ export default function PartnerPortalPage() {
                 <li>• Cargás el reporte al terminar.</li>
               </ul>
             </div>
-            <div className="rounded-2xl bg-white border border-slate-200/70 p-4">
+            <div className="rounded-[var(--radius-panel)] bg-white border border-cream-line p-4">
               <p className="font-bold text-slate-900 text-sm">Qué no hacés</p>
               <ul className="mt-1.5 space-y-1">
                 <li>• No negociás ni reemplazás a escribano, arquitecto o inspector.</li>
@@ -318,7 +318,7 @@ export default function PartnerPortalPage() {
             </div>
           </div>
 
-          <div className="mt-6 bg-white rounded-2xl border border-slate-200/70 p-5">
+          <div className="mt-6 bg-white rounded-[var(--radius-panel)] border border-cream-line p-5">
             <h2 className="font-bold text-slate-900 text-sm">
               El proceso tiene 7 pasos, y ninguno se saltea
             </h2>
@@ -358,7 +358,7 @@ export default function PartnerPortalPage() {
   const history = bookings.filter(b => !ACTIVE_VISIT_STATUSES.includes(b.status))
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-cream">
       <div className="max-w-3xl mx-auto px-4 lg:px-6 py-6">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -444,7 +444,7 @@ export default function PartnerPortalPage() {
             <section>
               <h2 className="text-sm font-bold text-slate-700 mb-2.5">Confirmadas</h2>
               {confirmed.length === 0 ? (
-                <p className="text-sm text-slate-500 bg-white rounded-2xl border border-slate-200/70 p-5">
+                <p className="text-sm text-slate-500 bg-white rounded-[var(--radius-panel)] border border-cream-line p-5">
                   No tenés visitas confirmadas.
                 </p>
               ) : (
