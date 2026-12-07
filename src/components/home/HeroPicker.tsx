@@ -15,11 +15,13 @@ export function HeroPicker() {
   const c = COPY[side]
   return (
     <div className="mx-auto mt-8 flex max-w-3xl flex-col items-center gap-5">
-      <Tabs tabs={[{ id: 'comprar', label: 'Quiero comprar' }, { id: 'vender', label: 'Quiero vender' }]} value={side} onChange={v => setSide(v as keyof typeof COPY)} />
-      <p className="max-w-xl text-base text-ink-soft" aria-live="polite">{c.line}</p>
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <ButtonLink href={c.href} variant="sun" size="lg">{c.cta}</ButtonLink>
-        <ButtonLink href="#como-funciona" variant="primary" size="lg">Cómo funciona</ButtonLink>
+      <Tabs tabs={[{ id: 'comprar', label: 'Quiero comprar' }, { id: 'vender', label: 'Quiero vender' }]} value={side} onChange={v => setSide(v as keyof typeof COPY)} idPrefix="hero" />
+      <div role="tabpanel" id="hero-panel" aria-labelledby={`hero-tab-${side}`} className="flex flex-col items-center gap-5">
+        <p className="max-w-xl text-base text-ink-soft" aria-live="polite">{c.line}</p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <ButtonLink href={c.href} variant="sun" size="lg">{c.cta}</ButtonLink>
+          <ButtonLink href="#como-funciona" variant="secondary" size="lg">Cómo funciona</ButtonLink>
+        </div>
       </div>
     </div>
   )

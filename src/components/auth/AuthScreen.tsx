@@ -263,7 +263,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
             <button
               type="button" onClick={() => setShowPassword(v => !v)}
               aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-300 hover:text-slate-500 transition-colors"
+              className="absolute right-1 top-1/2 -translate-y-1/2 flex size-11 items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 transition-colors"
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
@@ -294,7 +294,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
 
       {mode === 'login' && (
         <p className="mt-3 text-center">
-          <button onClick={() => switchTo('reset')} className="text-xs text-slate-500 hover:text-slate-600 hover:underline">
+          <button onClick={() => switchTo('reset')} className="inline-flex min-h-11 items-center px-3 text-xs text-slate-500 hover:text-slate-600 hover:underline">
             Me olvidé la contraseña
           </button>
         </p>
@@ -302,7 +302,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
 
       <p className="mt-5 text-center text-sm text-slate-500">
         {mode === 'reset' ? (
-          <button onClick={() => switchTo('login')} className={`${th.link} font-semibold hover:underline`}>
+          <button onClick={() => switchTo('login')} className={`${th.link} inline-flex min-h-11 items-center px-2 font-semibold hover:underline`}>
             Volver a entrar
           </button>
         ) : (
@@ -310,7 +310,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
             {mode === 'login' ? '¿Todavía no tenés cuenta?' : '¿Ya tenés cuenta?'}{' '}
             <button
               onClick={() => switchTo(mode === 'login' ? 'signup' : 'login')}
-              className={`${th.link} font-semibold hover:underline`}
+              className={`${th.link} inline-flex min-h-11 items-center px-2 font-semibold hover:underline`}
             >
               {mode === 'login' ? 'Creá una' : 'Entrá'}
             </button>

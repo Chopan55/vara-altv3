@@ -3,13 +3,16 @@ import { useId, useRef } from 'react'
 import { cn } from '@/lib/utils'
 
 /** Pestañas accesibles (flechas ← → y Home/End). Pensadas para Comprar / Vender. */
-export function Tabs({ tabs, value, onChange, className }: {
+export function Tabs({ tabs, value, onChange, idPrefix, className }: {
   tabs: { id: string; label: string }[]
   value: string
   onChange: (id: string) => void
+  /** Prefijo de los ids: la pestaña es `${idPrefix}-tab-${id}` y el panel que controla es `${idPrefix}-panel`. */
+  idPrefix?: string
   className?: string
 }) {
-  const uid = useId()
+  const autoId = useId()
+  const uid = idPrefix ?? autoId
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
   function onKey(e: React.KeyboardEvent, i: number) {
     const last = tabs.length - 1
@@ -26,7 +29,8 @@ export function Tabs({ tabs, value, onChange, className }: {
           key={t.id}
           ref={el => { refs.current[t.id] = el }}
           role="tab"
-          id={`${uid}-${t.id}`}
+          id={`${uid}-tab-${t.id}`}
+          aria-controls={`${uid}-panel`}
           aria-selected={value === t.id}
           tabIndex={value === t.id ? 0 : -1}
           onClick={() => onChange(t.id)}

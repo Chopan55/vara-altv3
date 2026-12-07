@@ -71,7 +71,7 @@ export default function LandingPage() {
             <Link href="/planes" className="transition-colors hover:text-ink">Planes</Link>
           </nav>
           <div className="flex items-center gap-2">
-            <ButtonLink href="/login">Entrar</ButtonLink>
+            <ButtonLink href="/login" variant="secondary">Entrar</ButtonLink>
           </div>
         </div>
       </header>
