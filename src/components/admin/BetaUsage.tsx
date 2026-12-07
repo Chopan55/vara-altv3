@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useLoad } from '@/hooks/useLoad'
 import { adminUsage, type AdminUsage, type BetaError } from '@/lib/supabase/beta'
 import { Card, PeriodPicker } from '@/components/admin/ui'
@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 /** Qué funciones se usan de verdad: personas y cantidades, con porcentaje sobre la base, y por zona. */
 
 export const FEATURE_LABEL: Record<string, string> = {
-  property_analyzed: 'Analizó una propiedad', operation_buy: 'Creó una compra', operation_sell: 'Creó una venta', operation_other: 'Creó otra operación',
+  property_analyzed: 'Cargó una propiedad', operation_buy: 'Creó una compra', operation_sell: 'Creó una venta', operation_other: 'Creó otra operación',
   document_uploaded: 'Subió documentos', offer_created: 'Hizo una oferta', negotiation: 'Armó una negociación', visit_requested: 'Pidió una visita',
   comparable_saved: 'Guardó comparables', client_context: 'Completó «Mi situación»', publish_requested: 'Pidió publicar',
   partner_applied: 'Se postuló a VARA Visit', invited_someone: 'Invitó a alguien',
@@ -24,9 +24,12 @@ export default function BetaUsage() {
   const [u, setU] = useState<AdminUsage | null>(null)
   const [err, setErr] = useState<BetaError | null>(null)
   const [loading, setLoading] = useState(true)
+  const seq = useRef(0)
   const load = useCallback(async () => {
+    const mine = ++seq.current
     setLoading(true)
     const r = await adminUsage(days, scope)
+    if (mine !== seq.current) return // llegó una respuesta más nueva: esta se descarta
     setU(r.data ?? null); setErr(r.error ?? null); setLoading(false)
   }, [days, scope])
   useLoad(load)
@@ -64,7 +67,7 @@ export default function BetaUsage() {
 function Body({ u }: { u: AdminUsage }) {
   const f = u.funnel
   const steps = [
-    { key: 'base', label: 'Cuentas', count: f.base }, { key: 'analyzed', label: 'Analizaron una propiedad', count: f.analyzed },
+    { key: 'base', label: 'Cuentas', count: f.base }, { key: 'analyzed', label: 'Cargaron una propiedad', count: f.analyzed },
     { key: 'operation', label: 'Crearon una operación', count: f.operation }, { key: 'document', label: 'Subieron documentos', count: f.document },
     { key: 'action', label: 'Hicieron oferta, negociación o pidieron visita', count: f.action },
   ].map((s, i, a) => ({ ...s, fromPrevious: i === 0 ? null : pct(s.count, a[i - 1].count), fromVisitors: i === 0 ? null : pct(s.count, a[0].count) }))

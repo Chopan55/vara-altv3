@@ -3,6 +3,7 @@
 -- Solo ADMIN. Devuelve únicamente totales (nada de mails ni nombres).
 -- p_days: 0 = todo el historial. p_scope: 'all' = cuentas de clientes vivas; 'beta' = miembros activos de la beta.
 -- Si una tabla de una función todavía no existe en la base, esa función cuenta 0 (no rompe).
+-- 'property_analyzed' cuenta propiedades cargadas (el análisis no deja registro por cuenta).
 -- Límite conocido: el uso del asistente (chat y voz) no se registra en ninguna tabla, por eso no aparece.
 
 begin;
@@ -17,7 +18,10 @@ declare
   v_base  int;
   v_result jsonb;
 begin
-  if not public.beta_is_admin() then raise exception 'forbidden' using errcode = '42501'; end if;
+  if not public.beta_is_admin()
+     or not exists (select 1 from profiles where id = auth.uid() and suspended_at is null and deleted_at is null) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
   v_since := case when v_days = 0 then '-infinity'::timestamptz else now() - make_interval(days => v_days) end;
 
   drop table if exists pg_temp._bu_members;
@@ -96,13 +100,13 @@ begin
       select jsonb_agg(jsonb_build_object(
         'city', h.cname, 'province', h.pname, 'members', h.members,
         'active', (select count(distinct ft.user_id)::int from _bu_feat ft join _bu_members m4 on m4.user_id = ft.user_id
-                   where lower(m4.city) = h.ckey and ft.feature <> 'invited_someone'),
+                   where lower(m4.city) || '|' || lower(m4.province) = h.ckey and ft.feature <> 'invited_someone'),
         'operations', (select count(distinct ft.user_id)::int from _bu_feat ft join _bu_members m3 on m3.user_id = ft.user_id
-                       where lower(m3.city) = h.ckey and ft.feature in ('operation_buy', 'operation_sell', 'operation_other')))
+                       where lower(m3.city) || '|' || lower(m3.province) = h.ckey and ft.feature in ('operation_buy', 'operation_sell', 'operation_other')))
         order by h.members desc, h.cname)
-      from (select lower(city) as ckey, (mode() within group (order by city)) as cname, (mode() within group (order by province)) as pname,
+      from (select lower(city) || '|' || lower(province) as ckey, (mode() within group (order by city)) as cname, (mode() within group (order by province)) as pname,
                    count(*)::int as members
-            from _bu_members group by lower(city) order by count(*) desc, lower(city) limit 15) h), '[]'::jsonb),
+            from _bu_members group by lower(city), lower(province) order by count(*) desc, lower(city), lower(province) limit 15) h), '[]'::jsonb),
     'gaps', jsonb_build_object('no_zone', (select count(*) from _bu_members where province = 'Sin dato'), 'assistant_tracked', false)
   ) into v_result;
 

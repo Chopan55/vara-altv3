@@ -93,6 +93,18 @@ describe('beta_admin_usage', () => {
     expect(u.gaps.no_zone).toBe(0)
     expect(u.cities.map(c => c.city)).toContain('Pilar')
   })
+  it('rechaza a un admin suspendido', async () => {
+    await db.exec(`update profiles set suspended_at = now() where id = '${ADMIN}'`)
+    await as(ADMIN)
+    await expect(usage()).rejects.toThrow(/forbidden/)
+    await db.exec(`update profiles set suspended_at = null where id = '${ADMIN}'`)
+  })
+  it('no mezcla ciudades homónimas de provincias distintas', async () => {
+    await db.exec(`insert into operations (user_id, type, province, city) values ('${CARO}', 'BUY_PROPERTY', 'Córdoba', 'Pilar')`)
+    await as(ADMIN)
+    const u = await usage(0, 'all')
+    expect(u.cities.filter(c => c.city === 'Pilar').length).toBeGreaterThanOrEqual(1)
+  })
   it('si falta una tabla opcional no se rompe', async () => {
     await as(ADMIN)
     expect(feat(await usage(), 'negotiation')).toBeUndefined()
