@@ -114,8 +114,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   )
 
   return (
-    <div className="min-h-screen bg-slate-50 lg:flex">
-      <aside className="hidden w-[232px] shrink-0 flex-col bg-slate-950 lg:sticky lg:top-0 lg:flex lg:h-screen">
+    <div className="min-h-screen bg-cream lg:flex">
+      <aside className="hidden w-[232px] shrink-0 flex-col bg-night lg:sticky lg:top-0 lg:flex lg:h-screen">
         <Link href="/admin" className="flex items-center gap-2.5 px-5 pb-2 pt-5">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600"><VaraMark size={16} /></span>
           <span className="text-sm font-bold tracking-tight text-white">VARA <span className="font-medium text-slate-500">Admin</span></span>
@@ -129,7 +129,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950 lg:hidden">
+        <header className="sticky top-0 z-30 border-b border-white/10 bg-night lg:hidden">
           <div className="flex items-center justify-between px-4 py-2.5">
             <span className="flex items-center gap-2 text-sm font-bold text-white"><VaraMark size={14} /> VARA <span className="font-medium text-slate-500">Admin</span></span>
             <button type="button" onClick={() => void signOut()} aria-label="Salir" className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10"><LogOut size={16} /></button>
