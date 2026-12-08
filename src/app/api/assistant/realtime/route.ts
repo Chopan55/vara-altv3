@@ -11,6 +11,7 @@ import { loadOperationContext, loadUserVoiceCountry, validVoiceCountry } from '@
 import { screenVoiceContext, voiceContext } from '@/lib/assistant/voiceContext'
 import { costFacts } from '@/lib/ai/costFacts'
 import { log } from '@/lib/observability/logger'
+import { logAssistantUse } from '@/lib/assistant/logUse'
 
 /**
  * Voz en tiempo real de VARA: entrega al navegador un secreto efímero (vence en 60 s) para abrir la conexión
@@ -30,6 +31,7 @@ export async function POST(req: Request) {
   if (!perUser.allow(user.id) || !global.allow('all')) {
     return NextResponse.json({ error: 'Llegaste al tope de voz por ahora. Probá más tarde.' }, { status: 429 })
   }
+  void logAssistantUse('voice')
 
   // Si la persona tiene una operación propia verificada, la voz arranca sabiendo su estado (se lee con su sesión).
   const body = await req.json().catch(() => ({})) as { operationId?: unknown; pageContext?: unknown; country?: unknown }

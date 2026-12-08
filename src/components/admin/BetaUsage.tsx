@@ -14,8 +14,9 @@ export const FEATURE_LABEL: Record<string, string> = {
   document_uploaded: 'Subió documentos', offer_created: 'Hizo una oferta', negotiation: 'Armó una negociación', visit_requested: 'Pidió una visita',
   comparable_saved: 'Guardó comparables', client_context: 'Completó «Mi situación»', publish_requested: 'Pidió publicar',
   partner_applied: 'Se postuló a VARA Visit', invited_someone: 'Invitó a alguien',
+  assistant_chat: 'Chat con el asistente', assistant_voice: 'Voz con el asistente',
 }
-const ZONE_COLS = ['property_analyzed', 'operation_buy', 'operation_sell', 'document_uploaded', 'offer_created', 'visit_requested'] as const
+const ZONE_COLS = ['property_analyzed', 'operation_buy', 'operation_sell', 'document_uploaded', 'offer_created', 'visit_requested', 'assistant_chat', 'assistant_voice'] as const
 const PERIODS = [7, 30, 90, 0]
 
 export default function BetaUsage() {
@@ -97,7 +98,7 @@ function Body({ u }: { u: AdminUsage }) {
             ))}
           </ul>
           {unused.length > 0 && <p className="mt-3 text-xs text-slate-500">Nadie la usó en este período: {unused.map(k => FEATURE_LABEL[k]).join(', ')}.</p>}
-          {!u.gaps.assistant_tracked && <p className="mt-2 text-xs text-amber-700">El uso del asistente (chat y voz) todavía no se registra, por eso no aparece.</p>}
+          {!u.gaps.assistant_tracked && <p className="mt-2 text-xs text-amber-700">El uso del asistente (chat y voz) todavía no se registra en esta base, por eso no aparece.</p>}
         </Card>
         <Card title="Camino de la persona" subtitle="Cuántas llegan a cada paso">
           <FunnelChart rows={steps} />
