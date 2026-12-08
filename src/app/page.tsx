@@ -42,7 +42,7 @@ function HeroFeatures() {
               {g.items.map(i => (
                 <li key={i.t} className="flex items-start gap-1.5">
                   <Glyph icon={Check} tone="brand" size={14} className="mt-0.5" />
-                  <span>{i.t}{i.beta && <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-800">Beta · por invitación</span>}</span>
+                  <span>{i.t}{i.beta && <span className="vara-beta-badge ml-1.5">Beta · por invitación</span>}</span>
                 </li>
               ))}
             </ul>

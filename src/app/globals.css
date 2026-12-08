@@ -49,6 +49,10 @@
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+@keyframes vara-avatar-float {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-4px) rotate(1deg); }
+}
 
 @layer utilities {
   /* Barras de audio del botón de voz activo; sin movimiento si la persona lo pidió. */
@@ -61,6 +65,23 @@
   }
   /* Entrada suave de las tarjetas principales. */
   .vara-rise { animation: vara-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  /* La mascota acompaña la portada sin convertirse en el centro de atención. */
+  .vara-avatar-float { animation: vara-avatar-float 4.5s ease-in-out infinite; transform-origin: 50% 90%; }
+  .vara-beta-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    background: var(--color-brand-50);
+    padding: 0.125rem 0.375rem;
+    color: var(--color-brand-800);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
 
   /* Marcador de lugar mientras llega un dato real: no simula contenido, solo reserva el espacio. */
   .vara-shimmer {
@@ -149,7 +170,7 @@
 
   /* Con "menos movimiento": el login queda quieto y todo se ve desde el primer instante. */
   @media (prefers-reduced-motion: reduce) {
-    .vara-rise, .vara-pop, .vara-shake, .vara-float, .vara-drift, .vara-wobble, .vara-blink, .vara-twinkle, .vara-shine,
+    .vara-rise, .vara-pop, .vara-shake, .vara-float, .vara-avatar-float, .vara-drift, .vara-wobble, .vara-blink, .vara-twinkle, .vara-shine,
     .vara-stagger > * { animation: none !important; opacity: 1 !important; transform: none !important; }
   }
 

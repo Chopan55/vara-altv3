@@ -19,7 +19,7 @@ export function HeroPicker() {
       <div role="tabpanel" id="hero-panel" aria-labelledby={`hero-tab-${side}`} className="flex flex-col items-center gap-5">
         <p className="max-w-xl text-base text-ink-soft" aria-live="polite">{c.line}</p>
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <ButtonLink href={c.href} variant="sun" size="lg">{c.cta}</ButtonLink>
+          <ButtonLink href={c.href} variant="primary" size="lg">{c.cta}</ButtonLink>
           <ButtonLink href="#como-funciona" variant="secondary" size="lg">Cómo funciona</ButtonLink>
         </div>
       </div>
@@ -31,8 +31,8 @@ export function HeroPicker() {
 export function HeroLlavecita() {
   return (
     <div className="mx-auto flex items-center justify-center gap-3">
-      <Image src="/vara/llavecita/saludo.jpg" alt="Llavecita, la mascota de VARA, saludando" width={112} height={112} priority className="size-24 rounded-[var(--radius-panel)] sm:size-28" />
-      <p className="rounded-2xl rounded-bl-sm bg-pastel-lilac px-4 py-2 text-left text-sm font-semibold text-brand-900">¡Hola! Soy Llavecita.<br />Te acompaño paso a paso.</p>
+      <Image src="/vara/llavecita/saludo.jpg" alt="La mascota de VARA, saludando" width={112} height={112} priority className="vara-avatar-float size-24 rounded-[var(--radius-panel)] sm:size-28" />
+      <p className="rounded-2xl rounded-bl-sm bg-pastel-lilac px-4 py-2 text-left text-sm font-semibold text-brand-900">¡Hola! Soy tu guía de VARA.<br />Te acompaño paso a paso.</p>
     </div>
   )
 }
