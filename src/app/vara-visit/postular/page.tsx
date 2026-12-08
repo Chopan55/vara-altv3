@@ -30,6 +30,8 @@ const ERRORS: Record<string, string> = {
   NOT_SIGNED_IN: 'Entrá a tu cuenta para postularte.',
 }
 
+import { PageFaq } from '@/components/home/PageFaq'
+
 export default function PartnerApplyPage() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null)
   const [app, setApp] = useState<MyApplication>(null)
@@ -109,6 +111,7 @@ export default function PartnerApplyPage() {
           <button type="submit" disabled={busy} className="w-full rounded-full bg-amber-300 px-5 py-3 text-sm font-bold text-brand-950 hover:bg-amber-200 disabled:opacity-50">{busy ? 'Enviando…' : 'Enviar postulación'}</button>
         </form>
       )}
+      <PageFaq questions={['¿Qué es VARA Visit?', '¿Cuánto cuesta?', '¿Cómo empiezo?']} />
     </main>
     </div>
   )
