@@ -53,13 +53,9 @@
   0%, 100% { transform: translateY(0) rotate(-1deg); }
   50% { transform: translateY(-4px) rotate(1deg); }
 }
-@keyframes clavi-blink {
-  0%, 84%, 100% { transform: scaleY(1); }
-  87%, 91% { transform: scaleY(0.08); }
-}
-@keyframes clavi-hand-wave {
-  0%, 100% { transform: rotate(0deg); }
-  40%, 65% { transform: rotate(-7deg); }
+@keyframes clavi-v2-gesture {
+  0%, 78%, 100% { opacity: 0; }
+  82%, 92% { opacity: 1; }
 }
 
 @layer utilities {
@@ -76,17 +72,12 @@
 
   /* La mascota acompaña la portada sin convertirse en el centro de atención. */
   .vara-avatar-float { animation: vara-avatar-float 4.5s ease-in-out infinite; transform-origin: 50% 90%; }
-  .clavi-vector { position: relative; display: inline-block; }
-  .clavi-vector > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .clavi-eye { transform-box: fill-box; transform-origin: center; animation: clavi-blink 5.2s ease-in-out infinite; }
-  .clavi-eye-right { animation-delay: .04s; }
-  .clavi-hand { transform-box: fill-box; transform-origin: 50% 100%; animation: clavi-hand-wave 4.8s ease-in-out infinite; }
-  .clavi-vector[data-state='thinking'] .clavi-eye { animation-duration: 3.4s; }
-  .clavi-vector[data-state='speaking'] .clavi-mouth { animation: vara-mouth .42s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-  .clavi-vector[data-mood='firm'] .clavi-brow-left { transform: rotate(8deg); transform-origin: 109px 105px; }
-  .clavi-vector[data-mood='firm'] .clavi-brow-right { transform: rotate(-8deg); transform-origin: 153px 105px; }
-  .clavi-vector[data-mood='difficult'] .clavi-eye { transform: translateX(3px); }
-  .clavi-vector[data-mood='caution'] .clavi-hand { animation-duration: 2.8s; }
+  .clavi-animated { position: relative; display: inline-block; overflow: visible; }
+  .clavi-v2-face, .clavi-v2-hand { position: absolute !important; inset: 0; opacity: 0; pointer-events: none; animation: clavi-v2-gesture 5.2s ease-in-out infinite; }
+  /* Solo se muestra la cara del segundo cuadro; el cuerpo queda en el cuadro base. */
+  .clavi-v2-face { clip-path: inset(16% 22% 66% 20%); }
+  /* Solo se muestra el brazo/mano del saludo; no se reemplaza toda la figura. */
+  .clavi-v2-hand { clip-path: inset(31% 0 48% 60%); animation-delay: .12s; }
   .vara-beta-badge {
     display: inline-flex;
     align-items: center;
@@ -189,7 +180,7 @@
 
   /* Con "menos movimiento": el login queda quieto y todo se ve desde el primer instante. */
   @media (prefers-reduced-motion: reduce) {
-    .vara-rise, .vara-pop, .vara-shake, .vara-float, .vara-avatar-float, .clavi-eye, .clavi-hand, .clavi-vector[data-state='speaking'] .clavi-mouth, .vara-drift, .vara-wobble, .vara-blink, .vara-twinkle, .vara-shine,
+    .vara-rise, .vara-pop, .vara-shake, .vara-float, .vara-avatar-float, .clavi-v2-face, .clavi-v2-hand, .vara-drift, .vara-wobble, .vara-blink, .vara-twinkle, .vara-shine,
     .vara-stagger > * { animation: none !important; opacity: 1 !important; transform: none !important; }
   }
 
