@@ -92,7 +92,13 @@ export async function GET(req: NextRequest) {
   }
   if (!res.ok) return googleError(res.status)
 
-  const status = parseInteraction(await res.json().catch(() => ({})))
+  const body = await res.json().catch(() => ({}))
+  const status = parseInteraction(body)
+  if (status.state === 'failed') {
+    // Sin datos de video: solo el estado y el error que informa Google, para poder diagnosticar.
+    const { status: st, error } = (body ?? {}) as { status?: string; error?: unknown }
+    console.error('[tour-clip] pedido fallido', st, JSON.stringify(error ?? null).slice(0, 400), JSON.stringify(body).replace(/"data":"[^"]{100,}"/g, '"data":"…"').slice(0, 600))
+  }
   if (req.nextUrl.searchParams.get('download') !== '1') {
     return NextResponse.json(status.state === 'failed' ? { state: 'failed', message: status.message } : { state: status.state })
   }
