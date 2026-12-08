@@ -3,6 +3,7 @@ import OpenAI from 'openai'
 import { NextRequest, NextResponse } from 'next/server'
 import { capKnowledge, findKnowledge, type Audience } from '@/data/knowledge'
 import { requireAiAccess } from '@/lib/api/aiAccess'
+import { logAssistantUse } from '@/lib/assistant/logUse'
 import { cleanChatReply } from '@/lib/ai/cleanReply'
 import { extractDraft } from '@/lib/ai/draft'
 import { privateLimitText } from '@/lib/ai/privateLimit'
@@ -127,6 +128,7 @@ const MAX_BODY_BYTES = 250_000
 export async function POST(req: NextRequest) {
   const auth = await requireAiAccess('text')
   if (auth.error) return auth.error
+  void logAssistantUse('chat')
 
   const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
   try {
