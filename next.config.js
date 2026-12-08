@@ -5,8 +5,8 @@
  *  - X-Frame-Options: DENY → nadie puede meter VARA dentro de otra página (clickjacking). Se aplica de verdad.
  *  - X-Content-Type-Options: nosniff → el navegador no «adivina» el tipo de un archivo.
  *  - Referrer-Policy → a otros sitios solo les llega el dominio, no la ruta completa.
- *  - Permissions-Policy → el micrófono solo lo puede pedir la propia app (la voz en tiempo real); cámara,
- *    ubicación y pagos quedan cerrados a todos, incluidos los sitios embebidos.
+ *  - Permissions-Policy → el micrófono (voz en tiempo real) y la ubicación (VARA Visit, `lib/varaVisit/session.ts`)
+ *    los puede pedir solo la propia app; cámara, pagos y USB quedan cerrados a todos, incluidos los sitios embebidos.
  *  - Content-Security-Policy-Report-Only → la política NO bloquea nada todavía: el navegador solo avisa en la
  *    consola de lo que bloquearía. Se ajusta con lo que se vea y recién después se pasa a modo que bloquea.
  *
@@ -38,7 +38,7 @@ const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'microphone=(self), camera=(), geolocation=(), payment=(), usb=()' },
+  { key: 'Permissions-Policy', value: 'microphone=(self), geolocation=(self), camera=(), payment=(), usb=()' },
   { key: 'Content-Security-Policy-Report-Only', value: cspReportOnly },
 ]
 

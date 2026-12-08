@@ -26,10 +26,11 @@ describe('encabezados de seguridad', () => {
     expect(h['Referrer-Policy']).toBe('strict-origin-when-cross-origin')
   })
 
-  it('el micrófono es solo de la propia app; cámara, ubicación y pagos cerrados', async () => {
+  it('micrófono (voz) y ubicación (VARA Visit) son solo de la propia app; cámara, pagos y USB cerrados', async () => {
     const p = (await headersFor())['Permissions-Policy']
     expect(p).toContain('microphone=(self)')
-    for (const f of ['camera', 'geolocation', 'payment']) expect(p).toContain(`${f}=()`)
+    expect(p).toContain('geolocation=(self)')
+    for (const f of ['camera', 'payment', 'usb']) expect(p).toContain(`${f}=()`)
   })
 
   it('la CSP está en modo «solo avisar» y NO existe una versión que bloquee', async () => {
