@@ -1,8 +1,8 @@
 'use client'
 import { useState } from 'react'
-import Image from 'next/image'
 import { Tabs } from '@/components/ui/Tabs'
 import { ButtonLink } from '@/components/ui/Button'
+import { ClaviAnimated } from '@/components/home/ClaviAnimated'
 
 const COPY = {
   comprar: { line: '¿Estás comparando propiedades? Seguí con la guía de compra de VARA.', cta: 'Ver el recorrido de compra', href: '#comprar' },
@@ -31,7 +31,7 @@ export function HeroPicker() {
 export function HeroLlavecita() {
   return (
     <div className="mx-auto flex items-center justify-center gap-3">
-      <Image src="/vara/clavi.png" alt="Clavi, la guía de VARA, señalando el próximo paso" width={160} height={160} priority className="size-28 object-contain drop-shadow-[0_12px_18px_rgba(38,42,86,0.18)] sm:size-32" />
+      <ClaviAnimated className="size-28 drop-shadow-[0_12px_18px_rgba(38,42,86,0.18)] sm:size-32" />
       <p className="rounded-2xl rounded-bl-sm bg-pastel-lilac px-4 py-2 text-left text-sm font-semibold text-brand-900">¡Hola! Soy Clavi.<br />Te acompaño paso a paso.</p>
     </div>
   )
