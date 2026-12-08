@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { buildClipPrompt, estimateCostUsd, isAllowedVideoUri, isValidOperationName, parseOperation, safeRoom } from '@/lib/tourClip'
+import { buildClipPrompt, estimateCostUsd, isValidOperationName, parseInteraction, buildClipRequest, safeRoom } from '@/lib/tourClip'
 
 describe('clips de recorrido con IA', () => {
   it('estima el costo con la tarifa publicada', () => {
-    expect(estimateCostUsd(1)).toBe(0.2)
-    expect(estimateCostUsd(6)).toBe(1.2)
+    expect(estimateCostUsd(1)).toBe(0.28)
+    expect(estimateCostUsd(6)).toBe(1.68)
     expect(estimateCostUsd(0)).toBe(0)
     expect(estimateCostUsd(-3)).toBe(0)
   })
@@ -19,28 +19,32 @@ describe('clips de recorrido con IA', () => {
     expect(p).toContain('Sin personas')
   })
 
-  it('valida el nombre de la operación antes de usarlo en una URL', () => {
-    expect(isValidOperationName('models/veo-3.1-lite-generate-preview/operations/abc123_x-y')).toBe(true)
-    expect(isValidOperationName('models/x/operations/../../etc')).toBe(false)
+  it('valida el id del pedido antes de usarlo en una URL', () => {
+    expect(isValidOperationName('v1_abc123-XY_z')).toBe(true)
+    expect(isValidOperationName('../../etc/passwd')).toBe(false)
+    expect(isValidOperationName('models/x/operations/abc')).toBe(false)
     expect(isValidOperationName('https://evil.com/x')).toBe(false)
+    expect(isValidOperationName('abc')).toBe(false)
     expect(isValidOperationName(undefined)).toBe(false)
   })
 
-  it('solo permite descargar desde el dominio de Google', () => {
-    expect(isAllowedVideoUri('https://generativelanguage.googleapis.com/v1beta/files/abc:download?alt=media')).toBe(true)
-    expect(isAllowedVideoUri('https://evil.com/v1beta/files/abc')).toBe(false)
-    expect(isAllowedVideoUri('http://generativelanguage.googleapis.com/x')).toBe(false)
-    expect(isAllowedVideoUri('https://generativelanguage.googleapis.com.evil.com/x')).toBe(false)
-    expect(isAllowedVideoUri('no es una url')).toBe(false)
+  it('arma el pedido a Gemini Omni: foto + indicación, 16:9, 720p, segundo plano', () => {
+    const r = buildClipRequest('gemini-omni-1.2-flash', 'QUJD', 'image/jpeg', 'Living')
+    expect(r.model).toBe('gemini-omni-1.2-flash')
+    expect(r.input[0]).toEqual({ type: 'image', data: 'QUJD', mime_type: 'image/jpeg' })
+    expect(r.input[1].text).toContain('living')
+    expect(r.response_format).toMatchObject({ type: 'video', aspect_ratio: '16:9', resolution: '720p', duration: '4s' })
+    expect(r.background).toBe(true)
   })
 
-  it('traduce el estado de la operación de Google', () => {
-    expect(parseOperation({ done: false })).toEqual({ state: 'pending' })
-    expect(parseOperation(undefined)).toEqual({ state: 'pending' })
-    expect(parseOperation({ done: true, error: { message: 'x' } }).state).toBe('failed')
-    expect(parseOperation({ done: true, response: { generateVideoResponse: { raiMediaFilteredReasons: ['x'] } } }).state).toBe('failed')
-    expect(parseOperation({ done: true, response: { generateVideoResponse: { generatedSamples: [{ video: { uri: 'https://evil.com/a' } }] } } }).state).toBe('failed')
-    const ok = parseOperation({ done: true, response: { generateVideoResponse: { generatedSamples: [{ video: { uri: 'https://generativelanguage.googleapis.com/v1beta/files/a:download?alt=media' } }] } } })
-    expect(ok.state).toBe('ready')
+  it('traduce el estado del pedido de Google', () => {
+    expect(parseInteraction({ status: 'in_progress' })).toEqual({ state: 'pending' })
+    expect(parseInteraction(undefined)).toEqual({ state: 'pending' })
+    expect(parseInteraction({ status: 'failed' }).state).toBe('failed')
+    expect(parseInteraction({ status: 'algo_nuevo' }).state).toBe('failed')
+    expect(parseInteraction({ status: 'completed', error: { message: 'x' } }).state).toBe('failed')
+    expect(parseInteraction({ status: 'completed', steps: [{ type: 'model_output', content: [{ type: 'text' }] }] }).state).toBe('failed')
+    const ok = parseInteraction({ status: 'completed', steps: [{ type: 'thought' }, { type: 'model_output', content: [{ type: 'video', mime_type: 'video/mp4', data: 'QUJD' }] }] })
+    expect(ok).toEqual({ state: 'ready', videoBase64: 'QUJD', mimeType: 'video/mp4' })
   })
 })

@@ -4,12 +4,12 @@ export const maxDuration = 60
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAiAccess, requireAiAllowed } from '@/lib/api/aiAccess'
 import {
-  CLIP_SECONDS, DEFAULT_VEO_MODEL, GEMINI_BASE, buildClipPrompt,
-  isValidOperationName, parseOperation,
+  DEFAULT_CLIP_MODEL, GEMINI_BASE, buildClipRequest,
+  isValidOperationName, parseInteraction,
 } from '@/lib/tourClip'
 
 /**
- * Clips de recorrido con IA (Google Veo) a partir de una foto.
+ * Clips de recorrido con IA (Google Gemini Omni) a partir de una foto.
  *
  *   POST  { imageBase64, mimeType, room }  → { operation }   crea el clip (cuesta plata)
  *   GET   ?op=<operation>                  → { state, message? }
@@ -52,29 +52,26 @@ export async function POST(req: NextRequest) {
   if (!imageBase64 || !ALLOWED_MIME.has(mimeType)) return NextResponse.json({ error: 'No se recibió una foto válida.' }, { status: 400 })
   if (imageBase64.length > MAX_BASE64) return NextResponse.json({ error: 'La foto es muy pesada. Probá con otra.' }, { status: 413 })
 
-  const model = process.env.VEO_MODEL || DEFAULT_VEO_MODEL
+  const model = process.env.CLIP_MODEL || DEFAULT_CLIP_MODEL
   if (!/^[A-Za-z0-9._-]+$/.test(model)) return notConfigured()
 
   let res: Response
   try {
-    res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:predictLongRunning`, {
+    res = await fetch(`${GEMINI_BASE}/v1beta/interactions`, {
       method: 'POST',
       headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        instances: [{ prompt: buildClipPrompt(room), image: { inlineData: { mimeType, data: imageBase64 } } }],
-        parameters: { aspectRatio: '16:9', durationSeconds: CLIP_SECONDS, personGeneration: 'allow_adult' },
-      }),
+      body: JSON.stringify(buildClipRequest(model, imageBase64, mimeType, room)),
     })
   } catch {
     return NextResponse.json({ error: 'No pudimos conectar con el servicio de video.' }, { status: 502 })
   }
   if (!res.ok) {
-    console.error('[tour-clip] Google respondió', res.status)
+    console.error('[tour-clip] Google respondió', res.status, (await res.text().catch(() => '')).slice(0, 300))
     return googleError(res.status)
   }
-  const json = (await res.json().catch(() => ({}))) as { name?: string }
-  if (!isValidOperationName(json.name)) return NextResponse.json({ error: 'Google no devolvió un pedido válido.' }, { status: 502 })
-  return NextResponse.json({ operation: json.name })
+  const json = (await res.json().catch(() => ({}))) as { id?: string }
+  if (!isValidOperationName(json.id)) return NextResponse.json({ error: 'Google no devolvió un pedido válido.' }, { status: 502 })
+  return NextResponse.json({ operation: json.id })
 }
 
 export async function GET(req: NextRequest) {
@@ -89,26 +86,20 @@ export async function GET(req: NextRequest) {
 
   let res: Response
   try {
-    res = await fetch(`${GEMINI_BASE}/v1beta/${op}`, { headers: { 'x-goog-api-key': key }, cache: 'no-store' })
+    res = await fetch(`${GEMINI_BASE}/v1beta/interactions/${op}`, { headers: { 'x-goog-api-key': key }, cache: 'no-store' })
   } catch {
     return NextResponse.json({ error: 'No pudimos conectar con el servicio de video.' }, { status: 502 })
   }
   if (!res.ok) return googleError(res.status)
 
-  const status = parseOperation(await res.json().catch(() => ({})))
+  const status = parseInteraction(await res.json().catch(() => ({})))
   if (req.nextUrl.searchParams.get('download') !== '1') {
     return NextResponse.json(status.state === 'failed' ? { state: 'failed', message: status.message } : { state: status.state })
   }
 
   if (status.state !== 'ready') return NextResponse.json({ error: 'El clip todavía no está listo.' }, { status: 409 })
-  let video: Response
-  try {
-    video = await fetch(status.videoUri, { headers: { 'x-goog-api-key': key }, redirect: 'follow', cache: 'no-store' })
-  } catch {
-    return NextResponse.json({ error: 'No pudimos bajar el clip.' }, { status: 502 })
-  }
-  if (!video.ok || !video.body) return NextResponse.json({ error: 'No pudimos bajar el clip.' }, { status: 502 })
-  return new Response(video.body, {
-    headers: { 'Content-Type': video.headers.get('content-type') ?? 'video/mp4', 'Cache-Control': 'no-store' },
+  const bytes = Buffer.from(status.videoBase64, 'base64')
+  return new Response(bytes, {
+    headers: { 'Content-Type': status.mimeType, 'Content-Length': String(bytes.length), 'Cache-Control': 'no-store' },
   })
 }
