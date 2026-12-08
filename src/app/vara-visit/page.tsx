@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { LoopVideo } from '@/components/ui/LoopVideo'
 import {
   Home, User, Shield, Check, ArrowRight, Loader2,
   KeyRound, FileText, MapPin, Clock, ChevronDown,
@@ -179,12 +178,9 @@ export default function VaraVisitPage() {
             : 'Te acompaña a conocer una propiedad, revisa lo que le pidas y te deja un reporte.'}
         </p>
 
-        <figure className="mt-5 overflow-hidden rounded-2xl border border-slate-200/70 bg-white">
-          <div className="relative">
-            <Image src="/marketing/ia/visita.webp" alt="Imagen de ejemplo: una persona le muestra un departamento a una pareja" width={1600} height={905} sizes="(min-width: 768px) 720px, 100vw" className="h-auto w-full object-cover" preload />
-            <LoopVideo src="/marketing/video/visita.mp4" className="absolute inset-0 h-full w-full object-cover" />
-          </div>
-          <figcaption className="px-4 py-2 text-[11px] text-slate-500">Imagen ilustrativa generada con IA.</figcaption>
+        <figure className="relative mt-5 overflow-hidden rounded-2xl border border-slate-200/70 bg-slate-900">
+          <Image src="/marketing/ia/visita.webp" alt="Imagen de ejemplo: una persona le muestra un departamento a una pareja" width={1600} height={905} sizes="(min-width: 768px) 720px, 100vw" className="h-56 w-full object-cover sm:h-auto" priority />
+          <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 to-transparent px-4 pb-3 pt-10 text-[11px] font-medium text-white">Una visita con checklist, PIN y reporte. No solo alguien que abre la puerta.</figcaption>
         </figure>
 
         {/* Estado real de la red, antes de que alguien empiece a pedir. */}
@@ -194,7 +190,7 @@ export default function VaraVisitPage() {
         )}>
           {partners === null && (
             <p className="flex items-center gap-2 text-sm text-slate-500">
-              <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Revisando cobertura…
+              <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Buscando cobertura en tu zona…
             </p>
           )}
           {emptyNetwork && (

@@ -5,8 +5,8 @@ import { Tabs } from '@/components/ui/Tabs'
 import { ButtonLink } from '@/components/ui/Button'
 
 const COPY = {
-  comprar: { line: 'Pegá el link de un aviso y mirá el costo real antes de avanzar.', cta: 'Ver cómo comprar con VARA', href: '#comprar' },
-  vender: { line: 'Prepará tu propiedad, publicala y negociá con el control en tus manos.', cta: 'Ver cómo vender con VARA', href: '#vender' },
+  comprar: { line: '¿Estás comparando propiedades? Seguí con la guía de compra de VARA.', cta: 'Ver el recorrido de compra', href: '#comprar' },
+  vender: { line: 'Prepará tu propiedad, publicala y negociá con el control en tus manos.', cta: 'Ver el recorrido de venta', href: '#vender' },
 } as const
 
 /** Selector Comprar / Vender del hero: cambia la bajada y a dónde lleva el botón amarillo. Llavecita siempre entera. */

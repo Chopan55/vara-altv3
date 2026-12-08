@@ -55,9 +55,9 @@ export function HeroAnalyze() {
             className="min-w-0 flex-1 bg-transparent py-3 text-base text-ink outline-none placeholder:text-ink-soft"
           />
         </div>
-        <button type="submit"
+        <button type="submit" aria-label="Ver cuánto sale y analizar gratis"
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-6 py-3.5 text-base font-semibold text-white transition-colors hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
-          Ver cuánto sale <ArrowRight size={18} aria-hidden="true" />
+          Analizar gratis <ArrowRight size={18} aria-hidden="true" />
         </button>
       </form>
       {error ? (
@@ -66,7 +66,7 @@ export function HeroAnalyze() {
         </p>
       ) : (
         <p id="hero-url-hint" className="mt-2 px-1 text-sm text-ink-soft">
-          Gratis y sin cuenta. Avisos de Argentina y México. Si un portal no deja leer el link, pegás el texto o cargás el precio.
+          Gratis y sin cuenta · Argentina y México · resultado inicial en menos de un minuto.
         </p>
       )}
       {/* Para seguir una operación (compra o venta) se entra con la cuenta: el único acceso de clientes es Entrar. */}

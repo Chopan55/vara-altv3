@@ -17,6 +17,7 @@ import { HeroPicker, HeroLlavecita } from '@/components/home/HeroPicker'
 import { LlavecitaBanner } from '@/components/home/LlavecitaBanner'
 import { PastelCard } from '@/components/ui/PastelCard'
 import { HomeMoments } from '@/components/home/HomeMoments'
+import { HeroProof } from '@/components/home/HeroProof'
 import { ParadigmSection, BenefitsSection, AnalyzeSection, OperationSection, TrustSection } from '@/components/home/HomeSections'
 
 /**
@@ -83,13 +84,13 @@ export default function LandingPage() {
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft text-balance md:text-xl">
             VARA te guía en cada paso, a tu ritmo y con el control de cada decisión.
           </p>
-          <HeroPicker />
-          {/* La acción primero: pegar el link de un aviso y ver cuánto vale. */}
-          <p className="mx-auto mt-8 max-w-xl text-sm font-bold uppercase tracking-wide text-brand-800">Empezá ahora: pegá el link de un aviso</p>
-          <div className="mx-auto max-w-3xl">
+          <div className="mx-auto mt-7 max-w-3xl">
+            <p className="mb-2 text-center text-sm font-bold text-brand-800">Probalo con una propiedad que estés mirando</p>
             <HeroAnalyze />
-            <HeroFeatures />
           </div>
+          <HeroPicker />
+          <HeroProof />
+          <div className="mx-auto max-w-3xl"><HeroFeatures /></div>
         </div>
 
         {/* La forma de siempre vs. con VARA: se entiende en un segundo (sin cifras inventadas). */}
