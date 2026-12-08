@@ -58,10 +58,10 @@
   82%, 92% { opacity: 1; }
 }
 @keyframes clavi-v2-wave {
-  0%, 72%, 100% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
-  78% { opacity: 1; transform: translate3d(-1px, 1px, 0) rotate(-2deg); }
-  86% { opacity: 1; transform: translate3d(3px, -2px, 0) rotate(5deg); }
-  94% { opacity: 0; transform: translate3d(-1px, 1px, 0) rotate(-2deg); }
+  0%, 68%, 100% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+  74% { opacity: 1; transform: translate3d(-2px, 2px, 0) rotate(-3deg); }
+  84% { opacity: 1; transform: translate3d(7px, -4px, 0) rotate(9deg); }
+  94% { opacity: 0; transform: translate3d(-2px, 2px, 0) rotate(-3deg); }
 }
 
 @layer utilities {
@@ -83,7 +83,7 @@
   /* Solo se muestra la cara del segundo cuadro; el cuerpo queda en el cuadro base. */
   .clavi-v2-face { clip-path: inset(16% 22% 66% 20%); animation: clavi-v2-blink 5.2s ease-in-out infinite; }
   /* Solo se muestra el brazo/mano del saludo; no se reemplaza toda la figura. */
-  .clavi-v2-hand { clip-path: inset(31% 0 48% 60%); transform-origin: 76% 43%; animation: clavi-v2-wave 5.2s ease-in-out infinite; }
+  .clavi-v2-hand { clip-path: inset(28% 0 38% 55%); transform-origin: 76% 43%; animation: clavi-v2-wave 5.2s ease-in-out infinite; }
   .vara-beta-badge {
     display: inline-flex;
     align-items: center;
