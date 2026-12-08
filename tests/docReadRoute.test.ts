@@ -102,7 +102,7 @@ describe('POST /api/documents/read', () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ choices: [{ message: { content: '{"findings":[]}' } }] }), { status: 200 }))
     vi.stubGlobal('fetch', fetchMock)
     expect((await call({ documentId: 'd1' })).status).toBe(200)
-    expect(JSON.parse(String((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body)).model).toBe('gpt-4o-mini')
+    expect(JSON.parse(String((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body)).model).toBe('gpt-6-luna')
 
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 500 })))
     const res = await call({ documentId: 'd1' })

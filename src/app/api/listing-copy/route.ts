@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import OpenAI from 'openai'
+import { REPLACEMENT_MODEL, completionParams } from '@/lib/ai/modelParams'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAiAccess } from '@/lib/api/aiAccess'
 
@@ -59,7 +60,7 @@ export async function POST(req: NextRequest) {
   try {
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
     const res = await openai.chat.completions.create({
-      model: 'gpt-4o',
+      model: REPLACEMENT_MODEL,
       messages: [
         {
           role: 'system',
@@ -82,8 +83,7 @@ export async function POST(req: NextRequest) {
         },
       ],
       response_format: { type: 'json_object' },
-      max_tokens: 800,
-      temperature: 0.7,
+      ...completionParams(REPLACEMENT_MODEL, 800, { temperature: 0.7 }),
     })
 
     const parsed = JSON.parse(res.choices[0]?.message?.content ?? '{}') as Record<string, unknown>

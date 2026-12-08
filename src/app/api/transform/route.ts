@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import OpenAI, { toFile } from 'openai'
+import { REPLACEMENT_MODEL, IMAGE_EDIT_MODEL, IMAGE_GENERATE_MODEL, completionParams } from '@/lib/ai/modelParams'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAiAccess } from '@/lib/api/aiAccess'
 
@@ -84,7 +85,7 @@ export async function POST(req: NextRequest) {
   try {
     /* ── 1. Análisis con visión ── */
     const analysis = await openai.chat.completions.create({
-      model: 'gpt-4o',
+      model: REPLACEMENT_MODEL,
       messages: [
         {
           role: 'system',
@@ -112,7 +113,7 @@ export async function POST(req: NextRequest) {
         },
       ],
       response_format: { type: 'json_object' },
-      max_tokens: 1200,
+      ...completionParams(REPLACEMENT_MODEL, 1200),
     })
 
     const parsed = JSON.parse(analysis.choices[0]?.message?.content ?? '{}') as {
@@ -121,7 +122,7 @@ export async function POST(req: NextRequest) {
     const roomType = parsed.roomType ?? 'Ambiente'
     const recommendations = Array.isArray(parsed.recommendations) ? parsed.recommendations.slice(0, 6) : []
 
-    /* ── 2. Edición de la foto real con gpt-image-1 ── */
+    /* ── 2. Edición de la foto real con gpt-image-2.5-flare ── */
     const prompt = buildEditPrompt(mode, instruction, roomType)
     let transformedImageUrl = ''
     let editMethod: 'edit' | 'generated' | 'none' = 'none'
@@ -130,12 +131,10 @@ export async function POST(req: NextRequest) {
     try {
       const file = await toFile(Buffer.from(imageBase64, 'base64'), 'propiedad.png', { type: mimeType })
       const edit = await openai.images.edit({
-        model: 'gpt-image-1',
+        model: IMAGE_EDIT_MODEL,
         image: file,
         prompt,
         size: '1024x1024',
-        // Preserva la propiedad original en vez de reinventarla.
-        input_fidelity: 'high',
       } as unknown as Parameters<typeof openai.images.edit>[0]) as unknown as {
         data?: Array<{ b64_json?: string; url?: string }>
       }
@@ -146,31 +145,31 @@ export async function POST(req: NextRequest) {
         editMethod = 'edit'
       }
     } catch (editErr) {
-      console.error('gpt-image-1 edit failed, falling back:', editErr)
+      console.error(`${IMAGE_EDIT_MODEL} edit failed, falling back:`, editErr)
     }
 
     /* ── 3. Fallback: generación desde texto (no conserva la propiedad) ── */
     if (!transformedImageUrl) {
       try {
         const gen = await openai.images.generate({
-          model: 'dall-e-3',
+          model: IMAGE_GENERATE_MODEL,
           prompt: (
             `Fotografía inmobiliaria profesional de ${roomType} renovado en Argentina. ` +
             `${MODE_BRIEF[mode]} ${sanitize(instruction)} ` +
             `Luz natural, estilo moderno de alta gama, ultra realista, calidad editorial.`
           ).slice(0, 950),
           size: '1024x1024',
-          quality: 'standard',
           n: 1,
         })
-        const url = gen.data?.[0]?.url
+        const first = gen.data?.[0] as { b64_json?: string; url?: string } | undefined
+        const url = first?.b64_json ? `data:image/png;base64,${first.b64_json}` : first?.url
         if (url) {
           transformedImageUrl = url
           editMethod = 'generated'
           imageNote = 'No pudimos editar tu foto directamente. Esta es una referencia de estilo, no tu propiedad.'
         }
       } catch (genErr) {
-        console.error('dall-e-3 fallback failed:', genErr)
+        console.error(`${IMAGE_GENERATE_MODEL} fallback failed:`, genErr)
       }
     }
 

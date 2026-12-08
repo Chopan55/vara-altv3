@@ -210,10 +210,10 @@ describe('ruta del chat transmitida', () => {
     const events = await readEvents(await ask('hola', { stream: true }))
     expect(events[events.length - 1]).toMatchObject({ t: 'f', reply: 'Hola desde el respaldo' })
     expect(complete.mock.calls[0][0].model).toBe('gpt-5.4-mini')
-    expect(complete.mock.calls[1][0].model).toBe('gpt-4o')
-    // el modelo de respaldo usa los parámetros de gpt-4o
-    expect(complete.mock.calls[1][0].max_tokens).toBe(1100)
-    expect(complete.mock.calls[1][0].max_completion_tokens).toBeUndefined()
+    expect(complete.mock.calls[1][0].model).toBe('gpt-6-luna')
+    // el respaldo (familia nueva) usa max_completion_tokens y no acepta max_tokens
+    expect(complete.mock.calls[1][0].max_completion_tokens).toBe(1100)
+    expect(complete.mock.calls[1][0].max_tokens).toBeUndefined()
   })
 
   it('en el modo JSON también cae al respaldo, y un error que no es de modelo no lo dispara', async () => {

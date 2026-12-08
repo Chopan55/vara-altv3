@@ -22,7 +22,7 @@ import { docModelParams, readWithCitations } from '@/lib/documents/readCited'
  */
 
 const PRIMARY = process.env.OPENAI_DOC_MODEL?.trim() || 'gpt-5.4-mini'
-const FALLBACK = 'gpt-4o-mini'
+const FALLBACK = 'gpt-6-luna'
 
 /** Tiempo total del pedido (el límite de la función es 60 s), contado desde que entra: descarga, extracción, modelo principal y respaldo. */
 const BUDGET_MS = 52_000

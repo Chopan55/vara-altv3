@@ -85,15 +85,15 @@ CÓMO RESPONDÉS:
  */
 const CHAT_MODEL = process.env.OPENAI_CHAT_MODEL?.trim() || 'gpt-5.4-mini'
 
-/** Los modelos gpt-5 usan otros parámetros que gpt-4o (max_completion_tokens y razonamiento, sin temperature). */
+/** Los modelos gpt-5 en adelante usan otros parámetros que gpt-4o (max_completion_tokens y razonamiento, sin temperature). */
 function chatParams(model: string) {
-  return model.startsWith('gpt-5')
+  return /^gpt-[5-9]/.test(model)
     ? { model, max_completion_tokens: 1100, reasoning_effort: 'none' as const }
     : { model, max_tokens: 1100, temperature: 0.4 }
 }
 
 /** Configurable para probar el reemplazo sin cambiar el comportamiento actual por defecto. */
-const FALLBACK_MODEL = process.env.OPENAI_CHAT_FALLBACK_MODEL?.trim() || 'gpt-4o'
+const FALLBACK_MODEL = process.env.OPENAI_CHAT_FALLBACK_MODEL?.trim() || 'gpt-6-luna'
 
 /** Un modelo al que la cuenta no tiene acceso (o que ya no existe) no debe dejar al chat sin responder. */
 function modelUnavailable(err: unknown): boolean {
