@@ -4,10 +4,9 @@ import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { VaraAvatar } from './VaraAvatar'
 import type { OrbDebug, OrbState } from './orb'
 import { startFluidOrb } from './orbFluid'
-import { OrbKey } from './OrbKey'
 
 /**
- * Avatar de VARA: esfera luminosa de fluido que respira y se deforma con la voz (WebGL), con Llavecita en el centro.
+ * Avatar de VARA: esfera luminosa de fluido que respira y se deforma con la voz (WebGL).
  * Si el dispositivo no soporta WebGL, se muestra el avatar básico (VaraAvatar).
  * Es decorativo: no cambia lo que dice el análisis.
  */
@@ -56,7 +55,6 @@ export function VaraOrb({ state = 'idle', size = 96, levelRef, audio = false, de
     <span aria-hidden="true" style={{ position: 'relative', display: 'inline-block', width: size, height: size, flex: 'none', transition: 'width .35s ease, height .35s ease' }}>
       <canvas ref={canvas}
         style={{ position: 'absolute', left: (size - box) / 2, top: (size - box) / 2, width: box, height: box, pointerEvents: 'none' }} />
-      {size >= 48 && <OrbKey size={size} state={state} levelRef={levelRef} />}
     </span>
   )
 }
