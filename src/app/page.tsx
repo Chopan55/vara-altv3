@@ -14,6 +14,7 @@ import { FaqAssistant } from '@/components/home/FaqAssistant'
 import { HeroAnalyze } from '@/components/home/HeroAnalyze'
 import { FaqList } from '@/components/home/FaqList'
 import { StickyCta } from '@/components/home/StickyCta'
+import { LlavecitaBanner } from '@/components/home/LlavecitaBanner'
 import { RealCases } from '@/components/home/RealCases'
 import { PastelCard } from '@/components/ui/PastelCard'
 import { HomeMoments } from '@/components/home/HomeMoments'
@@ -137,6 +138,7 @@ export default function LandingPage() {
         </div>
       </Section>
 
+      <LlavecitaBanner />
       <RealCases />
       <HomeMoments />
 
