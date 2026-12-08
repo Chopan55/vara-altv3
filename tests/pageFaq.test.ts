@@ -5,6 +5,8 @@ import { FAQS } from '@/lib/faq/faq'
 const USADAS = [
   '¿Cuánto cuesta?', '¿VARA reemplaza al escribano o al abogado?', '¿Qué pasa si la operación se cae?',
   '¿Qué es VARA Visit?', '¿VARA es una inmobiliaria?', '¿Cómo empiezo?',
+  // /vara-por-dentro
+  '¿Qué es VARA?', '¿En qué países funciona?',
 ]
 
 describe('PageFaq', () => {
