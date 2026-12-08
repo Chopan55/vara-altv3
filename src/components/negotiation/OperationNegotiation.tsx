@@ -6,6 +6,7 @@ import {
   Loader2, ChevronDown, Shield,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { ClaviAnimated, type ClaviMood } from '@/components/home/ClaviAnimated'
 import { apiErrorMessage } from '@/lib/api/client'
 import type {
   NegotiationMode, NegotiationContext, NegotiationResponse, EmotionAlert,
@@ -76,6 +77,15 @@ function EmotionBanner({ alert }: { alert: EmotionAlert }) {
       </div>
     </div>
   )
+}
+
+function claviMoodFor(result: NegotiationResponse): ClaviMood {
+  const profile = `${result.profileDetected ?? ''} ${result.profileLabel ?? ''}`.toLowerCase()
+  if (result.emotionAlert?.detected || result.sentiment === 'negativo') return 'caution'
+  if (/difícil|duro|agresiv|presion|presión/.test(profile)) return 'firm'
+  if (/colabor|amig|positivo/.test(profile) || result.sentiment === 'positivo') return 'collaborative'
+  if (/desconfi|ambigu/.test(profile) || result.sentiment === 'ambiguo') return 'difficult'
+  return 'friendly'
 }
 
 interface Props {
@@ -250,6 +260,13 @@ export function OperationNegotiation({ operationTitle, operationCity, country = 
       {/* Result */}
       {result && (
         <div className="space-y-3">
+          <div className="flex items-center gap-3 rounded-2xl border border-brand-100 bg-brand-50/60 px-4 py-3">
+            <ClaviAnimated className="h-16 w-12 shrink-0" mood={claviMoodFor(result)} state="listening" />
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-brand-700">Clavi ajustó el tono</p>
+              <p className="mt-0.5 text-sm text-slate-700">Te acompaño con una respuesta acorde a la conversación.</p>
+            </div>
+          </div>
           {result.emotionAlert && <EmotionBanner alert={result.emotionAlert} />}
 
           <div className="flex flex-wrap gap-2">
