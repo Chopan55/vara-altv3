@@ -9,6 +9,7 @@ const PUBLIC_EXACT = new Set([
   '/compartido',
   '/labs',
   '/planes',
+  '/vara-por-dentro',
   '/vara-visit',
   '/calidad',
   '/terminos',
