@@ -94,5 +94,7 @@ La UI no debe conocer nombres de animaciones internas. La traducción `state + m
 
 ## Próximo paso correcto
 
+El primer concepto visual de esta dirección quedó guardado en `public/vara/clavi-v3-concept.png`. Es referencia de silueta y paleta, no se publica todavía como personaje final: falta separar capas, corregir la expresión y riggearlo.
+
 Conseguir o producir el asset maestro por capas y riggearlo en Rive. Recién después se reemplaza el fallback PNG y se prueba la state machine en hero, login, plataforma, VARA Visit y negociación.
 
