@@ -29,7 +29,7 @@ import { useBetaStatus } from '@/hooks/useBetaStatus'
 import { shouldShowBetaGate } from '@/lib/beta/rules'
 import { BetaGateScreen, isBetaGateAllowed } from '@/components/beta/BetaGateScreen'
 
-const NO_SHELL = new Set(['/', '/onboarding', '/login', '/demo', '/labs', '/empezar', '/property-pack', '/planes', '/como-usar', '/design-system'])
+const NO_SHELL = new Set(['/', '/onboarding', '/login', '/demo', '/labs', '/empezar', '/property-pack', '/planes', '/como-usar', '/design-system', '/vara-por-dentro'])
 
 type JourneyType = 'BUY' | 'SELL'
 

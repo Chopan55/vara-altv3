@@ -19,6 +19,7 @@ import { PartnerCard } from '@/components/visit/PartnerCard'
 import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations } from '@/hooks/useOperations'
 import { cn } from '@/lib/utils'
+import { PageFaq } from '@/components/home/PageFaq'
 import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 /**
@@ -398,6 +399,7 @@ export default function VaraVisitPage() {
           </span>
           <ArrowRight size={15} className="text-slate-400 flex-shrink-0" aria-hidden="true" />
         </Link>
+        <PageFaq questions={['¿Qué es VARA Visit?', '¿VARA es una inmobiliaria?', '¿VARA reemplaza al escribano o al abogado?']} />
       </div>
     </div>
   )

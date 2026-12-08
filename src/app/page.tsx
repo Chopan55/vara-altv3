@@ -16,12 +16,8 @@ import { RealCases } from '@/components/home/RealCases'
 import { HeroPicker, HeroLlavecita } from '@/components/home/HeroPicker'
 import { LlavecitaBanner } from '@/components/home/LlavecitaBanner'
 import { PastelCard } from '@/components/ui/PastelCard'
-import { ExampleVoices } from '@/components/home/ExampleVoices'
 import { HomeMoments } from '@/components/home/HomeMoments'
-import {
-  ParadigmSection, BenefitsSection, AnalyzeSection, CompareSection, OperationSection,
-  NegotiateSection, VisitSection, JourneySection, AiSection, ProductsSection, TrustSection,
-} from '@/components/home/HomeSections'
+import { ParadigmSection, BenefitsSection, AnalyzeSection, OperationSection, TrustSection } from '@/components/home/HomeSections'
 
 /**
  * Home pública. Primero la promesa, después los resultados, después el producto real.
@@ -135,29 +131,21 @@ export default function LandingPage() {
 
       <LlavecitaBanner />
       <RealCases />
-      <ExampleVoices />
       <HomeMoments />
 
-      {/* 2 · Cambio de paradigma → 3 · Tres ideas. */}
+      {/* Portada corta: promesa, cómo funciona, comprar, vender, confianza y preguntas. El resto vive en /vara-por-dentro. */}
       <ParadigmSection />
       <BenefitsSection />
-
-      {/* 4–7 · Producto: analizar, comparar, toda la operación, negociar. */}
       <AnalyzeSection />
-      <CompareSection />
       <OperationSection />
-      <NegotiateSection />
-
-      {/* VARA Visit y el recorrido completo. */}
-      <VisitSection />
-      <JourneySection />
-
-      {/* VARA AI como capa, después del producto. */}
-      <AiSection />
-
-      {/* Familia de productos, precios y confianza. */}
-      <ProductsSection />
       <TrustSection />
+
+      <Section width="narrow" space="md">
+        <div className="text-center">
+          <ButtonLink href="/vara-por-dentro" variant="secondary" size="lg">Ver todo lo que hace VARA</ButtonLink>
+          <p className="mt-3 text-sm text-ink-soft">Comparar, negociar, VARA Visit, el asistente con IA y los planes.</p>
+        </div>
+      </Section>
 
       {/* Preguntas: el asistente responde solo con textos escritos a mano. */}
       <Section id="preguntas" width="narrow" space="md">

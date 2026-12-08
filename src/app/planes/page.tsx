@@ -7,6 +7,7 @@ import { EXTRA_CREDITS, PLANS, RATE_NOTE, formatARS, formatMXN } from '@/lib/pri
 import { cn } from '@/lib/utils'
 import { trackFunnel } from '@/lib/funnel/track'
 import { useEffect, useState } from 'react'
+import { PageFaq } from '@/components/home/PageFaq'
 
 export default function PlanesPage() {
   const [country, setCountry] = useState<'AR' | 'MX'>('AR')
@@ -66,6 +67,7 @@ export default function PlanesPage() {
           <p>{country === 'MX' ? 'Los créditos son acciones de IA: una consulta, leer un documento o imaginar un ambiente. No es uso ilimitado y no incluye VARA Visit, que se contrata aparte.' : 'Los créditos son acciones de IA —una consulta, leer un documento o imaginar un ambiente—. No es uso ilimitado y no incluye VARA Visit, que se contrata aparte.'}</p>
           <p>{country === 'MX' ? 'Los precios y resultados son una simulación sin garantías; confirma los datos importantes con tu notario.' : 'Los precios y resultados son una simulación sin garantías; confirmá los datos importantes con tu escribano.'}</p>
         </div>
+        <PageFaq questions={['¿Cuánto cuesta?', '¿VARA reemplaza al escribano o al abogado?', '¿Qué pasa si la operación se cae?']} />
         <Link href="/#contacto" className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-brand-600 hover:underline">
           ¿Dudas sobre qué plan te sirve? Hablá con una persona <ArrowRight size={14} />
         </Link>
