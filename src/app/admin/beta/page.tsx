@@ -8,6 +8,7 @@ import {
 } from '@/lib/supabase/beta'
 import { formatDate } from '@/lib/beta/rules'
 import { cn } from '@/lib/utils'
+import BetaUsage from '@/components/admin/BetaUsage'
 
 /**
  * Administración de la beta. La protección real está en la base: cada función rechaza a quien no es ADMIN.
@@ -106,6 +107,8 @@ export default function AdminBetaPage() {
         <Stat label="Miembros" value={data.members} /><Stat label="Activados" value={data.activated} />
         <Stat label="Suspendidos" value={data.suspended} /><Stat label="Aceptadas" value={data.invites.accepted ?? 0} />
       </section>
+
+      <BetaUsage />
 
       <section className="mt-5 rounded-2xl border border-slate-200/70 bg-white p-5 shadow-card">
         <h2 className="text-sm font-extrabold text-slate-900">Métricas</h2>
