@@ -1,190 +1,32 @@
-import { Suspense } from 'react'
-import { Check } from 'lucide-react'
-import { Glyph } from '@/components/ui/Glyph'
-import Link from 'next/link'
-import { VaraLogo } from '@/components/ui/VaraLogo'
-import { Section } from '@/components/ui/Section'
-import { Eyebrow } from '@/components/ui/Eyebrow'
-import { ButtonLink } from '@/components/ui/Button'
-import { ProductFrame } from '@/components/ui/ProductFrame'
-import { ContactForm } from '@/components/home/ContactForm'
-import { FaqAssistant } from '@/components/home/FaqAssistant'
-import { HeroAnalyze } from '@/components/home/HeroAnalyze'
-import { FaqList } from '@/components/home/FaqList'
-import { StickyCta } from '@/components/home/StickyCta'
-import { RealCases } from '@/components/home/RealCases'
-import { HeroPicker, HeroLlavecita } from '@/components/home/HeroPicker'
-import { LlavecitaBanner } from '@/components/home/LlavecitaBanner'
-import { PastelCard } from '@/components/ui/PastelCard'
-import { HomeMoments } from '@/components/home/HomeMoments'
-import { ParadigmSection, BenefitsSection, AnalyzeSection, OperationSection, TrustSection } from '@/components/home/HomeSections'
+import { Archivo, Geist_Mono } from 'next/font/google'
+import { PortadaShell } from '@/components/portada/motion'
+import { PortadaHero } from '@/components/portada/PortadaHero'
+import { SinCorazonadas } from '@/components/portada/SinCorazonadas'
+import { LoQueVesAdentro } from '@/components/portada/LoQueVesAdentro'
+import { VideoFachada } from '@/components/portada/VideoFachada'
+import { Preguntas } from '@/components/portada/Preguntas'
+import { Cierre } from '@/components/portada/Cierre'
+import '@/components/portada/portada.css'
 
 /**
- * Home pública. Primero la promesa, después los resultados, después el producto real.
- * El estilo vive en los tokens de globals.css y en components/ui (no hay estilos propios de página).
+ * Portada «Medida» (maqueta: docs/marca/maqueta-portada-medida.html).
+ * Método de anyone.com: producto en movimiento, una idea por bloque, antes/después, video con fachada, preguntas.
+ * Los bloques anteriores siguen en components/home y /vara-por-dentro; acá solo se dejaron de usar.
  */
-const FEATURE_GROUPS: { title: string; items: { t: string; beta?: boolean }[] }[] = [
-  { title: 'Entendé', items: [{ t: 'Cada paso de la operación, hasta la escritura' }, { t: 'Qué preguntarle al escribano y al agrimensor' }, { t: 'Lectura de tus documentos con IA', beta: true }] },
-  { title: 'Compará', items: [{ t: 'Costo total con gastos y sus fuentes' }, { t: 'Precio frente a avisos parecidos' }, { t: 'Plata para el cierre, en dólares y pesos' }] },
-  { title: 'Negociá y publicá', items: [{ t: 'Ayuda para negociar directo con la otra parte', beta: true }, { t: 'Tu propio aviso: lo armás y elegís dónde publicarlo' }, { t: 'Asistente con IA que responde tus dudas', beta: true }] },
-  { title: 'Acompañamiento', items: [{ t: 'VARA Visit: alguien con experiencia te acompaña a visitar' }, { t: 'Tu escribano o uno que te recomendemos' }] },
-]
-
-function HeroFeatures() {
-  return (
-    <div className="mx-auto mt-8 max-w-3xl text-left">
-      <div className="grid gap-4 sm:grid-cols-2">
-        {FEATURE_GROUPS.map(g => (
-          <div key={g.title} className="rounded-xl border border-line bg-surface p-4">
-            <h2 className="text-sm font-bold text-brand-900">{g.title}</h2>
-            <ul className="mt-2 space-y-1 text-sm text-ink-soft">
-              {g.items.map(i => (
-                <li key={i.t} className="flex items-start gap-1.5">
-                  <Glyph icon={Check} tone="brand" size={14} className="mt-0.5" />
-                  <span>{i.t}{i.beta && <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-800">Beta · por invitación</span>}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
+const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo', display: 'swap' })
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' })
 
 export default function LandingPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="home-warm min-h-screen bg-surface text-ink">
-      {/* Navegación: agrupada por familia, un solo CTA. */}
-      <header className="sticky top-0 z-50 border-b border-line/70 bg-surface/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
-          <VaraLogo size={26} />
-          <nav aria-label="Principal" className="hidden items-center gap-8 text-sm font-medium text-ink-soft md:flex">
-            <Link href="/#comprar" className="transition-colors hover:text-ink">Comprar</Link>
-            <Link href="/#vender" className="transition-colors hover:text-ink">Vender</Link>
-            <Link href="/vara-visit" className="transition-colors hover:text-ink">VARA Visit</Link>
-            <Link href="/#como-funciona" className="transition-colors hover:text-ink">Cómo funciona</Link>
-            <Link href="/planes" className="transition-colors hover:text-ink">Planes</Link>
-          </nav>
-          <div className="flex items-center gap-2">
-            <ButtonLink href="/login" variant="secondary">Entrar</ButtonLink>
-          </div>
-        </div>
-      </header>
-
-      {/* 1 · Hero: la promesa y el producto real. */}
-      <Section space="md" width="wide" className="pt-4 md:pt-8">
-        <div className="mx-auto max-w-6xl rounded-[2rem] border border-cream-line bg-cream-card px-5 pb-10 pt-10 text-center shadow-[0_1px_0_rgba(0,0,0,0.02)] sm:px-10 md:pb-14 md:pt-14">
-          <HeroLlavecita />
-          <div className="mt-5"><Eyebrow>Argentina · México</Eyebrow></div>
-          <h1 className="font-display mt-6 text-4xl font-black leading-[1.05] tracking-tight text-brand-900 text-balance sm:text-5xl lg:text-6xl">
-            Comprá o vendé tu propiedad <span className="text-brand-gradient">sin inmobiliaria</span> y sin pagar comisión
-          </h1>
-          <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft text-balance md:text-xl">
-            VARA te guía en cada paso, a tu ritmo y con el control de cada decisión.
-          </p>
-          <HeroPicker />
-          {/* La acción primero: pegar el link de un aviso y ver cuánto vale. */}
-          <p className="mx-auto mt-8 max-w-xl text-sm font-bold uppercase tracking-wide text-brand-800">Empezá ahora: pegá el link de un aviso</p>
-          <div className="mx-auto max-w-3xl">
-            <HeroAnalyze />
-            <HeroFeatures />
-          </div>
-        </div>
-
-        {/* La forma de siempre vs. con VARA: se entiende en un segundo (sin cifras inventadas). */}
-        <div className="mx-auto mt-8 grid max-w-4xl gap-4 md:grid-cols-2" aria-label="La forma de siempre y la forma VARA">
-          <PastelCard tone="rose" className="text-left">
-            <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">La forma de siempre</p>
-            <ul className="mt-3 space-y-2 text-sm text-ink">
-              <li>Muchas veces pagás una comisión por intermediar.</li>
-              <li>Te llegan papeles y a veces nadie te los explica.</li>
-              <li>Visitás sin saber bien qué mirar.</li>
-              <li>Puede que firmes con dudas y apurado.</li>
-            </ul>
-          </PastelCard>
-          <PastelCard tone="mint" className="text-left">
-            <p className="text-xs font-bold uppercase tracking-wide text-brand-800">Con VARA</p>
-            <ul className="mt-3 space-y-2 text-sm text-ink">
-              <li>Sin comisión de inmobiliaria.</li>
-              <li>Cada papel explicado en simple, con preguntas para tu escribano.</li>
-              <li>Un checklist de qué mirar y, si querés, VARA Visit: acompañamiento en la visita (servicio pago, según la zona).</li>
-              <li>Vos decidís el ritmo; la última palabra la tiene tu escribano.</li>
-            </ul>
-          </PastelCard>
-        </div>
-        {/* El producto real arriba: el análisis de un aviso real, no datos de ejemplo. Tocarlo abre ese análisis. */}
-        <div className="mx-auto mt-14 max-w-2xl md:mt-20">
-          <Link href="/analizar?ejemplo=1" aria-label="Análisis real de VARA de un aviso de Zonaprop (22/11/2026). Tocalo para verlo completo."
-            className="block rounded-[var(--radius-card)] transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600">
-            <ProductFrame
-              src="/marketing/real/analisis-palermo.webp"
-              width={1120}
-              height={1091}
-              alt="Análisis de VARA de un departamento real en Palermo: precio publicado USD 149.000, total para avanzar USD 153.721 a 155.115 con gastos, y rango de avisos parecidos de USD 115.000 a 230.000"
-              caption="Análisis real de VARA de un aviso de Zonaprop (22/11/2026). Tocalo para verlo completo."
-              priority
-            />
-          </Link>
-        </div>
-      </Section>
-
-      <LlavecitaBanner />
-      <RealCases />
-      <HomeMoments />
-
-      {/* Portada corta: promesa, cómo funciona, comprar, vender, confianza y preguntas. El resto vive en /vara-por-dentro. */}
-      <ParadigmSection />
-      <BenefitsSection />
-      <AnalyzeSection />
-      <OperationSection />
-      <TrustSection />
-
-      <Section width="narrow" space="md">
-        <div className="text-center">
-          <ButtonLink href="/vara-por-dentro" variant="secondary" size="lg">Ver todo lo que hace VARA</ButtonLink>
-          <p className="mt-3 text-sm text-ink-soft">Comparar, negociar, VARA Visit, el asistente con IA y los planes.</p>
-        </div>
-      </Section>
-
-      {/* Preguntas: el asistente responde solo con textos escritos a mano. */}
-      <Section id="preguntas" width="narrow" space="md">
-        <h2 className="font-display text-center text-3xl font-extrabold text-brand-900 text-balance md:text-4xl">¿Todavía tenés dudas?</h2>
-        <p className="mb-8 mt-3 text-center text-ink-soft">Preguntale a VARA. Si no sabe la respuesta, te lo dice.</p>
-        <FaqAssistant />
-        <FaqList />
-      </Section>
-
-      {/* CTA final: el único acceso para clientes es entrar con su cuenta. */}
-      <Section id="entrar" tone="brand" width="narrow">
-        <h2 className="font-display text-center text-3xl font-extrabold text-white text-balance md:text-5xl">Tu operación, en un solo lugar.</h2>
-        <p className="mb-10 mt-4 text-center text-lg text-brand-200">Entrá con tu cuenta y seguí con tu compra o tu venta.</p>
-        <div className="flex justify-center">
-          <ButtonLink href="/login" size="lg" variant="secondary">Entrar a VARA</ButtonLink>
-        </div>
-      </Section>
-
-      {/* Hablar con una persona. */}
-      <Section id="contacto" width="narrow" space="md">
-        <h2 className="font-display text-center text-3xl font-extrabold text-brand-900 text-balance md:text-4xl">Hablá con una persona</h2>
-        <p className="mb-8 mt-3 text-center text-ink-soft">Contanos qué querés hacer y te respondemos por mail.</p>
-        {/* El formulario lee ?tema= de la URL: necesita su límite de Suspense para el prerender. */}
-        <Suspense fallback={null}><ContactForm /></Suspense>
-      </Section>
-
-      <StickyCta />
-      <footer className="relative -mt-8 rounded-t-[2rem] bg-night px-5 py-10 text-brand-200 md:-mt-12 md:rounded-t-[3.5rem] md:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 md:flex-row">
-          <VaraLogo size={22} textColor="#ffffff" />
-          <p className="text-xs text-brand-200">© 2026 VARA · Plataforma inmobiliaria</p>
-          <nav aria-label="Pie" className="flex flex-wrap items-center justify-center gap-5 text-xs text-brand-200">
-            <Link href="/como-usar" className="hover:text-white">Cómo usar VARA</Link>
-            <Link href="/labs" className="hover:text-white">Labs</Link>
-            <Link href="/vara-visit" className="hover:text-white">VARA Visit</Link>
-            <Link href="/partner/entrar" className="hover:text-white">Visit Partners</Link>
-          </nav>
-        </div>
-      </footer>
+    <main id="main-content" tabIndex={-1} className={`${archivo.variable} ${geistMono.variable}`}>
+      <PortadaShell>
+        <PortadaHero />
+        <SinCorazonadas />
+        <LoQueVesAdentro />
+        <VideoFachada />
+        <Preguntas />
+        <Cierre links={[['Todo lo que hace Vara', '/vara-por-dentro'], ['Cómo usar Vara', '/como-usar'], ['Soy Visit Partner', '/partner/entrar']]} />
+      </PortadaShell>
     </main>
   )
 }
