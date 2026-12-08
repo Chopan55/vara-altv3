@@ -103,7 +103,7 @@ export default function PartnerApplyPage() {
           <label className="block text-sm font-semibold text-ink">Código de recomendación <span className="font-normal text-ink-soft">(opcional)</span>
             <input value={nomination} onChange={e => setNomination(e.target.value)} autoComplete="off" spellCheck={false} className={input} />
           </label>
-          <label className="flex items-start gap-2 text-sm text-ink-soft">
+          <label className="flex items-start gap-2 text-sm text-ink">
             <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} className="mt-1" />
             <span>Acepto que VARA revise estos datos y me pida verificar mi identidad, mi zona y mi experiencia. Puedo retirar mi postulación y pedir que borren mis datos cuando quiera.</span>
           </label>

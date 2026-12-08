@@ -208,7 +208,7 @@ export default function VaraVisitPage() {
             </>
           )}
           {partners !== null && partners.length > 0 && (
-            <p className="flex items-center gap-2 text-sm text-ink-soft">
+            <p className="flex items-center gap-2 text-sm text-ink">
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-500" />
               <strong className="font-bold">{partners.length}</strong>
               {partners.length === 1 ? ' Visit Partner activo' : ' Visit Partners activos'} · cobertura piloto por zonas
@@ -352,7 +352,7 @@ export default function VaraVisitPage() {
               {SAMPLE_REPORT.map(([k, v]) => (
                 <div key={k} className="grid grid-cols-3 gap-2 py-2">
                   <dt className="text-[11px] font-semibold text-ink-soft">{k}</dt>
-                  <dd className="col-span-2 text-xs text-ink-soft">{v}</dd>
+                  <dd className="col-span-2 text-xs text-ink">{v}</dd>
                 </div>
               ))}
             </dl>

@@ -46,7 +46,7 @@ export default function PlanesPage() {
                 <span className="text-sm text-ink-soft"> / mes</span>
               </p>
               <p className="text-sm text-ink-soft">{country === 'AR' ? `México: ${formatMXN(p.priceMXN)} / mes` : `Referencia AR: ${formatARS(p.priceARS)} / mes`}</p>
-              <p className="mt-3 rounded-lg bg-surface-alt px-3 py-2 text-sm font-semibold text-ink-soft">{p.aiCredits} créditos de IA por mes</p>
+              <p className="mt-3 rounded-lg bg-surface-alt px-3 py-2 text-sm font-semibold text-ink">{p.aiCredits} créditos de IA por mes</p>
               <ul className="mt-5 space-y-2 text-sm text-ink-soft">
                 {p.includes.map(i => (
                   <li key={i} className="flex gap-2"><Check size={15} className="mt-0.5 flex-shrink-0 text-brand-600" aria-hidden="true" /> {i}</li>
@@ -54,7 +54,7 @@ export default function PlanesPage() {
                 {p.beta?.map(i => (
                   <li key={i} className="flex gap-2">
                     <Sparkles size={15} className="mt-0.5 flex-shrink-0 text-brand-600" aria-hidden="true" />
-                    <span>{i} <span className="ml-1 rounded-full bg-surface-alt px-1.5 py-0.5 text-[11px] font-semibold text-ink-soft">Beta · por invitación</span></span>
+                    <span>{i} <span className="ml-1 rounded-full bg-surface-alt px-1.5 py-0.5 text-[11px] font-semibold text-ink">Beta · por invitación</span></span>
                   </li>
                 ))}
               </ul>
