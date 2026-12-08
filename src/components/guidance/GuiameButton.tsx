@@ -29,7 +29,7 @@ export function GuiameTrigger({ expanded, onClick }: { expanded: boolean; onClic
       aria-haspopup="menu"
       aria-expanded={expanded}
       className="relative inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-white shadow-sm transition-[filter,transform] hover:brightness-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1357ec]"
-      style={{ background: 'linear-gradient(155deg, #0a45d6 0%, #1357ec 55%, #2a6df5 100%)' }}
+      style={{ background: 'linear-gradient(155deg, var(--color-brand-800) 0%, var(--color-brand-600) 55%, var(--color-brand-500) 100%)' }}
     >
       <Sparkles size={15} aria-hidden="true" />
       <span className="hidden sm:inline">{count > 0 ? `${count} ${count === 1 ? 'paso pendiente' : 'pasos pendientes'}` : 'Qué hago ahora'}</span>

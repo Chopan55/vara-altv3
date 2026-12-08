@@ -143,11 +143,11 @@ export function VaraAIFloat() {
           className={cn(
             'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-20 right-4 z-50',
             'w-[min(380px,calc(100vw-1rem))] max-w-[calc(100vw-1rem)]',
-            'bg-white rounded-3xl border border-[#eadfc8] shadow-[0_24px_64px_-16px_rgba(38,42,86,0.30)] flex flex-col overflow-hidden',
+            'bg-white rounded-3xl border border-cream-line shadow-[0_24px_64px_-16px_rgba(38,42,86,0.30)] flex flex-col overflow-hidden',
           )}
           style={{ maxHeight: 'min(620px, calc(100dvh - 7rem))' }}
         >
-          <div className="flex items-center justify-between px-4 py-3.5 flex-shrink-0 bg-gradient-to-b from-[#fbf7ee] to-white border-b border-[#eadfc8]">
+          <div className="flex items-center justify-between px-4 py-3.5 flex-shrink-0 bg-gradient-to-b from-cream to-white border-b border-cream-line">
             <div className="flex items-center gap-3">
               <div className="relative">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center flex-shrink-0 shadow-sm">
@@ -176,7 +176,7 @@ export function VaraAIFloat() {
                   <div className="w-6 h-6 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center flex-shrink-0">
                     <VaraMark size={10} />
                   </div>
-                  <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-[#fbf7ee] px-3 py-2.5 text-xs leading-relaxed text-slate-800">
+                  <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-cream px-3 py-2.5 text-xs leading-relaxed text-slate-800">
                     Hola, soy VARA AI. Te ayudo a entender cada paso de tu operación. ¿Por dónde empezamos?
                   </div>
                 </div>
@@ -186,7 +186,7 @@ export function VaraAIFloat() {
                     <button
                       key={q}
                       onClick={() => send(q)}
-                      className="w-full min-h-11 flex items-center gap-2.5 text-left text-xs font-medium text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 bg-white border border-[#eadfc8] hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 px-3 py-2 rounded-2xl transition-colors"
+                      className="w-full min-h-11 flex items-center gap-2.5 text-left text-xs font-medium text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 bg-white border border-cream-line hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 px-3 py-2 rounded-2xl transition-colors"
                     >
                       <Icon size={14} className="text-brand-600 flex-shrink-0" aria-hidden="true" />
                       {q}

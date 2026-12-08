@@ -6,8 +6,8 @@ import { ERROR_TEXT, type AdminError, type AccountStatus, type BillingStatus, ty
 export function Loading() {
   return (
     <div role="status" aria-label="Cargando" className="animate-pulse space-y-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map(i => <div key={i} className="h-[132px] rounded-2xl bg-slate-200/60" />)}</div>
-      <div className="h-64 rounded-2xl bg-slate-200/60" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map(i => <div key={i} className="h-[132px] rounded-[var(--radius-panel)] bg-cream-line/60" />)}</div>
+      <div className="h-64 rounded-[var(--radius-panel)] bg-cream-line/60" />
       <span className="sr-only">Cargando</span>
     </div>
   )
@@ -29,7 +29,7 @@ export function Page({ title, subtitle, actions, children, wide }: {
     <main className={cn('mx-auto w-full px-4 py-6 sm:px-8 sm:py-8', wide ? 'max-w-[1240px]' : 'max-w-4xl')}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-bold tracking-tight text-slate-900">{title}</h1>
+          <h1 className="font-display text-[26px] font-bold tracking-tight text-ink">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
         </div>
         {actions}
@@ -43,7 +43,7 @@ export function Card({ title, subtitle, aside, children, className }: {
   title?: string; subtitle?: string; aside?: React.ReactNode; children: React.ReactNode; className?: string
 }) {
   return (
-    <section className={cn('rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card', className)}>
+    <section className={cn('rounded-[var(--radius-panel)] border border-cream-line bg-white p-5', className)}>
       {(title || aside) && (
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
@@ -64,7 +64,7 @@ export function PeriodPicker({ value, onChange, options = [7, 30, 90, 365] }: { 
       {options.map(p => (
         <button key={p} type="button" onClick={() => onChange(p)} aria-pressed={value === p}
           className={cn('rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors',
-            value === p ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100')}>
+            value === p ? 'bg-night text-white' : 'text-slate-600 hover:bg-slate-100')}>
           {p === 0 ? 'Todo' : p === 365 ? '1 año' : `${p} días`}
         </button>
       ))}

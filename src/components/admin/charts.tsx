@@ -16,12 +16,12 @@ import { dayLabel, delta, linePath, niceScale, pct, sum, xTickIndices } from '@/
 export { delta }
 
 export const PALETTE = {
-  blue: '#257de0',
-  aqua: '#00b894',
-  violet: '#6a4ce2',
-  orange: '#f47230',
-  magenta: '#ee7fac',
-  green: '#008a17',
+  blue: 'var(--color-chart-blue)',
+  aqua: 'var(--color-chart-aqua)',
+  violet: 'var(--color-chart-violet)',
+  orange: 'var(--color-chart-orange)',
+  magenta: 'var(--color-chart-magenta)',
+  green: 'var(--color-chart-green)',
 } as const
 
 export const fmtNum = (n: number | null | undefined) => (n ?? 0).toLocaleString('es-AR')
@@ -101,7 +101,7 @@ export function BarChart({ values, days, name, color = PALETTE.blue, height = 17
                 className="relative flex h-full flex-1 items-end outline-none"
                 onPointerEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}>
                 <div className="relative w-full rounded-t-[4px] transition-opacity duration-150"
-                  style={{ height: v > 0 ? `${Math.max((v / max) * 100, 2.5)}%` : '2px', background: v > 0 ? color : '#e2e8f0', opacity: hover === null || hover === i ? 1 : 0.4 }}>
+                  style={{ height: v > 0 ? `${Math.max((v / max) * 100, 2.5)}%` : '2px', background: v > 0 ? color : 'var(--color-line)', opacity: hover === null || hover === i ? 1 : 0.4 }}>
                   {hover === i && (
                     <div className={cn('absolute bottom-full mb-1.5', TIP_POS[tipSide(i, n)], 'z-20')}>
                       <Tip side={tipSide(i, n)}><b className="block text-sm tabular-nums">{fmtNum(v)}</b><span className="text-slate-300">{name} · {dayLabel(days[i] ?? '')}</span></Tip>
@@ -168,7 +168,7 @@ export function MultiLineChart({ series, days, height = 220 }: { series: LineSer
         <svg width={width} height={height} className="block overflow-visible" role="img" aria-label={series.map(s => `${s.name}: ${s.total ?? sum(s.values)}`).join('; ')}>
           {ticks.map(t => (
             <g key={t}>
-              <line x1={padL} x2={width - padR} y1={yAt(t)} y2={yAt(t)} stroke={t === 0 ? '#cbd5e1' : '#f1f5f9'} />
+              <line x1={padL} x2={width - padR} y1={yAt(t)} y2={yAt(t)} stroke={t === 0 ? 'var(--color-line-strong)' : 'var(--color-surface-alt)'} />
               <text x={padL - 8} y={yAt(t) + 3} textAnchor="end" className="fill-slate-400 text-[10px] tabular-nums">{fmtNum(t)}</text>
             </g>
           ))}
@@ -187,7 +187,7 @@ export function MultiLineChart({ series, days, height = 220 }: { series: LineSer
           })}
           {hover !== null && (
             <g>
-              <line x1={hx} x2={hx} y1={padT} y2={padT + innerH} stroke="#94a3b8" strokeDasharray="3 3" />
+              <line x1={hx} x2={hx} y1={padT} y2={padT + innerH} stroke="var(--color-ink-soft)" strokeDasharray="3 3" />
               {series.map(s => <circle key={s.name} cx={hx} cy={yAt(s.values[hover] ?? 0)} r={4.5} fill={s.color} stroke="#fff" strokeWidth={2} />)}
             </g>
           )}
@@ -224,7 +224,7 @@ export function Sparkline({ values, color = PALETTE.blue, className }: { values:
   return (
     <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className={cn('h-8 w-full', className)} aria-hidden="true">
       {!flat && n > 1 && <path d={`${line} L${w},${h} L0,${h} Z`} fill={color} opacity={0.1} />}
-      <path d={line} fill="none" stroke={flat ? '#cbd5e1' : color} strokeWidth={1.75} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+      <path d={line} fill="none" stroke={flat ? 'var(--color-line-strong)' : color} strokeWidth={1.75} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   )
 }
@@ -248,7 +248,7 @@ export function Kpi({ label, value, sub, trend, tone, spark, sparkColor }: {
   spark?: number[]; sparkColor?: string
 }) {
   return (
-    <div className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card">
+    <div className="flex flex-col rounded-[var(--radius-panel)] border border-cream-line bg-white p-4">
       <div className="flex items-start justify-between gap-2">
         <p className="text-[13px] font-medium text-slate-500">{label}</p>
         <DeltaBadge trend={trend} />

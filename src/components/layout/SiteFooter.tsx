@@ -23,12 +23,12 @@ export function SiteFooter() {
   if (footerHidden(pathname)) return null
   return (
     // pb-40: ni la barra de abajo ni el botón «Hablar con VARA» tapan los links.
-    <footer className="border-t border-slate-200 bg-white px-5 pb-40 pt-6 lg:pb-16">
-      <nav aria-label="Políticas y cookies" className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-500">
-        {FOOTER_LINKS.map(l => <Link key={l.href} href={l.href} className="hover:text-slate-900 hover:underline">{l.label}</Link>)}
+    <footer className="bg-night px-5 pb-40 pt-6 lg:pb-16">
+      <nav aria-label="Políticas y cookies" className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-brand-200">
+        {FOOTER_LINKS.map(l => <Link key={l.href} href={l.href} className="hover:text-white hover:underline">{l.label}</Link>)}
         <CookieSettingsButton />
       </nav>
-      <p className="mt-3 text-center text-xs text-slate-400">© VARA</p>
+      <p className="mt-3 text-center text-xs text-brand-300">© VARA</p>
     </footer>
   )
 }

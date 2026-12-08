@@ -1,51 +1,7 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-@theme {
-  /* Marca. 700 es el relleno de las acciones (texto blanco, 6,8:1); 600 queda para foco, íconos y acentos; 900 el navy de los titulares de marketing.
-     El violeta tiene que significar algo (acción, estado activo, un resaltado): no es el color de las superficies. */
-  --color-brand-50: #f3f3fe;
-  --color-brand-100: #e8e8fc;
-  --color-brand-200: #d3d4f9;
-  --color-brand-300: #b2b4f4;
-  --color-brand-400: #8a8cf0;
-  --color-brand-500: #6e6fed;
-  --color-brand-600: #5b5ceb;
-  --color-brand-700: #4748cf;
-  --color-brand-800: #363a8f;
-  --color-brand-900: #262a56;
-  --color-brand-950: #181a3a;
-
-  /* Acentos con función. teal = acompañamiento y VARA AI; ok = completo; warn = atención; danger = bloqueo. */
-  --color-accent: #14b8a6;
-  --color-accent-soft: #e6f7f5;
-  --color-ok: #22c55e;
-  --color-ok-soft: #e8f8ee;
-  --color-warn: #d98e04;
-  --color-warn-soft: #fdf4e1;
-  --color-danger: #d64545;
-  --color-danger-soft: #fceded;
-
-  /* Superficies y texto semánticos (usar estos, no hex sueltos). */
-  --color-surface: #fbfbfc;
-  --color-surface-alt: #f5f6f8;
-  --color-ink: #111827;
-  --color-ink-soft: #667085;
-  --color-line: #e6e8f0;
-
-  --font-family-sans: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
-  --font-family-display: var(--font-jakarta), 'Plus Jakarta Sans', var(--font-inter), system-ui, sans-serif;
-  --font-family-serif: var(--font-fraunces), Georgia, 'Times New Roman', serif;
-
-  /* Una sombra por nivel. */
-  --shadow-soft: 0 1px 2px 0 rgba(17,24,39,0.04), 0 1px 3px 0 rgba(17,24,39,0.06);
-  --shadow-card: 0 1px 2px 0 rgba(17,24,39,0.05);
-  --shadow-elevated: 0 8px 24px -4px rgba(17,24,39,0.10);
-  --shadow-product: 0 2px 4px rgba(17,24,39,0.04), 0 24px 64px -16px rgba(38,42,86,0.22);
-
-  /* Un radio para objetos, uno para controles. */
-  --radius-card: 14px;
-  --radius-control: 10px;
-}
+/* Tokens: ver src/styles/tokens.css (única fuente de verdad del diseño). */
 
 @layer base {
   * {
@@ -54,11 +10,11 @@
   }
 
   :root {
-    --background: #fbfbfc;
-    --foreground: #111827;
-    --card: #ffffff;
-    --border: #e6e8f0;
-    --muted: #f5f6f8;
+    --background: var(--color-surface);
+    --foreground: var(--color-ink);
+    --card: var(--color-white);
+    --border: var(--color-line);
+    --muted: var(--color-surface-alt);
   }
 
   body {
@@ -108,18 +64,18 @@
 
   /* Marcador de lugar mientras llega un dato real: no simula contenido, solo reserva el espacio. */
   .vara-shimmer {
-    background: linear-gradient(90deg, #e6e8f0 25%, #f5f6f8 37%, #e6e8f0 63%);
+    background: linear-gradient(90deg, var(--color-line) 25%, var(--color-surface-alt) 37%, var(--color-line) 63%);
     background-size: 400% 100%;
     animation: vara-shimmer 1.4s ease-in-out infinite;
   }
 
   /* Portada cálida: toda la página en crema, con títulos de carácter (serif). Solo la portada. */
   .home-warm {
-    --color-surface: #fbf7ee;
-    --color-surface-alt: #f4ecdb;
-    --color-line: #eadfc8;
-    --color-ink-soft: #6a6354;
-    background-color: #fbf7ee;
+    --color-surface: var(--color-cream);
+    --color-surface-alt: var(--color-cream-deep);
+    --color-line: var(--color-cream-line);
+    --color-ink-soft: var(--color-cream-ink);
+    background-color: var(--color-cream);
   }
   .home-warm .font-display {
     font-family: var(--font-family-serif);
@@ -130,10 +86,10 @@
   /* Interior de la plataforma: lienzo crema y títulos serif (mismo lenguaje cálido que la portada).
      Las tarjetas siguen blancas. Serif solo en títulos grandes (text-2xl o más): no toca etiquetas, estados ni números. */
   .app-warm {
-    --background: #fdfaf4;
-    --color-surface: #fdfaf4;
-    --color-surface-alt: #f4ecdb;
-    --color-line: #eadfc8;
+    --background: var(--color-cream);
+    --color-surface: var(--color-cream);
+    --color-surface-alt: var(--color-cream-deep);
+    --color-line: var(--color-cream-line);
   }
   .app-warm :is(h1, h2):is([class*='text-2xl'], [class*='text-3xl'], [class*='text-4xl'], .font-display) {
     font-family: var(--font-family-serif);
@@ -152,7 +108,7 @@
 
   /* Palabra resaltada de un titular (el degradé de marca, usado una vez por pantalla). */
   .text-brand-gradient {
-    background: linear-gradient(120deg, #5b5ceb 0%, #7c7ff2 100%);
+    background: linear-gradient(120deg, var(--color-brand-600) 0%, var(--color-brand-500) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -215,10 +171,10 @@
 .driver-popover.vara-driver {
   max-width: 380px;
   padding: 18px 18px 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-line);
   border-radius: 20px;
-  background: #fff;
-  color: #334155;
+  background: var(--color-white);
+  color: var(--color-ink);
   box-shadow: 0 24px 60px -12px rgba(11, 20, 55, 0.45);
   font-family: inherit;
   animation: vara-driver-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -227,23 +183,23 @@
   font-size: 17px;
   font-weight: 800;
   line-height: 1.25;
-  color: #0f172a;
+  color: var(--color-ink);
 }
 .vara-driver .driver-popover-description {
   margin-top: 8px;
   font-size: 14px;
   line-height: 1.5;
-  color: #475569;
+  color: var(--color-ink-soft);
 }
 .vara-driver .driver-popover-description p + p { margin-top: 10px; }
 .vara-driver .vara-driver-do {
   padding: 8px 10px;
   border-radius: 12px;
   background: var(--color-brand-50);
-  color: #1e3a8a;
+  color: var(--color-brand-800);
   font-weight: 600;
 }
-.vara-driver .vara-driver-done { font-weight: 700; color: #047857; }
+.vara-driver .vara-driver-done { font-weight: 700; color: var(--color-ok); }
 .vara-driver .driver-popover-progress-text {
   display: flex;
   align-items: center;
@@ -253,20 +209,20 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #64748b;
+  color: var(--color-ink-soft);
 }
 .vara-driver .vara-driver-bar {
   flex: 1;
   height: 4px;
   overflow: hidden;
   border-radius: 9999px;
-  background: #e2e8f0;
+  background: var(--color-line);
 }
 .vara-driver .vara-driver-bar > span {
   display: block;
   height: 100%;
   border-radius: 9999px;
-  background: #1357ec;
+  background: var(--color-brand-600);
   transition: width 500ms ease;
 }
 .vara-driver .driver-popover-footer { margin-top: 10px; gap: 4px; align-items: center; justify-content: flex-end; flex-wrap: nowrap; }
@@ -281,18 +237,18 @@
   cursor: pointer;
 }
 .driver-popover.vara-driver .driver-popover-footer .driver-popover-next-btn,
-.driver-popover.vara-driver .driver-popover-footer .driver-popover-next-btn:focus { background: #1357ec; color: #fff; }
-.driver-popover.vara-driver .driver-popover-footer .driver-popover-next-btn:hover { background: #0a45d6; color: #fff; }
-.driver-popover.vara-driver .driver-popover-footer .driver-popover-prev-btn { background: transparent; color: #475569; }
+.driver-popover.vara-driver .driver-popover-footer .driver-popover-next-btn:focus { background: var(--color-brand-600); color: var(--color-white); }
+.driver-popover.vara-driver .driver-popover-footer .driver-popover-next-btn:hover { background: var(--color-brand-700); color: var(--color-white); }
+.driver-popover.vara-driver .driver-popover-footer .driver-popover-prev-btn { background: transparent; color: var(--color-ink-soft); }
 .driver-popover.vara-driver .driver-popover-footer .driver-popover-prev-btn:hover,
-.driver-popover.vara-driver .driver-popover-footer .driver-popover-prev-btn:focus { background: #f1f5f9; color: #475569; }
-.driver-popover.vara-driver .driver-popover-footer .vara-driver-later { margin-right: auto; background: transparent; color: #64748b; }
+.driver-popover.vara-driver .driver-popover-footer .driver-popover-prev-btn:focus { background: var(--color-surface-alt); color: var(--color-ink-soft); }
+.driver-popover.vara-driver .driver-popover-footer .vara-driver-later { margin-right: auto; background: transparent; color: var(--color-ink-soft); }
 .driver-popover.vara-driver .driver-popover-footer .vara-driver-later:hover,
-.driver-popover.vara-driver .driver-popover-footer .vara-driver-later:focus { background: #f1f5f9; color: #64748b; }
-.vara-driver .driver-popover-close-btn { color: #64748b; }
-.vara-driver button:focus-visible { outline: 2px solid #1357ec; outline-offset: 2px; }
-.driver-popover.vara-driver .driver-popover-arrow-side-bottom.driver-popover-arrow-align-start { border-bottom-color: #fff; }
-.driver-popover.vara-driver .driver-popover-arrow-side-top.driver-popover-arrow-align-start { border-top-color: #fff; }
+.driver-popover.vara-driver .driver-popover-footer .vara-driver-later:focus { background: var(--color-surface-alt); color: var(--color-ink-soft); }
+.vara-driver .driver-popover-close-btn { color: var(--color-ink-soft); }
+.vara-driver button:focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
+.driver-popover.vara-driver .driver-popover-arrow-side-bottom.driver-popover-arrow-align-start { border-bottom-color: var(--color-white); }
+.driver-popover.vara-driver .driver-popover-arrow-side-top.driver-popover-arrow-align-start { border-top-color: var(--color-white); }
 
 /* Toque cómodo: botones de al menos 44 px de alto en pantallas táctiles. */
 @media (pointer: coarse) {

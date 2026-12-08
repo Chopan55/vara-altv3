@@ -4,6 +4,7 @@ interface VaraLogoProps {
   size?: number
   showText?: boolean
   className?: string
+  textColor?: string
 }
 
 /** Solo la marca (la V con flecha), para avatares y botones. Color configurable. */
@@ -18,7 +19,7 @@ export function VaraMark({ size = 24, color = '#ffffff', className = '' }: { siz
   )
 }
 
-export function VaraLogo({ size = 32, showText = true, className = '' }: VaraLogoProps) {
+export function VaraLogo({ size = 32, showText = true, className = '', textColor = '#333333' }: VaraLogoProps) {
   const h = size
   const w = size * 1.1
 
@@ -59,7 +60,7 @@ export function VaraLogo({ size = 32, showText = true, className = '' }: VaraLog
       {showText && (
         <span
           className="font-extrabold tracking-tight select-none"
-          style={{ color: '#333333', fontSize: size * 0.56, letterSpacing: '-0.02em' }}
+          style={{ color: textColor, fontSize: size * 0.56, letterSpacing: '-0.02em' }}
         >
           +VARA
         </span>

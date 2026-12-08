@@ -5,8 +5,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { LoopVideo } from '@/components/ui/LoopVideo'
 import { postLoginTarget } from '@/lib/auth/entryJourney'
-import { Mail, Lock, User, ArrowRight, Loader2, AlertCircle, CheckCircle2, Calculator, ShieldCheck, Sparkles, Eye, EyeOff, Briefcase, ClipboardCheck, KeyRound, MapPin, Scale, Layers, Compass, Home, FileText } from 'lucide-react'
-import { VaraLogo } from '@/components/ui/VaraLogo'
+import { Mail, Lock, User, ArrowRight, Loader2, CheckCircle2, Calculator, ShieldCheck, Sparkles, Eye, EyeOff, Briefcase, ClipboardCheck, KeyRound, MapPin, Scale, Layers, Compass, Home, FileText } from 'lucide-react'
+import { VaraLogo, VaraMark } from '@/components/ui/VaraLogo'
 import { VaraVisitLogo } from '@/components/ui/VaraVisitLogo'
 import { LlavecitaMascot } from '@/components/auth/LlavecitaMascot'
 import { LoginBarrio } from '@/components/auth/LoginBarrio'
@@ -191,7 +191,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
             </p>
           )}
         </div>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-slate-500">
           ¿No te llegó? Mirá en spam o promociones. Si ya tenés cuenta con ese mail, entrá o recuperá tu contraseña. También podés{' '}
           <button
             onClick={() => { setSentTo(null); switchTo(sentTo.mode) }}
@@ -221,7 +221,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
           </div>
         )}
         <h1 className="text-2xl font-extrabold text-slate-900 mb-1">{t.heading}</h1>
-        <p className="text-slate-400 text-sm">{t.sub}</p>
+        <p className="text-slate-500 text-sm">{t.sub}</p>
       </div>
 
       <form key={`form-${mode}`} onSubmit={submit} className="vara-stagger space-y-3">
@@ -263,7 +263,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
             <button
               type="button" onClick={() => setShowPassword(v => !v)}
               aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-300 hover:text-slate-500 transition-colors"
+              className="absolute right-1 top-1/2 -translate-y-1/2 flex size-11 items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 transition-colors"
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
@@ -273,8 +273,8 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
         <div aria-live="polite">
           {error && (
             <div role="alert" className="vara-shake flex items-start gap-2 bg-red-50 border border-red-100 rounded-xl px-3 py-2.5">
-              <AlertCircle size={13} aria-hidden="true" className="text-red-400 flex-shrink-0 mt-0.5" />
-              <p className="text-xs text-red-600">{error}</p>
+              <Image src="/vara/llavecita/lupa.jpg" alt="" width={36} height={36} className="size-9 flex-shrink-0 rounded-lg" />
+              <p className="text-xs text-red-700">{error}</p>
             </div>
           )}
         </div>
@@ -294,15 +294,15 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
 
       {mode === 'login' && (
         <p className="mt-3 text-center">
-          <button onClick={() => switchTo('reset')} className="text-xs text-slate-400 hover:text-slate-600 hover:underline">
+          <button onClick={() => switchTo('reset')} className="inline-flex min-h-11 items-center px-3 text-xs text-slate-500 hover:text-slate-600 hover:underline">
             Me olvidé la contraseña
           </button>
         </p>
       )}
 
-      <p className="mt-5 text-center text-sm text-slate-400">
+      <p className="mt-5 text-center text-sm text-slate-500">
         {mode === 'reset' ? (
-          <button onClick={() => switchTo('login')} className={`${th.link} font-semibold hover:underline`}>
+          <button onClick={() => switchTo('login')} className={`${th.link} inline-flex min-h-11 items-center px-2 font-semibold hover:underline`}>
             Volver a entrar
           </button>
         ) : (
@@ -310,7 +310,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
             {mode === 'login' ? '¿Todavía no tenés cuenta?' : '¿Ya tenés cuenta?'}{' '}
             <button
               onClick={() => switchTo(mode === 'login' ? 'signup' : 'login')}
-              className={`${th.link} font-semibold hover:underline`}
+              className={`${th.link} inline-flex min-h-11 items-center px-2 font-semibold hover:underline`}
             >
               {mode === 'login' ? 'Creá una' : 'Entrá'}
             </button>
@@ -437,7 +437,9 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           {/* Foto de fondo generada con IA, muy tenue para que el texto se lea siempre. */}
           <Image src={partner ? '/marketing/ia/login-partner.webp' : '/marketing/ia/login-cliente.webp'} alt="" fill sizes="50vw" className="object-cover opacity-[0.18] mix-blend-luminosity" />
+          {/* Video en bucle (se descarga recién al verse) + velo para que el texto blanco cumpla contraste AA. */}
           <LoopVideo src={partner ? '/marketing/video/fondo-partner.mp4' : '/marketing/video/fondo-cliente.mp4'} className="absolute inset-0 h-full w-full object-cover opacity-[0.18] mix-blend-luminosity" />
+          <span className={`absolute inset-0 ${partner ? 'bg-teal-950/35' : 'bg-brand-900/35'}`} />
           <span className={`vara-drift absolute -left-24 -top-24 h-80 w-80 rounded-full blur-3xl ${partner ? 'bg-teal-300/25' : 'bg-fuchsia-400/30'}`} />
           <span className={`vara-drift absolute -bottom-28 -right-20 h-96 w-96 rounded-full blur-3xl ${partner ? 'bg-emerald-300/20' : 'bg-sky-400/25'}`} style={{ animationDelay: '-6s' }} />
           <span className="vara-float absolute right-14 top-24 text-white/20" style={{ ['--r' as string]: '-8deg' }}><Home size={46} /></span>
@@ -455,7 +457,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
           </div>
         )}
 
-        <div className="relative">{partner ? <VaraVisitLogo size={56} tone="light" /> : <VaraLogo size={28} showText={false} />}</div>
+        <div className="relative">{partner ? <VaraVisitLogo size={56} tone="light" /> : <VaraMark size={30} color="currentColor" />}</div>
 
         <div className="relative max-w-md">
           {partner && (
@@ -494,7 +496,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
         </p>
       </aside>
 
-      <main className="flex flex-col justify-center px-6 py-12 lg:px-12">
+      <main id="main-content" tabIndex={-1} className="flex flex-col justify-center px-6 py-12 lg:px-12">
         <div className="w-full max-w-sm mx-auto">
           <div className="mb-8 lg:hidden">
             {partner ? <VaraVisitLogo size={44} /> : <VaraLogo size={26} />}
@@ -534,7 +536,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
                 </li>
               ))}
             </ul>
-            {!partner && <p className="mt-5 text-xs leading-relaxed text-slate-400">{CLIENT_NOT}</p>}
+            {!partner && <p className="mt-5 text-xs leading-relaxed text-slate-500">{CLIENT_NOT}</p>}
           </section>
         </div>
       </main>

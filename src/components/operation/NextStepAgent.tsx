@@ -104,7 +104,7 @@ export function NextStepAgent({ action, operationId, kind = 'BUY', province }: P
     <section
       aria-label="Tu próximo paso"
       className="relative overflow-hidden rounded-3xl p-5 sm:p-7 text-white shadow-[0_24px_60px_-24px_rgba(10,69,214,0.7)]"
-      style={{ background: 'linear-gradient(155deg, #0a45d6 0%, #1357ec 52%, #2a6df5 100%)' }}
+      style={{ background: 'linear-gradient(155deg, var(--color-brand-800) 0%, var(--color-brand-600) 52%, var(--color-brand-500) 100%)' }}
     >
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/20 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -left-16 -bottom-20 h-52 w-52 rounded-full bg-sky-300/25 blur-3xl" />
@@ -152,7 +152,7 @@ export function NextStepAgent({ action, operationId, kind = 'BUY', province }: P
         <div className="mt-5 flex flex-wrap items-center gap-2.5">
           <Link
             href={action.cta.href}
-            className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#0a45d6] shadow-sm transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-800 shadow-sm transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             {action.cta.label}
             <ArrowRight size={15} aria-hidden="true" />

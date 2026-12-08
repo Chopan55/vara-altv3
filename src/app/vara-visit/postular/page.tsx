@@ -61,7 +61,7 @@ export default function PartnerApplyPage() {
   const input = 'mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200'
 
   return (
-    <div className="min-h-screen bg-[#fbf8f2]">
+    <div className="min-h-screen bg-cream">
     <div className="relative isolate overflow-hidden bg-brand-950 px-4 pb-24 pt-6 text-white">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -left-24 -top-32 h-96 w-96 rounded-full bg-brand-600/40 blur-3xl" />
@@ -81,7 +81,7 @@ export default function PartnerApplyPage() {
     <main id="main-content" tabIndex={-1} className="relative z-10 mx-auto -mt-14 max-w-xl px-4 pb-16">
 
       {!signedIn && (
-        <div className="mt-6 rounded-3xl border border-[#eadfc8] bg-[#fffdf8] p-6 text-center shadow-elevated">
+        <div className="mt-6 rounded-3xl border border-cream-line bg-cream-card p-6 text-center shadow-elevated">
           <p className="text-sm text-slate-600">Para postularte necesitás una cuenta con el email confirmado.</p>
           <Link href={accountUrl('/vara-visit/postular', 'signup')} className="mt-4 inline-block rounded-full bg-amber-300 px-6 py-2.5 text-sm font-bold text-brand-950 hover:bg-amber-200">Entrar o crear cuenta</Link>
         </div>
@@ -91,7 +91,7 @@ export default function PartnerApplyPage() {
       {signedIn && app && app.status === 'APPLICANT' && <Status status="APPLICANT" />}
 
       {signedIn && !app && (
-        <form onSubmit={submit} className="mt-6 space-y-4 rounded-3xl border border-[#eadfc8] bg-[#fffdf8] p-6 shadow-elevated">
+        <form onSubmit={submit} className="mt-6 space-y-4 rounded-3xl border border-cream-line bg-cream-card p-6 shadow-elevated">
           <label className="block text-sm font-semibold text-slate-800">Zona donde podrías trabajar
             <input value={zone} onChange={e => setZone(e.target.value)} maxLength={120} className={input} placeholder="Ej.: Pilar y Escobar" />
           </label>
