@@ -275,7 +275,7 @@ export function EmptyDashboard() {
   return (
     <div className="mx-auto min-h-[70vh] max-w-xl px-4 py-12">
       <div className="rounded-[var(--radius-panel)] border-b-[length:var(--stick-width)] border-night bg-pastel-lilac p-7 text-center text-ink">
-        <Image src="/vara/guide.png" alt="" width={112} height={112} className="vara-avatar-float mx-auto mb-4 size-28 object-contain" />
+        <Image src="/vara/clavi.png" alt="" width={112} height={112} className="vara-avatar-float mx-auto mb-4 size-28 object-contain" />
         <h1 className="font-display text-2xl font-extrabold tracking-tight">Empezá tu operación</h1>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-soft">
           Contanos si comprás o vendés y en qué provincia. VARA arma tu plan, tus costos y tus próximos pasos.

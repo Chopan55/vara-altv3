@@ -273,7 +273,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
         <div aria-live="polite">
           {error && (
             <div role="alert" className="vara-shake flex items-start gap-2 bg-red-50 border border-red-100 rounded-xl px-3 py-2.5">
-              <Image src="/vara/guide.png" alt="" width={36} height={36} className="size-9 flex-shrink-0 object-contain" />
+              <Image src="/vara/clavi.png" alt="" width={36} height={36} className="size-9 flex-shrink-0 object-contain" />
               <p className="text-xs text-red-700">{error}</p>
             </div>
           )}
