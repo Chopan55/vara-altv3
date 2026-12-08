@@ -27,7 +27,7 @@ export function TierBadge({ tier, className }: { tier: PartnerTier; className?: 
       className={cn(
         'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold',
         tier === 'TRAINEE'
-          ? 'bg-surface-alt text-ink-soft'
+          ? 'bg-surface-alt text-ink'
           : 'bg-emerald-50 text-emerald-700',
         className,
       )}
