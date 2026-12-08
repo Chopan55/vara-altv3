@@ -53,6 +53,11 @@
   0%, 100% { transform: translateY(0) rotate(-1deg); }
   50% { transform: translateY(-4px) rotate(1deg); }
 }
+@keyframes clavi-wave-frames {
+  0%, 74% { opacity: 1; }
+  78%, 92% { opacity: 0; }
+  96%, 100% { opacity: 1; }
+}
 
 @layer utilities {
   /* Barras de audio del botón de voz activo; sin movimiento si la persona lo pidió. */
@@ -68,6 +73,10 @@
 
   /* La mascota acompaña la portada sin convertirse en el centro de atención. */
   .vara-avatar-float { animation: vara-avatar-float 4.5s ease-in-out infinite; transform-origin: 50% 90%; }
+  .clavi-animated { position: relative; display: inline-block; overflow: visible; }
+  .clavi-frame { position: absolute !important; inset: 0; }
+  .clavi-frame-a { opacity: 1; }
+  .clavi-frame-b { opacity: 0; animation: clavi-wave-frames 4.8s ease-in-out infinite; }
   .vara-beta-badge {
     display: inline-flex;
     align-items: center;
@@ -170,7 +179,7 @@
 
   /* Con "menos movimiento": el login queda quieto y todo se ve desde el primer instante. */
   @media (prefers-reduced-motion: reduce) {
-    .vara-rise, .vara-pop, .vara-shake, .vara-float, .vara-avatar-float, .vara-drift, .vara-wobble, .vara-blink, .vara-twinkle, .vara-shine,
+    .vara-rise, .vara-pop, .vara-shake, .vara-float, .vara-avatar-float, .clavi-frame-b, .vara-drift, .vara-wobble, .vara-blink, .vara-twinkle, .vara-shine,
     .vara-stagger > * { animation: none !important; opacity: 1 !important; transform: none !important; }
   }
 
