@@ -66,6 +66,16 @@ export type AdminOverview = {
   members_list: AdminMember[]
 }
 export const adminOverview = () => call<AdminOverview>('beta_admin_overview')
+export type UsageFeature = { users: number; rows: number }
+export type AdminUsage = {
+  days: number; scope: 'all' | 'beta'; base: number
+  features: ({ key: string } & UsageFeature)[]
+  funnel: { base: number; analyzed: number; operation: number; document: number; action: number; any: number }
+  zones: { zone: string; members: number; active: number; features: Record<string, UsageFeature> }[]
+  cities: { city: string; province: string; members: number; active: number; operations: number }[]
+  gaps: { no_zone: number; assistant_tracked: boolean }
+}
+export const adminUsage = (days: number, scope: 'all' | 'beta') => call<AdminUsage>('beta_admin_usage', { p_days: days, p_scope: scope })
 export const adminSetSettings = (s: { enabled: boolean; requiresInvite: boolean; initial: number; max: number; ttlDays: number; endsAt: string | null }) =>
   call<PublicBetaStatus>('beta_admin_set_settings', {
     p_enabled: s.enabled, p_requires_invite: s.requiresInvite, p_initial: s.initial, p_max: s.max, p_ttl_days: s.ttlDays, p_ends_at: s.endsAt,

@@ -65,7 +65,7 @@ export function PeriodPicker({ value, onChange, options = [7, 30, 90, 365] }: { 
         <button key={p} type="button" onClick={() => onChange(p)} aria-pressed={value === p}
           className={cn('rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors',
             value === p ? 'bg-night text-white' : 'text-slate-600 hover:bg-slate-100')}>
-          {p === 365 ? '1 año' : `${p} días`}
+          {p === 0 ? 'Todo' : p === 365 ? '1 año' : `${p} días`}
         </button>
       ))}
     </div>
