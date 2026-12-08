@@ -7,6 +7,7 @@
  * números.
  */
 
+import { REPLACEMENT_MODEL, completionParams } from '@/lib/ai/modelParams'
 import {
   ANALYST_SYSTEM_PROMPT, briefToPrompt, fallbackReply, findUngroundedNumbers, clean, type AnalysisBrief,
 } from './brief'
@@ -60,9 +61,8 @@ export function openAiModelClient(openai: {
   return {
     async complete({ system, messages }) {
       const res = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
-        temperature: 0.2,
-        max_tokens: 450,
+        model: REPLACEMENT_MODEL,
+        ...completionParams(REPLACEMENT_MODEL, 450, { temperature: 0.2 }),
         messages: [{ role: 'system', content: system }, ...messages],
       })
       return res.choices[0]?.message?.content ?? ''

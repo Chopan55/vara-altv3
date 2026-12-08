@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { scrubWalkAway } from '@/lib/negotiation/walkAway'
+import { REPLACEMENT_MODEL, completionParams } from '@/lib/ai/modelParams'
 import { NextResponse } from 'next/server'
 import { log } from '@/lib/observability/logger'
 import type { CountryCode } from '@/types'
@@ -346,13 +347,12 @@ export async function POST(req: Request) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: REPLACEMENT_MODEL,
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userContent },
         ],
-        temperature: 0.35,
-        max_tokens: 1400,
+        ...completionParams(REPLACEMENT_MODEL, 1400, { temperature: 0.35 }),
         response_format: { type: 'json_object' },
       }),
     })

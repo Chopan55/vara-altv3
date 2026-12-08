@@ -46,9 +46,9 @@ export async function readWithCitations(rawPages: string[], complete: CompleteFn
   return { summary: sanitizeCitedSummary(parseJson(raw), pages, paged.pagesIncluded), usedModel: true }
 }
 
-/** Parámetros según la familia de modelo (los gpt-5 no aceptan `max_tokens` ni `temperature`). */
+/** Parámetros según la familia de modelo (los gpt-5 en adelante no aceptan `max_tokens` ni `temperature`). */
 export function docModelParams(model: string): Record<string, unknown> {
-  return /^gpt-5/.test(model)
+  return /^gpt-[5-9]/.test(model)
     ? { max_completion_tokens: 3500, reasoning_effort: 'low' }
     : { max_tokens: 3500, temperature: 0 }
 }
