@@ -43,17 +43,18 @@ export function OrbKey({ size, state, levelRef }: { size: number; state: OrbStat
     <span ref={box} aria-hidden="true" data-state={state}
       style={{ position: 'absolute', left: '50%', top: '50%', width: w, height: w * 1.3, marginLeft: -w / 2, marginTop: -(w * 1.3) / 2, pointerEvents: 'none', willChange: 'transform' }}>
       <svg viewBox="-6.5 -8.5 120 156" width="100%" height="100%" fill="none" className={state === 'thinking' ? 'vara-wobble' : undefined}
-        style={{ filter: 'drop-shadow(0 2px 8px rgba(40,30,120,.35))' }}>
-        <rect x="53" y="72" width="14" height="62" rx="7" fill="#fff" />
-        <rect x="64" y="104" width="18" height="9" rx="3.5" fill="#fff" />
-        <rect x="64" y="119" width="12" height="9" rx="3.5" fill="#fff" />
-        <circle cx="60" cy="40" r="35" fill="#fff" />
-        <circle cx="60" cy="40" r="26" fill="#5b5ceb" fillOpacity="0.9" />
-        <g className="vara-blink" style={{ transformOrigin: '60px 40px' }}>
-          <ellipse cx="50" cy="38" rx="3.8" ry="5.2" fill="#fff" />
-          <ellipse cx="70" cy="38" rx="3.8" ry="5.2" fill="#fff" />
+        style={{ filter: 'drop-shadow(0 1px 5px rgba(30,20,110,.55))' }}>
+        {/* Trazo fino: anilla, caña y dos dientes. La cara va adentro, con ojos y sonrisa de línea. */}
+        <g stroke="#fff" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="60" cy="40" r="32" strokeWidth="5" fill="#4b4cd8" fillOpacity="0.45" />
+          <path d="M60 72 V134" strokeWidth="6" />
+          <path d="M60 106 H78 M60 123 H73" strokeWidth="5.5" />
         </g>
-        <path d="M52 50 Q60 58 68 50" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+        <g className="vara-blink" style={{ transformOrigin: '60px 38px' }}>
+          <circle cx="49" cy="37" r="3.6" fill="#fff" />
+          <circle cx="71" cy="37" r="3.6" fill="#fff" />
+        </g>
+        <path d="M50 49 Q60 58 70 49" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
       </svg>
     </span>
   )
