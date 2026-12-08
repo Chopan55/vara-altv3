@@ -12,13 +12,14 @@ export function PortadaHero() {
         <div className="top">
           <PortadaLogo />
           <nav className="nav" aria-label="Principal">
-            <a href="#medir">Comprar</a><a href="#medir">Vender</a><a href="#como">Cómo mide</a><a href="#preguntas">Preguntas</a>
+            <a href="#comprar">Comprar</a><a href="#vender">Vender</a><a href="#como">Cómo mide</a><a href="#preguntas">Preguntas</a>
           </nav>
           <Link className="in" href="/login">Entrar</Link>
           <PausarMovimiento />
         </div>
         <div className="hgrid">
           <div id="medir">
+            <span id="comprar" /><span id="vender" />
             <h1 className="disp">Cada precio tiene su <span>medida.</span></h1>
             <HeroForm />
           </div>

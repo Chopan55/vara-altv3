@@ -1,4 +1,6 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
+import { ContactForm } from '@/components/home/ContactForm'
 
 /** Cierre carbón con un solo botón y el aviso legal corto. */
 export function Cierre({ links }: { links: [text: string, href: string][] }) {
@@ -11,7 +13,14 @@ export function Cierre({ links }: { links: [text: string, href: string][] }) {
           <Link className="btn" href="/analizar" style={{ display: 'inline-flex', borderRadius: 4 }}>Medir un aviso</Link>
         </div>
       </section>
-      <footer className="foot" id="contacto">
+      <section className="band contacto" id="contacto" aria-labelledby="contacto-t">
+        <div className="wrap" style={{ maxWidth: 640 }}>
+          <h2 className="disp" id="contacto-t">Escribinos.</h2>
+          <p className="lead">Contanos qué querés hacer y te respondemos por mail.</p>
+          <Suspense fallback={null}><ContactForm /></Suspense>
+        </div>
+      </section>
+      <footer className="foot">
         <div className="wrap">
           <p>Vara da una referencia para negociar. No reemplaza una tasación ni a tu escribano.</p>
           <p style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: '4px 20px' }}>

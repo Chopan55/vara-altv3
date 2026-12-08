@@ -6,7 +6,7 @@ import { normalizeListingUrl } from '@/components/home/HeroAnalyze'
 
 const COPY = {
   buy: { sub: 'Pegá el link de un aviso y Vara lo mide contra los parecidos de la zona.', lab: 'Link del aviso', ph: 'zonaprop.com.ar/…', go: 'Medir aviso' },
-  sell: { sub: 'Pegá el link de tu aviso y mirá dónde queda tu precio frente a los parecidos de la zona.', lab: 'Link de tu aviso', ph: 'argenprop.com/…', go: 'Medir mi precio' },
+  sell: { sub: 'Pegá el link de un aviso parecido al tuyo y mirá a cuánto está el metro en la zona.', lab: 'Link de un aviso parecido', ph: 'argenprop.com/…', go: 'Medir aviso' },
 } as const
 
 /** Selector comprar/vender + campo de link. Un único botón primario: lleva a la medición que ya existe (/analizar). */

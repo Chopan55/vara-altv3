@@ -184,3 +184,10 @@
 .portada .anim.s7 .go{background:var(--c-raised2)}
 .portada .mini .url{text-overflow:ellipsis}
 
+
+/* Formulario de contacto (componente compartido): se viste con la marca Medida sin tocar el componente. */
+.portada .contacto form{background:var(--raised);border:0;box-shadow:none;border-radius:8px}
+.portada .contacto input,.portada .contacto textarea{background:var(--surface);color:var(--ink);border:1px solid var(--ctrl);border-radius:4px;font-family:var(--fd)}
+.portada .contacto input:focus,.portada .contacto textarea:focus{border-color:var(--orange)}
+.portada .contacto button[type=submit]{background:var(--carbon);color:#fff;border-radius:4px;min-height:48px}
+.portada .contacto button[type=submit]:hover{background:var(--c-raised2)}

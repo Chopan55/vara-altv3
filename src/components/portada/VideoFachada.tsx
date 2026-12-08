@@ -6,7 +6,7 @@ export function VideoFachada() {
   return (
     <section className="band" aria-labelledby="video-t">
       <div className="wrap video">
-        <button className="facade" type="button" aria-disabled="true" aria-label="Video de Vara en 45 segundos (todavía no está grabado)">
+        <button className="facade" type="button" disabled aria-label="Video de Vara en 45 segundos (todavía no está grabado)">
           <span className="ft disp">Vara<br />en 45 s</span><span className="pl" /><span className="fr" />
         </button>
         <div>

@@ -28,7 +28,7 @@ function Stage({ id, seq, len, final, children }: { id: string; seq: Seq; len: n
       now.replaceChildren(OPS[i][0], sp)
     }
     const steps = (): Step[] => [
-      [0, () => { el.classList.remove(...all.filter(c => c[0] === 's')); if (op) setOp(0) }],
+      [0, () => { el.classList.remove('out', ...all.filter(c => c[0] === 's')); if (op) setOp(0) }],
       ...seq.map(([ms, c]): Step => [ms, () => {
         if (c === 'out') el.classList.add('out')
         else if (c[0] === 'p') setOp(+c.slice(1))
@@ -61,7 +61,7 @@ export function LoQueVesAdentro() {
                 <dt className="r4">Otros gastos</dt><dd className="r4">USD 900</dd>
                 <dt className="r5 tot">Para escriturar</dt><dd className="r5 tot">USD 126.000</dd>
               </dl>
-              <p className="small">Ejemplo. Los porcentajes cambian según la provincia.</p>
+              <p className="small">Ejemplo con valores estimados. El cálculo real usa sellos, honorarios y registro según la provincia.</p>
             </Stage>
           </article>
           <article className="card">
@@ -93,7 +93,7 @@ export function LoQueVesAdentro() {
                 <i className="mk" />
                 <p className="now" data-now>Escritura<span>Llegás con todo listo.</span></p>
               </div>
-              <p className="small">Ejemplo de etapas.</p>
+              <p className="small">Ejemplo para Argentina. Las etapas cambian según el país y la provincia.</p>
             </Stage>
           </article>
         </div>
