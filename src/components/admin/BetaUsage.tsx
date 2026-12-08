@@ -16,7 +16,7 @@ export const FEATURE_LABEL: Record<string, string> = {
   partner_applied: 'Se postuló a VARA Visit', invited_someone: 'Invitó a alguien',
   assistant_chat: 'Chat con el asistente', assistant_voice: 'Voz con el asistente',
 }
-const ZONE_COLS = ['property_analyzed', 'operation_buy', 'operation_sell', 'document_uploaded', 'offer_created', 'visit_requested', 'assistant_chat'] as const
+const ZONE_COLS = ['property_analyzed', 'operation_buy', 'operation_sell', 'document_uploaded', 'offer_created', 'visit_requested', 'assistant_chat', 'assistant_voice'] as const
 const PERIODS = [7, 30, 90, 0]
 
 export default function BetaUsage() {

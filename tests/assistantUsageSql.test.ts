@@ -75,6 +75,11 @@ describe('uso del asistente', () => {
     expect(u.features.find(f => f.key === 'assistant_chat')).toMatchObject({ users: 2, rows: 3 })
     expect(u.features.find(f => f.key === 'assistant_voice')).toMatchObject({ users: 1, rows: 1 })
   })
+  it('pone un tope por hora a quien llama la función directo', async () => {
+    await as(BETO)
+    for (let i = 0; i < 305; i++) await db.query(`select log_assistant_use('chat')`)
+    expect((await db.query<{ n: number }>(`select count(*)::int as n from assistant_usage where user_id = '${BETO}'`)).rows[0].n).toBe(300)
+  })
   it('un admin suspendido sigue sin poder leer', async () => {
     await db.exec(`update profiles set suspended_at = now() where id = '${ADMIN}'`)
     await as(ADMIN)

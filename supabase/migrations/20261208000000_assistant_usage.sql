@@ -22,6 +22,8 @@ create or replace function public.log_assistant_use(p_channel text) returns void
 language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if auth.uid() is null or p_channel not in ('chat', 'voice') then return; end if;
+  -- Tope por persona: nadie puede inflar la tabla llamando a la función directo (las rutas ya tienen sus propios topes, bastante menores).
+  if (select count(*) from assistant_usage where user_id = auth.uid() and created_at > now() - interval '1 hour') >= 300 then return; end if;
   insert into assistant_usage (user_id, channel) values (auth.uid(), p_channel);
 end $$;
 
