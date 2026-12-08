@@ -51,3 +51,16 @@
 ## 5. Estructura de las páginas de público (plantilla)
 
 Hero (titular + acción única + una línea de confianza) → antes / con VARA → cómo funciona en 3 pasos → casos reales → video explicativo → preguntas frecuentes (5–7) → cierre con la misma acción. Comprar, Vender, VARA Visit y Planes usan la misma plantilla.
+
+## 6. Bucle sin costura (para cualquier video que se repite)
+
+Un video en bucle no puede terminar en un cuadro distinto del primero: se ve el salto. Receta (ffmpeg): fundir el final contra el principio y **descartar los primeros N segundos**, así el último cuadro coincide con el primero.
+
+```bash
+# N = duración del fundido (0,8 s en clips de 5 s; 1,2 s en clips de 10 s); DUR = duración total; OFF = DUR - N
+ffmpeg -i entrada.mp4 -filter_complex \
+ "[0:v]split=2[a][b];[a]setpts=PTS-STARTPTS[a0];[b]setpts=PTS-STARTPTS[b0];[a0][b0]xfade=transition=fade:duration=N:offset=OFF,trim=start=N:duration=OFF,setpts=PTS-STARTPTS,format=yuv420p[v]" \
+ -map '[v]' -an -c:v libx264 -preset veryslow -crf 30 -movflags +faststart salida.mp4
+```
+
+Medir antes de publicar: SSIM entre el último y el primer cuadro (`ffmpeg -i ult.png -i prim.png -lavfi ssim -f null -`). Tiene que quedar parecido al SSIM entre dos cuadros vecinos del mismo video. Regenerar el poster desde el nuevo primer cuadro.
