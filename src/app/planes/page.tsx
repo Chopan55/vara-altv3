@@ -15,8 +15,8 @@ export default function PlanesPage() {
   useEffect(() => { trackFunnel('plan_viewed', { country }) }, [country])
 
   return (
-    <main className="min-h-screen bg-white text-slate-900">
-      <header className="border-b border-slate-200/80">
+    <main className="min-h-screen bg-white text-ink">
+      <header className="border-b border-line/80">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
           <VaraLogo size={26} />
           <Link href="/analizar" className="text-sm font-bold text-brand-600 hover:underline">Probar el análisis gratis</Link>
@@ -25,7 +25,7 @@ export default function PlanesPage() {
       <div className="mx-auto max-w-5xl px-5 py-14">
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">Beta privada: esta pantalla muestra cómo serían los planes. Todavía no se cobra nada.</div>
         <h1 className="mt-4 text-3xl font-black text-balance md:text-4xl">Planes</h1>
-        <p className="mt-3 max-w-2xl text-slate-500">
+        <p className="mt-3 max-w-2xl text-ink-soft">
           Analizar un aviso es gratis y sin cuenta. Esta es una referencia para seguir tu compra o venta; no hay checkout ni pasarela conectada.
         </p>
         <div className="mt-6 flex items-center gap-3 text-sm">
@@ -37,24 +37,24 @@ export default function PlanesPage() {
         </div>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {PLANS.map(p => (
-            <div key={p.id} className={cn('flex flex-col rounded-2xl border p-6 shadow-sm', p.highlight ? 'border-brand-600 ring-2 ring-brand-600' : 'border-slate-200')}>
+            <div key={p.id} className={cn('flex flex-col rounded-2xl border p-6 shadow-sm', p.highlight ? 'border-brand-600 ring-2 ring-brand-600' : 'border-line')}>
               {p.highlight && <span className="mb-2 self-start rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-bold text-brand-700">Recomendado para comprar o vender</span>}
               <p className="text-lg font-black">{p.name}</p>
-              <p className="mt-1 text-sm text-slate-500">{p.tagline}</p>
+              <p className="mt-1 text-sm text-ink-soft">{p.tagline}</p>
               <p className="mt-4">
                 <span className="text-3xl font-black">{country === 'AR' ? formatARS(p.priceARS) : formatMXN(p.priceMXN)}</span>
-                <span className="text-sm text-slate-500"> / mes</span>
+                <span className="text-sm text-ink-soft"> / mes</span>
               </p>
-              <p className="text-sm text-slate-500">{country === 'AR' ? `México: ${formatMXN(p.priceMXN)} / mes` : `Referencia AR: ${formatARS(p.priceARS)} / mes`}</p>
-              <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">{p.aiCredits} créditos de IA por mes</p>
-              <ul className="mt-5 space-y-2 text-sm text-slate-600">
+              <p className="text-sm text-ink-soft">{country === 'AR' ? `México: ${formatMXN(p.priceMXN)} / mes` : `Referencia AR: ${formatARS(p.priceARS)} / mes`}</p>
+              <p className="mt-3 rounded-lg bg-surface-alt px-3 py-2 text-sm font-semibold text-ink-soft">{p.aiCredits} créditos de IA por mes</p>
+              <ul className="mt-5 space-y-2 text-sm text-ink-soft">
                 {p.includes.map(i => (
                   <li key={i} className="flex gap-2"><Check size={15} className="mt-0.5 flex-shrink-0 text-brand-600" aria-hidden="true" /> {i}</li>
                 ))}
                 {p.beta?.map(i => (
                   <li key={i} className="flex gap-2">
                     <Sparkles size={15} className="mt-0.5 flex-shrink-0 text-brand-600" aria-hidden="true" />
-                    <span>{i} <span className="ml-1 rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">Beta · por invitación</span></span>
+                    <span>{i} <span className="ml-1 rounded-full bg-surface-alt px-1.5 py-0.5 text-[11px] font-semibold text-ink-soft">Beta · por invitación</span></span>
                   </li>
                 ))}
               </ul>
@@ -62,7 +62,7 @@ export default function PlanesPage() {
             </div>
           ))}
         </div>
-        <div className="mt-6 space-y-2 text-xs text-slate-500">
+        <div className="mt-6 space-y-2 text-xs text-ink-soft">
           <p>{country === 'MX' ? RATE_NOTE : 'Precios de referencia en pesos argentinos.'} Paquete extra: {EXTRA_CREDITS.credits} créditos por {formatARS(EXTRA_CREDITS.priceARS)} (aprox. {formatMXN(EXTRA_CREDITS.priceMXN)}).</p>
           <p>{country === 'MX' ? 'Los créditos son acciones de IA: una consulta, leer un documento o imaginar un ambiente. No es uso ilimitado y no incluye VARA Visit, que se contrata aparte.' : 'Los créditos son acciones de IA —una consulta, leer un documento o imaginar un ambiente—. No es uso ilimitado y no incluye VARA Visit, que se contrata aparte.'}</p>
           <p>{country === 'MX' ? 'Los precios y resultados son una simulación sin garantías; confirma los datos importantes con tu notario.' : 'Los precios y resultados son una simulación sin garantías; confirmá los datos importantes con tu escribano.'}</p>

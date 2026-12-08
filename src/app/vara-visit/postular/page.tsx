@@ -84,7 +84,7 @@ export default function PartnerApplyPage() {
 
       {!signedIn && (
         <div className="mt-6 rounded-3xl border border-cream-line bg-cream-card p-6 text-center shadow-elevated">
-          <p className="text-sm text-slate-600">Para postularte necesitás una cuenta con el email confirmado.</p>
+          <p className="text-sm text-ink-soft">Para postularte necesitás una cuenta con el email confirmado.</p>
           <Link href={accountUrl('/vara-visit/postular', 'signup')} className="mt-4 inline-block rounded-full bg-amber-300 px-6 py-2.5 text-sm font-bold text-brand-950 hover:bg-amber-200">Entrar o crear cuenta</Link>
         </div>
       )}
@@ -94,16 +94,16 @@ export default function PartnerApplyPage() {
 
       {signedIn && !app && (
         <form onSubmit={submit} className="mt-6 space-y-4 rounded-3xl border border-cream-line bg-cream-card p-6 shadow-elevated">
-          <label className="block text-sm font-semibold text-slate-800">Zona donde podrías trabajar
+          <label className="block text-sm font-semibold text-ink">Zona donde podrías trabajar
             <input value={zone} onChange={e => setZone(e.target.value)} maxLength={120} className={input} placeholder="Ej.: Pilar y Escobar" />
           </label>
-          <label className="block text-sm font-semibold text-slate-800">Tu experiencia
+          <label className="block text-sm font-semibold text-ink">Tu experiencia
             <textarea value={experience} onChange={e => setExperience(e.target.value)} maxLength={1000} rows={5} className={input} placeholder="Contanos a qué te dedicás y qué experiencia tenés con propiedades o atención al público." />
           </label>
-          <label className="block text-sm font-semibold text-slate-800">Código de recomendación <span className="font-normal text-slate-500">(opcional)</span>
+          <label className="block text-sm font-semibold text-ink">Código de recomendación <span className="font-normal text-ink-soft">(opcional)</span>
             <input value={nomination} onChange={e => setNomination(e.target.value)} autoComplete="off" spellCheck={false} className={input} />
           </label>
-          <label className="flex items-start gap-2 text-sm text-slate-700">
+          <label className="flex items-start gap-2 text-sm text-ink-soft">
             <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} className="mt-1" />
             <span>Acepto que VARA revise estos datos y me pida verificar mi identidad, mi zona y mi experiencia. Puedo retirar mi postulación y pedir que borren mis datos cuando quiera.</span>
           </label>
@@ -120,10 +120,10 @@ export default function PartnerApplyPage() {
 function Status({ status }: { status: string }) {
   const t = STATUS_TEXT[status] ?? STATUS_TEXT.APPLICANT
   return (
-    <div role="status" className="mt-6 rounded-2xl border border-slate-200/70 bg-white p-6 text-center shadow-card">
+    <div role="status" className="mt-6 rounded-2xl border border-line/70 bg-white p-6 text-center shadow-card">
       <CheckCircle2 size={28} className="mx-auto text-brand-600" aria-hidden="true" />
-      <h2 className="mt-3 text-lg font-extrabold text-slate-900">{t.title}</h2>
-      <p className="mt-2 text-sm text-slate-600">{t.body}</p>
+      <h2 className="mt-3 text-lg font-extrabold text-ink">{t.title}</h2>
+      <p className="mt-2 text-sm text-ink-soft">{t.body}</p>
     </div>
   )
 }

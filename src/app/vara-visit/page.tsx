@@ -86,12 +86,12 @@ const GUARANTEES = [
 
 function Fold({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="group rounded-2xl bg-white border border-slate-200/70">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-4 text-sm font-bold text-slate-900">
+    <details className="group rounded-2xl bg-white border border-line/70">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-4 text-sm font-bold text-ink">
         {title}
         <ChevronDown size={15} className="text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
-      <div className="border-t border-slate-100 px-4 pb-4 pt-3">{children}</div>
+      <div className="border-t border-line px-4 pb-4 pt-3">{children}</div>
     </details>
   )
 }
@@ -138,7 +138,7 @@ function CoverageWaitlist({ serviceType }: { serviceType: VisitServiceType }) {
         <div className="relative flex-1">
           <MapPin size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
           <input id="wl-zone" value={zone} onChange={e => setZone(e.target.value)} placeholder="Tu zona, ej: Pilar"
-            className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2.5 text-sm" />
+            className="w-full rounded-xl border border-line bg-white pl-9 pr-3 py-2.5 text-sm" />
         </div>
         <button type="submit" disabled={!zone.trim() || state === 'sending'}
           className="rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 px-4 py-2.5 text-sm font-semibold text-white transition-colors">
@@ -170,30 +170,30 @@ export default function VaraVisitPage() {
         <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-700">
           VARA Visit
         </p>
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-1.5">
+        <h1 className="text-2xl font-extrabold text-ink tracking-tight mt-1.5">
           Una persona verificada por VARA, en la visita
         </h1>
-        <p className="text-sm text-slate-600 mt-2 leading-relaxed max-w-xl">
+        <p className="text-sm text-ink-soft mt-2 leading-relaxed max-w-xl">
           {isSeller
             ? 'Muestra tu propiedad a los interesados cuando vos no podés estar, y te deja un reporte.'
             : 'Te acompaña a conocer una propiedad, revisa lo que le pidas y te deja un reporte.'}
         </p>
 
-        <figure className="mt-5 overflow-hidden rounded-2xl border border-slate-200/70 bg-white">
+        <figure className="mt-5 overflow-hidden rounded-2xl border border-line/70 bg-white">
           <div className="relative">
             <Image src="/marketing/ia/visita.webp" alt="Imagen de ejemplo: una persona le muestra un departamento a una pareja" width={1600} height={905} sizes="(min-width: 768px) 720px, 100vw" className="h-auto w-full object-cover" preload />
             <LoopVideo src="/marketing/video/visita.mp4" className="absolute inset-0 h-full w-full object-cover" />
           </div>
-          <figcaption className="px-4 py-2 text-[11px] text-slate-500">Imagen ilustrativa generada con IA.</figcaption>
+          <figcaption className="px-4 py-2 text-[11px] text-ink-soft">Imagen ilustrativa generada con IA.</figcaption>
         </figure>
 
         {/* Estado real de la red, antes de que alguien empiece a pedir. */}
         <div role="status" className={cn(
           'mt-5 rounded-2xl border p-4',
-          emptyNetwork ? 'border-amber-200 bg-amber-50' : 'border-slate-200/70 bg-white',
+          emptyNetwork ? 'border-amber-200 bg-amber-50' : 'border-line/70 bg-white',
         )}>
           {partners === null && (
-            <p className="flex items-center gap-2 text-sm text-slate-500">
+            <p className="flex items-center gap-2 text-sm text-ink-soft">
               <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Revisando cobertura…
             </p>
           )}
@@ -208,7 +208,7 @@ export default function VaraVisitPage() {
             </>
           )}
           {partners !== null && partners.length > 0 && (
-            <p className="flex items-center gap-2 text-sm text-slate-700">
+            <p className="flex items-center gap-2 text-sm text-ink-soft">
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-500" />
               <strong className="font-bold">{partners.length}</strong>
               {partners.length === 1 ? ' Visit Partner activo' : ' Visit Partners activos'} · cobertura piloto por zonas
@@ -226,7 +226,7 @@ export default function VaraVisitPage() {
               className={
                 i === 0 && !emptyNetwork
                   ? 'rounded-2xl bg-brand-600 hover:bg-brand-700 p-5 text-white transition-colors'
-                  : 'rounded-2xl bg-white border border-slate-200/70 hover:border-slate-300 p-5 transition-colors'
+                  : 'rounded-2xl bg-white border border-line/70 hover:border-slate-300 p-5 transition-colors'
               }
             >
               {(() => {
@@ -235,8 +235,8 @@ export default function VaraVisitPage() {
                 return (
                   <>
                     <Icon size={18} className={primary ? 'text-white' : 'text-brand-600'} aria-hidden="true" />
-                    <p className={`font-bold mt-2.5 ${primary ? 'text-white' : 'text-slate-900'}`}>{SERVICE_LABELS[st]}</p>
-                    <p className={`text-xs mt-1 leading-relaxed ${primary ? 'text-brand-100' : 'text-slate-500'}`}>
+                    <p className={`font-bold mt-2.5 ${primary ? 'text-white' : 'text-ink'}`}>{SERVICE_LABELS[st]}</p>
+                    <p className={`text-xs mt-1 leading-relaxed ${primary ? 'text-brand-100' : 'text-ink-soft'}`}>
                       {SERVICE_DESCRIPTIONS[st]}
                     </p>
                     <span className={`inline-flex items-center gap-1 text-xs font-semibold mt-3 ${primary ? 'text-white' : 'text-brand-700'}`}>
@@ -252,22 +252,22 @@ export default function VaraVisitPage() {
         {/* Cómo funciona: un camino a la vez, el del journey primero. */}
         <section className="mt-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-slate-900">Cómo funciona</h2>
-            <div role="tablist" className="flex rounded-full bg-slate-100 p-0.5">
+            <h2 className="text-sm font-bold text-ink">Cómo funciona</h2>
+            <div role="tablist" className="flex rounded-full bg-surface-alt p-0.5">
               {([suggested, other] as VisitServiceType[]).map(st => (
                 <button key={st} role="tab" type="button" aria-selected={howService === st} onClick={() => setHowFor(st)}
                   className={cn(
                     'rounded-full px-3 py-1 text-xs font-semibold transition-colors',
-                    howService === st ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500',
+                    howService === st ? 'bg-white text-ink shadow-sm' : 'text-ink-soft',
                   )}>
                   {st === 'SHOW_PROPERTY' ? 'Vendo' : 'Compro'}
                 </button>
               ))}
             </div>
           </div>
-          <ol className="mt-3 rounded-2xl bg-white border border-slate-200/70 p-4 space-y-2.5">
+          <ol className="mt-3 rounded-2xl bg-white border border-line/70 p-4 space-y-2.5">
             {HOW[howService].map((t, i) => (
-              <li key={t} className="flex gap-2.5 text-sm text-slate-600 leading-relaxed">
+              <li key={t} className="flex gap-2.5 text-sm text-ink-soft leading-relaxed">
                 <span className="w-5 h-5 mt-0.5 rounded-full bg-brand-50 text-brand-700 text-[10px] font-bold flex items-center justify-center flex-shrink-0">{i + 1}</span>
                 {t}
               </li>
@@ -277,18 +277,18 @@ export default function VaraVisitPage() {
 
         {/* Qué garantiza VARA. Va antes del precio a propósito. */}
         <section className="mt-8">
-          <h2 className="text-sm font-bold text-slate-900">Por qué podés confiar en quien llega</h2>
+          <h2 className="text-sm font-bold text-ink">Por qué podés confiar en quien llega</h2>
           <div className="mt-3 space-y-2.5">
             {GUARANTEES.map(g => {
               const Icon = g.icon
               return (
-                <div key={g.title} className="flex gap-3 rounded-2xl bg-white border border-slate-200/70 p-4">
+                <div key={g.title} className="flex gap-3 rounded-2xl bg-white border border-line/70 p-4">
                   <div className="w-8 h-8 rounded-xl bg-brand-50 flex items-center justify-center flex-shrink-0">
                     <Icon size={15} className="text-brand-600" aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-slate-900">{g.title}</p>
-                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">{g.body}</p>
+                    <p className="text-sm font-bold text-ink">{g.title}</p>
+                    <p className="text-xs text-ink-soft mt-1 leading-relaxed">{g.body}</p>
                   </div>
                 </div>
               )
@@ -298,30 +298,30 @@ export default function VaraVisitPage() {
 
         {/* Precio: bandas reales del motor de precios, no números sueltos. */}
         <section className="mt-8">
-          <h2 className="text-sm font-bold text-slate-900">Precio</h2>
-          <p className="text-xs text-slate-500 mt-1">
+          <h2 className="text-sm font-bold text-ink">Precio</h2>
+          <p className="text-xs text-ink-soft mt-1">
             El partner elige su precio dentro de la banda que define VARA. Lo ves completo antes de confirmar.
           </p>
           <div className="grid grid-cols-3 gap-2 mt-3">
             {PRICE_BANDS.map(b => (
-              <div key={b.durationMinutes} className="rounded-2xl bg-white border border-slate-200/70 p-3 text-center">
-                <p className="flex items-center justify-center gap-1 text-xs font-semibold text-slate-500">
+              <div key={b.durationMinutes} className="rounded-2xl bg-white border border-line/70 p-3 text-center">
+                <p className="flex items-center justify-center gap-1 text-xs font-semibold text-ink-soft">
                   <Clock size={11} aria-hidden="true" />{b.durationMinutes} min
                 </p>
-                <p className="text-sm sm:text-base font-extrabold text-slate-900 mt-1.5 tabular-nums">
+                <p className="text-sm sm:text-base font-extrabold text-ink mt-1.5 tabular-nums">
                   {b.currency} {b.minPrice}–{b.maxPrice}
                 </p>
               </div>
             ))}
           </div>
-          <p className="text-[11px] text-slate-500 mt-2.5">
+          <p className="text-[11px] text-ink-soft mt-2.5">
             Los Visit Partners de mayor nivel (PRO, EXPERT y ELITE) pueden cobrar hasta un 10%, 20% y 30% por encima del tope, por su trayectoria comprobada: visitas hechas, calificaciones, puntualidad y cero incidentes. El precio final siempre lo ves completo antes de confirmar.
           </p>
-          <p className="text-[11px] text-slate-500 mt-2.5">
+          <p className="text-[11px] text-ink-soft mt-2.5">
             Incluye al partner verificado, el registro de inicio y cierre, y el reporte. No reemplaza a un
             escribano, arquitecto o inspector. En el piloto el pago se coordina con VARA: nunca pagues por fuera.
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">{CANCELLATION_POLICY.text}</p>
+          <p className="text-[11px] text-ink-soft mt-1">{CANCELLATION_POLICY.text}</p>
         </section>
 
         {/* El detalle, plegado: está para quien lo busca, no para todos. */}
@@ -330,10 +330,10 @@ export default function VaraVisitPage() {
             <div className="grid sm:grid-cols-3 gap-4">
               {PROTOCOL.map(p => (
                 <div key={p.when}>
-                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{p.when}</p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">{p.when}</p>
                   <ul className="mt-1.5 space-y-1.5">
                     {p.items.map(i => (
-                      <li key={i} className="flex gap-1.5 text-xs text-slate-600 leading-relaxed">
+                      <li key={i} className="flex gap-1.5 text-xs text-ink-soft leading-relaxed">
                         <Check size={11} className="text-emerald-600 mt-0.5 flex-shrink-0" aria-hidden="true" />{i}
                       </li>
                     ))}
@@ -341,32 +341,32 @@ export default function VaraVisitPage() {
                 </div>
               ))}
             </div>
-            <p className="text-[11px] text-slate-500 mt-3">
+            <p className="text-[11px] text-ink-soft mt-3">
               El partner no negocia por vos y no recibe llaves salvo un protocolo especial acordado.
             </p>
           </Fold>
 
           <Fold title="Ejemplo de reporte">
-            <p className="text-[11px] text-slate-500">Ejemplo ilustrativo; no corresponde a una visita real.</p>
-            <dl className="mt-2 divide-y divide-slate-100">
+            <p className="text-[11px] text-ink-soft">Ejemplo ilustrativo; no corresponde a una visita real.</p>
+            <dl className="mt-2 divide-y divide-line">
               {SAMPLE_REPORT.map(([k, v]) => (
                 <div key={k} className="grid grid-cols-3 gap-2 py-2">
-                  <dt className="text-[11px] font-semibold text-slate-500">{k}</dt>
-                  <dd className="col-span-2 text-xs text-slate-700">{v}</dd>
+                  <dt className="text-[11px] font-semibold text-ink-soft">{k}</dt>
+                  <dd className="col-span-2 text-xs text-ink-soft">{v}</dd>
                 </div>
               ))}
             </dl>
           </Fold>
 
           <Fold title="Niveles de Visit Partner">
-            <p className="text-xs text-slate-500">Cada nivel tiene condiciones verificables. No hay un puntaje secreto.</p>
-            <div className="mt-2 divide-y divide-slate-100">
+            <p className="text-xs text-ink-soft">Cada nivel tiene condiciones verificables. No hay un puntaje secreto.</p>
+            <div className="mt-2 divide-y divide-line">
               {TIER_CRITERIA.map(t => (
                 <div key={t.tier} className="py-2.5">
-                  <p className="text-sm font-bold text-slate-900">{t.label}</p>
+                  <p className="text-sm font-bold text-ink">{t.label}</p>
                   <ul className="mt-1 space-y-0.5">
                     {t.requirements.map(r => (
-                      <li key={r} className="flex items-start gap-1.5 text-xs text-slate-600">
+                      <li key={r} className="flex items-start gap-1.5 text-xs text-ink-soft">
                         <Check size={11} className="text-emerald-600 mt-0.5 flex-shrink-0" aria-hidden="true" />{r}
                       </li>
                     ))}
@@ -380,10 +380,10 @@ export default function VaraVisitPage() {
         {/* La red real, solo si existe. */}
         {partners !== null && partners.length > 0 && (
           <section className="mt-8">
-            <h2 className="text-sm font-bold text-slate-900">Visit Partners activos</h2>
+            <h2 className="text-sm font-bold text-ink">Visit Partners activos</h2>
             <div className="mt-3 space-y-2.5">
               {partners.map(p => <PartnerCard key={p.id} partner={p} />)}
-              <p className="flex items-center gap-1.5 text-[11px] text-slate-500 pt-1">
+              <p className="flex items-center gap-1.5 text-[11px] text-ink-soft pt-1">
                 <MapPin size={11} aria-hidden="true" />
                 La disponibilidad depende de la zona y la fecha. La ves al pedir la visita.
               </p>
@@ -394,8 +394,8 @@ export default function VaraVisitPage() {
         <Link href="/vara-visit/partners"
           className="mt-8 flex items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-3.5 hover:border-slate-400 transition-colors">
           <span>
-            <span className="block text-sm font-bold text-slate-900">¿Querés ser Visit Partner?</span>
-            <span className="block text-xs text-slate-500">Sumá ingresos variables haciendo visitas en tu zona.</span>
+            <span className="block text-sm font-bold text-ink">¿Querés ser Visit Partner?</span>
+            <span className="block text-xs text-ink-soft">Sumá ingresos variables haciendo visitas en tu zona.</span>
           </span>
           <ArrowRight size={15} className="text-slate-400 flex-shrink-0" aria-hidden="true" />
         </Link>

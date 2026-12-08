@@ -206,7 +206,7 @@ export default function ComoUsarPage() {
                     </div>
                     <p className="mt-2 text-sm"><span className="font-semibold text-emerald-800">Para qué te sirve: </span><span className="text-ink-soft">{f.beneficio}</span></p>
                     <p className="mt-1 text-sm"><span className="font-semibold text-brand-800">Cómo se usa: </span><span className="text-ink-soft">{f.uso}</span></p>
-                    <p className="mt-1 text-sm"><span className="font-semibold text-slate-700">Dónde está: </span><span className="text-ink-soft">{f.donde}</span></p>
+                    <p className="mt-1 text-sm"><span className="font-semibold text-ink-soft">Dónde está: </span><span className="text-ink-soft">{f.donde}</span></p>
                   </article>
                 ))}
               </div>
