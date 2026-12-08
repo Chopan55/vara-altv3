@@ -53,9 +53,15 @@
   0%, 100% { transform: translateY(0) rotate(-1deg); }
   50% { transform: translateY(-4px) rotate(1deg); }
 }
-@keyframes clavi-v2-gesture {
+@keyframes clavi-v2-blink {
   0%, 78%, 100% { opacity: 0; }
   82%, 92% { opacity: 1; }
+}
+@keyframes clavi-v2-wave {
+  0%, 72%, 100% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+  78% { opacity: 1; transform: translate3d(-1px, 1px, 0) rotate(-2deg); }
+  86% { opacity: 1; transform: translate3d(3px, -2px, 0) rotate(5deg); }
+  94% { opacity: 0; transform: translate3d(-1px, 1px, 0) rotate(-2deg); }
 }
 
 @layer utilities {
@@ -73,11 +79,11 @@
   /* La mascota acompaña la portada sin convertirse en el centro de atención. */
   .vara-avatar-float { animation: vara-avatar-float 4.5s ease-in-out infinite; transform-origin: 50% 90%; }
   .clavi-animated { position: relative; display: inline-block; overflow: visible; }
-  .clavi-v2-face, .clavi-v2-hand { position: absolute !important; inset: 0; opacity: 0; pointer-events: none; animation: clavi-v2-gesture 5.2s ease-in-out infinite; }
+  .clavi-v2-face, .clavi-v2-hand { position: absolute !important; inset: 0; opacity: 0; pointer-events: none; }
   /* Solo se muestra la cara del segundo cuadro; el cuerpo queda en el cuadro base. */
-  .clavi-v2-face { clip-path: inset(16% 22% 66% 20%); }
+  .clavi-v2-face { clip-path: inset(16% 22% 66% 20%); animation: clavi-v2-blink 5.2s ease-in-out infinite; }
   /* Solo se muestra el brazo/mano del saludo; no se reemplaza toda la figura. */
-  .clavi-v2-hand { clip-path: inset(31% 0 48% 60%); animation-delay: .12s; }
+  .clavi-v2-hand { clip-path: inset(31% 0 48% 60%); transform-origin: 76% 43%; animation: clavi-v2-wave 5.2s ease-in-out infinite; }
   .vara-beta-badge {
     display: inline-flex;
     align-items: center;
