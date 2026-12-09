@@ -368,3 +368,68 @@
 @media (prefers-reduced-motion: reduce) {
   .clavi-lab-avatar { animation: none !important; }
 }
+
+/* Clavi premium vector pass. Kept opt-in until the full motion audit is approved. */
+@keyframes clavi-premium-idle {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  48% { transform: translate3d(0, -3px, 0) rotate(-0.35deg); }
+}
+@keyframes clavi-premium-listen {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  38% { transform: translate3d(-2px, -2px, 0) rotate(-1.1deg); }
+  70% { transform: translate3d(1px, -1px, 0) rotate(0.25deg); }
+}
+@keyframes clavi-premium-think {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  42% { transform: translate3d(-3px, 0, 0) rotate(-0.6deg); }
+  68% { transform: translate3d(2px, -1px, 0) rotate(0.25deg); }
+}
+@keyframes clavi-premium-speak {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  45% { transform: translate3d(0, -2px, 0) scale(1.008); }
+}
+@keyframes clavi-premium-joy {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  30% { transform: translate3d(0, -7px, 0) rotate(-1.4deg); }
+  62% { transform: translate3d(0, -2px, 0) rotate(0.8deg); }
+}
+@keyframes clavi-premium-blink {
+  0%, 88%, 100% { transform: scaleY(1); }
+  91%, 94% { transform: scaleY(0.12); }
+}
+@keyframes clavi-premium-arm-left {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-2.2deg); }
+}
+@keyframes clavi-premium-arm-right {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2.2deg); }
+}
+.clavi-premium { position: relative; display: inline-block; width: 100%; height: 100%; contain: layout paint; }
+.clavi-premium svg { display: block; overflow: visible; }
+.clavi-premium__character { transform-origin: 50% 88%; animation: clavi-premium-idle 4.8s ease-in-out infinite; }
+.clavi-premium__eyes { transform-origin: 50% 116px; animation: clavi-premium-blink 5.7s ease-in-out infinite; }
+.clavi-premium__arms { transform-origin: 50% 220px; }
+.clavi-premium__arm--left { transform-origin: 90px 218px; animation: clavi-premium-arm-left 4.4s ease-in-out infinite; }
+.clavi-premium__arm--right { transform-origin: 150px 218px; animation: clavi-premium-arm-right 4.4s ease-in-out infinite; }
+.clavi-premium__scarf { transform-origin: 50% 206px; animation: clavi-premium-speak 3.8s ease-in-out infinite; }
+.clavi-premium--listening .clavi-premium__character { animation: clavi-premium-listen 4.2s ease-in-out infinite; }
+.clavi-premium--thinking .clavi-premium__character,
+.clavi-premium--doubt .clavi-premium__character { animation: clavi-premium-think 4.8s ease-in-out infinite; }
+.clavi-premium--speaking .clavi-premium__character,
+.clavi-premium--empathy .clavi-premium__character { animation: clavi-premium-speak 1.7s ease-in-out infinite; }
+.clavi-premium--joy .clavi-premium__character { animation: clavi-premium-joy 2.6s cubic-bezier(.22,1,.36,1) infinite; }
+.clavi-premium--surprise .clavi-premium__character { animation: clavi-premium-speak 2.2s ease-in-out infinite; }
+.clavi-premium--joy .clavi-premium__arm--left { animation-duration: 1.3s; }
+.clavi-premium--joy .clavi-premium__arm--right { animation-duration: 1.3s; }
+.clavi-premium--firm .clavi-premium__arms,
+.clavi-premium--difficult .clavi-premium__arms { transform: translateY(2px); }
+.clavi-premium--caution .clavi-premium__scarf { filter: hue-rotate(24deg) saturate(1.15); }
+.clavi-premium--speaking .clavi-premium__mouth,
+.clavi-premium--empathy .clavi-premium__mouth { animation: clavi-premium-speak 0.52s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.clavi-premium--surprise .clavi-premium__mouth { transform: scale(1.4); transform-box: fill-box; transform-origin: center; }
+.clavi-premium--doubt .clavi-premium__brow--left { transform: rotate(-8deg); transform-origin: 103px 98px; }
+.clavi-premium--doubt .clavi-premium__brow--right { transform: rotate(8deg); transform-origin: 137px 98px; }
+@media (prefers-reduced-motion: reduce) {
+  .clavi-premium *, .clavi-premium { animation: none !important; transition: none !important; }
+}
