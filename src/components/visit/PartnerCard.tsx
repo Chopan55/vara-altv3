@@ -27,7 +27,7 @@ export function TierBadge({ tier, className }: { tier: PartnerTier; className?: 
       className={cn(
         'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold',
         tier === 'TRAINEE'
-          ? 'bg-slate-100 text-slate-600'
+          ? 'bg-surface-alt text-ink'
           : 'bg-emerald-50 text-emerald-700',
         className,
       )}
@@ -74,16 +74,16 @@ export function PartnerMetricsRow({ partner }: { partner: PartnerPublicProfile }
 
   if (m.completedVisits === 0 && m.reviewCount === 0) {
     return (
-      <p className="text-[11px] text-slate-500">
+      <p className="text-[11px] text-ink-soft">
         Todavía no hizo visitas con VARA. Está certificado y verificado.
       </p>
     )
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-soft">
       {m.averageRating !== null && (
-        <span className="flex items-center gap-1 font-semibold text-slate-800">
+        <span className="flex items-center gap-1 font-semibold text-ink">
           <Star size={11} className="text-amber-500 fill-amber-500" aria-hidden="true" />
           {m.averageRating.toFixed(2)}
           <span className="font-normal text-slate-400">({m.reviewCount})</span>
@@ -145,18 +145,18 @@ export function PartnerCard({
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <p className="font-bold text-slate-900 text-sm">{partner.displayName}</p>
+          <p className="font-bold text-ink text-sm">{partner.displayName}</p>
           <TierBadge tier={partner.tier} />
         </div>
 
         {partner.profession && (
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className="text-[11px] text-ink-soft mt-0.5">
             {partner.profession}
             {partner.experienceYears ? ` · ${partner.experienceYears} años de experiencia` : ''}
           </p>
         )}
 
-        <p className="flex items-center gap-1 text-[11px] text-slate-500 mt-1">
+        <p className="flex items-center gap-1 text-[11px] text-ink-soft mt-1">
           <MapPin size={10} aria-hidden="true" />
           {partner.homeZoneLabel}
           {worksHere && (
@@ -170,7 +170,7 @@ export function PartnerCard({
         {reasons && reasons.length > 0 && (
           <ul className="mt-2 space-y-0.5">
             {reasons.map(r => (
-              <li key={r} className="flex items-start gap-1.5 text-[11px] text-slate-600">
+              <li key={r} className="flex items-start gap-1.5 text-[11px] text-ink-soft">
                 <Shield size={9} className="text-brand-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
                 {r}
               </li>
@@ -180,7 +180,7 @@ export function PartnerCard({
       </div>
 
       <div className="text-right flex-shrink-0">
-        <p className="font-bold text-slate-900 text-sm">
+        <p className="font-bold text-ink text-sm">
           {formatVisitPrice(partner.ratePerVisit, partner.currency)}
         </p>
         <p className="text-[10px] text-slate-400">por visita</p>
@@ -191,7 +191,7 @@ export function PartnerCard({
   const className = cn(
     'w-full text-left bg-white rounded-2xl border p-4 transition-all',
     onSelect ? 'hover:border-slate-300' : '',
-    selected ? 'border-brand-400 ring-2 ring-brand-100' : 'border-slate-200/70',
+    selected ? 'border-brand-400 ring-2 ring-brand-100' : 'border-line/70',
   )
 
   if (onSelect) {
