@@ -289,3 +289,12 @@
 .vara-dialog-in { animation: vara-dialog-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .vara-node { animation: vara-node-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .vara-line { transform-origin: left center; animation: vara-line-draw 500ms ease-out both; }
+
+
+/* Llavecita del banner: flote suave y un saludo corto de inclinación; sin movimiento si el sistema lo pide. */
+@keyframes llavecita-flota {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-8px) rotate(3deg); }
+}
+.llavecita-flota { animation: llavecita-flota 3.2s ease-in-out infinite; transform-origin: 50% 80%; }
+@media (prefers-reduced-motion: reduce) { .llavecita-flota { animation: none; } }

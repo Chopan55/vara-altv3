@@ -2,6 +2,8 @@ import { Suspense } from 'react'
 import { Check } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
+import Image from 'next/image'
+import { LoopVideo } from '@/components/ui/LoopVideo'
 import { VaraLogo } from '@/components/ui/VaraLogo'
 import { Section } from '@/components/ui/Section'
 import { Eyebrow } from '@/components/ui/Eyebrow'
@@ -12,9 +14,8 @@ import { FaqAssistant } from '@/components/home/FaqAssistant'
 import { HeroAnalyze } from '@/components/home/HeroAnalyze'
 import { FaqList } from '@/components/home/FaqList'
 import { StickyCta } from '@/components/home/StickyCta'
-import { RealCases } from '@/components/home/RealCases'
-import { HeroPicker, HeroLlavecita } from '@/components/home/HeroPicker'
 import { LlavecitaBanner } from '@/components/home/LlavecitaBanner'
+import { RealCases } from '@/components/home/RealCases'
 import { PastelCard } from '@/components/ui/PastelCard'
 import { HomeMoments } from '@/components/home/HomeMoments'
 import { ParadigmSection, BenefitsSection, AnalyzeSection, OperationSection, TrustSection } from '@/components/home/HomeSections'
@@ -74,21 +75,29 @@ export default function LandingPage() {
 
       {/* 1 · Hero: la promesa y el producto real. */}
       <Section space="md" width="wide" className="pt-4 md:pt-8">
-        <div className="mx-auto max-w-6xl rounded-[2rem] border border-cream-line bg-cream-card px-5 pb-10 pt-10 text-center shadow-[0_1px_0_rgba(0,0,0,0.02)] sm:px-10 md:pb-14 md:pt-14">
-          <HeroLlavecita />
-          <div className="mt-5"><Eyebrow>Argentina · México</Eyebrow></div>
+        <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-cream-line bg-cream-card px-5 pb-10 pt-10 text-center shadow-[0_1px_0_rgba(0,0,0,0.02)] sm:px-10 md:pb-14 md:pt-14">
+          {/* Fondo: un living real con luz de tarde, muy suave para que el texto se lea siempre. */}
+          <Image src="/marketing/video/hero-living.webp" alt="" fill preload sizes="(min-width: 1152px) 1152px, 100vw" className="-z-20 object-cover" />
+          <LoopVideo src="/marketing/video/hero-living.mp4" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[#fffdf8]/[0.86]" />
+          <Eyebrow>Argentina · México</Eyebrow>
           <h1 className="font-display mt-6 text-4xl font-black leading-[1.05] tracking-tight text-brand-900 text-balance sm:text-5xl lg:text-6xl">
             Comprá o vendé tu propiedad <span className="text-brand-gradient">sin inmobiliaria</span> y sin pagar comisión
           </h1>
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft text-balance md:text-xl">
             VARA te guía en cada paso, a tu ritmo y con el control de cada decisión.
           </p>
-          <HeroPicker />
           {/* La acción primero: pegar el link de un aviso y ver cuánto vale. */}
           <p className="mx-auto mt-8 max-w-xl text-sm font-bold uppercase tracking-wide text-brand-800">Empezá ahora: pegá el link de un aviso</p>
           <div className="mx-auto max-w-3xl">
             <HeroAnalyze />
             <HeroFeatures />
+          </div>
+          {/* Dos caminos: llevan a lo que VARA hace en cada caso (no a crear cuenta: el único acceso es Entrar). */}
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <span className="self-center text-sm text-ink-soft">O mirá cómo funciona:</span>
+            <Link href="#comprar" className="inline-flex min-h-11 items-center rounded-full border border-brand-200 bg-white px-5 text-sm font-semibold text-brand-800 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Quiero comprar</Link>
+            <Link href="#vender" className="inline-flex min-h-11 items-center rounded-full border border-brand-200 bg-white px-5 text-sm font-semibold text-brand-800 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Quiero vender</Link>
           </div>
         </div>
 
