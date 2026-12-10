@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { Check } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
@@ -20,6 +21,9 @@ import { LlavecitaBanner } from '@/components/home/LlavecitaBanner'
 import { PastelCard } from '@/components/ui/PastelCard'
 import { HomeMoments } from '@/components/home/HomeMoments'
 import { ParadigmSection, BenefitsSection, AnalyzeSection, OperationSection, TrustSection } from '@/components/home/HomeSections'
+
+/** La portada es la dirección oficial: itsvara.com (sin www ni vercel.app). */
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 /**
  * Home pública. Primero la promesa, después los resultados, después el producto real.

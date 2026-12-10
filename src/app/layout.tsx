@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SITE_URL } from '@/lib/site'
 import { Inter, Fraunces } from 'next/font/google'
 import './globals.css'
 import { AppShell } from '@/components/layout/AppShell'
@@ -15,6 +16,8 @@ const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', dis
 const description = 'Comprá o vendé tu propiedad sin inmobiliaria y sin pagar comisión: costo total con gastos, precio frente a avisos parecidos, qué preguntar y cada paso hasta la escritura, con tu escribano o uno que te recomendemos.'
 
 export const metadata: Metadata = {
+  // Dirección oficial: canonical, imagen para compartir y sitemap salen de acá (ver lib/site.ts).
+  metadataBase: new URL(SITE_URL),
   title: { default: 'VARA — Comprá y vendé a tu manera', template: '%s · VARA' },
   description,
   openGraph: { siteName: 'VARA', title: 'Comprá o vendé tu propiedad sin inmobiliaria y sin pagar comisión', description, type: 'website', locale: 'es_AR' },

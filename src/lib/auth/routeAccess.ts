@@ -22,6 +22,9 @@ const PUBLIC_EXACT = new Set([
   '/admin/entrar',
   '/auth/callback',
   '/auth/nueva-clave',
+  // Para buscadores: sin esto el filtro los mandaba al login con código 200.
+  '/robots.txt',
+  '/sitemap.xml',
 ])
 
 /** Rutas con un código o flujo propio que no usan la cuenta principal. */

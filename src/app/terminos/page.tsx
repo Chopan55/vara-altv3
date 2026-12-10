@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { LegalPage } from '@/components/legal/LegalPage'
 
-export const metadata: Metadata = { title: 'Términos y Condiciones', description: 'Las reglas para usar VARA.' }
+export const metadata: Metadata = { title: 'Términos y Condiciones', description: 'Las reglas para usar VARA.', alternates: { canonical: '/terminos' } }
 
 export default function TerminosPage() {
   return (
