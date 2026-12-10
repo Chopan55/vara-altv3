@@ -50,7 +50,17 @@
   100% { background-position: -200% 0; }
 }
 
+@keyframes clavi-v2-blink {
+  0%, 78%, 100% { opacity: 0; }
+  82%, 92% { opacity: 1; }
+}
+
 @layer utilities {
+  /* Clavi: el cuerpo queda quieto y solo parpadea la cara. */
+  .clavi-animated { position: relative; display: inline-block; overflow: visible; }
+  .clavi-v2-face, .clavi-v2-hand { position: absolute !important; inset: 0; opacity: 0; pointer-events: none; }
+  .clavi-v2-face { clip-path: inset(16% 22% 66% 20%); animation: clavi-v2-blink 5.2s ease-in-out infinite; }
+  .clavi-v2-hand { display: none; }
   /* Barras de audio del botón de voz activo; sin movimiento si la persona lo pidió. */
   .vara-eq-bar { display: block; width: 3px; height: 16px; border-radius: 9999px; background: currentColor; transform-origin: center; }
   @media (prefers-reduced-motion: no-preference) {
@@ -149,7 +159,7 @@
 
   /* Con "menos movimiento": el login queda quieto y todo se ve desde el primer instante. */
   @media (prefers-reduced-motion: reduce) {
-    .vara-rise, .vara-pop, .vara-shake, .vara-float, .vara-drift, .vara-wobble, .vara-blink, .vara-twinkle, .vara-shine,
+    .vara-rise, .vara-pop, .vara-shake, .vara-float, .clavi-v2-face, .clavi-v2-hand, .vara-drift, .vara-wobble, .vara-blink, .vara-twinkle, .vara-shine,
     .vara-stagger > * { animation: none !important; opacity: 1 !important; transform: none !important; }
   }
 
