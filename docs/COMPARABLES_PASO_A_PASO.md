@@ -27,7 +27,7 @@ Ya existen en producción y no hay que tocarlas: `BRIGHTDATA_API_KEY`, `SUPABASE
 5. Repetí con `MARKET_CRON_ENABLED` y valor `1`, solo en **Production**.
 6. Hacé clic en **Deployments**, en los tres puntitos del último deploy de producción y **Redeploy**. Las variables nuevas no se aplican hasta redeployar.
 7. Verificación: en **Settings → Cron Jobs** tiene que aparecer `/api/v3/market/sweep/cron` activo. A las 09:00 UTC corre sola.
-8. Un día después, abrí `https://vara-ar.vercel.app/api/v3/market?neighborhood=Palermo`: tiene que traer avisos. (El primer barrido tarda: Bright Data demora más de 1 minuto y la corrida lo ingresa en la ejecución siguiente.)
+8. Un día después, abrí `https://itsvara.com/api/v3/market?neighborhood=Palermo&city=CABA`: tiene que traer avisos. (El primer barrido tarda: Bright Data demora más de 1 minuto y la corrida lo ingresa en la ejecución siguiente.)
 
 ## Probar la búsqueda en vivo SIN riesgo
 No cargues variables de producción en Preview. Usá un Supabase de staging o probá en local (pasos de staging: pendientes, los armo en el PR de verificación).

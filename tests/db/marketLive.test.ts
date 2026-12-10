@@ -13,7 +13,7 @@ const claim = async (link: string, zone: string, cap = 5, hours = 168) => {
 beforeAll(async () => {
   db = await createDb()
   await db.exec('create role service_role nologin')
-  await db.exec(readFileSync(join(process.cwd(), 'supabase/migrations/20261207000000_market_live_requests.sql'), 'utf8'))
+  await db.exec(readFileSync(join(process.cwd(), 'supabase/migrations/20261210000000_market_live_requests.sql'), 'utf8'))
 })
 
 describe('comparables en vivo: tope y caché en la base', () => {
