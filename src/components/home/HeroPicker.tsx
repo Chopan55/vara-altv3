@@ -19,7 +19,6 @@ export function HeroPicker() {
       <div role="tabpanel" id="hero-panel" aria-labelledby={`hero-tab-${side}`} className="flex flex-col items-center gap-5">
         <p className="max-w-xl text-base text-ink-soft" aria-live="polite">{c.line}</p>
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <ButtonLink href={c.href} variant="sun" size="lg">{c.cta}</ButtonLink>
           <ButtonLink href="#como-funciona" variant="secondary" size="lg">Cómo funciona</ButtonLink>
         </div>
       </div>
