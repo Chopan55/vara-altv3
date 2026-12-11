@@ -244,7 +244,7 @@ describe('la pantalla /asistente', () => {
   const page = read('src/app/asistente/page.tsx')
 
   it('el avatar reemplaza al ícono Bot y no se repite en cada mensaje', () => {
-    expect(page.match(/<VaraOrb/g)).toHaveLength(1)
+    expect(page.match(/<FaroAvatar/g)).toHaveLength(1)
     expect(page).not.toMatch(/\bBot\b/)
     expect(page).toContain('state={mood}')
     expect(page).toContain('levelRef={liveActive ? live.levelRef : voice.levelRef}')
@@ -282,7 +282,7 @@ describe('la pantalla /asistente', () => {
 
   it('respeta prefers-reduced-motion: sin animaciones fuera de motion-safe y el avatar entra en modo calmo', () => {
     expect(page).not.toMatch(/(?<!motion-safe:)animate-(bounce|spin|ping|pulse)/)
-    expect(read('src/components/buy-v3/VaraOrb.tsx')).toContain('prefers-reduced-motion')
+    expect(read('src/components/ai/FaroAvatar.tsx')).toContain('prefers-reduced-motion')
   })
 
   it('la lectura de respuestas usa la voz existente (sin Realtime ni micrófono propios)', () => {

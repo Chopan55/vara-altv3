@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { FaroAvatar } from '@/components/ai/FaroAvatar'
 import { LoopVideo } from '@/components/ui/LoopVideo'
 import {
   Home, User, Shield, Check, ArrowRight, Loader2,
@@ -178,6 +179,8 @@ export default function VaraVisitPage() {
             ? 'Muestra tu propiedad a los interesados cuando vos no podés estar, y te deja un reporte.'
             : 'Te acompaña a conocer una propiedad, revisa lo que le pidas y te deja un reporte.'}
         </p>
+
+        <div className="mt-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3"><FaroAvatar size={56} /><p className="text-sm text-slate-700"><strong>Soy Faro.</strong> Te ayudo a entender cómo funciona VARA Visit. La visita la realiza una persona verificada, no un asistente virtual.</p></div>
 
         <figure className="mt-5 overflow-hidden rounded-2xl border border-slate-200/70 bg-white">
           <div className="relative">
