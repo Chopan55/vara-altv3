@@ -211,7 +211,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
       <div key={`head-${mode}`} className="vara-rise mb-7">
         {(
           <div className="mb-5 flex items-end gap-3">
-            <FaroAvatar size={46} />
+            <FaroAvatar state="greeting" size={56} />
             <p
               className="relative rounded-2xl rounded-bl-sm bg-brand-50 px-3.5 py-2.5 text-[13px] font-medium leading-snug text-brand-800"
               data-testid="mascot-says"
