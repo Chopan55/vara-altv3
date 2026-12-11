@@ -95,6 +95,7 @@ export function CostosPanel({ operationPropertyId, provinceCode, priceUSD, role,
   // Un impuesto que la parte vendedora no paga (p. ej. el ISAI en México) no se lista en cero.
   const sellerCosts = [costs.stampTaxSeller, costs.notaryFeeSeller].filter(c => c.maxAmount > 0 || !hasPrice || Boolean(c.notes))
   const isMXProvince = countryOfProvince(selectedProvince) === 'MX'
+  const registryIsEstimate = getRegulation(selectedProvince, country).registryFee.rate == null
   const cabaCap = primaryHomeCapArs(getRegulation('CABA'))
   const cabaCapLabel = cabaCap ? `$${cabaCap.toLocaleString('es-AR')}` : 'el tope de la norma'
 
@@ -336,12 +337,13 @@ export function CostosPanel({ operationPropertyId, provinceCode, priceUSD, role,
         <div className="flex gap-2 bg-amber-50 rounded-2xl p-4">
           <Info size={16} className="text-amber-500 flex-shrink-0 mt-0.5" />
           <p className="text-xs text-amber-700 leading-relaxed">
-            Son gastos aproximados. Pueden variar porque los honorarios del {j.professionalLabels.CLOSING_PROFESSIONAL.toLowerCase()} se negocian, porque quién paga los impuestos de la escritura se acuerda entre las partes, y porque las exenciones dependen del caso. Certificados y gestiones son un rango, no un presupuesto. No incluye la comisión de la inmobiliaria ni deudas del inmueble.{' '}
+            Son gastos aproximados. Pueden variar porque los honorarios del {j.professionalLabels.CLOSING_PROFESSIONAL.toLowerCase()} se negocian{isMXProvince ? ' y' : ', porque quién paga los impuestos de la escritura se acuerda entre las partes, y'} porque las exenciones dependen del caso. Certificados y gestiones son un rango, no un presupuesto. No incluye la comisión de la inmobiliaria ni deudas del inmueble.{' '}
             {checklist.dataConfidence === 'VERIFIED'
-              ? `La tasa de ${checklist.provinceName} sale de una fuente oficial.`
+              ? `La tasa de sellos de ${checklist.provinceName} sale de una fuente oficial.`
               : checklist.dataConfidence === 'PARTIAL'
-                ? `Parte de los datos de ${checklist.provinceName} está a confirmar.`
-                : `La tasa de ${checklist.provinceName} es una estimación. Confirmala antes de tomarla en serio.`}{' '}
+                ? `Parte de los datos de sellos de ${checklist.provinceName} está a confirmar.`
+                : `La tasa de sellos de ${checklist.provinceName} es una estimación. Confirmala antes de tomarla en serio.`}{' '}
+            {registryIsEstimate ? 'La inscripción en el Registro es una estimación. ' : ''}
             {cabaHome && arsPerUsd > 0
               ? `En CABA, la vivienda única usa el tipo de cambio que ingresaste y el tope de ${cabaCapLabel}.`
               : isMXProvince
