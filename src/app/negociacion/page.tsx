@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { Suspense, useState, useEffect } from 'react'
 import { useCountryPreference } from '@/hooks/useCountryPreference'
 import { useOperations } from '@/hooks/useOperations'
 import Link from 'next/link'
@@ -855,7 +855,7 @@ function ContextEditor({ ctx, onSave }: { ctx: NegotiationContext; onSave: (c: N
 
 // ── Main Page ──────────────────────────────────────────────────────────────
 
-export default function NegociacionPage() {
+function NegociacionPage() {
   const store = useNegotiationStore()
   // El país de la operación activa; sin operación, el país por defecto de la persona.
   const { activeOperation } = useOperations()
@@ -1129,5 +1129,13 @@ export default function NegociacionPage() {
 
       </div>
     </div>
+  )
+}
+
+export default function NegociacionRoute() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[var(--background)]" role="status" aria-label="Cargando negociación" />}>
+      <NegociacionPage />
+    </Suspense>
   )
 }
