@@ -567,7 +567,7 @@ export default function OperacionPage() {
             operationId={operationId}
             propertyId={txn.propertyId}
             askingPrice={txn.property?.price && txn.property.price > 0 ? txn.property.price : undefined}
-            currency={txn.property?.currency === 'ARS' ? 'ARS' : 'USD'}
+            currency={txn.property?.currency === 'ARS' || txn.property?.currency === 'MXN' ? txn.property.currency : 'USD'}
           />
         )}
 
