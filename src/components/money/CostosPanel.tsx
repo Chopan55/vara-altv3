@@ -7,7 +7,8 @@ import { formatPrice } from '@/lib/utils'
 import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations } from '@/hooks/useOperations'
 import { useJurisdiction } from '@/hooks/useJurisdiction'
-import { generateChecklist, formatPercent, getProvinceListGrouped } from '@/lib/regulations'
+import { generateChecklist, getProvinceListGrouped } from '@/lib/regulations'
+import { commission, summarizeCosts } from '@/lib/transactionCostMath'
 import type { ProvinceCode } from '@/data/regulations/types'
 
 const PROVINCE_GROUPS = getProvinceListGrouped()
@@ -63,30 +64,49 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
   const [sellerVat, setSellerVat] = useState(false)
   const [buyerOther, setBuyerOther] = useState('')
   const [sellerOther, setSellerOther] = useState('')
-  const valid = (v: string, max = Infinity) => v.trim() !== '' && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= max
-  const hasPrice = Number.isFinite(propertyPrice) && propertyPrice > 0
+  const valid = (v: string, max = 1_000_000_000_000) => v.trim() !== '' && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= max
+  const hasPrice = Number.isFinite(propertyPrice) && propertyPrice > 0 && propertyPrice <= 1_000_000_000_000
   const isArgentina = PROVINCE_GROUPS.find(g => g.country === 'AR')?.items.some(p => p.code === selectedProvince) === true
 
-  const checklist = generateChecklist(selectedProvince as ProvinceCode, 'BUY_PROPERTY', hasPrice ? propertyPrice : 0, isArgentina ? 'AR' : 'MX')
+  const checklist = generateChecklist(selectedProvince as ProvinceCode, isSeller ? 'SELL_PROPERTY' : 'BUY_PROPERTY', hasPrice ? propertyPrice : 0, isArgentina ? 'AR' : 'MX')
   const { costs } = checklist
 
+  // Until the legal engine is independently validated, use explicit quotes only.
+  const [quotes, setQuotes] = useState<Record<string, string>>({})
   const buyerCosts = [costs.stampTaxBuyer, costs.notaryFeeBuyer, costs.registryFee, costs.certificates]
   const sellerCosts = [costs.stampTaxSeller, costs.notaryFeeSeller]
-
-  const commission = (v: string, vat: boolean) => valid(v, 100) ? propertyPrice * Number(v) / 100 * (vat ? 1.21 : 1) : 0
-  const buyerExtra = commission(buyerCommission, buyerVat) + (valid(buyerOther) ? Number(buyerOther) : 0)
-  const sellerExtra = commission(sellerCommission, sellerVat) + (valid(sellerOther) ? Number(sellerOther) : 0)
-  const totalMinBuyer = costs.totalBuyer.min + buyerExtra
-  const totalMaxBuyer = costs.totalBuyer.max + buyerExtra
-  const totalMinSeller = costs.totalSeller.min + sellerExtra
-  const totalMaxSeller = costs.totalSeller.max + sellerExtra
+  const quoteKey = (side: string, i: number) => selectedProvince + ':' + propertyPrice + ':' + side + ':' + i
+  const amount = (v: string | undefined) => v !== undefined && valid(v) ? { min: Number(v), max: Number(v) } : null
+  const buyerComm = hasPrice ? commission(propertyPrice, valid(buyerCommission, 100) ? Number(buyerCommission) : null, buyerVat ? 21 : 0) : null
+  const sellerComm = hasPrice ? commission(propertyPrice, valid(sellerCommission, 100) ? Number(sellerCommission) : null, sellerVat ? 21 : 0) : null
+  const buyerOtherAmount = amount(buyerOther)
+  const sellerOtherAmount = amount(sellerOther)
+  const buyerExtra = (buyerComm?.min ?? 0) + (buyerOtherAmount?.min ?? 0)
+  const sellerExtra = (sellerComm?.min ?? 0) + (sellerOtherAmount?.min ?? 0)
+  const summary = summarizeCosts({
+    price: hasPrice ? propertyPrice : 1,
+    buyer: [...buyerCosts.map((_, i) => amount(quotes[quoteKey('buyer', i)])), buyerComm, buyerOtherAmount],
+    seller: [...sellerCosts.map((_, i) => amount(quotes[quoteKey('seller', i)])), sellerComm, sellerOtherAmount],
+  })
+  const totalMinBuyer = summary.buyer.min
+  const totalMaxBuyer = summary.buyer.max
+  const totalMinSeller = summary.seller.min
+  const totalMaxSeller = summary.seller.max
+  const quoteInput = (side: string, i: number) => {
+    const key = quoteKey(side, i)
+    return <label className="block text-xs text-slate-600">Importe presupuestado (USD)
+      <input type="number" min={0} max={1000000000000} step="any" placeholder="Pendiente"
+        value={quotes[key] ?? ''} onChange={e => setQuotes(q => ({ ...q, [key]: e.target.value }))}
+        className="block w-full border rounded-lg p-2 mt-1" />
+    </label>
+  }
   const extraFields = [
     { label: 'Comisión comprador (%)', value: buyerCommission, set: setBuyerCommission, max: 100 },
     { label: 'Comisión vendedor (%)', value: sellerCommission, set: setSellerCommission, max: 100 },
     { label: 'Otros gastos comprador (USD)', value: buyerOther, set: setBuyerOther, max: undefined },
     { label: 'Otros gastos vendedor (USD)', value: sellerOther, set: setSellerOther, max: undefined },
   ]
-  const incomplete = extraFields.some(f => !valid(f.value, f.max))
+  const incomplete = !summary.complete
 
   return (
     <div className="">
@@ -160,8 +180,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
           <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-6 text-center">
             <p className="text-sm font-semibold text-slate-800 mb-1">Falta el valor de la propiedad</p>
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm mx-auto">
-              Poné el precio arriba y calculamos sellos, honorarios y gastos de
-              registro con las tasas de referencia disponibles para la provincia que elijas.
+              Poné el precio arriba y cargá los gastos presupuestados para tu operación.
             </p>
           </div>
         )}
@@ -178,26 +197,23 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
           </div>
           <label className="block text-sm"><input type="checkbox" checked={buyerVat} onChange={e => setBuyerVat(e.target.checked)} /> Agregar IVA 21% a comisión comprador, si corresponde</label>
           <label className="block text-sm"><input type="checkbox" checked={sellerVat} onChange={e => setSellerVat(e.target.checked)} /> Agregar IVA 21% a comisión vendedor, si corresponde</label>
-          <p className="text-xs text-amber-800">Sellos, honorarios y registro: referencias sobre el precio, sin verificar base fiscal, tipo de cambio, exenciones, mínimos ni vigencia. Confirmar con escribano antes de decidir.</p>
+          <p className="text-xs text-amber-800">Ingresá los importes de Sellos, escribanía, registro y certificados según presupuesto profesional. No se aplican porcentajes automáticos sin verificar la base fiscal, exenciones y vigencia.</p>
           {incomplete && <p className="text-sm text-amber-800">Subtotal parcial: hay gastos pendientes o inválidos. No es un presupuesto completo.</p>}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="bg-white rounded-xl border p-4"><p className="text-xs text-slate-500">Desembolso comprador {incomplete ? '(parcial)' : '(estimado)'}</p><p className="font-bold">{formatPrice(propertyPrice + totalMinBuyer)} – {formatPrice(propertyPrice + totalMaxBuyer)}</p></div>
-          <div className="bg-white rounded-xl border p-4"><p className="text-xs text-slate-500">Neto vendedor {incomplete ? '(parcial)' : '(estimado)'}</p><p className="font-bold">{formatPrice(propertyPrice - totalMaxSeller)} – {formatPrice(propertyPrice - totalMinSeller)}</p></div>
+          <div className="bg-white rounded-xl border p-4"><p className="text-xs text-slate-500">Desembolso comprador {summary.buyer.pending ? '(parcial)' : '(según datos ingresados)'}</p><p className="font-bold">{formatPrice(summary.buyerOutlay.min)} – {formatPrice(summary.buyerOutlay.max)}</p></div>
+          <div className="bg-white rounded-xl border p-4"><p className="text-xs text-slate-500">Neto vendedor {summary.seller.pending ? '(antes de gastos pendientes)' : '(según datos ingresados)'}</p><p className="font-bold">{formatPrice(summary.sellerNet.min)} – {formatPrice(summary.sellerNet.max)}</p></div>
         </div>
         {/* Resumen */}
         <div className="bg-slate-900 rounded-2xl p-5 text-white">
-          <p className="text-sm font-medium opacity-60 mb-1">Gastos adicionales del comprador (estimación parcial)</p>
+          <p className="text-sm font-medium opacity-60 mb-1">Gastos informados del comprador</p>
           <p className="text-3xl font-extrabold mb-0.5">
             {formatPrice(totalMinBuyer)} – {formatPrice(totalMaxBuyer)}
           </p>
           <p className="text-sm opacity-60">
             {(totalMinBuyer / propertyPrice * 100).toFixed(1)}% – {(totalMaxBuyer / propertyPrice * 100).toFixed(1)}% del valor de la propiedad
           </p>
-          <div className="mt-3 pt-3 border-t border-white/10 flex items-center gap-2">
-            <span className="text-xs opacity-50">Sellos {checklist.provinceName}:</span>
-            <span className="text-xs font-semibold text-brand-400">{formatPercent(costs.stampTaxBuyer.minAmount / propertyPrice)} comprador</span>
-          </div>
+          <p className="text-xs mt-3 opacity-70">Conceptos pendientes comprador: {summary.buyer.pending}</p>
         </div>
 
         {/* Comprador */}
@@ -210,8 +226,8 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1">
                   <p className="text-sm font-medium text-slate-800">{cost.label}</p>
-                  {cost.notes && <p className="text-xs text-slate-400 mt-0.5">{cost.notes}</p>}
-                  <p className="text-xs text-slate-300 mt-0.5">Fuente: {cost.source}</p>
+                  
+                  
                 </div>
                 <div className="text-right flex-shrink-0">
                   {cost.minAmount === cost.maxAmount
@@ -228,7 +244,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
           ))}
           <div className="px-5 py-3 flex justify-between text-sm"><span>Comisión e IVA + otros informados</span><strong>{formatPrice(buyerExtra)}</strong></div>
           <div className="px-5 py-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
-            <p className="text-sm font-bold text-slate-700">Total estimado</p>
+            <p className="text-sm font-bold text-slate-700">Subtotal comprador</p>
             <p className="text-sm font-bold text-brand-700">{formatPrice(totalMinBuyer)} – {formatPrice(totalMaxBuyer)}</p>
           </div>
         </div>
@@ -245,17 +261,13 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
                   <p className="text-sm font-medium text-slate-800">{cost.label}</p>
                   {cost.notes && <p className="text-xs text-slate-400 mt-0.5">{cost.notes}</p>}
                 </div>
-                <p className="text-sm font-bold text-slate-900 ml-3">
-                  {cost.minAmount === cost.maxAmount
-                    ? formatPrice(cost.minAmount, cost.currency)
-                    : `${formatPrice(cost.minAmount, cost.currency)} – ${formatPrice(cost.maxAmount, cost.currency)}`}
-                </p>
+                {quoteInput('seller', i)}
               </div>
             </div>
           ))}
           <div className="px-5 py-3 flex justify-between text-sm"><span>Comisión e IVA + otros informados</span><strong>{formatPrice(sellerExtra)}</strong></div>
           <div className="px-5 py-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
-            <p className="text-sm font-bold text-slate-700">Total estimado vendedor</p>
+            <p className="text-sm font-bold text-slate-700">Subtotal vendedor</p>
             <p className="text-sm font-bold text-brand-700">{formatPrice(totalMinSeller)} – {formatPrice(totalMaxSeller)}</p>
           </div>
         </div>
@@ -263,7 +275,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
         </>)}
 
         {/* Advertencias específicas de la provincia */}
-        {checklist.warnings.length > 0 && (
+        {false && checklist.warnings.length > 0 && (
           <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-4 space-y-2">
             <p className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-1">Particularidades de {checklist.provinceName}</p>
             {checklist.warnings.slice(0, 3).map((w, i) => (
@@ -279,7 +291,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
         <div className="flex gap-2 bg-amber-50 rounded-2xl p-4">
           <Info size={16} className="text-amber-500 flex-shrink-0 mt-0.5" />
           <p className="text-xs text-amber-700 leading-relaxed">
-            Valores preliminares, no una liquidación. Clasificación histórica de la fuente (no confirma vigencia): <strong>{checklist.dataConfidence === 'VERIFIED' ? 'VERIFICADO' : checklist.dataConfidence === 'PARTIAL' ? 'PARCIAL' : 'ESTIMADO'}</strong>. Consultá con {j.professionalLabels.CLOSING_PROFESSIONAL.toLowerCase()} matriculado/a en {checklist.provinceName} para la liquidación exacta.
+            Resultados según importes ingresados, no una liquidación fiscal. Consultá con {j.professionalLabels.CLOSING_PROFESSIONAL.toLowerCase()} matriculado/a en {checklist.provinceName} para la liquidación exacta.
           </p>
         </div>
 
