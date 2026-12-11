@@ -12,13 +12,13 @@ import { GuidedJourneyDock } from '@/components/guidance/GuidedJourneyDock'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap' })
 
-const description = 'Comprá o vendé tu propiedad sin inmobiliaria y sin pagar comisión: costo total con gastos, precio frente a avisos parecidos, qué preguntar y cada paso hasta la escritura, con tu escribano o uno que te recomendemos.'
+const description = 'Analizá avisos inmobiliarios, estimá el costo total de compra y entendé los documentos, riesgos y próximos pasos de tu operación con VARA.'
 
 export const metadata: Metadata = {
-  title: { default: 'VARA — Comprá y vendé a tu manera', template: '%s · VARA' },
+  title: { default: 'VARA — Comprá y vendé con claridad y control', template: '%s · VARA' },
   description,
-  openGraph: { siteName: 'VARA', title: 'Comprá o vendé tu propiedad sin inmobiliaria y sin pagar comisión', description, type: 'website', locale: 'es_AR' },
-  twitter: { card: 'summary_large_image', title: 'Comprá o vendé tu propiedad sin inmobiliaria y sin pagar comisión', description },
+  openGraph: { siteName: 'VARA', title: 'Comprá o vendé tu propiedad con claridad y control', description, type: 'website', locale: 'es_AR' },
+  twitter: { card: 'summary_large_image', title: 'Comprá o vendé tu propiedad con claridad y control', description },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

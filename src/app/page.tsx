@@ -15,7 +15,6 @@ import { HeroAnalyze } from '@/components/home/HeroAnalyze'
 import { FaqList } from '@/components/home/FaqList'
 import { StickyCta } from '@/components/home/StickyCta'
 import { RealCases } from '@/components/home/RealCases'
-import { HeroPicker } from '@/components/home/HeroPicker'
 import { LlavecitaBanner } from '@/components/home/LlavecitaBanner'
 import { PastelCard } from '@/components/ui/PastelCard'
 import { HomeMoments } from '@/components/home/HomeMoments'
@@ -26,10 +25,10 @@ import { ParadigmSection, BenefitsSection, AnalyzeSection, OperationSection, Tru
  * El estilo vive en los tokens de globals.css y en components/ui (no hay estilos propios de página).
  */
 const FEATURE_GROUPS: { title: string; items: { t: string; beta?: boolean }[] }[] = [
-  { title: 'Entendé', items: [{ t: 'Cada paso de la operación, hasta la escritura' }, { t: 'Qué preguntarle al escribano y al agrimensor' }, { t: 'Lectura de tus documentos con IA', beta: true }] },
+  { title: 'Entendé', items: [{ t: 'Cada paso de la operación, hasta la escritura' }, { t: 'Qué preguntarle al escribano o notario y al agrimensor' }, { t: 'Lectura de tus documentos con IA', beta: true }] },
   { title: 'Compará', items: [{ t: 'Costo total con gastos y sus fuentes' }, { t: 'Precio frente a avisos parecidos' }, { t: 'Plata para el cierre, en dólares y pesos' }] },
   { title: 'Negociá y publicá', items: [{ t: 'Ayuda para negociar directo con la otra parte', beta: true }, { t: 'Tu propio aviso: lo armás y elegís dónde publicarlo' }, { t: 'Asistente con IA que responde tus dudas', beta: true }] },
-  { title: 'Acompañamiento', items: [{ t: 'VARA Visit: alguien con experiencia te acompaña a visitar' }, { t: 'Tu escribano o uno que te recomendemos' }] },
+  { title: 'Acompañamiento', items: [{ t: 'VARA Visit: alguien con experiencia te acompaña a visitar' }, { t: 'Tu escribano o notario, o uno que te recomendemos' }] },
 ]
 
 function HeroFeatures() {
@@ -83,17 +82,14 @@ export default function LandingPage() {
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-cream-card/[0.86]" />
           <Eyebrow>Argentina · México</Eyebrow>
           <h1 className="font-display mt-6 text-4xl font-black leading-[1.05] tracking-tight text-brand-900 text-balance sm:text-5xl lg:text-6xl">
-            Comprá o vendé tu propiedad <span className="text-brand-gradient">sin inmobiliaria</span> y sin pagar comisión
+            Comprá o vendé tu propiedad <span className="text-brand-gradient">con claridad y control</span>.
           </h1>
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft text-balance md:text-xl">
-            VARA te guía en cada paso, a tu ritmo y con el control de cada decisión.
+            VARA analiza avisos inmobiliarios, estima el costo total de compra y te ayuda a entender los documentos, riesgos y próximos pasos de tu operación.
           </p>
-          <HeroPicker />
           {/* La acción primero: pegar el link de un aviso y ver cuánto vale. */}
-          <p className="mx-auto mt-8 max-w-xl text-sm font-bold uppercase tracking-wide text-brand-800">Empezá ahora: pegá el link de un aviso</p>
           <div className="mx-auto max-w-3xl">
             <HeroAnalyze />
-            <HeroFeatures />
           </div>
         </div>
 
@@ -111,10 +107,10 @@ export default function LandingPage() {
           <PastelCard tone="mint" className="text-left">
             <p className="text-xs font-bold uppercase tracking-wide text-brand-800">Con VARA</p>
             <ul className="mt-3 space-y-2 text-sm text-ink">
-              <li>Sin comisión de inmobiliaria.</li>
-              <li>Cada papel explicado en simple, con preguntas para tu escribano.</li>
+              <li>VARA no cobra comisión inmobiliaria; si contratás un intermediario, sus honorarios pueden corresponder.</li>
+              <li>Cada papel explicado en simple, con preguntas para tu escribano o notario.</li>
               <li>Un checklist de qué mirar y, si querés, VARA Visit: acompañamiento en la visita (servicio pago, según la zona).</li>
-              <li>Vos decidís el ritmo; la última palabra la tiene tu escribano.</li>
+              <li>Vos decidís el ritmo; la revisión legal corresponde a tu escribano o notario.</li>
             </ul>
           </PastelCard>
         </div>
@@ -135,6 +131,7 @@ export default function LandingPage() {
       </Section>
 
       <LlavecitaBanner />
+      <Section width="wide" space="md"><HeroFeatures /></Section>
       <RealCases />
       <HomeMoments />
 
