@@ -206,13 +206,13 @@ const AR: KnowledgeEntry[] = [
   // ── Dinero y profesionales ──────────────────────────────────────────────────
   {
     id: 'producto-dinero-costos',
-    title: 'Dinero: cuánto pagás además del precio o cuánto te queda al vender',
+    title: 'Dinero: cuánto pagás además del precio o qué gastos te tocan al vender',
     terms: ['cuanto me cuesta', 'gastos de escritura', 'costos', 'cuanto pago de sellos', 'honorarios', 'cuanto me queda', 'neto de venta', 'calculadora', 'impuestos', 'dinero'],
     audience: 'BOTH',
     kind: 'product',
     botOnly: true,
-    summary: 'En Dinero > Costos cargás el valor de la propiedad y VARA estima los gastos del comprador o lo que le queda al vendedor, según tu provincia y con las fuentes de cada concepto.',
-    body: 'Si comprás, la pestaña Costos muestra cuánto vas a pagar además del precio: impuestos, honorarios del escribano y trámites, con el total estimado. Si vendés, muestra cuánto te queda después de vender (neto estimado), con los gastos del vendedor.\n\nSe calcula según la provincia de tu operación: los impuestos y aranceles cambian de una a otra y cada concepto trae su fuente. Hay que cargar el valor de la propiedad para que haga la cuenta.\n\nSirve para planificar la plata con tiempo y no tener sorpresas el día de la firma. También está en el resultado del análisis de un aviso («Cuánta plata podrías necesitar») y en Inicio («Cuánto te sale»).\n\nSon estimaciones: el monto final lo liquida el escribano. Si la operación tiene algo especial (exenciones, vivienda única, varios titulares), confirmalo con él.',
+    summary: 'En Dinero > Costos cargás el valor de la propiedad y VARA estima los gastos del comprador o los gastos del vendedor, según tu provincia y con las fuentes de cada concepto. No es el dinero que te queda.',
+    body: 'Si comprás, la pestaña Costos muestra cuánto vas a pagar además del precio: impuestos, honorarios del escribano y trámites, con el total estimado. Si vendés, muestra tus gastos estimados como vendedor. No es el dinero que te queda: no resta comisión, deudas ni exenciones como vivienda única.\n\nSe calcula según la provincia de tu operación: los impuestos y aranceles cambian de una a otra y cada concepto trae su fuente. Hay que cargar el valor de la propiedad para que haga la cuenta.\n\nSirve para planificar la plata con tiempo y no tener sorpresas el día de la firma. También está en el resultado del análisis de un aviso («Cuánta plata podrías necesitar») y en Inicio («Cuánto te sale»).\n\nSon estimaciones: el monto final lo liquida el escribano. Si la operación tiene algo especial (exenciones, vivienda única, varios titulares), confirmalo con él.',
     watchOut: [
       'No incluye la comisión de una inmobiliaria salvo que la cargues en el análisis del aviso.',
       'Algunas exenciones dependen del caso: no las des por hechas sin consultarlo con el escribano.',
@@ -222,7 +222,7 @@ const AR: KnowledgeEntry[] = [
       'Cuando pregunta cuánto paga de sellos, escribano o impuestos.',
       'Cuando vende y quiere saber cuánto le queda en mano.',
     ],
-    benefit: 'Sabe cuánta plata necesita (o cuánto le queda) antes de comprometerse, con fuentes.',
+    benefit: 'Sabe cuánta plata necesita para comprar, o qué gastos le tocan si vende, con fuentes. No es el dinero que le queda en la mano.',
     howTo: 'Menú > Dinero > pestaña Costos. Ingresá el valor de la propiedad y mirá el total estimado y el detalle.',
     href: '/dinero?tab=costos',
   },
@@ -641,7 +641,7 @@ const AR: KnowledgeEntry[] = [
     kind: 'product',
     botOnly: true,
     summary: 'Para vender: juntá los papeles, definí un precio de referencia, prepará fotos y aviso, publicalo, ordená interesados y visitas, compará ofertas y llegá al cierre con tu escribano.',
-    body: 'El orden que mejor funciona:\n\n1. Papeles de la venta: la lista según tu provincia, antes de publicar.\n2. Precio: un precio de publicación sugerido y una banda de referencia (no es tasación).\n3. Mi propiedad: datos, fotos y el aviso redactado con IA. Fotos y video para mejorar las fotos, la Ficha para interesados y el Recorrido en video.\n4. Publicá en el portal que elijas: el aviso es tuyo.\n5. Interesados y Visitas para ordenar consultas. Si no podés estar, VARA Visit muestra por vos.\n6. Ofertas para compararlas y Negociación para responder.\n7. Escribanos y profesionales: el tuyo o uno de VARA, que tiene la última palabra.\n\nEn Dinero > Costos ves cuánto te queda después de vender. Si querés que te guíen, Guíame > «Recorrido guiado» > «Quiero vender».',
+    body: 'El orden que mejor funciona:\n\n1. Papeles de la venta: la lista según tu provincia, antes de publicar.\n2. Precio: un precio de publicación sugerido y una banda de referencia (no es tasación).\n3. Mi propiedad: datos, fotos y el aviso redactado con IA. Fotos y video para mejorar las fotos, la Ficha para interesados y el Recorrido en video.\n4. Publicá en el portal que elijas: el aviso es tuyo.\n5. Interesados y Visitas para ordenar consultas. Si no podés estar, VARA Visit muestra por vos.\n6. Ofertas para compararlas y Negociación para responder.\n7. Escribanos y profesionales: el tuyo o uno de VARA, que tiene la última palabra.\n\nEn Dinero > Costos ves tus gastos estimados al vender, no el dinero que te queda. Si querés que te guíen, Guíame > «Recorrido guiado» > «Quiero vender».',
     offerWhen: [
       'Cuando dice que quiere vender y no sabe por dónde arrancar.',
       'Cuando quiere vender sin inmobiliaria.',
@@ -659,7 +659,7 @@ const AR: KnowledgeEntry[] = [
     kind: 'product',
     botOnly: true,
     summary: 'VARA maneja las dos operaciones a la vez: cada una tiene su tablero, y el interruptor «Comprando / Vendiendo» del menú cambia las herramientas.',
-    body: 'Es el caso de quien vende para comprar otra (agrandarse, achicarse, mudarse). En el Recorrido guiado elegís «Las dos cosas» y VARA arma los dos caminos.\n\nCada operación tiene su propio tablero en Mi operación. Arriba del menú hay un interruptor «Comprando / Vendiendo» que cambia las herramientas que ves. Inicio muestra las dos.\n\nLo delicado es coordinar fechas y plata: si la compra depende del dinero de la venta, conviene que la escritura de la venta y la de la compra se puedan hacer el mismo día o muy cerca, y que el boleto de la compra contemple esa dependencia. Dinero te ayuda a ver cuánto te queda al vender y cuánto necesitás para comprar. Hablalo temprano con tu escribano: él puede coordinar las dos firmas.',
+    body: 'Es el caso de quien vende para comprar otra (agrandarse, achicarse, mudarse). En el Recorrido guiado elegís «Las dos cosas» y VARA arma los dos caminos.\n\nCada operación tiene su propio tablero en Mi operación. Arriba del menú hay un interruptor «Comprando / Vendiendo» que cambia las herramientas que ves. Inicio muestra las dos.\n\nLo delicado es coordinar fechas y plata: si la compra depende del dinero de la venta, conviene que la escritura de la venta y la de la compra se puedan hacer el mismo día o muy cerca, y que el boleto de la compra contemple esa dependencia. Dinero te ayuda a ver tus gastos estimados al vender y cuánto necesitás para comprar. Hablalo temprano con tu escribano: él puede coordinar las dos firmas.',
     watchOut: [
       'No firmes la compra con plazos que dependen de una venta que todavía no tiene comprador firme.',
       'Si vendés primero, pensá dónde vas a vivir en el medio.',
@@ -862,14 +862,14 @@ const MX: KnowledgeEntry[] = [
   },
   {
     id: 'mx-producto-dinero-costos',
-    title: 'Dinero: cuánto pagas además del precio o cuánto te queda al vender',
+    title: 'Dinero: cuánto pagas además del precio o qué gastos te tocan al vender',
     terms: ['cuanto me cuesta', 'gastos notariales', 'costos', 'impuesto de adquisicion', 'honorarios del notario', 'cuanto me queda', 'calculadora', 'dinero'],
     audience: 'BOTH',
     country: 'MX',
     kind: 'product',
     botOnly: true,
-    summary: 'En Dinero > Costos cargas el valor de la propiedad y VARA estima los gastos de compra o lo que te queda al vender, según tu estado y con las fuentes de cada concepto.',
-    body: 'Si compras, ves cuánto pagas además del precio: el impuesto de adquisición del estado, los honorarios y derechos de la notaría, el avalúo y trámites. Si vendes, cuánto te queda después de vender.\n\nSe calcula según el estado, porque los impuestos y aranceles cambian de uno a otro. En México los costos son rangos con fuente que todavía se están validando con profesionales: tómalos como orientación y confirma el monto final con tu notario, que es quien calcula y entera los impuestos.',
+    summary: 'En Dinero > Costos cargas el valor de la propiedad y VARA estima los gastos de compra o los gastos del vendedor, según tu estado y con las fuentes de cada concepto. No es el dinero que te queda.',
+    body: 'Si compras, ves cuánto pagas además del precio: el impuesto de adquisición del estado, los honorarios y derechos de la notaría, el avalúo y trámites. Si vendes, ves tus gastos estimados. No es el dinero que te queda.\n\nSe calcula según el estado, porque los impuestos y aranceles cambian de uno a otro. En México los costos son rangos con fuente que todavía se están validando con profesionales: tómalos como orientación y confirma el monto final con tu notario, que es quien calcula y entera los impuestos.',
     offerWhen: [
       'Cuando preguntan cuánto deben tener además del precio.',
       'Cuando venden y quieren saber cuánto les queda.',
@@ -1104,7 +1104,7 @@ const MX: KnowledgeEntry[] = [
     kind: 'product',
     botOnly: true,
     summary: 'VARA maneja las dos operaciones: cada una tiene su tablero y el interruptor «Comprando / Vendiendo» cambia las herramientas.',
-    body: 'En el Recorrido guiado eliges «Las dos cosas». Lo delicado es coordinar fechas y dinero: si la compra depende del dinero de la venta, conviene que la promesa de compra contemple esa dependencia y que las firmas queden cerca. Dinero te ayuda a ver cuánto te queda al vender y cuánto necesitas. Plantéalo pronto con tu notario.',
+    body: 'En el Recorrido guiado eliges «Las dos cosas». Lo delicado es coordinar fechas y dinero: si la compra depende del dinero de la venta, conviene que la promesa de compra contemple esa dependencia y que las firmas queden cerca. Dinero te ayuda a ver tus gastos estimados al vender y cuánto necesitas. Plantéalo pronto con tu notario.',
     offerWhen: [
       'Cuando venden su casa para comprar otra.',
       'Cuando se mudan y tienen que hacer las dos operaciones.',

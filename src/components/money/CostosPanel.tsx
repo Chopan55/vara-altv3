@@ -80,12 +80,14 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
 
   const totalMinBuyer = costs.totalBuyer.min
   const totalMaxBuyer = costs.totalBuyer.max
+  const hero = isSeller ? costs.totalSeller : costs.totalBuyer
+  const heroStamp = isSeller ? costs.stampTaxSeller : costs.stampTaxBuyer
 
   return (
     <div className="">
       <header className="px-4 lg:px-6 pt-8 pb-3">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">{isSeller ? 'Neto estimado de venta' : 'Costos de compra'}</h2>
+          <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">{isSeller ? 'Tus gastos al vender' : 'Costos de compra'}</h2>
           <p className="text-sm text-slate-500 mt-1">
             {hasPrice
               ? `${priceFromProperty ? 'Tu propiedad' : 'Valor'}: ${formatPrice(propertyPrice)} · ${checklist.provinceName}`
@@ -108,7 +110,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
             className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-brand-400"
             placeholder="Ej: 185000"
           />
-          <p className="text-xs text-slate-400 mt-1.5">Ingresá el valor en dólares para calcular los costos exactos</p>
+          <p className="text-xs text-slate-400 mt-1.5">Ingresá el valor en dólares. El resultado es una estimación: la liquidación la hace el {j.professionalLabels.CLOSING_PROFESSIONAL.toLowerCase()}.</p>
         </div>
 
         {/* Selector de provincia */}
@@ -160,23 +162,40 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
           </div>
         )}
 
-        {hasPrice && (<>
+        {hasPrice && !vara.loaded && (
+          <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-6 text-center">
+            <p className="text-sm text-slate-500">Viendo si estás comprando o vendiendo, para mostrar el número que corresponde.</p>
+          </div>
+        )}
+
+        {hasPrice && vara.loaded && (<>
         {/* Resumen */}
         <div className="bg-slate-900 rounded-2xl p-5 text-white">
-          <p className="text-sm font-medium opacity-60 mb-1">Costo total estimado para el comprador</p>
+          <p className="text-sm font-medium opacity-60 mb-1">{isSeller ? 'Tus gastos estimados como vendedor' : 'Costo total estimado para el comprador'}</p>
           <p className="text-3xl font-extrabold mb-0.5">
-            {formatPrice(totalMinBuyer)} – {formatPrice(totalMaxBuyer)}
+            {formatPrice(hero.min)} – {formatPrice(hero.max)}
           </p>
           <p className="text-sm opacity-60">
-            {costs.totalBuyer.percentMin.toFixed(1)}% – {costs.totalBuyer.percentMax.toFixed(1)}% del valor de la propiedad
+            {hero.percentMin.toFixed(1)}% – {hero.percentMax.toFixed(1)}% del valor de la propiedad
           </p>
-          <div className="mt-3 pt-3 border-t border-white/10 flex items-center gap-2">
-            <span className="text-xs opacity-50">{country === 'MX' ? 'ISAI' : 'Sellos'} {checklist.provinceName}:</span>
-            <span className="text-xs font-semibold text-brand-400">
-              {formatPercent(costs.stampTaxBuyer.minAmount / propertyPrice)}
-              {costs.stampTaxBuyer.maxAmount > costs.stampTaxBuyer.minAmount && ` – ${formatPercent(costs.stampTaxBuyer.maxAmount / propertyPrice)}`} comprador
-            </span>
-          </div>
+          {isSeller && (
+            <p className="text-xs opacity-70 mt-2 leading-relaxed">
+              No es lo que te queda en el bolsillo. No incluye comisión inmobiliaria, deudas del inmueble ni impuestos que esta cuenta no calcula.
+            </p>
+          )}
+          {heroStamp.maxAmount > 0 ? (
+            <div className="mt-3 pt-3 border-t border-white/10 flex items-center gap-2">
+              <span className="text-xs opacity-50">{country === 'MX' ? 'ISAI' : 'Sellos'} {checklist.provinceName}:</span>
+              <span className="text-xs font-semibold text-brand-400">
+                {formatPercent(heroStamp.minAmount / propertyPrice)}
+                {heroStamp.maxAmount > heroStamp.minAmount && ` – ${formatPercent(heroStamp.maxAmount / propertyPrice)}`} {isSeller ? 'vendedor' : 'comprador'}
+              </span>
+            </div>
+          ) : (
+            <p className="text-xs opacity-70 mt-3 pt-3 border-t border-white/10">
+              {country === 'MX' ? 'ISAI' : 'Sellos'}: no corresponde a {isSeller ? 'quien vende' : 'quien compra'} en esta cuenta.
+            </p>
+          )}
         </div>
 
         {/* Comprador */}
@@ -256,7 +275,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
         <div className="flex gap-2 bg-amber-50 rounded-2xl p-4">
           <Info size={16} className="text-amber-500 flex-shrink-0 mt-0.5" />
           <p className="text-xs text-amber-700 leading-relaxed">
-            Valores estimativos basados en fuentes oficiales y secundarias. Confianza del dato: <strong>{checklist.dataConfidence === 'VERIFIED' ? 'VERIFICADO' : checklist.dataConfidence === 'PARTIAL' ? 'PARCIAL' : 'ESTIMADO'}</strong>. Consultá con un/a {j.professionalLabels.CLOSING_PROFESSIONAL.toLowerCase()} de {checklist.provinceName} para la liquidación exacta.
+            Valores estimativos basados en fuentes oficiales y secundarias. Confianza del dato: <strong>{checklist.dataConfidence === 'VERIFIED' ? 'VERIFICADO' : checklist.dataConfidence === 'PARTIAL' ? 'PARCIAL' : 'ESTIMADO'}</strong>. Las exenciones, como la de vivienda única, no están descontadas en estos números. Consultá con un/a {j.professionalLabels.CLOSING_PROFESSIONAL.toLowerCase()} de {checklist.provinceName} para la liquidación exacta.
           </p>
         </div>
 
