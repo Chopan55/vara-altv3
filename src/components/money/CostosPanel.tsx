@@ -7,6 +7,7 @@ import { useOperations } from '@/hooks/useOperations'
 import { useJurisdiction } from '@/hooks/useJurisdiction'
 import { generateChecklist, formatPercent, getProvinceListGrouped, resolveProvinceCode, getRegulation, countryOfProvince, primaryHomeCapArs } from '@/lib/regulations'
 import type { ProvinceCode } from '@/data/regulations/types'
+import type { CountryCode } from '@/types'
 import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 const PROVINCE_GROUPS = getProvinceListGrouped()
@@ -14,31 +15,40 @@ const PROVINCE_GROUPS = getProvinceListGrouped()
 interface CostosPanelProps {
   /** ID de la propiedad de la operación activa. Si se provee, busca esa propiedad específica (H12). */
   operationPropertyId?: string
+  /** Provincia de esta operación. Si está, no se usa la de otra operación abierta. */
+  provinceCode?: string
+  /** Precio en dólares de esta operación. Si está, no se reemplaza por otra propiedad. */
+  priceUSD?: number
+  /** Comprás o vendés en esta operación. Si está, no se usa el recorrido de otra. */
+  role?: 'BUY' | 'SELL'
+  countryCode?: CountryCode | null
 }
 
-export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
+export function CostosPanel({ operationPropertyId, provinceCode, priceUSD, role, countryCode }: CostosPanelProps = {}) {
   const vara = useVaraState()
   const { journey, activeOperation } = useOperations()
-  const isSeller = vara.loaded && journey === 'SELL'
-  // País y jurisdicción de la operación activa; sin operación, el mercado por defecto.
-  const country = activeOperation?.country ?? null
+  const isSeller = vara.loaded && (role ? role === 'SELL' : journey === 'SELL')
+  // País y jurisdicción de esta operación; sin eso, la operación activa; si no hay, el mercado por defecto.
+  const country = countryCode !== undefined ? countryCode : (activeOperation?.country ?? null)
   const j = useJurisdiction(country)
   const opProvinceCode = activeOperation?.province ? resolveProvinceCode(activeOperation.province, country) : null
   const [chosenProvince, setSelectedProvince] = useState<string | null>(null)
-  const selectedProvince = chosenProvince ?? opProvinceCode ?? j.defaultProvinceCode
+  const selectedProvince = chosenProvince ?? provinceCode ?? opProvinceCode ?? j.defaultProvinceCode
 
   /*
    * Arranca en 0, no en 185.000.
    * Si se provee operationPropertyId, buscamos ESA propiedad específica (H12).
    * Si no tiene precio, pedimos el número al usuario en vez de usar otra propiedad.
    */
-  const [propertyPrice, setPropertyPrice] = useState(0)
-  const [priceFromProperty, setPriceFromProperty] = useState(false)
+  const seededPrice = priceUSD != null && priceUSD > 0 ? priceUSD : 0
+  const [propertyPrice, setPropertyPrice] = useState(seededPrice)
+  const [priceFromProperty, setPriceFromProperty] = useState(seededPrice > 0)
   const [noPropertyPrice, setNoPropertyPrice] = useState(false)
   const [primaryHome, setPrimaryHome] = useState(false)
   const [arsPerUsdText, setArsPerUsdText] = useState('')
 
   useEffect(() => {
+    if (seededPrice > 0) return
     let alive = true
     if (operationPropertyId) {
       // Buscar específicamente la propiedad de la operación (H12)
@@ -47,7 +57,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
         .then(list => {
           if (!alive) return
           const match = list.find(c => c.id === operationPropertyId)
-          if (match && match.price > 0) {
+          if (match && match.price > 0 && match.currency === 'USD') {
             setPropertyPrice(match.price)
             setPriceFromProperty(true)
           } else {
@@ -60,7 +70,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
         .then(m => m.loadCandidates())
         .then(list => {
           if (!alive) return
-          const withPrice = list.find(c => c.price > 0 && c.status !== 'DISCARDED')
+          const withPrice = list.find(c => c.price > 0 && c.currency === 'USD' && c.status !== 'DISCARDED')
           if (withPrice) {
             setPropertyPrice(withPrice.price)
             setPriceFromProperty(true)
@@ -69,7 +79,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
         .catch(() => { /* sin propiedad cargada, el usuario pone el número */ })
     }
     return () => { alive = false }
-  }, [operationPropertyId])
+  }, [operationPropertyId, seededPrice])
 
   const hasPrice = propertyPrice > 0
 
@@ -116,7 +126,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
             min={0}
             step={1000}
             value={hasPrice ? propertyPrice : ''}
-            onChange={e => { const v = Number(e.target.value); const next = Number.isFinite(v) && v > 0 ? v : 0; setPropertyPrice(next); if (next > 0) markJourneyStepDone('buy-money') }}
+            onChange={e => { const v = Number(e.target.value); const next = Number.isFinite(v) && v > 0 ? v : 0; setPropertyPrice(next); setPriceFromProperty(false); if (next > 0) markJourneyStepDone('buy-money') }}
             className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-brand-400"
             placeholder="Ej: 185000"
           />
