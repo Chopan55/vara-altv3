@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import './faro.css'
+// The stylesheet honors prefers-reduced-motion for every animation.
 import { useEffect, useRef, type MutableRefObject } from 'react'
 
 export type FaroMood = 'idle' | 'listening' | 'thinking' | 'speaking' | 'error' | 'greeting' | 'confirmation'
