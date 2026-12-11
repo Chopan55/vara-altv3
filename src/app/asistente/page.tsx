@@ -8,7 +8,7 @@ import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations, type OperationsState } from '@/hooks/useOperations'
 import { useAssistantVoice } from '@/hooks/useAssistantVoice'
 import { useRealtimeVoice } from '@/hooks/useRealtimeVoice'
-import { VaraOrb } from '@/components/buy-v3/VaraOrb'
+import { FaroAvatar } from '@/components/ai/FaroAvatar'
 import { apiErrorMessage, safeJson } from '@/lib/api/client'
 import { readChatStream, type FinalPayload } from '@/lib/assistant/chatStream'
 import { useJourneyAction } from '@/hooks/useJourneyAction'
@@ -301,7 +301,7 @@ function AssistantConversation({ vara, journey, activeOperation, scope }: {
             {/* El espacio del avatar es fijo: al crecer con la voz desborda sin empujar el resto de la pantalla. */}
             <div className="relative h-[72px] w-[72px] flex-none">
               <div className="absolute inset-0 flex items-center justify-center">
-                <VaraOrb state={mood} size={liveActive ? 104 : 72} levelRef={liveActive ? live.levelRef : voice.levelRef} audio={liveActive ? live.status === 'speaking' : voice.status === 'speaking'} />
+                <FaroAvatar state={mood} size={liveActive ? 104 : 72} levelRef={liveActive ? live.levelRef : voice.levelRef} audio={liveActive ? live.status === 'speaking' : voice.status === 'speaking'} />
               </div>
             </div>
             <div className="min-w-0 flex-1">
@@ -368,7 +368,7 @@ function AssistantConversation({ vara, journey, activeOperation, scope }: {
             )}
           >
             {liveActive ? <Square size={12} aria-hidden="true" /> : live.status === 'connecting' ? <Loader2 size={12} className="motion-safe:animate-spin" aria-hidden="true" /> : <Mic size={13} aria-hidden="true" />}
-            {liveActive ? 'Terminar conversación' : live.status === 'connecting' ? 'Conectando…' : 'Hablar con VARA'}
+            {liveActive ? 'Terminar conversación' : live.status === 'connecting' ? 'Conectando…' : 'Hablar con Faro'}
           </button>
           {live.status === 'error' && live.errorCode && (
             <p role="status" className="mt-2 text-xs text-amber-800">{liveErrorMessage(live.errorCode)}</p>
