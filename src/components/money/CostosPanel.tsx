@@ -5,7 +5,7 @@ import { formatPrice } from '@/lib/utils'
 import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations } from '@/hooks/useOperations'
 import { useJurisdiction } from '@/hooks/useJurisdiction'
-import { generateChecklist, formatPercent, getProvinceListGrouped, resolveProvinceCode } from '@/lib/regulations'
+import { generateChecklist, formatPercent, getProvinceListGrouped, resolveProvinceCode, getRegulation, countryOfProvince, primaryHomeCapArs } from '@/lib/regulations'
 import type { ProvinceCode } from '@/data/regulations/types'
 import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
@@ -35,6 +35,8 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
   const [propertyPrice, setPropertyPrice] = useState(0)
   const [priceFromProperty, setPriceFromProperty] = useState(false)
   const [noPropertyPrice, setNoPropertyPrice] = useState(false)
+  const [primaryHome, setPrimaryHome] = useState(false)
+  const [arsPerUsdText, setArsPerUsdText] = useState('')
 
   useEffect(() => {
     let alive = true
@@ -71,12 +73,20 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
 
   const hasPrice = propertyPrice > 0
 
-  const checklist = generateChecklist(selectedProvince as ProvinceCode, 'BUY_PROPERTY', propertyPrice, country)
+  const arsPerUsd = Number(arsPerUsdText.replace(',', '.'))
+  const cabaHome = selectedProvince === 'CABA' && primaryHome
+  const checklist = generateChecklist(selectedProvince as ProvinceCode, 'BUY_PROPERTY', propertyPrice, country, {
+    primaryHome: cabaHome,
+    arsPerUsd: arsPerUsd > 0 ? arsPerUsd : undefined,
+  })
   const { costs } = checklist
 
   const buyerCosts = [costs.stampTaxBuyer, costs.notaryFeeBuyer, costs.registryFee, costs.certificates]
   // Un impuesto que la parte vendedora no paga (p. ej. el ISAI en México) no se lista en cero.
-  const sellerCosts = [costs.stampTaxSeller, costs.notaryFeeSeller].filter(c => c.maxAmount > 0 || !hasPrice)
+  const sellerCosts = [costs.stampTaxSeller, costs.notaryFeeSeller].filter(c => c.maxAmount > 0 || !hasPrice || Boolean(c.notes))
+  const isMXProvince = countryOfProvince(selectedProvince) === 'MX'
+  const cabaCap = primaryHomeCapArs(getRegulation('CABA'))
+  const cabaCapLabel = cabaCap ? `$${cabaCap.toLocaleString('es-AR')}` : 'el tope de la norma'
 
   const totalMinBuyer = costs.totalBuyer.min
   const totalMaxBuyer = costs.totalBuyer.max
@@ -106,7 +116,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
             min={0}
             step={1000}
             value={hasPrice ? propertyPrice : ''}
-            onChange={e => { const v = Number(e.target.value) || 0; setPropertyPrice(v); if (v > 0) markJourneyStepDone('buy-money') }}
+            onChange={e => { const v = Number(e.target.value); const next = Number.isFinite(v) && v > 0 ? v : 0; setPropertyPrice(next); if (next > 0) markJourneyStepDone('buy-money') }}
             className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-brand-400"
             placeholder="Ej: 185000"
           />
@@ -137,6 +147,42 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
             <p className="text-xs text-amber-600 mt-2 flex items-center gap-1">
               <AlertCircle size={11} /> Datos {checklist.dataConfidence === 'ESTIMATED' ? 'estimados' : 'parciales'} — verificar con {j.professionalLabels.CLOSING_PROFESSIONAL.toLowerCase()} local
             </p>
+          )}
+          {selectedProvince === 'CABA' && (
+            <div className="mt-3 space-y-2">
+              <label className="flex items-start gap-2 text-sm text-slate-700">
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={primaryHome}
+                  onChange={e => setPrimaryHome(e.target.checked)}
+                />
+                <span>Es vivienda única, familiar y de ocupación permanente</span>
+              </label>
+              {primaryHome && (
+                <div>
+                  <label htmlFor="ars-per-usd" className="text-[11px] font-semibold text-slate-500 block mb-1">
+                    Cuántos pesos vale un dólar
+                  </label>
+                  <input
+                    id="ars-per-usd"
+                    type="number"
+                    min={0}
+                    inputMode="decimal"
+                    value={arsPerUsdText}
+                    onChange={e => setArsPerUsdText(e.target.value)}
+                    placeholder="Lo ponés vos"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-brand-400"
+                  />
+                  <p className="text-xs text-slate-400 mt-1.5">
+                    {arsPerUsd > 0
+                      ? `Con este número, en CABA los sellos se calculan solo sobre lo que pasa de ${cabaCapLabel}.`
+                      : 'Sin este número no descontamos la exención: los sellos siguen sobre todo el precio.'}
+                    {' '}El escribano confirma si te corresponde.
+                  </p>
+                </div>
+              )}
+            </div>
           )}
         </div>
 
@@ -185,7 +231,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
           )}
           {heroStamp.maxAmount > 0 ? (
             <div className="mt-3 pt-3 border-t border-white/10 flex items-center gap-2">
-              <span className="text-xs opacity-50">{country === 'MX' ? 'ISAI' : 'Sellos'} {checklist.provinceName}:</span>
+              <span className="text-xs opacity-50">{isMXProvince ? 'ISAI' : 'Sellos'} {checklist.provinceName}:</span>
               <span className="text-xs font-semibold text-brand-400">
                 {formatPercent(heroStamp.minAmount / propertyPrice)}
                 {heroStamp.maxAmount > heroStamp.minAmount && ` – ${formatPercent(heroStamp.maxAmount / propertyPrice)}`} {isSeller ? 'vendedor' : 'comprador'}
@@ -193,7 +239,9 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
             </div>
           ) : (
             <p className="text-xs opacity-70 mt-3 pt-3 border-t border-white/10">
-              {country === 'MX' ? 'ISAI' : 'Sellos'}: no corresponde a {isSeller ? 'quien vende' : 'quien compra'} en esta cuenta.
+              {heroStamp.notes
+                ? heroStamp.notes
+                : `${isMXProvince ? 'ISAI' : 'Sellos'}: no corresponde a ${isSeller ? 'quien vende' : 'quien compra'} en esta cuenta.`}
             </p>
           )}
         </div>
@@ -275,7 +323,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
         <div className="flex gap-2 bg-amber-50 rounded-2xl p-4">
           <Info size={16} className="text-amber-500 flex-shrink-0 mt-0.5" />
           <p className="text-xs text-amber-700 leading-relaxed">
-            Valores estimativos basados en fuentes oficiales y secundarias. Confianza del dato: <strong>{checklist.dataConfidence === 'VERIFIED' ? 'VERIFICADO' : checklist.dataConfidence === 'PARTIAL' ? 'PARCIAL' : 'ESTIMADO'}</strong>. Las exenciones, como la de vivienda única, no están descontadas en estos números. Consultá con un/a {j.professionalLabels.CLOSING_PROFESSIONAL.toLowerCase()} de {checklist.provinceName} para la liquidación exacta.
+            Valores estimativos basados en fuentes oficiales y secundarias. Confianza del dato: <strong>{checklist.dataConfidence === 'VERIFIED' ? 'VERIFICADO' : checklist.dataConfidence === 'PARTIAL' ? 'PARCIAL' : 'ESTIMADO'}</strong>. {cabaHome && arsPerUsd > 0 ? `En CABA, la vivienda única usa el tipo de cambio que ingresaste y el tope de ${cabaCapLabel}.` : 'Las exenciones no se descuentan salvo que, en CABA, marques vivienda única y pongas el tipo de cambio.'} Consultá con un/a {j.professionalLabels.CLOSING_PROFESSIONAL.toLowerCase()} de {checklist.provinceName} para la liquidación exacta.
           </p>
         </div>
 
