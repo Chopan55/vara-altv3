@@ -146,3 +146,21 @@ update storage.buckets set file_size_limit = 10485760,
 update storage.buckets set file_size_limit = 8388608,
   allowed_mime_types = array['image/jpeg','image/png','image/webp','application/pdf']
   where id = 'identity';
+
+-- Mensajes del formulario de contacto: los lee solo un administrador activo, desde el panel.
+create or replace function admin_contact_requests(p_limit int default 100)
+returns table (id uuid, name text, email text, message text, created_at timestamptz)
+language plpgsql security definer set search_path = public as $$
+begin
+  perform private.admin_guard();
+  return query
+    select c.id, c.name, c.email, c.message, c.created_at
+      from contact_requests c
+     order by c.created_at desc
+     limit greatest(1, least(coalesce(p_limit, 100), 200));
+end $$;
+
+revoke all on function admin_contact_requests(int) from public, anon;
+grant execute on function admin_contact_requests(int) to authenticated;
+
+notify pgrst, 'reload schema';
