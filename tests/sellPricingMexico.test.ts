@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { planPricing } from './sellPricing'
-import { reviewListing } from './listingReview'
+import { planPricing } from '@/lib/sellPricing'
+import { reviewListing } from '@/lib/listingReview'
 
 describe('México: no se usan referencias de precio argentinas', () => {
   it('no sugiere precio de venta', () => {
