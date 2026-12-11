@@ -21,8 +21,8 @@ describe('búsqueda global', () => {
 
   it('"costos" cambia según compres o vendas', () => {
     expect(searchApp('costos', buy).map(x => x.label)).toContain('Costos de compra')
-    expect(searchApp('costos', buy).map(x => x.label)).not.toContain('Neto estimado de venta')
-    expect(searchApp('costos', sell).map(x => x.label)).toContain('Neto estimado de venta')
+    expect(searchApp('costos', buy).map(x => x.label)).not.toContain('Tus gastos al vender')
+    expect(searchApp('costos', sell).map(x => x.label)).toContain('Tus gastos al vender')
   })
 
   it('"visitas" ofrece lo que corresponde al modo', () => {
