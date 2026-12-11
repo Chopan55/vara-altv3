@@ -194,11 +194,17 @@ export default function OperacionPage() {
           <div className="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <FileText size={24} className="text-slate-300" />
           </div>
-          <h1 className="font-semibold text-slate-800 mb-1">{hasOps ? 'No encontramos esa operación' : 'Todavía no creaste una operación'}</h1>
+          <h1 className="font-semibold text-slate-800 mb-1">
+            {requested === 'documentos' && !hasOps
+              ? 'Documentos se abre con tu operación'
+              : hasOps ? 'No encontramos esa operación' : 'Todavía no creaste una operación'}
+          </h1>
           <p className="text-sm text-slate-500 mb-5">
             {hasOps
               ? 'Puede haberse eliminado o ser de otra cuenta. Tus operaciones siguen guardadas.'
-              : 'Primero cargá tu propiedad o preparemos la documentación. Cuando avances en serio con una propiedad, acá vas a ver sus documentos, riesgos y costos.'}
+              : requested === 'documentos'
+                ? 'Primero cargá la propiedad. Ahí vas a ver qué papeles faltan, subirlos y preparar las preguntas para el escribano.'
+                : 'Primero cargá tu propiedad o preparemos la documentación. Cuando avances en serio con una propiedad, acá vas a ver sus documentos, riesgos y costos.'}
           </p>
           <div className="flex flex-col gap-2">
             {hasOps && fallbackOp ? (

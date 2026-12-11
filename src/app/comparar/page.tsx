@@ -396,7 +396,15 @@ export default function CompararPage() {
         )}
 
         {compared.length === 1 && (
-          <p className="text-center text-sm text-slate-400 py-4">Seleccioná al menos una más para comparar</p>
+          <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-6 text-center">
+            <p className="text-sm font-semibold text-slate-800 mb-1">Falta una propiedad para comparar</p>
+            <p className="text-xs text-slate-500 max-w-sm mx-auto mb-4">
+              Con una sola no se ve la diferencia ni qué te importa más. Sumá otra y aparecen el lado a lado y la recomendación.
+            </p>
+            <Link href="/propiedades" className="inline-block text-xs font-bold bg-brand-600 text-white px-4 py-2 rounded-xl hover:bg-brand-700 transition-colors">
+              Agregar otra propiedad
+            </Link>
+          </div>
         )}
 
         {compared.length >= 2 && (
@@ -652,6 +660,16 @@ export default function CompararPage() {
               <p className="text-[10px] text-slate-400 mt-4 leading-relaxed">
                 El puntaje compara solo estas propiedades entre sí y solo con lo que cargaste o trajo el aviso. No reemplaza una tasación profesional.
               </p>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-slate-800">¿Ya sabés cuál?</p>
+                <p className="text-xs text-slate-500 mt-0.5">Prepará la oferta con VARA. Te ayuda a redactarla. No la envía sola.</p>
+              </div>
+              <Link href="/negociacion?modo=oferta" className="inline-flex items-center justify-center text-xs font-bold bg-brand-600 text-white px-4 py-2.5 rounded-xl hover:bg-brand-700 transition-colors flex-shrink-0">
+                Preparar la oferta
+              </Link>
             </div>
 
           </div>

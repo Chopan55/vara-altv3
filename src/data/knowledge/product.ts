@@ -126,7 +126,7 @@ const AR: KnowledgeEntry[] = [
     kind: 'product',
     botOnly: true,
     summary: 'Comparar pone dos o más propiedades lado a lado y las ordena según lo que te importa: precio por m², dormitorios, luz, estado, costo de tenerla. Avisa qué datos faltan.',
-    body: 'Cuando dudás entre opciones, Comparar las pone en una misma tabla. En «Qué te importa más» elegís un perfil (Equilibrado, Para una familia, Precio y costo de tenerla, Para mudarme ya…) o marcás vos los criterios. Con «Cargar mi búsqueda» usa las prioridades que dejaste en Mi búsqueda.\n\nEl «Análisis VARA» dice en qué se destaca cada una según tus prioridades. Si falta un dato, la tabla lo marca y podés cargarlo vos; «Ojo con los datos que faltan» te recuerda que una comparación con huecos es menos firme.\n\nSirve para decidir con la cabeza fría, sobre todo después de las visitas, cuando la emoción pesa. La decisión es tuya: VARA ordena la información.',
+    body: 'Cuando dudás entre opciones, Comparar las pone en una misma tabla. En «Qué te importa más» elegís un perfil (Equilibrado, Para una familia, Precio y costo de tenerla, Para mudarme ya…) o marcás vos los criterios. Con «Cargar mi búsqueda» usa las prioridades que dejaste en Mi búsqueda.\n\nEl «Análisis VARA» dice en qué se destaca cada una según tus prioridades. Si falta un dato, la tabla lo marca y podés cargarlo vos; «Ojo con los datos que faltan» te recuerda que una comparación con huecos es menos firme.\n\nSirve para decidir con la cabeza fría, sobre todo después de las visitas, cuando la emoción pesa. La decisión es tuya: VARA ordena la información. Si ya elegiste, «Preparar la oferta» abre la negociación para redactarla. VARA no la envía sola.',
     watchOut: [
       'Si a una propiedad le faltan datos clave (superficie, expensas), su lugar en el ranking puede cambiar cuando los cargues.',
     ],
@@ -136,7 +136,7 @@ const AR: KnowledgeEntry[] = [
       'Cuando ya visitó varias y necesita ordenar lo que vio.',
     ],
     benefit: 'Decide con un criterio claro y visible, no por la última que vio.',
-    howTo: 'Menú > Herramientas de compra > Comparar. Seleccioná al menos dos propiedades, elegí «Qué te importa más» o tocá «Cargar mi búsqueda».',
+    howTo: 'Menú > Herramientas de compra > Comparar. Seleccioná al menos dos propiedades, elegí «Qué te importa más» o tocá «Cargar mi búsqueda». Con una sola, la pantalla pide agregar otra. Cuando ya hay dos, «Preparar la oferta» lleva a Negociación.',
     href: '/comparar',
   },
   {
@@ -436,7 +436,7 @@ const AR: KnowledgeEntry[] = [
     kind: 'product',
     botOnly: true,
     summary: 'En Mi operación > Ofertas registrás cada oferta y contraoferta. Si vendés, Ofertas recibidas compara precio, forma de pago, plazo de escritura y condiciones lado a lado.',
-    body: 'Cada oferta y contraoferta se registra en Mi operación, pestaña Ofertas, con «Hacer una oferta» (monto, condiciones una por línea y un mensaje opcional) y «Registrar contraoferta». VARA muestra la diferencia con el precio pedido y cuál es el siguiente paso. Queda el historial de la negociación.\n\nSi vendés, la pantalla Ofertas recibidas junta todas: mejor oferta, precio promedio y, al seleccionar dos o más, la «Comparativa de ofertas» con precio ofrecido, método de pago, plazo de escritura, condiciones y una puntuación de VARA. Podés anotar lo tuyo en cada una.\n\nNo siempre gana la más alta: una oferta de contado con plazo corto puede valer más que una mayor sujeta a un crédito. VARA compara; vos decidís.\n\nVARA no le manda la oferta a la otra parte: el mensaje lo mandás vos. Para redactarlo, usá Negociación.',
+    body: 'Cada oferta y contraoferta se registra en Mi operación, pestaña Ofertas, con «Hacer una oferta» (monto, condiciones una por línea y un mensaje opcional) y «Registrar contraoferta». VARA muestra la diferencia con el precio pedido y cuál es el siguiente paso. Queda el historial de la negociación.\n\nSi vendés, la pantalla Ofertas recibidas junta todas: mejor oferta, precio promedio y, al seleccionar dos o más, la «Comparativa de ofertas» con precio ofrecido, método de pago, plazo de escritura, condiciones y una puntuación de VARA. Podés anotar lo tuyo en cada una.\n\nNo siempre gana la más alta: una oferta de contado con plazo corto puede valer más que una mayor sujeta a un crédito. VARA compara; vos decidís.\n\nVARA no le manda la oferta a la otra parte: el mensaje lo mandás vos. Para redactarlo, usá Negociación. Si estás comprando y todavía no hay ofertas, la pantalla te ofrece «Preparar la oferta» y «Comparar propiedades».',
     watchOut: [
       'Antes de aceptar algo por escrito o recibir una seña, pasalo por tu escribano.',
       'Una oferta «sujeta a crédito» depende de que el banco apruebe: preguntá plazos.',

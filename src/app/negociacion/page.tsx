@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { useCountryPreference } from '@/hooks/useCountryPreference'
 import { useOperations } from '@/hooks/useOperations'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import {
   ArrowLeft, ChevronDown, Copy, Check,
   AlertTriangle, Phone, FileText, BarChart3, Lightbulb,
@@ -860,7 +861,10 @@ export default function NegociacionPage() {
   const { activeOperation } = useOperations()
   const { country: preferred } = useCountryPreference()
   const country: CountryCode = activeOperation?.country ?? preferred
-  const [mode, setMode] = useState<NegotiationMode>('reply')
+  const requestedMode = useSearchParams().get('modo')
+  const [mode, setMode] = useState<NegotiationMode>(
+    MODES.some(m => m.id === requestedMode) ? (requestedMode as NegotiationMode) : 'reply',
+  )
   const [channel, setChannel] = useState<Channel>('whatsapp')
   const [message, setMessage] = useState('')
   const [analyzing, setAnalyzing] = useState(false)
