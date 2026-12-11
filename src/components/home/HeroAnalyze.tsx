@@ -57,7 +57,7 @@ export function HeroAnalyze() {
         </div>
         <button type="submit"
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-6 py-3.5 text-base font-semibold text-white transition-colors hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
-          Ver cuánto sale <ArrowRight size={18} aria-hidden="true" />
+          Analizar propiedad <ArrowRight size={18} aria-hidden="true" />
         </button>
       </form>
       {error ? (
@@ -71,10 +71,8 @@ export function HeroAnalyze() {
       )}
       {/* Para seguir una operación (compra o venta) se entra con la cuenta: el único acceso de clientes es Entrar. */}
       <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium">
-        <Link href="/login" className="text-brand-700 hover:underline">Entrar</Link>
         <Link href="/analizar" className="text-brand-700 hover:underline">No tengo el link</Link>
         <Link href="/analizar?ejemplo=1" className="text-brand-700 hover:underline">Ver un ejemplo real</Link>
-        <Link href="#como-funciona" className="text-ink-soft hover:text-ink">Ver cómo funciona</Link>
       </div>
     </div>
   )
