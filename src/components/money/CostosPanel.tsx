@@ -8,6 +8,7 @@ import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations } from '@/hooks/useOperations'
 import { useJurisdiction } from '@/hooks/useJurisdiction'
 import { generateChecklist, getProvinceListGrouped } from '@/lib/regulations'
+import { estimateOrdinaryStamp2026 } from '@/lib/stampRules2026'
 import { commission, summarizeCosts } from '@/lib/transactionCostMath'
 import type { ProvinceCode } from '@/data/regulations/types'
 
@@ -72,10 +73,20 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
   const { costs } = checklist
 
   // Until the legal engine is independently validated, use explicit quotes only.
+  const [stampDate, setStampDate] = useState('')
+  const [fx, setFx] = useState('')
+  const [fiscal, setFiscal] = useState('')
+  const [vir, setVir] = useState('')
+  const [share, setShare] = useState('50')
+  const [ordinary, setOrdinary] = useState(false)
+  const supportedStamp = selectedProvince === 'CABA' || selectedProvince === 'BUENOS_AIRES'
+  const stamp = supportedStamp && hasPrice && valid(fx) && Number(fx)>0 && valid(fiscal) && Number(fiscal)>0 && valid(vir) && valid(share,100)
+    ? estimateOrdinaryStamp2026({ jurisdiction: selectedProvince as 'CABA' | 'BUENOS_AIRES', date: stampDate, priceUSD: propertyPrice, fxARSperUSD: Number(fx), fiscalBaseARS: Number(fiscal), virARS: Number(vir), buyerShare: Number(share)/100, ordinaryNonExemptSaleConfirmed: ordinary })
+    : null
   const [quotes, setQuotes] = useState<Record<string, string>>({})
   const buyerCosts = [costs.stampTaxBuyer, costs.notaryFeeBuyer, costs.registryFee, costs.certificates]
   const sellerCosts = [costs.stampTaxSeller, costs.notaryFeeSeller]
-  const quoteKey = (side: string, i: number) => selectedProvince + ':' + propertyPrice + ':' + side + ':' + i
+  const quoteKey = (side: string, i: number) => (operationPropertyId ?? 'manual') + ':' + selectedProvince + ':' + propertyPrice + ':' + side + ':' + i
   const amount = (v: string | undefined) => v !== undefined && valid(v) ? { min: Number(v), max: Number(v) } : null
   const buyerComm = hasPrice ? commission(propertyPrice, valid(buyerCommission, 100) ? Number(buyerCommission) : null, buyerVat ? 21 : 0) : null
   const sellerComm = hasPrice ? commission(propertyPrice, valid(sellerCommission, 100) ? Number(sellerCommission) : null, sellerVat ? 21 : 0) : null
@@ -85,14 +96,15 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
   const sellerExtra = (sellerComm?.min ?? 0) + (sellerOtherAmount?.min ?? 0)
   const summary = summarizeCosts({
     price: hasPrice ? propertyPrice : 1,
-    buyer: [...buyerCosts.map((_, i) => amount(quotes[quoteKey('buyer', i)])), buyerComm, buyerOtherAmount],
-    seller: [...sellerCosts.map((_, i) => amount(quotes[quoteKey('seller', i)])), sellerComm, sellerOtherAmount],
+    buyer: [...buyerCosts.map((_, i) => i === 0 && stamp ? { min: stamp.buyerUSD, max: stamp.buyerUSD } : amount(quotes[quoteKey('buyer', i)])), buyerComm, buyerOtherAmount],
+    seller: [...sellerCosts.map((_, i) => i === 0 && stamp ? { min: stamp.sellerUSD, max: stamp.sellerUSD } : amount(quotes[quoteKey('seller', i)])), sellerComm, sellerOtherAmount],
   })
   const totalMinBuyer = summary.buyer.min
   const totalMaxBuyer = summary.buyer.max
   const totalMinSeller = summary.seller.min
   const totalMaxSeller = summary.seller.max
   const quoteInput = (side: string, i: number) => {
+    if (i === 0 && stamp) return <strong>{formatPrice(side === 'buyer' ? stamp.buyerUSD : stamp.sellerUSD)} (estimado)</strong>
     const key = quoteKey(side, i)
     return <label className="block text-xs text-slate-600">Importe presupuestado (USD)
       <input type="number" min={0} max={1000000000000} step="any" placeholder="Pendiente"
@@ -187,6 +199,16 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
 
         {hasPrice && !isArgentina && <div className="bg-amber-50 rounded-xl p-4 text-sm text-amber-800">No hay un motor tributario validado para esta jurisdicción. No se muestra un total para evitar una estimación engañosa.</div>}
         {hasPrice && isArgentina && (<>
+        {supportedStamp && <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <h2 className="font-semibold">Simular Sellos 2026</h2>
+          <p className="text-xs text-slate-600">Solo compraventa ordinaria sin exenciones, créditos por boleto ni tratamientos especiales. Confirmá la base fiscal y el cambio aplicables con tu escribano. En CABA, cambio vendedor BNA del día hábil anterior.</p>
+          <label className="block text-sm">Fecha del acto<input type="date" value={stampDate} onChange={e=>setStampDate(e.target.value)} className="block border rounded-lg p-2"/></label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {([{ label:'Tipo de cambio fiscal (ARS/USD)', value:fx,set:setFx },{label:'Valuación fiscal aplicable / ajustada (ARS)',value:fiscal,set:setFiscal},{label:'VIR (ARS; 0 solo si no aplica)',value:vir,set:setVir},{label:'Porcentaje de Sellos a cargo del comprador',value:share,set:setShare}]).map(f=><label key={f.label} className="text-xs">{f.label}<input type="number" min={0} step="any" value={f.value} onChange={e=>f.set(e.target.value)} className="block w-full border rounded-lg p-2"/></label>)}
+          </div>
+          <label className="block text-sm"><input type="checkbox" checked={ordinary} onChange={e=>setOrdinary(e.target.checked)}/> Confirmo que es una operación ordinaria sin beneficios ni pagos previos imputables</label>
+          {stamp ? <div className="text-sm space-y-1"><p>Base: ARS {stamp.taxableBase.toLocaleString('es-AR')} · tasa: {(stamp.rate*100).toFixed(1)}%</p><p>Sellos total: ARS {stamp.totalARS.toLocaleString('es-AR')}</p><a href={stamp.rule.source} target="_blank" rel="noreferrer" className="underline">{stamp.rule.article}</a><p className="text-xs">Estimación; verificar con escribano. Reemplaza el importe manual mientras esté activa.</p></div> : <p className="text-xs text-amber-800">Sin datos completos o fuera de alcance: ingresá el presupuesto de Sellos manualmente.</p>}
+        </div>}
         <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
           <h2 className="font-semibold text-slate-800">Comisiones y gastos adicionales</h2>
           <p className="text-xs text-slate-600">Ingresá los importes acordados; si no corresponde, ingresá 0. Dejar vacío significa pendiente, no gratis. Otros gastos: impuestos sobre la venta, financiación, deudas y cancelaciones, sin repetir los conceptos detallados abajo.</p>
@@ -197,7 +219,7 @@ export function CostosPanel({ operationPropertyId }: CostosPanelProps = {}) {
           </div>
           <label className="block text-sm"><input type="checkbox" checked={buyerVat} onChange={e => setBuyerVat(e.target.checked)} /> Agregar IVA 21% a comisión comprador, si corresponde</label>
           <label className="block text-sm"><input type="checkbox" checked={sellerVat} onChange={e => setSellerVat(e.target.checked)} /> Agregar IVA 21% a comisión vendedor, si corresponde</label>
-          <p className="text-xs text-amber-800">Ingresá los importes de Sellos, escribanía, registro y certificados según presupuesto profesional. No se aplican porcentajes automáticos sin verificar la base fiscal, exenciones y vigencia.</p>
+          <p className="text-xs text-amber-800">Ingresá los importes de escribanía, registro y certificados según presupuesto profesional; Sellos admite simulación en casos habilitados. No se aplican porcentajes automáticos sin verificar la base fiscal, exenciones y vigencia.</p>
           {incomplete && <p className="text-sm text-amber-800">Subtotal parcial: hay gastos pendientes o inválidos. No es un presupuesto completo.</p>}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
