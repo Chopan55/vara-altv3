@@ -375,7 +375,8 @@ Qué hacer: si hay menores o personas con tutela entre los dueños, pide la reso
     kind: 'risk',
     botOnly: true,
     title: 'El dueño murió: cómo se vende una casa con sucesión',
-    terms: ['fallecido', 'murio el dueno', 'sucesion', 'herencia', 'heredero', 'intestado', 'testamento', 'juicio sucesorio', 'adjudicacion', 'esta muerto el dueno'],
+    terms: ['fallecido', 'murio el dueno', 'sucesion', 'herencia', 'heredero', 'intestado', 'testamento', 'juicio sucesorio', 'adjudicacion', 'esta muerto el dueno',
+      'heredamos', 'herede', 'heredaron', 'heredo', 'fallecio', 'murio', 'fallecimiento', 'casa heredada', 'departamento heredado'],
     audience: 'BOTH',
     summary: 'Nadie hereda «automáticamente» la escritura: hay que abrir la sucesión (con juez o ante notario), nombrar albacea y adjudicar o vender dentro de ella.',
     body: `Cuando el titular muere, el inmueble pasa a formar parte de su sucesión. Hay dos caminos: sucesión testamentaria (dejó testamento) o intestada (no lo dejó y la ley define los herederos: hijos, cónyuge, concubina o concubinario, padres, hermanos, en el orden que marca el código).
