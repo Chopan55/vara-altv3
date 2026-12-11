@@ -1,8 +1,8 @@
-import { LlavecitaMascot } from '@/components/auth/LlavecitaMascot'
+import { FaroAvatar } from '@/components/ai/FaroAvatar'
 
 /**
  * Ilustración del panel de marca del login (solo cliente, solo pantallas anchas): un barrio chico con
- * un edificio de ciudad, una torre y una casa, donde Llavecita espera junto a la puerta con la luz prendida.
+ * un edificio de ciudad, una torre y una casa, donde Faro espera junto a la puerta con la luz prendida.
  * Es decoración pura: aria-hidden, sin texto, y las animaciones se apagan con "menos movimiento".
  * Las casas son genéricas a propósito: sirven para Argentina y México.
  */
@@ -83,9 +83,9 @@ export function LoginBarrio({ className = '' }: { className?: string }) {
         <path d="M20 382 H60 M110 382 H150 M200 382 H240" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.3" />
       </svg>
 
-      {/* Llavecita espera junto a la puerta */}
+      {/* Faro espera junto a la puerta */}
       <div className="absolute" style={{ left: 154, top: 280 }}>
-        <LlavecitaMascot size={52} />
+        <FaroAvatar size={52} />
       </div>
       </div>
     </div>
