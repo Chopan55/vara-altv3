@@ -8,7 +8,7 @@ import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations, type OperationsState } from '@/hooks/useOperations'
 import { useAssistantVoice } from '@/hooks/useAssistantVoice'
 import { useRealtimeVoice } from '@/hooks/useRealtimeVoice'
-import { VaraOrb } from '@/components/buy-v3/VaraOrb'
+import { FaroAvatar } from '@/components/ai/FaroAvatar'
 import { apiErrorMessage, safeJson } from '@/lib/api/client'
 import { readChatStream, type FinalPayload } from '@/lib/assistant/chatStream'
 import { useJourneyAction } from '@/hooks/useJourneyAction'
@@ -301,7 +301,7 @@ function AssistantConversation({ vara, journey, activeOperation, scope }: {
             {/* El espacio del avatar es fijo: al crecer con la voz desborda sin empujar el resto de la pantalla. */}
             <div className="relative h-[72px] w-[72px] flex-none">
               <div className="absolute inset-0 flex items-center justify-center">
-                <VaraOrb state={mood} size={liveActive ? 104 : 72} levelRef={liveActive ? live.levelRef : voice.levelRef} audio={liveActive ? live.status === 'speaking' : voice.status === 'speaking'} />
+                <FaroAvatar state={mood} size={liveActive ? 104 : 72} levelRef={liveActive ? live.levelRef : voice.levelRef} audio={liveActive ? live.status === 'speaking' : voice.status === 'speaking'} />
               </div>
             </div>
             <div className="min-w-0 flex-1">

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { EmptyState } from '@/components/ui/EmptyState'
 import {
   ArrowLeft, Calendar, Clock, User, CheckCircle2, XCircle,
-  Phone, MapPin, ChevronDown, ChevronUp,
+  Phone, ChevronDown, ChevronUp,
   Sparkles, Loader2, Copy, ShieldCheck,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -47,6 +47,7 @@ function formatFecha(fecha: string) {
 export default function VisitasVendedorPage() {
   const [solicitudes, setSolicitudes] = useState<SolicitudVisita[]>([])
   const [expanded, setExpanded] = useState<string | null>(null)
+  const [errorEstado, setErrorEstado] = useState('')
   const [tab, setTab] = useState<'proximas' | 'historial'>('proximas')
   // Sin base configurada no hay nada que esperar.
   const [done, setDone] = useState(false)
@@ -114,11 +115,16 @@ export default function VisitasVendedorPage() {
     }
   }
 
-  const updateEstado = (id: string, estado: SolicitudEstado) => {
+  const updateEstado = async (id: string, estado: SolicitudEstado) => {
+    const antes = solicitudes.find(s => s.id === id)?.estado
+    setErrorEstado('')
     setSolicitudes(prev => prev.map(s => s.id === id ? { ...s, estado } : s))
     const supabase = tryCreateClient()
-    if (supabase) {
-      void supabase.from('visit_requests').update({ status: estado }).eq('id', id)
+    if (!supabase) return
+    const { error } = await supabase.from('visit_requests').update({ status: estado }).eq('id', id)
+    if (error && antes) {
+      setSolicitudes(prev => prev.map(s => s.id === id ? { ...s, estado: antes } : s))
+      setErrorEstado('No pudimos guardar el cambio. Revisá tu conexión y probá de nuevo.')
     }
   }
 
@@ -130,6 +136,7 @@ export default function VisitasVendedorPage() {
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
+      {errorEstado && <p role="alert" className="px-4 lg:px-6 pt-4 text-center text-sm font-semibold text-red-700">{errorEstado}</p>}
       <header className="px-4 lg:px-6 pt-8 pb-3">
         <div className="max-w-4xl mx-auto">
                       <Link href="/dashboard" className="flex items-center gap-1.5 text-slate-500 hover:text-slate-800 text-sm mb-4 transition-colors">
@@ -240,10 +247,6 @@ export default function VisitasVendedorPage() {
                         <span>{s.compradorNombre}</span>
                         {s.agente && <span className="text-slate-300">·</span>}
                         {s.agente && <span>{s.agente}</span>}
-                      </div>
-                      <div className="flex items-center gap-2 text-xs text-slate-500">
-                        <MapPin size={12} className="flex-shrink-0" />
-                        <span>Av. Los Robles 432, La Lonja · Pilar</span>
                       </div>
                       {s.mensaje && (
                         <div className="bg-slate-50 rounded-xl p-3">

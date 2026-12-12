@@ -12,8 +12,10 @@ describe('LoginBarrio (ilustración del login)', () => {
     expect(html.replace(/<[^>]*>/g, '').trim()).toBe('')
   })
 
-  it('incluye a Llavecita y ventanas que titilan', () => {
-    expect(html).toContain('vara-wobble')
+  it('incluye a Faro y ventanas que titilan', () => {
+    expect(html).toContain('data-faro-state="idle"')
+    expect(html).toContain('faro-motion')
+    expect(html).toContain('/vara/faro/faro.svg')
     expect(html).toContain('vara-twinkle')
   })
 

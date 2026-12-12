@@ -30,7 +30,7 @@ const ENTRIES: Entry[] = [
   { label: 'Checklist documental de venta', hint: 'Papeles según tu provincia', keywords: ['documento', 'documentos', 'papeles', 'checklist', 'escritura'], mode: 'SELL', href: () => '/preparar-venta' },
   { label: 'Riesgos de mi operación', hint: 'Qué conviene revisar antes de avanzar', keywords: ['riesgo', 'riesgos', 'problema', 'alerta'], mode: 'BOTH', opTab: { tab: 'riesgos', base: 'Riesgos' }, href: c => op(c, 'riesgos') },
   { label: 'Costos de compra', hint: 'Sellos, escribano, inscripción', keywords: ['costo', 'costos', 'gastos', 'sellos', 'escribano', 'impuestos'], mode: 'BUY', href: () => '/dinero?tab=costos' },
-  { label: 'Neto estimado de venta', hint: 'Cuánto te queda después de vender', keywords: ['costo', 'costos', 'gastos', 'neto', 'comision', 'impuestos', 'cuanto me queda'], mode: 'SELL', href: () => '/dinero?tab=costos' },
+  { label: 'Tus gastos al vender', hint: 'Qué gastos te tocan al vender', keywords: ['costo', 'costos', 'gastos', 'neto', 'comision', 'impuestos', 'cuanto me queda'], mode: 'SELL', href: () => '/dinero?tab=costos' },
   { label: 'Financiamiento', hint: 'Cómo se puede pagar', keywords: ['financiamiento', 'credito', 'hipoteca', 'prestamo', 'uva'], mode: 'BUY', href: () => '/dinero?tab=financiamiento' },
   { label: 'Precio de venta', hint: 'A cuánto publicar y cuándo revisarlo', keywords: ['precio', 'valor', 'publicar', 'tasacion', 'cuanto vale'], mode: 'SELL', href: () => '/precio-venta' },
   { label: 'Mi búsqueda', hint: 'Qué buscás y qué pesa más', keywords: ['busqueda', 'prioridades', 'preferencias', 'perfil'], mode: 'BUY', href: () => '/mi-busqueda' },

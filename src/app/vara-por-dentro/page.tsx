@@ -9,6 +9,7 @@ import { CompareSection, NegotiateSection, VisitSection, JourneySection, AiSecti
 export const metadata: Metadata = {
   title: 'Todo lo que hace VARA',
   description: 'Comparar, negociar, VARA Visit, el asistente con IA, el recorrido completo y los planes de VARA.',
+  alternates: { canonical: '/vara-por-dentro' },
 }
 
 /** Lo que antes estaba en la portada y la hacía larga: la portada queda corta y esto queda a un clic. */

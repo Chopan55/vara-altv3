@@ -39,7 +39,7 @@ const BUY_TABS: TabDef[] = [
 ]
 
 const SELL_TABS: TabDef[] = [
-  { id: 'costos', label: 'Costos', hint: 'Cuánto te queda después de vender', icon: DollarSign },
+  { id: 'costos', label: 'Costos', hint: 'Qué gastos te tocan al vender', icon: DollarSign },
   { id: 'precios', label: 'Precio de venta', hint: 'A cuánto publicar', icon: Tag },
 ]
 

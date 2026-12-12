@@ -1,0 +1,50 @@
+# VARA
+
+> VARA es una plataforma para comprar o vender una propiedad sin inmobiliaria en Argentina y México. Ayuda a entender el costo total, el precio frente a avisos parecidos, los documentos y los riesgos, y a llegar a la escritura con el escribano o notario. No es una inmobiliaria y no cobra comisión inmobiliaria.
+
+Sitio oficial: https://itsvara.com · Idioma: español · Países: Argentina y México.
+
+## Para quién es
+
+- Personas que compran una casa o un departamento y quieren entender qué están pagando antes de avanzar.
+- Personas que venden su propiedad por su cuenta, sin pagar comisión inmobiliaria.
+- También sirve si ya trabajás con una inmobiliaria: VARA no necesita reemplazarla para explicar costos, riesgos y documentos.
+
+## Qué hace
+
+- Analiza un aviso: pegás el link (o los datos) y muestra costo total, precio frente a avisos parecidos y qué preguntar. Es gratis y sin cuenta.
+- Calcula el costo total de comprar, con gastos de escritura e impuestos según la provincia (Argentina) o el estado (México), y sus fuentes.
+- Compara el precio con avisos parecidos de la zona.
+- Arma el checklist de la operación y explica cada documento en lenguaje claro.
+- Prepara la consulta para el escribano (Argentina) o notario (México).
+- Ayuda a preparar la venta: descripción y datos del aviso. VARA no publica automáticamente en portales.
+- VARA Visit: una persona verificada de la red de VARA acompaña o muestra una visita, con checklist y reporte. Es un servicio pago, en piloto y por zonas.
+
+## Qué no es
+
+- No es una inmobiliaria: no vende ni intermedia propiedades.
+- No reemplaza al escribano, al notario ni al abogado.
+- No toca la plata de la operación: la seña o reserva se acuerda entre las partes, por escrito y con el escribano o notario.
+- No cobra comisión inmobiliaria.
+
+## Estado
+
+- Beta privada. Analizar un aviso es gratis y sin cuenta.
+- Los planes muestran precios mensuales de referencia en pesos argentinos o mexicanos; durante la beta no se cobran y todavía no hay contratación.
+- Los precios y resultados son una simulación sin garantías: los datos importantes se confirman con el escribano o notario.
+
+## Páginas clave
+
+- [Inicio](https://itsvara.com/): qué es VARA y cómo analizar un aviso.
+- [Analizar un aviso](https://itsvara.com/analizar): costo total, precio frente a avisos parecidos y qué preguntar.
+- [Todo lo que hace VARA](https://itsvara.com/vara-por-dentro): comparar, negociar, VARA Visit, asistente con IA y planes.
+- [Planes](https://itsvara.com/planes): precios de referencia durante la beta privada.
+- [VARA Visit](https://itsvara.com/vara-visit): acompañamiento en visitas, piloto por zonas.
+- [Cómo usar VARA](https://itsvara.com/como-usar): guía paso a paso.
+
+## Políticas
+
+- [Calidad](https://itsvara.com/calidad)
+- [Seguridad](https://itsvara.com/seguridad)
+- [Privacidad](https://itsvara.com/privacidad)
+- [Términos y condiciones](https://itsvara.com/terminos)

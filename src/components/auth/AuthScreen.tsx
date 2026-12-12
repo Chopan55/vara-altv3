@@ -8,7 +8,7 @@ import { postLoginTarget } from '@/lib/auth/entryJourney'
 import { Mail, Lock, User, ArrowRight, Loader2, CheckCircle2, Calculator, ShieldCheck, Sparkles, Eye, EyeOff, Briefcase, ClipboardCheck, KeyRound, MapPin, Scale, Layers, Compass, Home, FileText } from 'lucide-react'
 import { VaraLogo, VaraMark } from '@/components/ui/VaraLogo'
 import { VaraVisitLogo } from '@/components/ui/VaraVisitLogo'
-import { LlavecitaMascot } from '@/components/auth/LlavecitaMascot'
+import { FaroAvatar } from '@/components/ai/FaroAvatar'
 import { LoginBarrio } from '@/components/auth/LoginBarrio'
 import { tryCreateClient, isSupabaseConfigured } from '@/lib/supabase/client'
 
@@ -87,9 +87,9 @@ const TITLES: Titles = {
   },
 }
 
-/** Lo que dice Llavecita en cada pantalla. Nada de promesas ni montos: solo compañía. */
+/** Lo que dice Faro en cada pantalla. Nada de promesas ni montos: solo compañía. */
 const MASCOT_SAYS: Record<Mode, string> = {
-  login: '¡Qué bueno verte de nuevo! Tu operación te está esperando.',
+  login: '¡Hola, soy Faro! Qué bueno verte de nuevo. Tu operación te está esperando.',
   signup: '¡Vamos! Yo te acompaño en cada paso.',
   reset: 'Pasa seguido. Te ayudo a volver a entrar.',
 }
@@ -209,14 +209,14 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
   return (
     <>
       <div key={`head-${mode}`} className="vara-rise mb-7">
-        {audience === 'client' && (
+        {(
           <div className="mb-5 flex items-end gap-3">
-            <LlavecitaMascot size={46} className="flex-shrink-0" />
+            <FaroAvatar state="greeting" size={56} />
             <p
               className="relative rounded-2xl rounded-bl-sm bg-brand-50 px-3.5 py-2.5 text-[13px] font-medium leading-snug text-brand-800"
               data-testid="mascot-says"
             >
-              {MASCOT_SAYS[mode]}
+              {audience === 'partner' ? 'Soy Faro. Te acompaño a acceder a tu cuenta de Visit Partner.' : MASCOT_SAYS[mode]}
             </p>
           </div>
         )}
@@ -273,7 +273,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
         <div aria-live="polite">
           {error && (
             <div role="alert" className="vara-shake flex items-start gap-2 bg-red-50 border border-red-100 rounded-xl px-3 py-2.5">
-              <Image src="/vara/llavecita/lupa.jpg" alt="" width={36} height={36} className="size-9 flex-shrink-0 rounded-lg" />
+              <FaroAvatar state="error" size={36} />
               <p className="text-xs text-red-700">{error}</p>
             </div>
           )}
@@ -447,7 +447,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
           <span className="vara-float absolute right-1/3 top-1/2 text-white/10" style={{ ['--r' as string]: '4deg', animationDelay: '-4s' }}><FileText size={34} /></span>
         </div>
 
-        {/* Barrio ilustrado con Llavecita: solo cliente y solo en pantallas de 1450 px o más, donde el texto deja lugar a la derecha. */}
+        {/* Barrio ilustrado con Faro: solo cliente y solo en pantallas de 1450 px o más, donde el texto deja lugar a la derecha. */}
         {!partner && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-[213px] min-[1450px]:block">
             {/* Pegado al borde de abajo de la ventana aunque el panel sea más alto que ella. */}

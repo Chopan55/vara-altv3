@@ -1,5 +1,6 @@
 import { tryCreateClient } from './client'
 import { isUuid } from '@/lib/operationIds'
+import { normalizeReview, type VisitReview } from '@/lib/visitReview'
 
 /**
  * Checklist de visita guardado en la operación (`operations.stages_state.visitChecklist`).
@@ -12,6 +13,8 @@ export interface SavedVisitChecklist {
   checked: string[]
   notes: Record<string, string>
   updatedAt: string
+  /** Valoración propia (0–100) y comentarios por sección y general. Opcional: lo guardado antes no lo trae. */
+  review?: VisitReview
 }
 
 const KEY = 'visitChecklist'
@@ -37,7 +40,7 @@ export async function fetchVisitChecklist(operationId: string): Promise<SavedVis
   if (!supabase) return null
   const { data } = await supabase.from('operations').select('stages_state').eq('id', operationId).maybeSingle()
   const v = (data?.stages_state as Record<string, unknown> | undefined)?.[KEY]
-  return isSaved(v) ? v : null
+  return isSaved(v) ? { ...v, review: normalizeReview(v.review) } : null
 }
 
 export async function saveVisitChecklist(operationId: string, value: SavedVisitChecklist): Promise<boolean> {

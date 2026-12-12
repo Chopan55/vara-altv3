@@ -464,6 +464,7 @@ export default function VisitModePage() {
                   {progress.done} de {progress.total}
                 </span>
               </div>
+              <p className="-mt-1.5 mb-3 text-[11px] text-slate-400">El cliente ve cada punto que marcás, en el momento.</p>
               <div className="space-y-2">
                 {items.map(i => {
                   const done = !!session.checklistState[i.id]
