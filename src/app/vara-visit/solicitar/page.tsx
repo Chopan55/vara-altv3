@@ -48,7 +48,7 @@ function Req() { return <span className="text-rose-500" aria-label="obligatorio"
  *   P0-1 de la versión anterior: elegías entre tres personas que no existían.
  *
  * - No cobra. El precio se calcula, se muestra desglosado y se registra; el
- *   cobro se coordina a mano en el piloto. Ver VARA_VISIT_AUDIT.md §4.
+ *   cobro se coordina a mano en el piloto. Ver docs/historico/VARA_VISIT_AUDIT.md §4.
  */
 
 type Step = 'servicio' | 'cuando' | 'quien' | 'confirmar'
