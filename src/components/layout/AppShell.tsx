@@ -31,7 +31,7 @@ import { shouldShowBetaGate } from '@/lib/beta/rules'
 import { BetaGateScreen, isBetaGateAllowed } from '@/components/beta/BetaGateScreen'
 
 // Páginas públicas con su propio encabezado: sin esto, el marco público les sumaba un segundo encabezado al cargar.
-const NO_SHELL = new Set(['/', '/onboarding', '/login', '/demo', '/labs', '/empezar', '/property-pack', '/planes', '/como-usar', '/design-system', '/vara-por-dentro', '/preguntas-frecuentes'])
+const NO_SHELL = new Set(['/', '/onboarding', '/login', '/demo', '/labs', '/empezar', '/property-pack', '/planes', '/como-usar', '/design-system', '/vara-por-dentro', '/preguntas-frecuentes', '/guias'])
 
 type JourneyType = 'BUY' | 'SELL'
 
@@ -584,7 +584,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // El portal de partners (/partner) tampoco usa el menú del comprador o vendedor:
   // es otra puerta, con su propia barra (ver app/partner/layout.tsx). El panel de administración (/admin) tiene
   // su propia barra y su propio ingreso (/admin/entrar): ver components/admin/AdminShell.tsx.
-  if (NO_SHELL.has(pathname) || pathname.startsWith('/visit/') || pathname.startsWith('/partner') || pathname.startsWith('/admin') || pathname.startsWith('/beta/') || pathname === '/vara-visit/partners' || pathname === '/vara-visit/postular') {
+  if (NO_SHELL.has(pathname) || pathname.startsWith('/guias/') || pathname.startsWith('/visit/') || pathname.startsWith('/partner') || pathname.startsWith('/admin') || pathname.startsWith('/beta/') || pathname === '/vara-visit/partners' || pathname === '/vara-visit/postular') {
     return <>{children}</>
   }
   // Quien llega a analizar un aviso o a ver un análisis compartido, sin operación propia, no necesita el menú.
