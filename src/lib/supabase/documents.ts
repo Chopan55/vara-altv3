@@ -146,7 +146,7 @@ export async function uploadDocument(
     `${userId}/${doc.operationId}/doc-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`
 
   const up = await supabase.storage.from(BUCKET).upload(storagePath, file, {
-    contentType: file.type || 'application/octet-stream',
+    contentType: file.type || (ext === 'pdf' ? 'application/pdf' : `image/${ext === 'jpg' ? 'jpeg' : ext}`),
     upsert: false,
   })
   if (up.error) {

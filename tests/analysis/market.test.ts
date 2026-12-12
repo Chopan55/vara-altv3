@@ -45,6 +45,12 @@ describe('registro de Zonaprop → ListingFacts', () => {
     expect(json).not.toMatch(/5555|Inmobiliaria Test|Seller|Phone|inmobiliarias\/test/i)
   })
 
+  it('si el título o la dirección traen un mail o un teléfono, se tapan antes de guardar', () => {
+    const l = listingFromZonaprop(rec({ Title: 'Casa en Pilar, llamar al +54 11 5555-1234 o a juan@mail.com', address: 'Calle 1, tel 011 4444 5555' }), NOW)!
+    expect(JSON.stringify(l)).not.toMatch(/5555|4444|juan@/)
+    expect(l.title).toContain('[contacto omitido]')
+  })
+
   it('un 0 en baños o dormitorios es dato ausente, no un cero', () => {
     const l = listingFromZonaprop(rec({ Banos: 0, Dormitorios: 0 }), NOW)!
     expect(l.bathrooms).toBeUndefined()

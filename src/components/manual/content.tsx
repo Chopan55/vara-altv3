@@ -43,7 +43,7 @@ export const GUIDES: Guide[] = [
     title: 'Analizar una propiedad',
     intro: 'Gratis y sin cuenta. En un minuto sabés cuánto te sale y qué preguntar.',
     steps: [
-      { title: 'Entrá a VARA', body: <>Abrí en tu navegador <strong>vara-ar.vercel.app</strong>. Vas a ver la página de inicio de VARA.</> },
+      { title: 'Entrá a VARA', body: <>Abrí en tu navegador <strong>itsvara.com</strong>. Vas a ver la página de inicio de VARA.</> },
       { title: 'Pegá el link y tocá «Ver cuánto sale»', body: <>En el casillero que dice <B>Pegá el link del aviso</B>, pegá el link que copiaste (<a href="#link" className="font-semibold text-brand-700 underline">cómo copiarlo</a>). Después tocá <B>Ver cuánto sale</B>.</>, img: { src: `${M}00-pegar-link.jpg`, alt: 'Casillero de la página de inicio para pegar el link, con el botón Ver cuánto sale' } },
       { title: 'Mirá el resultado', body: <>Arriba ves el <strong>precio publicado</strong> y el <strong>total estimado con gastos</strong> (un cálculo aproximado: lo confirmás con tu escribano). Abajo, <strong>dónde cae el precio</strong>: la barra oscura muestra esta propiedad y la franja clara, las propiedades parecidas. Si la barra oscura está más a la izquierda, es más barata que las parecidas.</>, img: { src: `${M}01-resultado.jpg`, alt: 'Resultado del análisis: precio publicado, total estimado con gastos y rango de avisos parecidos' } },
       { title: 'Seguí «Tu plan para esta propiedad»', body: <>Los pasos en orden: qué resolver primero, qué pedirle al vendedor, cuándo ir al escribano y si querés ir acompañado a la visita.</>, img: { src: `${M}02-plan.jpg`, alt: 'Tu plan para esta propiedad, con cuatro pasos numerados' } },

@@ -1,9 +1,9 @@
 'use client'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useLoad } from '@/hooks/useLoad'
 import Link from 'next/link'
 import {
-  MapPin, Clock, Loader2, Check, X, ArrowRight, ShieldCheck,
+  MapPin, Clock, Loader2, Check, ArrowRight, ShieldCheck,
   AlertTriangle, Star, TrendingUp, FileText, Lock,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -16,8 +16,10 @@ import {
 } from '@/types/varaVisit'
 import {
   getMyPartner, listPartnerBookings, acceptAssignment, rejectAssignment,
-  getMyVerification, getMyTraining, getReport,
+  getMyVerification, getMyTraining, getReport, setMyPartnerPaused,
 } from '@/lib/supabase/visits'
+import { NextVisitCard, VisitRow, RequestActions, Agenda, TierProgressCard, WorkControls } from '@/components/partner/PortalSections'
+import { nextVisit } from '@/lib/varaVisit/partnerDashboard'
 import { formatVisitPrice } from '@/lib/varaVisit/pricing'
 import { TierBadge } from '@/components/visit/PartnerCard'
 
@@ -32,7 +34,7 @@ import { TierBadge } from '@/components/visit/PartnerCard'
  * por qué no llegan es una pantalla que genera bronca.
  */
 
-type Tab = 'visitas' | 'perfil'
+type Tab = 'hoy' | 'agenda' | 'perfil'
 
 function BookingRow({ booking, children }: { booking: VisitBooking; children?: React.ReactNode }) {
   return (
@@ -232,7 +234,14 @@ export default function PartnerPortalPage() {
   const [verification, setVerification] = useState<PartnerVerification | null>(null)
   const [training, setTraining] = useState<PartnerTraining | null>(null)
   const [loading, setLoading] = useState(true)
-  const [tab, setTab] = useState<Tab>('visitas')
+  const [tab, setTab] = useState<Tab>('hoy')
+  const [now, setNow] = useState(() => new Date())
+  const [pauseBusy, setPauseBusy] = useState(false)
+  // El reloj del portal: «en 2 h 10 min» se mantiene al día sin recargar.
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 60_000)
+    return () => clearInterval(t)
+  }, [])
   const [busyId, setBusyId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -269,13 +278,20 @@ export default function PartnerPortalPage() {
     setBusyId(null)
   }
 
-  async function reject(b: VisitBooking) {
+  async function reject(b: VisitBooking, reason: string) {
     if (!partner) return
-    const reason = window.prompt('¿Por qué no podés tomarla? (opcional)') ?? undefined
     setBusyId(b.id)
-    await rejectAssignment(b.id, partner.id, reason)
+    await rejectAssignment(b.id, partner.id, reason || undefined)
     await load()
     setBusyId(null)
+  }
+
+  async function togglePause() {
+    if (!partner) return
+    setPauseBusy(true)
+    await setMyPartnerPaused(partner.id, partner.status === 'ACTIVE')
+    await load()
+    setPauseBusy(false)
   }
 
   if (loading) {
@@ -356,6 +372,7 @@ export default function PartnerPortalPage() {
   const confirmed = active.filter(b => b.status !== 'ASSIGNED')
   const pendingReports = bookings.filter(b => b.status === 'COMPLETED' && !reported.has(b.id))
   const history = bookings.filter(b => !ACTIVE_VISIT_STATUSES.includes(b.status))
+  const next = nextVisit(confirmed, now)
 
   return (
     <div className="min-h-screen bg-cream">
@@ -405,65 +422,56 @@ export default function PartnerPortalPage() {
           </div>
         )}
 
-        <div className="flex gap-1 border-b border-slate-200 mt-5">
-          {(['visitas', 'perfil'] as Tab[]).map(t => (
-            <button key={t} onClick={() => setTab(t)}
+        <div className="flex gap-1 border-b border-cream-line mt-5" role="tablist">
+          {(['hoy', 'agenda', 'perfil'] as Tab[]).map(t => (
+            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
               className={cn(
                 'px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors',
-                tab === t ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-500',
+                tab === t ? 'border-ink text-ink' : 'border-transparent text-ink-soft hover:text-ink',
               )}>
-              {t === 'visitas' ? 'Mis visitas' : 'Perfil y verificación'}
+              {t === 'hoy' ? 'Hoy' : t === 'agenda' ? 'Agenda' : 'Perfil y nivel'}
             </button>
           ))}
         </div>
 
-        {tab === 'visitas' && (
+        {tab === 'hoy' && (
           <div className="mt-5 space-y-5">
+            {next
+              ? <NextVisitCard booking={next} now={now} />
+              : (
+                <div className="rounded-[var(--radius-panel)] border border-cream-line bg-[var(--color-cream-card)] p-5">
+                  <p className="text-sm font-bold text-ink">No tenés visitas confirmadas por ahora.</p>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-soft">
+                    {partner.status === 'ACTIVE'
+                      ? 'Cuando un cliente de tu zona pida una visita y VARA te la asigne, aparece acá. Mientras tanto, compartí tu perfil y revisá que tu zona y tus horarios estén al día.'
+                      : 'Cuando estés habilitado, tus visitas aparecen acá.'}
+                  </p>
+                </div>
+              )}
+
             {pendingAccept.length > 0 && (
               <section>
-                <h2 className="text-sm font-bold text-slate-700 mb-2.5">Solicitudes nuevas</h2>
+                <h2 className="mb-2.5 text-sm font-bold text-ink">Solicitudes nuevas</h2>
                 <div className="space-y-2.5">
                   {pendingAccept.map(b => (
-                    <BookingRow key={b.id} booking={b}>
-                      <div className="flex gap-2">
-                        <button onClick={() => accept(b)} disabled={busyId === b.id}
-                          className="flex-1 rounded-lg bg-brand-600 hover:bg-brand-700 disabled:opacity-50 px-3 py-2 text-xs font-semibold text-white transition-colors flex items-center justify-center gap-1.5">
-                          <Check size={13} aria-hidden="true" /> Aceptar
-                        </button>
-                        <button onClick={() => reject(b)} disabled={busyId === b.id}
-                          className="rounded-lg bg-white border border-slate-200 hover:border-slate-300 px-3 py-2 text-xs font-semibold text-slate-600 transition-colors flex items-center gap-1.5">
-                          <X size={13} aria-hidden="true" /> No puedo
-                        </button>
-                      </div>
-                    </BookingRow>
+                    <VisitRow key={b.id} booking={b} now={now}>
+                      <RequestActions busy={busyId === b.id} onAccept={() => accept(b)} onReject={r => reject(b, r)} />
+                    </VisitRow>
                   ))}
                 </div>
               </section>
             )}
 
-            <section>
-              <h2 className="text-sm font-bold text-slate-700 mb-2.5">Confirmadas</h2>
-              {confirmed.length === 0 ? (
-                <p className="text-sm text-slate-500 bg-white rounded-[var(--radius-panel)] border border-cream-line p-5">
-                  No tenés visitas confirmadas.
-                </p>
-              ) : (
-                <div className="space-y-2.5">
-                  {confirmed.map(b => (
-                    <BookingRow key={b.id} booking={b}>
-                      <Link href={`/visit/${b.visitCode}`}
-                        className="flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 px-3 py-2.5 text-xs font-bold text-white transition-colors">
-                        Abrir Visit Mode <ArrowRight size={13} aria-hidden="true" />
-                      </Link>
-                    </BookingRow>
-                  ))}
-                </div>
-              )}
-            </section>
+            <WorkControls partner={partner} busy={pauseBusy} onTogglePause={togglePause} />
+          </div>
+        )}
 
+        {tab === 'agenda' && (
+          <div className="mt-5 space-y-6">
+            <Agenda bookings={active} now={now} empty="No tenés visitas en agenda." />
             {history.length > 0 && (
               <section>
-                <h2 className="text-sm font-bold text-slate-700 mb-2.5">Historial</h2>
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-soft">Historial</h3>
                 <div className="space-y-2.5">
                   {history.map(b => <BookingRow key={b.id} booking={b} />)}
                 </div>
@@ -474,6 +482,7 @@ export default function PartnerPortalPage() {
 
         {tab === 'perfil' && (
           <div className="mt-5 space-y-4">
+            <TierProgressCard partner={partner} />
             <MetricsPanel partner={partner} />
             <VerificationPanel verification={verification} training={training} />
           </div>

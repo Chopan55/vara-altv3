@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
-  LayoutDashboard, Users, CreditCard, LineChart, Filter, ShieldCheck, MapPin, Ticket, LogOut, ExternalLink, Lock,
+  LayoutDashboard, Users, CreditCard, LineChart, Filter, ShieldCheck, MapPin, Ticket, Mail, LogOut, ExternalLink, Lock,
 } from 'lucide-react'
 import { useLoad } from '@/hooks/useLoad'
 import { getMyRole } from '@/lib/supabase/visits'
@@ -36,6 +36,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
       { href: '/admin/identidad', label: 'Identidad', icon: ShieldCheck },
       { href: '/admin/visitas', label: 'Visit', icon: MapPin },
       { href: '/admin/beta', label: 'Beta', icon: Ticket },
+      { href: '/admin/mensajes', label: 'Mensajes', icon: Mail },
     ],
   },
 ]

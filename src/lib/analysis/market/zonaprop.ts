@@ -21,6 +21,12 @@ export type ZonapropRecord = Record<string, unknown>
 const str = (v: unknown): string | undefined =>
   typeof v === 'string' && v.trim() ? v.trim() : undefined
 
+/** Título y dirección se guardan y se sirven: si traen un mail o un teléfono, se tapan antes de guardar. */
+export function redactContacts(v: string | undefined): string | undefined {
+  return v?.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, '[contacto omitido]')
+    .replace(/(?:\+?\d[\d\s().-]{7,}\d)/g, '[teléfono omitido]')
+}
+
 /** Número positivo desde number o string ("2159", "1.250,5"). 0 y vacío son ausencia. */
 function pos(v: unknown): number | undefined {
   if (typeof v === 'number') return isFinite(v) && v > 0 ? v : undefined
@@ -101,8 +107,8 @@ export function listingFromZonaprop(r: ZonapropRecord, observedAt: Date = new Da
   // "Consultar precio" llega a veces como USD 1: no es un precio de venta.
   const price = rawPrice && isPlausiblePrice(rawPrice, currency) ? rawPrice : undefined
   const hasPrice = !!price && !!currency
-  const title = str(r.Title)
-  const address = str(r.address)
+  const title = redactContacts(str(r.Title))
+  const address = redactContacts(str(r.address))
   const description = str(r.Description)
   const text = [title, address, description].filter(Boolean).join(' . ')
   const community = detectCommunity(text)

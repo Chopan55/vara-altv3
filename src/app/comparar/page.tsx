@@ -7,11 +7,12 @@ import { Glyph } from '@/components/ui/Glyph'
 import {
   Check, ArrowLeft, BarChart2, Bed, Bath, Sparkles, SlidersHorizontal, Crown, Car, Sun, Paintbrush,
   Receipt, CalendarClock, Ruler, DollarSign, TrendingDown, TrendingUp, Minus, AlertCircle,
-  ChevronDown, Home,
+  ChevronDown, Home, Heart,
 } from 'lucide-react'
 import { formatPrice, cn } from '@/lib/utils'
 import { loadUserProperties, type UserProperty } from '@/lib/userProperties'
 import { analyzePricePosition } from '@/lib/market/priceReference'
+import { countryOfProvince } from '@/lib/regulations'
 import {
   scoreCandidates, explainWinner, mergeScoringWeights, weightsWithData, dataCoverage,
   criterionValue, isLowerBetter, DEFAULT_SCORING_WEIGHTS, SCORING_CRITERION_LABELS,
@@ -20,6 +21,11 @@ import {
 } from '@/lib/candidates/model'
 import { loadProfile, profileToImportance } from '@/lib/buyerProfile'
 import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
+import { useOperations } from '@/hooks/useOperations'
+import { fetchVisitChecklist } from '@/lib/supabase/visitChecklist'
+import { readLocalVisitReview, ratingsByProperty, normalizeReview, ratingLabel } from '@/lib/visitReview'
+import { listMyBookings, getReport } from '@/lib/supabase/visits'
+import { buildVisitInsights } from '@/lib/varaVisit/reportInsights'
 
 const MAX_COMPARE = 3
 const WEIGHTS_KEY = 'vara_compare_weights'
@@ -33,7 +39,7 @@ const IMPORTANCE_LABELS = ['No cuenta', 'Poco', 'Algo', 'Importante', 'Mucho', '
 
 /** El orden en que se le pregunta a la persona qué le importa. */
 const CRITERIA_ORDER: ScoringCriterion[] = [
-  'price', 'price_m2', 'surface', 'bedrooms', 'bathrooms', 'age', 'condition', 'light',
+  'my_rating', 'price', 'price_m2', 'surface', 'bedrooms', 'bathrooms', 'age', 'condition', 'light',
   'garage', 'amenities', 'expenses', 'rooms',
 ]
 
@@ -41,24 +47,25 @@ const CRITERION_HINTS: Partial<Record<ScoringCriterion, string>> = {
   light: 'Lo cargás vos en la tabla',
   condition: 'Lo cargás vos en la tabla',
   price_m2: 'Para comparar casas de distinto tamaño',
+  my_rating: 'Sale de tu checklist de visita o la cargás en la tabla',
 }
 
 const PRESETS: { id: string; label: string; hint: string; values: Partial<Record<ScoringCriterion, Importance>> }[] = [
   {
     id: 'balanced', label: 'Equilibrado', hint: 'Un poco de todo',
-    values: { price_m2: 4, price: 3, surface: 3, bedrooms: 2, bathrooms: 2, age: 2, condition: 2, light: 2, amenities: 1, garage: 1, expenses: 1 },
+    values: { my_rating: 3, price_m2: 4, price: 3, surface: 3, bedrooms: 2, bathrooms: 2, age: 2, condition: 2, light: 2, amenities: 1, garage: 1, expenses: 1 },
   },
   {
     id: 'family', label: 'Para una familia', hint: 'Espacio, baños y jardín',
-    values: { bedrooms: 5, bathrooms: 4, surface: 4, amenities: 4, light: 3, garage: 3, condition: 3, price: 3, price_m2: 2, age: 2 },
+    values: { my_rating: 3, bedrooms: 5, bathrooms: 4, surface: 4, amenities: 4, light: 3, garage: 3, condition: 3, price: 3, price_m2: 2, age: 2 },
   },
   {
     id: 'invest', label: 'Inversión', hint: 'Precio y costo de tenerla',
-    values: { price_m2: 5, price: 4, expenses: 4, age: 3, condition: 3, surface: 2 },
+    values: { my_rating: 3, price_m2: 5, price: 4, expenses: 4, age: 3, condition: 3, surface: 2 },
   },
   {
     id: 'movein', label: 'Para mudarme ya', hint: 'Estado y luz',
-    values: { condition: 5, light: 5, age: 3, amenities: 3, bathrooms: 2, price: 2 },
+    values: { my_rating: 3, condition: 5, light: 5, age: 3, amenities: 3, bathrooms: 2, price: 2 },
   },
 ]
 
@@ -132,11 +139,15 @@ interface RowDef {
   label: string
   icon: LucideIcon
   cell: (p: UserProperty) => React.ReactNode | null
-  manual?: 'light' | 'condition'
+  manual?: 'light' | 'condition' | 'rating'
 }
 
 function buildRows(): RowDef[] {
   return [
+    {
+      criterion: 'my_rating', label: 'Tu valoración', icon: Heart, manual: 'rating',
+      cell: () => null,
+    },
     {
       criterion: 'price', label: 'Precio', icon: DollarSign,
       cell: p => (p.price > 0 ? <span className="font-extrabold text-slate-900">{formatPrice(p.price, p.currency)}</span> : null),
@@ -146,7 +157,7 @@ function buildRows(): RowDef[] {
       cell: p => {
         if (!(p.price > 0 && p.surface > 0)) return null
         const usdm2 = Math.round(p.price / p.surface)
-        const { position } = analyzePricePosition(usdm2, p.province ?? '')
+        const position = countryOfProvince(p.province) === 'MX' ? 'UNKNOWN' : analyzePricePosition(usdm2, p.province ?? '').position
         return (
           <span className="inline-flex items-center gap-1.5 font-bold text-slate-800">
             {usdm2.toLocaleString('es-AR')} <PosIcon position={position} />
@@ -258,17 +269,67 @@ export default function CompararPage() {
   const setImportance = (criterion: ScoringCriterion, level: Importance) =>
     updateWeights(weights.map(w => (w.criterion === criterion ? { ...w, enabled: level > 0, weight: level * 20 } : w)))
 
-  const setManualAttr = (id: string, key: 'light' | 'condition', raw: string) => {
+  const setManualAttr = (id: string, key: 'light' | 'condition' | 'rating', raw: string) => {
     setManual(prev => {
       const current: ManualAttrs = { ...prev[id] }
       if (!raw) delete current[key]
       else if (key === 'light') current.light = Number(raw) as LightLevel
+      else if (key === 'rating') current.rating = Number(raw)
       else current.condition = Number(raw) as ConditionLevel
       const next = { ...prev, [id]: current }
       try { localStorage.setItem(MANUAL_KEY, JSON.stringify(next)) } catch {}
       return next
     })
   }
+
+  // Valoración que la persona le puso a la casa en el checklist de visita.
+  // El checklist vive en la operación; el puente con la propiedad es operation.propertyId.
+  const { operations, usingDemo, loaded: opsLoaded } = useOperations()
+  const [visitRatings, setVisitRatings] = useState<Record<string, number>>({})
+  useEffect(() => {
+    if (!opsLoaded || usingDemo) return
+    let alive = true
+    const linked = operations.filter(o => o.type === 'BUY' && o.propertyId)
+    void Promise.all(linked.map(async op => {
+      const local = readLocalVisitReview(op.id)
+      const remote = await fetchVisitChecklist(op.id).catch(() => null)
+      const useRemote = remote && (!local.updatedAt || remote.updatedAt > local.updatedAt)
+      return useRemote
+        ? { propertyId: op.propertyId, rating: normalizeReview(remote.review).rating, updatedAt: remote.updatedAt }
+        : { propertyId: op.propertyId, rating: local.review.rating, updatedAt: local.updatedAt }
+    })).then(entries => { if (alive) setVisitRatings(ratingsByProperty(entries)) })
+    return () => { alive = false }
+  }, [operations, usingDemo, opsLoaded])
+
+  // Hallazgos de VARA Visit por casa: la visita de un partner, leída por VARA.
+  const [visitFindings, setVisitFindings] = useState<Record<string, { total: number; high: number; medium: number }>>({})
+  useEffect(() => {
+    let alive = true
+    void listMyBookings().then(async list => {
+      const done = list.filter(b => b.status === 'COMPLETED' && b.propertyId)
+      const out: Record<string, { total: number; high: number; medium: number }> = {}
+      for (const b of done) {
+        const report = await getReport(b.id).catch(() => null)
+        if (!report || !b.propertyId) continue
+        const ins = buildVisitInsights(report, { serviceType: b.serviceType })
+        const prev = out[b.propertyId] ?? { total: 0, high: 0, medium: 0 }
+        out[b.propertyId] = {
+          total: prev.total + ins.findings.length,
+          high: prev.high + ins.counts.HIGH,
+          medium: prev.medium + ins.counts.MEDIUM,
+        }
+      }
+      if (alive) setVisitFindings(out)
+    }).catch(() => {})
+    return () => { alive = false }
+  }, [])
+
+  /** Lo cargado a mano + la valoración de la visita (si existe, manda la de la visita). */
+  const effManual = useMemo(() => {
+    const out: Record<string, ManualAttrs> = { ...manual }
+    for (const [pid, rating] of Object.entries(visitRatings)) out[pid] = { ...out[pid], rating }
+    return out
+  }, [manual, visitRatings])
 
   // Elecciones hechas por la persona (la selección inicial automática no cuenta).
   const manualPicks = useRef(0)
@@ -293,8 +354,8 @@ export default function CompararPage() {
     return `${letterOf(p.id)} · ${name}${repeated && p.price > 0 ? ` · ${formatPrice(p.price, p.currency)}` : ''}`
   }
 
-  const activeWeights = useMemo(() => weightsWithData(compared, weights, manual), [compared, weights, manual])
-  const scores = useMemo(() => scoreCandidates(compared, activeWeights, manual), [compared, activeWeights, manual])
+  const activeWeights = useMemo(() => weightsWithData(compared, weights, effManual), [compared, weights, effManual])
+  const scores = useMemo(() => scoreCandidates(compared, activeWeights, effManual), [compared, activeWeights, effManual])
   const ranking = useMemo(() => [...scores].sort((a, b) => b.score - a.score), [scores])
   const why = useMemo(() => explainWinner(scores), [scores])
   const hasWeights = activeWeights.length > 0
@@ -303,7 +364,7 @@ export default function CompararPage() {
 
   const missingFor = (p: UserProperty) =>
     activeWeights
-      .filter(w => w.criterion !== 'garage' && criterionValue(p, w.criterion, manual[p.id]) === null)
+      .filter(w => w.criterion !== 'garage' && criterionValue(p, w.criterion, effManual[p.id]) === null)
       .map(w => SCORING_CRITERION_LABELS[w.criterion].toLowerCase())
 
   const topCriteria = CRITERIA_ORDER
@@ -396,7 +457,15 @@ export default function CompararPage() {
         )}
 
         {compared.length === 1 && (
-          <p className="text-center text-sm text-slate-400 py-4">Seleccioná al menos una más para comparar</p>
+          <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-6 text-center">
+            <p className="text-sm font-semibold text-slate-800 mb-1">Falta una propiedad para comparar</p>
+            <p className="text-xs text-slate-500 max-w-sm mx-auto mb-4">
+              Con una sola no se ve la diferencia ni qué te importa más. Sumá otra y aparecen el lado a lado y la recomendación.
+            </p>
+            <Link href="/propiedades" className="inline-block text-xs font-bold bg-brand-600 text-white px-4 py-2 rounded-xl hover:bg-brand-700 transition-colors">
+              Agregar otra propiedad
+            </Link>
+          </div>
         )}
 
         {compared.length >= 2 && (
@@ -489,7 +558,7 @@ export default function CompararPage() {
                   </div>
                   {compared.map(p => {
                     const isWinner = p.id === winnerId
-                    const coverage = dataCoverage(p, activeWeights, manual[p.id])
+                    const coverage = dataCoverage(p, activeWeights, effManual[p.id])
                     return (
                       <div key={p.id} className={cn('p-3 border-l border-slate-100', isWinner && 'bg-emerald-50/50')}>
                         <div className="flex items-start gap-2.5">
@@ -527,7 +596,7 @@ export default function CompararPage() {
 
                 {rows.map(row => {
                   const level = importanceOf(weights, row.criterion)
-                  const best = bestIds(compared, row.criterion, manual)
+                  const best = bestIds(compared, row.criterion, effManual)
                   const Icon = row.icon
                   return (
                     <div
@@ -551,6 +620,22 @@ export default function CompararPage() {
                               isBest && 'bg-emerald-50/60',
                             )}
                           >
+                            {row.manual === 'rating' && (visitRatings[p.id] !== undefined ? (
+                              <Link href="/visitas" className="flex flex-col items-center leading-tight hover:underline" title="Cambiala desde el checklist de visita">
+                                <span className="font-extrabold text-slate-900 tabular-nums">{visitRatings[p.id]}<span className="text-[10px] text-slate-400">/100</span></span>
+                                <span className="text-[10px] text-slate-500">{ratingLabel(visitRatings[p.id])} · de tu visita</span>
+                              </Link>
+                            ) : (
+                              <select
+                                value={manual[p.id]?.rating ?? ''}
+                                onChange={e => setManualAttr(p.id, 'rating', e.target.value)}
+                                aria-label={`Tu valoración de ${p.title}`}
+                                className="text-xs rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-slate-700 max-w-full"
+                              >
+                                <option value="">Sin cargar</option>
+                                {[100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0].map(r => <option key={r} value={r}>{r} · {ratingLabel(r)}</option>)}
+                              </select>
+                            ))}
                             {row.manual === 'light' && (
                               <select
                                 value={manual[p.id]?.light ?? ''}
@@ -581,6 +666,35 @@ export default function CompararPage() {
                     </div>
                   )
                 })}
+
+                {/* VARA Visit: hallazgos de la visita de un partner a cada casa. Informativo: no entra al puntaje. */}
+                {compared.some(p => visitFindings[p.id]) && (
+                  <div className="grid border-b border-slate-100" style={{ gridTemplateColumns: cols }}>
+                    <div className="p-3 flex flex-col justify-center gap-1">
+                      <span className="text-xs text-slate-600 font-medium">Visita VARA Visit</span>
+                      <span className="text-[10px] text-slate-400">No suma al puntaje</span>
+                    </div>
+                    {compared.map(p => {
+                      const v = visitFindings[p.id]
+                      return (
+                        <div key={p.id} className="p-3 border-l border-slate-100 flex items-center justify-center text-center">
+                          {v ? (
+                            <Link href={`/propiedades/${p.id}#visitas-vara`} className="flex flex-col items-center leading-tight hover:underline">
+                              <span className="text-xs font-bold text-slate-900">
+                                {v.total === 0 ? 'Sin hallazgos' : `${v.total} hallazgo${v.total > 1 ? 's' : ''}`}
+                              </span>
+                              {v.total > 0 && (
+                                <span className="text-[10px] text-slate-500">
+                                  {[v.high && `${v.high} importante${v.high > 1 ? 's' : ''}`, v.medium && `${v.medium} a revisar`].filter(Boolean).join(' · ') || 'para tener en cuenta'}
+                                </span>
+                              )}
+                            </Link>
+                          ) : <span className="text-xs text-slate-300">Sin visita</span>}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
 
                 {/* Un botón por propiedad, debajo de su columna y con su nombre. */}
                 <div className="grid p-3 gap-2" style={{ gridTemplateColumns: cols }}>
@@ -638,10 +752,10 @@ export default function CompararPage() {
                 </ol>
               )}
 
-              {compared.some(p => dataCoverage(p, activeWeights, manual[p.id]) < 0.7) && (
+              {compared.some(p => dataCoverage(p, activeWeights, effManual[p.id]) < 0.7) && (
                 <div className="mt-4 rounded-xl bg-slate-800 px-3.5 py-3 text-xs text-slate-300 leading-relaxed">
                   <p className="font-semibold text-amber-300 mb-1">Ojo con los datos que faltan</p>
-                  {compared.filter(p => dataCoverage(p, activeWeights, manual[p.id]) < 0.7).map(p => (
+                  {compared.filter(p => dataCoverage(p, activeWeights, effManual[p.id]) < 0.7).map(p => (
                     <p key={p.id}>
                       <span className="text-slate-100">{letterOf(p.id)} · {shortName(p)}:</span> faltan {missingFor(p).join(', ')}. Su puntaje puede estar subestimado.
                     </p>
@@ -652,6 +766,16 @@ export default function CompararPage() {
               <p className="text-[10px] text-slate-400 mt-4 leading-relaxed">
                 El puntaje compara solo estas propiedades entre sí y solo con lo que cargaste o trajo el aviso. No reemplaza una tasación profesional.
               </p>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-slate-800">¿Ya sabés cuál?</p>
+                <p className="text-xs text-slate-500 mt-0.5">Prepará la oferta con VARA. Te ayuda a redactarla. No la envía sola.</p>
+              </div>
+              <Link href="/negociacion?modo=oferta" className="inline-flex items-center justify-center text-xs font-bold bg-brand-600 text-white px-4 py-2.5 rounded-xl hover:bg-brand-700 transition-colors flex-shrink-0">
+                Preparar la oferta
+              </Link>
             </div>
 
           </div>

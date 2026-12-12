@@ -27,6 +27,7 @@ import {
 import type { CountryCode } from '@/types'
 import type { CitedSummary } from '@/lib/documents/citations'
 import { CitedFindings } from './CitedFindings'
+import { SITUATION_LABELS, missingSituationDocs, type Situation } from '@/lib/documents/situations'
 import { isEnabled } from '@/lib/flags'
 
 const ACCEPT_ATTR = ACCEPTED_EXTENSIONS.map(e => `.${e}`).join(',')
@@ -253,6 +254,17 @@ export function OperationDocuments({ operationId, country }: { operationId: stri
     setBusy(false)
   }
 
+  const addSituation = async (situation: Situation) => {
+    setBusy(true); setError(null)
+    let failed = false
+    for (const d of missingSituationDocs(situation, docs.map(x => x.name), country)) {
+      if (!await createDocumentRequest({ operationId, ...d })) failed = true
+    }
+    if (failed) setError('No pudimos agregar todos los documentos. Probá de nuevo.')
+    await refresh()
+    setBusy(false)
+  }
+
   const upload = async (id: string, file: File) => {
     setBusyId(id); setError(null)
     const r = await uploadDocument(id, file)
@@ -317,6 +329,21 @@ export function OperationDocuments({ operationId, country }: { operationId: stri
           onUpload={upload} onDelete={remove} categoryLabels={categoryLabels}
         />
       ))}
+
+      {(Object.keys(SITUATION_LABELS) as Situation[]).some(k => missingSituationDocs(k, docs.map(d => d.name), country).length > 0) && (
+        <div className="rounded-xl bg-slate-50 p-3">
+          <p className="text-xs font-semibold text-slate-700">¿Hay algo de esto en tu caso?</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {(Object.keys(SITUATION_LABELS) as Situation[]).filter(k => missingSituationDocs(k, docs.map(d => d.name), country).length > 0).map(k => (
+              <button key={k} type="button" disabled={busy} onClick={() => addSituation(k)}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-40">
+                {SITUATION_LABELS[k]}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] text-slate-500">Sumamos los papeles que suelen pedirse. Cuáles hacen falta lo define {country === 'MX' ? 'tu notario' : 'tu escribano'}.</p>
+        </div>
+      )}
 
       <AddDocumentForm onCreate={create} busy={busy} categoryLabels={categoryLabels} />
 

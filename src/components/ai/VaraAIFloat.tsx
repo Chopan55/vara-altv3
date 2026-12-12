@@ -12,7 +12,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { ChevronDown, ArrowUp, Loader2, Mic, Square, AudioLines, Receipt, FileText, Clock } from 'lucide-react'
-import { VaraMark } from '@/components/ui/VaraLogo'
+import { FaroAvatar, type FaroMood } from '@/components/ai/FaroAvatar'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { useVaraState } from '@/hooks/useVaraState'
@@ -64,6 +64,7 @@ export function VaraAIFloat() {
     isError: isErrorMessage,
   })
   const liveActive = live.status !== 'off' && live.status !== 'error'
+  const faroMood: FaroMood = live.status === 'error' ? 'error' : loading || live.status === 'connecting' ? 'thinking' : live.status === 'off' ? 'idle' : live.status
 
   // Rutas sin el chat: sin sesión, o con su propio asistente. En /operacion/ queda sólo el botón de voz.
   const noAssistantRoute =
@@ -151,12 +152,12 @@ export function VaraAIFloat() {
             <div className="flex items-center gap-3">
               <div className="relative">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center flex-shrink-0 shadow-sm">
-                  <VaraMark size={18} />
+                  <FaroAvatar state={faroMood} size={36} levelRef={live.levelRef} audio={live.status === 'speaking'} />
                 </div>
                 <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-white" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-sm font-bold text-slate-900 leading-none">VARA AI</p>
+                <p className="text-sm font-bold text-slate-900 leading-none">Faro · VARA AI</p>
                 <p className="text-[11px] text-slate-600 mt-1">Tu asistente para la operación</p>
               </div>
             </div>
@@ -174,10 +175,10 @@ export function VaraAIFloat() {
               <div className="pt-1">
                 <div className="flex items-end gap-2">
                   <div className="w-6 h-6 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center flex-shrink-0">
-                    <VaraMark size={10} />
+                    <FaroAvatar size={22} />
                   </div>
                   <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-cream px-3 py-2.5 text-xs leading-relaxed text-slate-800">
-                    Hola, soy VARA AI. Te ayudo a entender cada paso de tu operación. ¿Por dónde empezamos?
+                    Hola, soy Faro, tu asistente de VARA. Te ayudo a entender cada paso de tu operación. ¿Por dónde empezamos?
                   </div>
                 </div>
                 <p className="mt-4 mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-600">Preguntas frecuentes</p>
@@ -321,7 +322,7 @@ export function VaraAIFloat() {
         )}
         aria-label={open ? 'Cerrar VARA AI' : 'Abrir VARA AI'}
       >
-        {open ? <ChevronDown size={20} aria-hidden="true" /> : <VaraMark size={20} />}
+        {open ? <ChevronDown size={20} aria-hidden="true" /> : <FaroAvatar state={faroMood} size={44} levelRef={live.levelRef} audio={live.status === 'speaking'} />}
       </button>
     </>
   )
