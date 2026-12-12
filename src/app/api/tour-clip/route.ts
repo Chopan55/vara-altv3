@@ -96,8 +96,10 @@ export async function GET(req: NextRequest) {
   const status = parseInteraction(body)
   if (status.state === 'failed') {
     // Sin datos de video: solo el estado y el error que informa Google, para poder diagnosticar.
-    const { status: st, error } = (body ?? {}) as { status?: string; error?: unknown }
-    console.error('[tour-clip] pedido fallido', st, JSON.stringify(error ?? null).slice(0, 400), JSON.stringify(body).replace(/"data":"[^"]{100,}"/g, '"data":"…"').slice(0, 600))
+    const o = (body ?? {}) as { status?: string; error?: unknown; steps?: { type?: string }[] }
+    // Se omite el pedido del usuario (foto y texto): solo lo que respondió Google.
+    const reply = (o.steps ?? []).filter(st => st.type !== 'user_input')
+    console.error('[tour-clip] pedido fallido', o.status, JSON.stringify(o.error ?? null).slice(0, 400), JSON.stringify(reply).replace(/"data":"[^"]{100,}"/g, '"data":"…"').slice(0, 900), Object.keys(o).join(','))
   }
   if (req.nextUrl.searchParams.get('download') !== '1') {
     return NextResponse.json(status.state === 'failed' ? { state: 'failed', message: status.message } : { state: status.state })
