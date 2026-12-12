@@ -441,6 +441,8 @@ export default function AdminVisitasPage() {
           Panel interno de VARA Visit. Lo que se decide acá afecta a personas reales.
         </p>
 
+        <Link href="/admin/intelligence" className="mt-4 inline-flex rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-slate-400">VARA Intelligence · Dirección ejecutiva</Link>
+
         <nav className="flex flex-wrap gap-1 border-b border-slate-200 mt-5" aria-label="Secciones">
           {TABS.map(t => {
             const Icon = t.icon
