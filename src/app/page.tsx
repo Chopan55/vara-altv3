@@ -127,7 +127,7 @@ export default function LandingPage() {
         </div>
         {/* El producto real arriba: el análisis de un aviso real, no datos de ejemplo. Tocarlo abre ese análisis. */}
         <div className="mx-auto mt-14 max-w-2xl md:mt-20">
-          <Link href="/analizar?ejemplo=1" aria-label="Análisis real de VARA de un aviso de Zonaprop (22/11/2026). Tocalo para verlo completo."
+          <Link href="/casos/palermo" aria-label="Análisis real de VARA de un aviso de Zonaprop (22/11/2026). Tocalo para verlo completo."
             className="block rounded-[var(--radius-card)] transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600">
             <ProductFrame
               src="/marketing/real/analisis-palermo.webp"
