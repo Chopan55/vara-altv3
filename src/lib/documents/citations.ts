@@ -45,6 +45,45 @@ export interface CitedSummary {
   findings: CitedFinding[]
   /** Hallazgos que el modelo propuso y no se pudieron comprobar en el texto: se descartaron. */
   discarded: number
+  /**
+   * Palabras de riesgo que aparecen en una página leída sin que el modelo haya marcado un hallazgo de ese tipo
+   * en esa página (auditoría VARA Brain ADV-XX-0006: si el modelo omitía el embargo, nada lo detectaba).
+   * Es una búsqueda de palabras, no una interpretación: se muestra como «revisá esta página», nunca como hallazgo.
+   */
+  unconfirmedRisks?: UnconfirmedRisk[]
+}
+
+export interface UnconfirmedRisk {
+  kind: 'embargo' | 'inhibition' | 'mortgage' | 'usufruct' | 'litis' | 'bankruptcy'
+  page: number
+}
+
+/** Palabras de riesgo por tipo (texto ya normalizado: minúsculas y sin tildes). */
+const RISK_TERMS: { kind: UnconfirmedRisk['kind']; re: RegExp; coveredBy: FindingKind[] }[] = [
+  { kind: 'embargo', re: /\bembarg/, coveredBy: ['embargo'] },
+  { kind: 'inhibition', re: /\binhibi/, coveredBy: ['inhibition'] },
+  { kind: 'mortgage', re: /\bhipotec/, coveredBy: ['mortgage'] },
+  { kind: 'usufruct', re: /\busufruct|\bderecho (real )?de habitacion\b/, coveredBy: ['usufruct'] },
+  { kind: 'litis', re: /\blitis\b/, coveredBy: ['embargo', 'other', 'domain_condition'] },
+  { kind: 'bankruptcy', re: /\bquiebra\b|\bconcurso preventivo\b/, coveredBy: ['inhibition', 'other'] },
+]
+// Frases que nombran el riesgo para decir que NO hay («no registra embargos», «libre de gravámenes»): no se avisa.
+const NEGATED_RISK = /\b(no (registra|consta|constan|existen?|surgen?|posee|tiene)|sin|libre de|ninguna?)\b[^.\n]{0,40}$/
+
+/** Busca palabras de riesgo en las páginas leídas que no tengan un hallazgo de ese tipo en la misma página. */
+export function findUnconfirmedRisks(pages: string[], pagesRead: number, findings: CitedFinding[]): UnconfirmedRisk[] {
+  const out: UnconfirmedRisk[] = []
+  for (let i = 0; i < Math.min(pagesRead, pages.length); i++) {
+    const text = normalizeText(pages[i])
+    const page = i + 1
+    for (const t of RISK_TERMS) {
+      const affirmed = [...text.matchAll(new RegExp(t.re.source, 'g'))].some(m => !NEGATED_RISK.test(text.slice(Math.max(0, (m.index ?? 0) - 60), m.index)))
+      if (!affirmed) continue
+      if (findings.some(f => f.page === page && t.coveredBy.includes(f.kind))) continue
+      out.push({ kind: t.kind, page })
+    }
+  }
+  return out
 }
 
 /** Sin tildes, en minúsculas y con los espacios colapsados. NO toca dígitos, puntuación ni guiones: «12/03» ≠ «12-03». */
@@ -110,7 +149,8 @@ export function buildPagedText(pages: string[], opts: { maxCharsPerPage?: number
   let included = 0
   for (let i = 0; i < pages.length; i++) {
     // Un «[Página 99]» dentro del documento no puede hacerse pasar por un separador real.
-    const body = pages[i].replace(/\[\s*p[aá]gina/gi, '(Página').slice(0, perPage)
+    // Tampoco un «</documento>» puede cerrar el delimitador del mensaje al modelo (auditoría VARA Brain ADV-XX-0005).
+    const body = pages[i].replace(/\[\s*p[aá]gina/gi, '(Página').replace(/<\s*\/?\s*documento/gi, '‹documento').slice(0, perPage)
     const block = `[Página ${i + 1}]\n${body}`
     if (used + block.length > total) break
     parts.push(block)
@@ -190,5 +230,6 @@ export function sanitizeCitedSummary(raw: unknown, pages: string[], pagesRead: n
     findings.push({ kind, page, quote })
   }
   findings.sort((a, b) => a.page - b.page)
-  return { coverage: pagesRead >= pageCount ? 'full' : 'partial', pageCount, pagesRead, findings, discarded }
+  const unconfirmedRisks = findUnconfirmedRisks(pages, pagesRead, findings)
+  return { coverage: pagesRead >= pageCount ? 'full' : 'partial', pageCount, pagesRead, findings, discarded, ...(unconfirmedRisks.length ? { unconfirmedRisks } : {}) }
 }
