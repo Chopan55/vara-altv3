@@ -10,17 +10,17 @@ import { getMarketStore } from '@/lib/analysis/market'
 import { listingsFromZonaprop } from '@/lib/analysis/market/zonaprop'
 import { log } from '@/lib/observability/logger'
 import { cronAuthorized } from '@/lib/cron/auth'
+import { limitPerLink, sweepZoneUrls } from '@/lib/analysis/market/zones'
 
 /**
- * Barrido semanal automático (Vercel Cron, una vez por día).
+ * Barrido automático. Vercel Cron llama a esta ruta TODOS los días (vercel.json), pero un barrido nuevo
+ * se inicia como mucho una vez cada 7 días: el resto de los días solo espera, ingresa o no hace nada.
  *
  * No guarda estado: cada corrida mira el último barrido de Bright Data y decide
  * (ver `decideCronAction`). Gasta créditos, por eso está APAGADO salvo que existan
  * `MARKET_CRON_ENABLED=1` y `CRON_SECRET`. Vercel manda `Authorization: Bearer <CRON_SECRET>`.
  */
 
-const ZONES = ['https://www.zonaprop.com.ar/casas-venta-pilar-q-barrio-cerrado.html']
-const LIMIT_PER_ZONE = 100
 
 export async function GET(req: Request) {
   if (process.env.MARKET_CRON_ENABLED !== '1') return NextResponse.json({ status: 'disabled' })
@@ -34,7 +34,8 @@ export async function GET(req: Request) {
     const decision = decideCronAction(await listSweeps(cfg), new Date())
 
     if (decision.action === 'start') {
-      const started = await startSweep(cfg, { zoneUrls: ZONES, limitPerZone: LIMIT_PER_ZONE })
+      const zoneUrls = sweepZoneUrls()
+      const started = await startSweep(cfg, { zoneUrls, limitPerZone: limitPerLink(zoneUrls.length) })
       log.info('market.cron.started', { zones: started.zones, limit: started.limitPerZone })
       return NextResponse.json({ action: 'start', snapshotId: started.snapshotId })
     }

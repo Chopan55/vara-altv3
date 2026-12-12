@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isPublicPath, loginPathFor } from '@/lib/auth/routeAccess'
+import { legacyRedirectTarget } from '@/lib/site'
 
 /**
  * Refresca el token de sesión en cada request.
@@ -11,6 +12,11 @@ import { isPublicPath, loginPathFor } from '@/lib/auth/routeAccess'
  * Ver: node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md
  */
 export async function proxy(request: NextRequest) {
+  // Direcciones viejas (vara-ar.vercel.app y otra) → itsvara.com, 308 permanente.
+  // Va antes que todo, también antes de Supabase: no tiene sentido refrescar la sesión en el dominio viejo.
+  const legacy = legacyRedirectTarget(request.headers?.get('host'), request.nextUrl?.pathname ?? '/', request.nextUrl?.search ?? '')
+  if (legacy) return NextResponse.redirect(legacy, 308)
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   // Supabase renombró la clave pública a PUBLISHABLE_KEY; aceptamos ambos nombres.
   const anonKey =
