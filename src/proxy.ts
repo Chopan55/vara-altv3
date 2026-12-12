@@ -77,7 +77,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Todo menos estáticos e imágenes.
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4)$).*)',
+    // Todo menos estáticos, imágenes y archivos para buscadores e IA (robots, sitemap, llms.txt,
+    // manifest, íconos e imágenes para compartir). isPublicPath los deja pasar igual por si alguno entra.
+    '/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|llms.txt|manifest.webmanifest|opengraph-image|twitter-image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|webmanifest|mp4|webm)$).*)',
   ],
 }

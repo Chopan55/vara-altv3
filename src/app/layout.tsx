@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { SITE_URL } from '@/lib/site'
 import { Inter, Fraunces } from 'next/font/google'
+import { SITE_URL } from '@/lib/site'
 import './globals.css'
 import { AppShell } from '@/components/layout/AppShell'
 import { SiteFooter } from '@/components/layout/SiteFooter'
@@ -16,7 +16,7 @@ const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', dis
 const description = 'Analizá avisos inmobiliarios, estimá el costo total de compra y entendé los documentos, riesgos y próximos pasos de tu operación con VARA.'
 
 export const metadata: Metadata = {
-  // Dirección oficial: canonical, imagen para compartir y sitemap salen de acá (ver lib/site.ts).
+  // Dirección oficial: canonical e imagen para compartir salen absolutas desde acá (ver lib/site.ts).
   metadataBase: new URL(SITE_URL),
   title: { default: 'VARA — Comprá y vendé con claridad y control', template: '%s · VARA' },
   description,

@@ -1,9 +1,63 @@
 /**
- * Dirección oficial de VARA. Todo lo que se publica para buscadores y redes
- * (canonical, sitemap, robots, imagen para compartir) usa esta.
+ * Dirección oficial de VARA. Todo lo que se publica para buscadores, IA y redes
+ * (canonical, sitemap, robots, llms.txt, imagen para compartir) usa esta.
  */
 export const SITE_URL = 'https://itsvara.com'
 export const SITE_HOST = 'itsvara.com'
+export const SITE_NAME = 'VARA'
+
+/** Dirección absoluta de una ruta del sitio ('/' → https://itsvara.com). */
+export const absoluteUrl = (path: string) => (path === '/' ? SITE_URL : `${SITE_URL}${path}`)
+
+type SitemapEntry = { path: string; changeFrequency: 'weekly' | 'monthly' | 'yearly'; priority: number }
+
+/**
+ * Páginas públicas que tiene sentido que buscadores e IA indexen (todas visibles sin cuenta).
+ * Sin URLs con parámetros, sin login ni entradas de partners o admin.
+ * Al sumar una página pública nueva, agregala acá y en `PUBLIC_EXACT` (lib/auth/routeAccess.ts).
+ */
+export const SITEMAP_ENTRIES: SitemapEntry[] = [
+  { path: '/', changeFrequency: 'weekly', priority: 1 },
+  { path: '/analizar', changeFrequency: 'monthly', priority: 0.9 },
+  { path: '/planes', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/vara-por-dentro', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/vara-visit', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/como-usar', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/guia', changeFrequency: 'monthly', priority: 0.6 },
+  { path: '/vara-visit/partners', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/vara-visit/postular', changeFrequency: 'monthly', priority: 0.4 },
+  { path: '/labs', changeFrequency: 'monthly', priority: 0.4 },
+  { path: '/calidad', changeFrequency: 'yearly', priority: 0.3 },
+  { path: '/seguridad', changeFrequency: 'yearly', priority: 0.3 },
+  { path: '/privacidad', changeFrequency: 'yearly', priority: 0.2 },
+  { path: '/terminos', changeFrequency: 'yearly', priority: 0.2 },
+  { path: '/cookies', changeFrequency: 'yearly', priority: 0.2 },
+]
+
+/**
+ * Áreas que no son contenido público: cuentas, operaciones, paneles, API y entradas.
+ * robots.txt las bloquea para todos los bots. Lo que no está acá ni es público
+ * igual queda protegido por el filtro de login (proxy.ts); esto solo evita que los bots lo intenten.
+ */
+export const ROBOTS_DISALLOW = [
+  '/api/', '/auth/', '/login', '/onboarding', '/admin', '/partner', '/beta/', '/visit/', '/visitador',
+  '/invitacion', '/invitaciones', '/compartido', '/compartida', '/vara-visit/solicitar',
+  '/dashboard', '/operacion', '/acciones', '/alertas', '/asistente', '/comparar', '/configuracion', '/costos',
+  '/dinero', '/empezar', '/escritura', '/estado-operacion', '/financiamiento', '/fotos-venta', '/interesados',
+  '/mi-busqueda', '/mi-situacion', '/mis-visitas', '/negociacion', '/ofertas', '/perfil', '/precio-venta',
+  '/precios', '/preparar-venta', '/profesionales', '/property-pack', '/propiedades', '/publicar', '/recorrido-ia',
+  '/revisar-publicacion', '/trust-passport', '/visitas', '/visitas-vendedor', '/workflows', '/inteligencia-cruzada',
+  '/banco-demo', '/demo', '/design-system', '/vara-labs', '/vara-pro', '/video-presentacion',
+]
+
+/**
+ * Bots que nombramos explícitamente. Decisión de producto: las IA pueden leer el contenido
+ * público (queremos que citen a VARA); solo se les cierra lo privado, igual que a todos.
+ */
+export const NAMED_BOTS = [
+  'Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot',
+  'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended',
+]
 
 /**
  * Direcciones viejas de Vercel que todavía muestran la web de producción.
@@ -23,21 +77,3 @@ export function legacyRedirectTarget(host: string | null | undefined, pathname: 
   if (pathname === '/api' || pathname.startsWith('/api/')) return null
   return `${SITE_URL}${pathname}${search}`
 }
-
-/** Páginas públicas que tiene sentido que Google indexe (todas visibles sin cuenta). */
-export const SITEMAP_PATHS = [
-  '/',
-  '/analizar',
-  '/como-usar',
-  '/guia',
-  '/planes',
-  '/vara-por-dentro',
-  '/vara-visit',
-  '/vara-visit/partners',
-  '/vara-visit/postular',
-  '/calidad',
-  '/seguridad',
-  '/privacidad',
-  '/terminos',
-  '/cookies',
-] as const
