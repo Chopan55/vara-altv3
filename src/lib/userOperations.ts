@@ -232,7 +232,11 @@ export async function loadOperations(): Promise<StoredOperation[]> {
       // Operaciones que todavía no se pudieron subir a la base siguen siendo del usuario: no deben desaparecer.
       const pending = getOperations().filter(l => !remote.some(r => r.id === l.id))
       return [...remote, ...pending]
-    } catch (err) { log.error('operations.load.supabase.failed', err) }
+    } catch (err) {
+      log.error('operations.load.supabase.failed', err)
+      // Sin nada guardado acá, una lista vacía se leería como «no tenés operaciones»: que se vea el error.
+      if (getOperations().length === 0) throw err
+    }
   }
   return getOperations()
 }
