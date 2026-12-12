@@ -72,3 +72,22 @@ export const NAMED_BOTS = [
   'Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot',
   'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended',
 ]
+
+/**
+ * Direcciones viejas de Vercel que todavía muestran la web de producción.
+ * Se redirigen (308) a itsvara.com para no tener contenido duplicado.
+ * Solo estas, exactas: los previews de Vercel (vara-ar-git-…, vara-ar-<hash>…) NO se tocan.
+ */
+export const LEGACY_HOSTS = new Set(['vara-ar.vercel.app', 'vara-altv3-woad.vercel.app'])
+
+/**
+ * Si el pedido llegó por una dirección vieja, devuelve a dónde redirigirlo; si no, null.
+ * /api/ queda afuera a propósito: los crons de Vercel y llamadas de terceros
+ * (por ejemplo MercadoLibre) pueden seguir usando la dirección vieja sin romperse.
+ */
+export function legacyRedirectTarget(host: string | null | undefined, pathname: string, search: string): string | null {
+  const h = (host ?? '').toLowerCase().split(':')[0]
+  if (!LEGACY_HOSTS.has(h)) return null
+  if (pathname === '/api' || pathname.startsWith('/api/')) return null
+  return `${SITE_URL}${pathname}${search}`
+}

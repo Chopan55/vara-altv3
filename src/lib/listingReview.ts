@@ -1,4 +1,5 @@
 import { analyzePricePosition } from '@/lib/market/priceReference'
+import { countryOfProvince } from '@/lib/regulations'
 
 /**
  * Revisión de un aviso ya publicado: qué datos tiene, cuáles faltan y qué
@@ -46,7 +47,7 @@ export function reviewListing({ data, photoCount }: ReviewInput): { items: Revie
     'Listá lo que suma: cochera, jardín, pileta, seguridad, orientación.')
 
   // Posición de precio: solo si hay precio en USD y superficie, contra la referencia histórica.
-  if (data.price && data.totalM2 && (data.currency ?? 'USD').toUpperCase().startsWith('U') && data.province) {
+  if (data.price && data.totalM2 && (data.currency ?? 'USD').toUpperCase().startsWith('U') && data.province && countryOfProvince(data.province) !== 'MX') {
     const pos = analyzePricePosition(data.price / data.totalM2, data.province)
     const tip = pos.position === 'ABOVE' ? 'Está por encima de la referencia histórica de la zona. Puede ser válido, pero esperá menos consultas.'
       : pos.position === 'BELOW' ? 'Está por debajo de la referencia histórica de la zona. Revisá si dejás plata sobre la mesa.'

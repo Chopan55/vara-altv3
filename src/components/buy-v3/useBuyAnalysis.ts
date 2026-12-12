@@ -79,6 +79,8 @@ export function useBuyAnalysis() {
   const seqRef = useRef(0)
   /** Guardado del análisis: se define más abajo; el análisis terminado lo llama para que un invitado no lo pierda al ir a «Entrar». */
   const autoSaveRef = useRef<(() => Promise<boolean>) | null>(null)
+  /** Completar comparables de la zona en segundo plano: se define más abajo, después de `rerun`. */
+  const topUpRef = useRef<((scrape: ScrapeResult, seq: number) => Promise<void>) | null>(null)
   /** El análisis en pantalla es el ejemplo de la portada (no es una propiedad de la persona). */
   const isExampleRef = useRef(false)
   /** Lectura ya guardada: guardar dos veces el mismo análisis no crea un segundo candidato. */
@@ -251,6 +253,7 @@ export function useBuyAnalysis() {
         exampleComparablesRef.current = read.filter((l): l is ListingFacts => l !== null)
       }
       await run(scrape, false, seq)
+      if (!opts?.example) void topUpRef.current?.(scrape, seq)
     } catch {
       if (seq !== seqRef.current) return
       setState(s => ({ ...s, phase: 'error', message: 'No pudimos acceder al aviso. Probá de nuevo.' }))
@@ -287,6 +290,34 @@ export function useBuyAnalysis() {
     setState(s => ({ ...s, refreshing: true }))
     await run(scrapeRef.current, true, seqRef.current)
   }, [run])
+
+  /**
+   * Si la zona del aviso no tiene comparables, el servidor los trae en segundo plano (apagado por defecto en el servidor).
+   * El análisis ya se mostró con lo que había; cuando llegan, se recalcula sin borrar lo que se ve.
+   * Nunca recibe avisos: solo un estado, así que no sirve para bajar el catálogo.
+   */
+  const topUpComparables = useCallback(async (scrape: ScrapeResult, seq: number) => {
+    if (!/^https:\/\/(www\.)?zonaprop\.com\.ar\//i.test(scrape.url)) return
+    const t0 = Date.now()
+    try {
+      const d = scrape.data ?? {}
+      const first = await fetch('/api/v3/market/live', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: scrape.url, neighborhood: d.neighborhood, city: d.city }),
+      }).then(r => r.json() as Promise<{ state?: string }>)
+      let state = first.state
+      for (let i = 0; (state === 'started' || state === 'wait') && i < 30; i++) {
+        await new Promise(resolve => setTimeout(resolve, 8000))
+        if (seq !== seqRef.current) return // la persona pasó a otro aviso
+        state = (await fetch(`/api/v3/market/live?url=${encodeURIComponent(scrape.url)}`).then(r => r.json() as Promise<{ state?: string }>)).state
+      }
+      if (seq !== seqRef.current) return
+      if (state === 'ready') {
+        ev('comparables_found', { live: true, ms: Date.now() - t0 })
+        await rerun()
+      }
+    } catch { /* sin comparables nuevos el análisis queda como estaba */ }
+  }, [ev, rerun])
 
   /** Suma un aviso parecido (link o texto) como evidencia. */
   const addComparable = useCallback(async (url: string, text?: string): Promise<{ ok: boolean; message: string }> => {
@@ -373,6 +404,7 @@ export function useBuyAnalysis() {
   }, [save])
 
   useEffect(() => { autoSaveRef.current = autoSaveGuest }, [autoSaveGuest])
+  useEffect(() => { topUpRef.current = topUpComparables }, [topUpComparables])
 
   const discard = useCallback((reason?: string) => {
     setState(s => ({ ...s, discarded: true }))
