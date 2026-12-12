@@ -12,6 +12,7 @@ import {
 import { formatPrice, cn } from '@/lib/utils'
 import { loadUserProperties, type UserProperty } from '@/lib/userProperties'
 import { analyzePricePosition } from '@/lib/market/priceReference'
+import { countryOfProvince } from '@/lib/regulations'
 import {
   scoreCandidates, explainWinner, mergeScoringWeights, weightsWithData, dataCoverage,
   criterionValue, isLowerBetter, DEFAULT_SCORING_WEIGHTS, SCORING_CRITERION_LABELS,
@@ -156,7 +157,7 @@ function buildRows(): RowDef[] {
       cell: p => {
         if (!(p.price > 0 && p.surface > 0)) return null
         const usdm2 = Math.round(p.price / p.surface)
-        const { position } = analyzePricePosition(usdm2, p.province ?? '')
+        const position = countryOfProvince(p.province) === 'MX' ? 'UNKNOWN' : analyzePricePosition(usdm2, p.province ?? '').position
         return (
           <span className="inline-flex items-center gap-1.5 font-bold text-slate-800">
             {usdm2.toLocaleString('es-AR')} <PosIcon position={position} />

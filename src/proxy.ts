@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isPublicPath, loginPathFor } from '@/lib/auth/routeAccess'
 import { exampleById } from '@/data/exampleListing'
+import { legacyRedirectTarget } from '@/lib/site'
 
 /**
  * Refresca el token de sesión en cada request.
@@ -12,8 +13,13 @@ import { exampleById } from '@/data/exampleListing'
  * Ver: node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md
  */
 export async function proxy(request: NextRequest) {
+  // Direcciones viejas (vara-ar.vercel.app y otra) → itsvara.com, 308 permanente.
+  // Va antes que todo, también antes de Supabase: no tiene sentido refrescar la sesión en el dominio viejo.
+  const legacy = legacyRedirectTarget(request.headers?.get('host'), request.nextUrl?.pathname ?? '/', request.nextUrl?.search ?? '')
+  if (legacy) return NextResponse.redirect(legacy, 308)
+
   // Ejemplos viejos (/analizar?ejemplo=palermo, ?ejemplo=1, …) → página fija del caso, 301 permanente.
-  // Va antes que todo: no depende de la sesión ni de Supabase.
+  // No depende de la sesión ni de Supabase.
   const caseRedirect = legacyExampleRedirect(request)
   if (caseRedirect) return caseRedirect
 

@@ -1,4 +1,5 @@
 import { priceRef } from '@/lib/market/priceReference'
+import { countryOfProvince } from '@/lib/regulations'
 
 /**
  * Estrategia de precio para vender. Usa la referencia histórica USD/m² por
@@ -22,6 +23,7 @@ const FALLBACK_CUT = 0.05
 
 export function planPricing(surfaceM2: number, province: string, desiredPrice?: number): PricingPlan | null {
   if (!Number.isFinite(surfaceM2) || surfaceM2 <= 0) return null
+  if (countryOfProvince(province) === 'MX') return null // la referencia por m² es argentina
   const ref = priceRef(province)
   const range = { min: round(ref.min * surfaceM2), max: round(ref.max * surfaceM2) }
   const start = round((range.min + range.max) / 2)

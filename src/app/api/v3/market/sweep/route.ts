@@ -5,11 +5,12 @@ export const maxDuration = 60
 import { timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import {
-  BrightDataError, downloadSweep, startSweep, sweepProgress, SWEEP_LIMITS,
+  BrightDataError, downloadSweep, startSweep, sweepProgress,
 } from '@/lib/analysis/market/brightdata'
 import { getMarketStore } from '@/lib/analysis/market'
 import { listingsFromZonaprop } from '@/lib/analysis/market/zonaprop'
 import { log } from '@/lib/observability/logger'
+import { limitPerLink, sweepZoneUrls } from '@/lib/analysis/market/zones'
 
 /**
  * Barrido de mercado: dos pasos, protegidos por secreto.
@@ -18,10 +19,8 @@ import { log } from '@/lib/observability/logger'
  *   POST {action:"ingest", snapshotId}                   → {status} o estadísticas
  *
  * Gasta créditos de Bright Data, por eso exige `x-sweep-secret`. Zonas por
- * defecto: barrios cerrados de Pilar.
+ * defecto: las del catálogo `lib/analysis/market/zones` (CABA y GBA Norte).
  */
-
-const DEFAULT_ZONES = ['https://www.zonaprop.com.ar/casas-venta-pilar-q-barrio-cerrado.html']
 
 function authorized(req: Request): boolean {
   const secret = process.env.MARKET_SWEEP_SECRET
@@ -44,8 +43,8 @@ export async function POST(req: Request) {
   const cfg = { apiKey }
   try {
     if (body.action === 'start') {
-      const zones = Array.isArray(body.zones) && body.zones.length ? body.zones : DEFAULT_ZONES
-      const started = await startSweep(cfg, { zoneUrls: zones, limitPerZone: body.limit ?? SWEEP_LIMITS.defaultPerZone })
+      const zones = Array.isArray(body.zones) && body.zones.length ? body.zones : sweepZoneUrls()
+      const started = await startSweep(cfg, { zoneUrls: zones, limitPerZone: body.limit ?? limitPerLink(zones.length) })
       log.info('market.sweep.started', { zones: started.zones, limit: started.limitPerZone })
       return NextResponse.json(started)
     }
