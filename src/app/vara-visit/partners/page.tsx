@@ -13,6 +13,7 @@ import { ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, TIER_CRITERIA, TIER_PRICE_PRE
 export const metadata: Metadata = {
   title: 'Sé Visit Partner · VARA Visit',
   description: 'Aceptá visitas en tus horarios, definí tu tarifa y construí una reputación verificable. Primera red de Visit Partners en CABA y Gran Buenos Aires.',
+  alternates: { canonical: '/vara-visit/partners' },
 }
 
 /**
