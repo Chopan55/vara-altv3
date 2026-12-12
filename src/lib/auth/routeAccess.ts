@@ -18,6 +18,8 @@ const PUBLIC_EXACT = new Set([
   '/cookies',
   '/preguntas-frecuentes',
   '/guias',
+  '/ar',
+  '/mx',
   '/vara-visit/partners',
   '/vara-visit/postular',
   '/partner/entrar',

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site'
+import { COUNTRY_PATHS, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site'
 
 /**
  * Metadata de una página pública: título, descripción, canonical, Open Graph y Twitter propios.
@@ -9,7 +9,10 @@ import { SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site'
  */
 const DEFAULT_IMAGE = { url: '/opengraph-image', width: 1200, height: 630, alt: 'VARA: comprá o vendé tu propiedad sin inmobiliaria y sin pagar comisión' }
 
-export function pageMetadata({ path, title, description, socialTitle, absoluteTitle = false, ownImage = false }: {
+/** Versiones por país de la portada: hreflang en /, /ar y /mx (x-default es la portada general). */
+export const COUNTRY_ALTERNATES = COUNTRY_PATHS
+
+export function pageMetadata({ path, title, description, socialTitle, absoluteTitle = false, ownImage = false, locale = 'es_AR', languages }: {
   path: string
   /** Título de la pestaña. Se le suma « · VARA» salvo que absoluteTitle sea true. */
   title: string
@@ -19,6 +22,10 @@ export function pageMetadata({ path, title, description, socialTitle, absoluteTi
   absoluteTitle?: boolean
   /** true si la página tiene su propio opengraph-image.tsx: así no se lo pisa la imagen de la portada. */
   ownImage?: boolean
+  /** Locale de Open Graph (es_AR por defecto; es_MX en /mx). */
+  locale?: 'es_AR' | 'es_MX'
+  /** hreflang: versiones de la misma página en otros países. */
+  languages?: Record<string, string>
 }): Metadata {
   const images = ownImage ? {} : { images: [DEFAULT_IMAGE] }
   const twitterImages = ownImage ? {} : { images: [DEFAULT_IMAGE.url] }
@@ -26,8 +33,8 @@ export function pageMetadata({ path, title, description, socialTitle, absoluteTi
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
-    openGraph: { title: shareTitle, description, url: path, type: 'website', locale: 'es_AR', siteName: SITE_NAME, ...images },
+    alternates: languages ? { canonical: path, languages } : { canonical: path },
+    openGraph: { title: shareTitle, description, url: path, type: 'website', locale, siteName: SITE_NAME, ...images },
     twitter: { card: 'summary_large_image', title: shareTitle, description, ...twitterImages },
   }
 }
@@ -81,7 +88,7 @@ export function breadcrumbJsonLd(trail: { name: string; path: string }[]) {
 }
 
 /** Un servicio de VARA, sin precio (no hay precios reales cobrados todavía). */
-export function serviceJsonLd({ name, description, path, serviceType }: { name: string; description: string; path: string; serviceType: string }) {
+export function serviceJsonLd({ name, description, path, serviceType, areaServed }: { name: string; description: string; path: string; serviceType: string; areaServed?: string }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -90,6 +97,7 @@ export function serviceJsonLd({ name, description, path, serviceType }: { name: 
     serviceType,
     url: absoluteUrl(path),
     provider: { '@id': ORGANIZATION_ID },
+    ...(areaServed ? { areaServed: { '@type': 'Country', name: areaServed } } : {}),
   }
 }
 
