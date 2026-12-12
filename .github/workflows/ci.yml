@@ -1,8 +1,8 @@
 name: CI
 
 on:
-  # Cualquier rama: lo que se prueba tiene que incluir la rama de producción (master)
-  # y las de trabajo. Antes solo escuchaba main/altv3/vara-hardening y nunca corría en master.
+  # Cualquier rama: lo que se prueba tiene que incluir la rama de producción (altv3, la que publica
+  # itsvara.com en Vercel) y las de trabajo.
   push:
     branches: ['**']
   pull_request:
