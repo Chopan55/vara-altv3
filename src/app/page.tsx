@@ -186,7 +186,6 @@ export default function LandingPage() {
           <nav aria-label="Pie" className="flex flex-wrap items-center justify-center gap-5 text-xs text-brand-200">
             <Link href="/como-usar" className="hover:text-white">Cómo usar VARA</Link>
             <Link href="/labs" className="hover:text-white">Labs</Link>
-            <Link href="/vara-visit" className="hover:text-white">VARA Visit</Link>
             <Link href="/partner/entrar" className="hover:text-white">Visit Partners</Link>
             <Link href="/admin" className="hover:text-white">Admin</Link>
           </nav>
