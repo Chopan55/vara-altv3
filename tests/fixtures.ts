@@ -8,7 +8,7 @@
  *
  * Los nombres son deliberadamente genéricos ("Partner A") para que nadie
  * caiga en la tentación de copiarlos a una pantalla como si fueran reales.
- * Ese fue el hallazgo P0-1 de VARA_VISIT_AUDIT.md.
+ * Ese fue el hallazgo P0-1 de docs/historico/VARA_VISIT_AUDIT.md.
  */
 
 import type { PartnerPublicProfile, PartnerMetrics } from '@/types/varaVisit'

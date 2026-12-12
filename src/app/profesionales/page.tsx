@@ -88,7 +88,7 @@ const specialtyIcon: Record<string, LucideIcon> = {
  *
  * Antes esto leia `mockTransaction`: la pantalla decia "tu operacion necesita
  * un escribano" derivandolo de una casa inventada en Pilar. Se veia
- * personalizada y no lo era (P0-1 de VARA_ALT_MASTER_AUDIT.md).
+ * personalizada y no lo era (P0-1 de docs/historico/VARA_ALT_MASTER_AUDIT.md).
  *
  * Sin operacion devuelve vacio y la seccion no se muestra. Es preferible no
  * decir nada a decir algo que no es de esta persona.
