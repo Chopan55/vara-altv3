@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { FaroAvatar } from '@/components/ai/FaroAvatar'
 import { LoopVideo } from '@/components/ui/LoopVideo'
 import {
   Home, User, Shield, Check, ArrowRight, Loader2,
@@ -9,7 +10,7 @@ import {
 } from 'lucide-react'
 import {
   SERVICE_LABELS, SERVICE_DESCRIPTIONS, PRICE_BANDS, TIER_CRITERIA,
-  CANCELLATION_POLICY,
+  CANCELLATION_POLICY, PAYMENT_NOTE_CLIENT,
   type VisitServiceType, type PartnerPublicProfile,
 } from '@/types/varaVisit'
 import { listActivePartners, requestCoverage, hasSession } from '@/lib/supabase/visits'
@@ -179,6 +180,8 @@ export default function VaraVisitPage() {
             : 'Te acompaña a conocer una propiedad, revisa lo que le pidas y te deja un reporte.'}
         </p>
 
+        <div className="mt-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3"><FaroAvatar size={56} /><p className="text-sm text-slate-700"><strong>Soy Faro.</strong> Te ayudo a entender cómo funciona VARA Visit. La visita la realiza una persona verificada, no un asistente virtual.</p></div>
+
         <figure className="mt-5 overflow-hidden rounded-2xl border border-slate-200/70 bg-white">
           <div className="relative">
             <Image src="/marketing/ia/visita.webp" alt="Imagen de ejemplo: una persona le muestra un departamento a una pareja" width={1600} height={905} sizes="(min-width: 768px) 720px, 100vw" className="h-auto w-full object-cover" preload />
@@ -319,8 +322,9 @@ export default function VaraVisitPage() {
           </p>
           <p className="text-[11px] text-slate-500 mt-2.5">
             Incluye al partner verificado, el registro de inicio y cierre, y el reporte. No reemplaza a un
-            escribano, arquitecto o inspector. En el piloto el pago se coordina con VARA: nunca pagues por fuera.
+            escribano, arquitecto o inspector.
           </p>
+          <p className="text-[11px] text-slate-500 mt-1">{PAYMENT_NOTE_CLIENT}</p>
           <p className="text-[11px] text-slate-500 mt-1">{CANCELLATION_POLICY.text}</p>
         </section>
 

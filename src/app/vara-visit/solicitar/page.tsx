@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
-  SERVICE_LABELS, SERVICE_DESCRIPTIONS, PRICE_BANDS, tierLabel,
+  SERVICE_LABELS, SERVICE_DESCRIPTIONS, PRICE_BANDS, PAYMENT_NOTE_CLIENT, tierLabel,
   type VisitServiceType, type VisitBooking, type PartnerPublicProfile,
 } from '@/types/varaVisit'
 import { findMatches, zoneAffinity, type MatchCriteria, type MatchResult } from '@/lib/varaVisit/matching'
@@ -167,16 +167,18 @@ function SolicitarInner() {
   useEffect(() => {
     void loadUserProperties().then(list => {
       setProperties(list)
-      // Si tiene una sola propiedad, la elegimos: es la respuesta obvia.
-      if (list.length === 1) {
-        setPropertyId(list[0].id)
-        setLocationLabel(list[0].city || list[0].neighborhood || '')
+      // Si llega desde la ficha de una casa (?propiedad=<id>), esa es la casa. Si tiene una sola, también.
+      const fromLink = list.find(p => p.id === params.get('propiedad'))
+      const chosen = fromLink ?? (list.length === 1 ? list[0] : null)
+      if (chosen) {
+        setPropertyId(chosen.id)
+        setLocationLabel(chosen.city || chosen.neighborhood || '')
       } else {
         // Sin una propiedad que lo defina, partimos de la ciudad o provincia que ya contó.
         void loadKnownLocation().then(k => { if (k.label) setLocationLabel(prev => prev || k.label) })
       }
     })
-  }, [])
+  }, [params])
 
   // Partners del servicio apenas se elige: así el paso 2 puede avisar si la zona no tiene cobertura.
   useEffect(() => {
@@ -857,10 +859,7 @@ function SolicitarInner() {
                 </div>
               </dl>
               <p className="text-[11px] text-slate-500 mt-3">{priceBreakdown.cancellationPolicy}</p>
-              <p className="text-[11px] text-slate-400 mt-1">
-                El pago se coordina con VARA una vez confirmada la visita. Todavía no cobramos
-                desde la plataforma.
-              </p>
+              <p className="text-[11px] text-slate-400 mt-1">{PAYMENT_NOTE_CLIENT}</p>
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">

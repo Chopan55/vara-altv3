@@ -13,7 +13,8 @@ import { useOperation } from '@/hooks/useOperation'
 import { useOperations } from '@/hooks/useOperations'
 import { buildTransaction, setTaskState } from '@/lib/operationFromChecklist'
 import { cn, formatPrice, formatDate, getStatusLabel } from '@/lib/utils'
-import { generateChecklist } from '@/lib/regulations'
+import { generateChecklist, countryOfProvince } from '@/lib/regulations'
+import { CostosPanel } from '@/components/money/CostosPanel'
 import { primaryAction } from '@/lib/nba/engine'
 import { NextStepAgent } from '@/components/operation/NextStepAgent'
 import { OperationDocuments } from '@/components/documents/OperationDocuments'
@@ -26,20 +27,22 @@ import { OperationNegotiation } from '@/components/negotiation/OperationNegotiat
 import type { ProvinceCode } from '@/data/regulations/types'
 import type { Task, CountryCode } from '@/types'
 
-function computeOperationIntel(txn: typeof mockTransaction) {
+function computeOperationIntel(txn: typeof mockTransaction, role: 'buyer' | 'seller' = 'buyer') {
   const allTasks = txn.stages.flatMap(s => s.tasks)
   const blockedTasks = allTasks.filter(t => t.status === 'BLOCKED')
   const pendingDocs = txn.documents.filter(d => d.status === 'PENDING' || d.status === 'IN_REVIEW')
   const nextTask = allTasks.find(t => t.status === 'IN_PROGRESS' || t.status === 'TODO')
   const status: 'BLOCKED' | 'ATTENTION' | 'ON_TRACK' = blockedTasks.length > 0 ? 'BLOCKED' : pendingDocs.length >= 3 ? 'ATTENTION' : 'ON_TRACK'
 
-  // Si el array de costs está poblado (txn-002, txn-003) usarlo; si no, derivar del motor regulatorio
-  let totalMin = txn.costs.reduce((s, c) => s + c.minAmount, 0)
-  let totalMax = txn.costs.reduce((s, c) => s + c.maxAmount, 0)
-  if (totalMin === 0 && txn.property) {
-    const cl = generateChecklist(txn.provinceCode as ProvinceCode, txn.type, txn.property.price)
-    totalMin = cl.costs.totalBuyer.min
-    totalMax = cl.costs.totalBuyer.max
+  // El número de arriba sale del mismo motor que la pestaña. Los costos guardados en la operación
+  // (comisión, ITI) no se suman: el ITI ya no corre y esa lista no es la liquidación.
+  let totalMin = 0
+  let totalMax = 0
+  if (txn.property?.currency === 'USD' && txn.property.price > 0) {
+    const cl = generateChecklist(txn.provinceCode as ProvinceCode, txn.type, txn.property.price, txn.country ?? countryOfProvince(txn.provinceCode))
+    const range = role === 'seller' ? cl.costs.totalSeller : cl.costs.totalBuyer
+    totalMin = range.min
+    totalMax = range.max
   }
 
   return { blockedTasks, pendingDocs, totalMin, totalMax, nextTask, status }
@@ -194,11 +197,17 @@ export default function OperacionPage() {
           <div className="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <FileText size={24} className="text-slate-300" />
           </div>
-          <h1 className="font-semibold text-slate-800 mb-1">{hasOps ? 'No encontramos esa operación' : 'Todavía no creaste una operación'}</h1>
+          <h1 className="font-semibold text-slate-800 mb-1">
+            {requested === 'documentos' && !hasOps
+              ? 'Documentos se abre con tu operación'
+              : hasOps ? 'No encontramos esa operación' : 'Todavía no creaste una operación'}
+          </h1>
           <p className="text-sm text-slate-500 mb-5">
             {hasOps
               ? 'Puede haberse eliminado o ser de otra cuenta. Tus operaciones siguen guardadas.'
-              : 'Primero cargá tu propiedad o preparemos la documentación. Cuando avances en serio con una propiedad, acá vas a ver sus documentos, riesgos y costos.'}
+              : requested === 'documentos'
+                ? 'Primero cargá la propiedad. Ahí vas a ver qué papeles faltan, subirlos y preparar las preguntas para el escribano.'
+                : 'Primero cargá tu propiedad o preparemos la documentación. Cuando avances en serio con una propiedad, acá vas a ver sus documentos, riesgos y costos.'}
           </p>
           <div className="flex flex-col gap-2">
             {hasOps && fallbackOp ? (
@@ -214,7 +223,8 @@ export default function OperacionPage() {
     )
   }
 
-  const intel = computeOperationIntel(txn)
+  const selling = txn.type === 'SELL_PROPERTY'
+  const intel = computeOperationIntel(txn, selling ? 'seller' : 'buyer')
   const nextAction = primaryAction({ transaction: txn })
 
   const riskCount = txn.risks?.length ?? 0
@@ -315,7 +325,7 @@ export default function OperacionPage() {
             <div className="flex items-center gap-1 text-xs text-slate-500 ml-auto">
               <DollarSign size={11} />
               {intel.totalMin > 0 || intel.totalMax > 0
-                ? `${formatPrice(intel.totalMin)} – ${formatPrice(intel.totalMax)}`
+                ? `Gastos estimados: ${formatPrice(intel.totalMin)} – ${formatPrice(intel.totalMax)}`
                 : 'Los costos se estiman cuando cargues el precio'}
             </div>
           </div>
@@ -504,7 +514,7 @@ export default function OperacionPage() {
               </div>
 
               {/* Dónde se entregan de verdad los papeles que el checklist pide. */}
-              <OperationDocuments operationId={operationId} />
+              <OperationDocuments operationId={operationId} country={country} />
 
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide px-1 pt-1">
                 Lo que hace falta
@@ -567,97 +577,20 @@ export default function OperacionPage() {
             operationId={operationId}
             propertyId={txn.propertyId}
             askingPrice={txn.property?.price && txn.property.price > 0 ? txn.property.price : undefined}
-            currency={txn.property?.currency === 'ARS' ? 'ARS' : 'USD'}
+            currency={txn.property?.currency === 'ARS' || txn.property?.currency === 'MXN' ? txn.property.currency : 'USD'}
           />
         )}
 
-        {activeTab === 'costos' && (() => {
-          /*
-           * Sin precio cargado NO inventamos uno.
-           *
-           * Antes esto era `txn.property?.price ?? 185000`: la pantalla mostraba
-           * "Gastos del comprador: USD 5.765 – 7.375" como si fueran los del
-           * usuario, calculados sobre una propiedad que no era la suya.
-           * Un costo inventado en una operacion real es peor que no mostrar nada.
-           */
-          const propertyPrice = txn.property?.price ?? 0
-          if (propertyPrice <= 0) {
-            return (
-              <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-6">
-                <div className="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center mb-3">
-                  <DollarSign size={19} className="text-slate-400" aria-hidden="true" />
-                </div>
-                <p className="font-bold text-slate-900">Falta el precio de la propiedad</p>
-                <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-                  {country === 'MX' ? 'El ISAI, los honorarios del notario y los derechos de registro' : 'Los sellos, los honorarios y los aranceles'} se calculan sobre el precio.
-                  Sin ese dato podriamos darte un numero, pero no seria el tuyo.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-2 mt-4">
-                  <Link href={txn.propertyId ? `/propiedades/${txn.propertyId}` : '/propiedades'}
-                    className="flex-1 rounded-xl bg-brand-600 hover:bg-brand-700 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors">
-                    Cargar el precio
-                  </Link>
-                  <Link href="/costos"
-                    className="flex-1 rounded-xl bg-white border border-slate-200 hover:border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition-colors">
-                    Calculadora general
-                  </Link>
-                </div>
-              </div>
-            )
-          }
-          const checklist = generateChecklist(txn.provinceCode as ProvinceCode, txn.type, propertyPrice)
-          const { costs } = checklist
-          const buyerItems = [costs.stampTaxBuyer, costs.notaryFeeBuyer, costs.registryFee, costs.certificates]
-          const sellerItems = [costs.stampTaxSeller, costs.notaryFeeSeller]
-          const renderCost = (c: typeof buyerItems[0], i: number) => (
-            <div key={i} className="flex items-start justify-between gap-3">
-              <div className="flex-1">
-                <p className="text-sm text-slate-700">{c.label}</p>
-                {c.notes && <p className="text-xs text-slate-400 mt-0.5">{c.notes}</p>}
-                <p className="text-xs text-slate-300 mt-0.5">Fuente: {c.source}</p>
-              </div>
-              <p className="text-sm font-semibold text-slate-800 flex-shrink-0 ml-3">
-                {c.minAmount === c.maxAmount ? formatPrice(c.minAmount, c.currency) : `${formatPrice(c.minAmount, c.currency)} – ${formatPrice(c.maxAmount, c.currency)}`}
-              </p>
-            </div>
-          )
-          return (
-            <div className="space-y-3">
-              <div className="bg-slate-900 rounded-2xl p-4 text-white">
-                <p className="text-xs opacity-50 mb-1">Precio de la propiedad</p>
-                <p className="text-2xl font-extrabold">{formatPrice(propertyPrice)}</p>
-                <p className="text-xs opacity-40 mt-1">{checklist.provinceName} · {checklist.dataConfidence === 'VERIFIED' ? 'VERIFICADO' : checklist.dataConfidence === 'PARTIAL' ? 'PARCIAL' : 'ESTIMADO'}</p>
-              </div>
-              <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card overflow-hidden">
-                <div className="px-4 py-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
-                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Gastos del comprador</p>
-                  <p className="text-xs font-bold text-slate-700">{formatPrice(costs.totalBuyer.min)} – {formatPrice(costs.totalBuyer.max)}</p>
-                </div>
-                <div className="p-4 space-y-3">{buyerItems.map(renderCost)}</div>
-                <div className="px-4 py-3 bg-slate-50 border-t border-slate-100 flex justify-between">
-                  <p className="text-xs text-slate-500">Sobre el precio:</p>
-                  <p className="text-xs font-semibold text-slate-700">{costs.totalBuyer.percentMin.toFixed(1)}% – {costs.totalBuyer.percentMax.toFixed(1)}%</p>
-                </div>
-              </div>
-              <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card overflow-hidden">
-                <div className="px-4 py-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
-                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Gastos del vendedor</p>
-                  <p className="text-xs font-bold text-slate-700">{formatPrice(costs.totalSeller.min)} – {formatPrice(costs.totalSeller.max)}</p>
-                </div>
-                <div className="p-4 space-y-3">{sellerItems.map(renderCost)}</div>
-              </div>
-              {checklist.warnings.length > 0 && (
-                <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-4 space-y-2">
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wide">Particularidades de {checklist.provinceName}</p>
-                  {checklist.warnings.slice(0, 3).map((w, i) => (
-                    <p key={i} className="text-xs text-slate-600 flex gap-2"><span className="text-slate-300">·</span>{w}</p>
-                  ))}
-                </div>
-              )}
-              <p className="text-xs text-slate-400 text-center px-4">Valores calculados por el motor regulatorio de VARA. Consultá con tu {country === 'MX' ? 'notario' : 'escribano'} para la liquidación exacta.</p>
-            </div>
-          )
-        })()}
+        {activeTab === 'costos' && (
+          <CostosPanel
+            key={txn.id}
+            operationPropertyId={txn.propertyId}
+            provinceCode={txn.provinceCode}
+            priceUSD={txn.property?.currency === 'USD' && txn.property.price > 0 ? txn.property.price : undefined}
+            role={selling ? 'SELL' : 'BUY'}
+            countryCode={txn.country ?? countryOfProvince(txn.provinceCode)}
+          />
+        )}
 
         {activeTab === 'timeline' && (
           <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-4">

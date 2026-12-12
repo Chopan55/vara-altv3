@@ -47,7 +47,7 @@ export interface Offer {
   party: OfferParty
   status: OfferStatus
   amount: number
-  currency: 'USD' | 'ARS'
+  currency: 'USD' | 'ARS' | 'MXN'
   conditions: string[]
   /** ISO corta: "2026-04-10". Sin esto la oferta queda abierta para siempre. */
   validUntil?: string
@@ -92,7 +92,7 @@ export function isClosed(o: Offer): boolean {
 
 export interface OfferDraft {
   amount: number
-  currency: 'USD' | 'ARS'
+  currency: 'USD' | 'ARS' | 'MXN'
   conditions: string[]
   validUntil?: string
   message?: string

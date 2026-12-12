@@ -187,7 +187,7 @@ export function buildComparison(candidates: PropertyCandidate[]): ComparisonRow[
 
 export type ScoringCriterion =
   | 'price_m2' | 'price' | 'surface' | 'rooms' | 'bedrooms' | 'bathrooms'
-  | 'expenses' | 'age' | 'garage' | 'amenities' | 'light' | 'condition'
+  | 'expenses' | 'age' | 'garage' | 'amenities' | 'light' | 'condition' | 'my_rating'
 
 export const SCORING_CRITERION_LABELS: Record<ScoringCriterion, string> = {
   price_m2: 'Precio/m²',
@@ -202,6 +202,7 @@ export const SCORING_CRITERION_LABELS: Record<ScoringCriterion, string> = {
   amenities: 'Amenities',
   light: 'Luz natural',
   condition: 'Estado',
+  my_rating: 'Tu valoración',
 }
 
 /**
@@ -216,6 +217,8 @@ export type ConditionLevel = 1 | 2 | 3 | 4
 export interface ManualAttrs {
   light?: LightLevel
   condition?: ConditionLevel
+  /** Lo que le pareció a la persona, 0 a 100 (de la visita o cargado en Comparar). */
+  rating?: number
 }
 
 export const LIGHT_LABELS: Record<LightLevel, string> = {
@@ -274,6 +277,8 @@ export const DEFAULT_SCORING_WEIGHTS: ScoringWeight[] = [
   { criterion: 'amenities', enabled: false, weight: 5  },
   { criterion: 'light',     enabled: false, weight: 10 },
   { criterion: 'condition', enabled: false, weight: 10 },
+  // Activo de entrada: sin valoraciones cargadas no pesa (weightsWithData lo saca).
+  { criterion: 'my_rating', enabled: true, weight: 60 },
 ]
 
 /**
@@ -309,6 +314,7 @@ function rawValue(c: Property, criterion: ScoringCriterion, manual?: ManualAttrs
     case 'amenities':  return countAmenities(c.features ?? [])
     case 'light':      return manual?.light ?? null
     case 'condition':  return manual?.condition ?? null
+    case 'my_rating':  return typeof manual?.rating === 'number' ? manual.rating : null
   }
 }
 

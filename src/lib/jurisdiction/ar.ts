@@ -27,7 +27,7 @@ export const AR_PACK: JurisdictionPack = {
 
   defaultProvinceCode: 'BUENOS_AIRES',
   closingStageLabel: 'Escritura',
-  transferTaxLabel: 'ITI',
+  transferTaxLabel: 'Impuesto de sellos',
   depositLabel: 'Reserva',
 
   neighborhoodLabel: 'Barrio',

@@ -919,6 +919,9 @@ export default function PartnerOnboardingPage() {
       // Solo al entrar: quien vuelve sigue donde quedó, no en el paso 1.
       if (!resumed.current) {
         resumed.current = true
+        // Desde el portal se puede volver a un paso para editarlo (?paso=WORK_ZONE para zona, horarios y tarifa).
+        const asked = new URLSearchParams(window.location.search).get('paso') as PartnerOnboardingStep | null
+        if (me && asked && ONBOARDING_STEPS.includes(asked)) { setStep(asked); setLoading(false); return }
         setStep(resumeStep({
           hasProfile: !!me,
           homeZoneLabel: me?.homeZoneLabel ?? '',

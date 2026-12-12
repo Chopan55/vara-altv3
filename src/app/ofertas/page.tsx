@@ -14,6 +14,8 @@ import {
 import type { OfertaConScore } from '@/data/mockOfertas'
 import { RealOffersPanel } from '@/components/offers/RealOffersPanel'
 import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
+import { useVaraState } from '@/hooks/useVaraState'
+import { useOperations } from '@/hooks/useOperations'
 
 function ScoreBar({ value, max, color }: { value: number; max: number; color: string }) {
   return (
@@ -67,6 +69,9 @@ function VaraAnalysis({ oferta }: { oferta: OfertaConScore }) {
 }
 
 export default function OfertasPage() {
+  const vara = useVaraState()
+  const { journey } = useOperations()
+  const isSeller = vara.loaded && journey === 'SELL'
   const [notes, setNotes] = useBrowserState<Record<string, string>>(
     () => JSON.parse(localStorage.getItem('vara_oferta_notes') ?? '{}') as Record<string, string>, {},
   )
@@ -117,7 +122,7 @@ export default function OfertasPage() {
           </div>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Ofertas recibidas</h1>
+              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">{isSeller ? 'Ofertas recibidas' : 'Ofertas'}</h1>
               <p className="text-sm text-slate-500 mt-1">
                 {mostrandoEjemplo ? 'Ejemplo · compradores no reales' : !realLoaded ? 'Buscando tus ofertas…' : hasReal ? 'Tus ofertas' : 'Sin ofertas todavía'}
               </p>
@@ -134,14 +139,25 @@ export default function OfertasPage() {
       <div className="max-w-3xl mx-auto px-4 pt-5">
         <RealOffersPanel onHasOffers={setHasReal} onLoaded={() => setRealLoaded(true)} />
 
-        {!mostrandoEjemplo && !hasReal && realLoaded && (
-          <EmptyState
-            icon={Inbox}
-            title="Todavía no recibiste ofertas"
-            description="Cuando publiques tu propiedad y alguien haga una oferta, la vas a ver acá con el análisis de VARA: precio, forma de pago, plazo y condiciones."
-            primary={{ label: 'Publicar mi propiedad', href: '/publicar' }}
-            className="mb-5"
-          />
+        {!mostrandoEjemplo && !hasReal && realLoaded && vara.loaded && (
+          isSeller ? (
+            <EmptyState
+              icon={Inbox}
+              title="Todavía no recibiste ofertas"
+              description="Cuando publiques tu propiedad y alguien haga una oferta, la vas a ver acá con el análisis de VARA: precio, forma de pago, plazo y condiciones."
+              primary={{ label: 'Publicar mi propiedad', href: '/publicar' }}
+              className="mb-5"
+            />
+          ) : (
+            <EmptyState
+              icon={Inbox}
+              title="Todavía no armaste una oferta"
+              description="Elegí una propiedad y prepará la oferta. VARA te ayuda a redactarla y a mirar precio, plazo y condiciones. No la envía sola."
+              primary={{ label: 'Preparar la oferta', href: '/negociacion?modo=oferta' }}
+              secondary={{ label: 'Comparar propiedades', href: '/comparar' }}
+              className="mb-5"
+            />
+          )
         )}
 
         {mostrandoEjemplo && (

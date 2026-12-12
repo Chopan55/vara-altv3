@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import { FaroAvatar } from '@/components/ai/FaroAvatar'
 import {
   AlertTriangle, ArrowRight, BarChart2, Building2, Calendar, CheckCircle2, CheckSquare, ChevronRight, Clock, DollarSign, FileText, Home,
   Loader2, MapPin, ShieldAlert, Sparkles, Trash2,
@@ -9,6 +9,7 @@ import {
 import { Progress } from '@/components/ui/Progress'
 import { cn, formatPrice } from '@/lib/utils'
 import { priceRef } from '@/lib/market/priceReference'
+import { countryOfProvince } from '@/lib/regulations'
 import { CATEGORY_LABELS, type NextAction } from '@/lib/nba/engine'
 import type { AttentionItem, BuyerCosts, DashboardProperty, FirstValue, OperationHealth, Uncertainty } from '@/lib/dashboard/firstValue'
 import { fetchActivity, getLastSeen, markSeen } from '@/lib/supabase/activity'
@@ -275,7 +276,7 @@ export function EmptyDashboard() {
   return (
     <div className="mx-auto min-h-[70vh] max-w-xl px-4 py-12">
       <div className="rounded-[var(--radius-panel)] border-b-[length:var(--stick-width)] border-night bg-pastel-lilac p-7 text-center text-ink">
-        <Image src="/vara/llavecita/casa.jpg" alt="" width={112} height={112} className="mx-auto mb-4 size-28 rounded-full object-cover" />
+        <div className="mx-auto mb-4 w-fit"><FaroAvatar size={112} /></div>
         <h1 className="font-display text-2xl font-extrabold tracking-tight">Empezá tu operación</h1>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-soft">
           Contanos si comprás o vendés y en qué provincia. VARA arma tu plan, tus costos y tus próximos pasos.
@@ -476,6 +477,8 @@ export function SellerChecklist({ tasks, onToggle, onDate, onEstimate, type = 'S
 /** Referencias generales de la venta, colapsadas: son orientativas, no un cálculo del caso del usuario. */
 export function SellerReferences({ province }: { province: string }) {
   const [m2, setM2] = useState('')
+  // Las referencias de precio y costos son argentinas: en México no se muestran.
+  if (countryOfProvince(province) === 'MX') return null
   const ref = priceRef(province)
   const n = parseFloat(m2)
   const has = !isNaN(n) && n > 0
@@ -484,7 +487,7 @@ export function SellerReferences({ province }: { province: string }) {
   const costs = [
     { label: 'Comisión inmobiliaria', value: '3–4% del precio' },
     { label: 'Honorarios escribano', value: '~1% del precio' },
-    { label: 'ITI / Ganancia', value: '1.5–3% según caso' },
+    { label: 'Impuesto de sellos', value: 'Varía por provincia (ITI derogado)' },
     { label: 'Plusvalía municipal', value: 'Varía por provincia' },
   ]
   return (

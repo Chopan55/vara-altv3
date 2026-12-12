@@ -101,11 +101,63 @@ export function resolveProvinceCode(onboardingProvince: string, country?: Countr
   return (ONBOARDING_PROVINCE_TO_CODE[onboardingProvince] ?? defaultCode) as ProvinceCode
 }
 
+/** Datos que pone la persona. Sin ellos no se descuenta ninguna exención. */
+export type ClosingAssumptions = {
+  /** Vivienda única, familiar y de ocupación permanente. */
+  primaryHome?: boolean
+  /** Pesos argentinos por un dólar. Lo ingresa la persona: VARA no elige un tipo de cambio. */
+  arsPerUsd?: number
+}
+
+/** Tope en pesos de la vivienda única de CABA. No usa el crédito hipotecario ni el orden de la lista. */
+export function primaryHomeCapArs(reg: { code: string; stampTax: { exemptions: Array<{ description: string; maxFiscalValue?: number }> } }): number | undefined {
+  if (reg.code !== 'CABA') return undefined
+  return reg.stampTax.exemptions.find(e =>
+    e.description.startsWith('Vivienda única') && (e.maxFiscalValue ?? 0) > 0
+  )?.maxFiscalValue
+}
+
+/**
+ * Base de sellos en USD. Solo CABA descuenta la vivienda única, y solo si hay tipo de cambio.
+ * El tope está en pesos (la ficha de CABA, 2026). Sin el dólar en pesos, se cobra sobre todo el precio.
+ */
+export function stampBaseUSD(
+  provinceCode: string,
+  propertyValueUSD: number,
+  capArs: number | undefined,
+  assumptions?: ClosingAssumptions,
+): { usd: number; note?: string } {
+  const price = Number.isFinite(propertyValueUSD) && propertyValueUSD > 0 ? propertyValueUSD : 0
+  if (provinceCode !== 'CABA' || !assumptions?.primaryHome || !(capArs && capArs > 0)) {
+    return { usd: price }
+  }
+  const fx = assumptions.arsPerUsd
+  const capLabel = capArs.toLocaleString('es-AR')
+  if (!(fx && fx > 0)) {
+    return {
+      usd: price,
+      note: 'Marcaste vivienda única. Sin el tipo de cambio, los sellos siguen sobre todo el precio.',
+    }
+  }
+  const excessArs = Math.max(0, price * fx - capArs)
+  if (excessArs === 0) {
+    return {
+      usd: 0,
+      note: `Vivienda única: con el tipo de cambio que ingresaste, el precio no pasa de $${capLabel}. Sellos en 0. El escribano confirma si la exención aplica.`,
+    }
+  }
+  return {
+    usd: excessArs / fx,
+    note: `Vivienda única: sellos solo sobre el excedente de $${capLabel}, con el tipo de cambio que ingresaste. El escribano confirma si la exención aplica.`,
+  }
+}
+
 export function generateChecklist(
   provinceCode: ProvinceCode | string,
   operationType: OperationType,
   propertyValueUSD = 0,
   country?: CountryCode | null,
+  assumptions?: ClosingAssumptions,
 ): RegulatoryChecklist {
   const defaultCode = getJurisdiction(country).defaultProvinceCode
   const reg = PROVINCE_MAP[provinceCode] ?? PROVINCE_MAP[defaultCode] ?? PROVINCE_MAP['BUENOS_AIRES']
@@ -113,25 +165,28 @@ export function generateChecklist(
   // aunque quien llama no pase `country` (H13: MX usa INE/RFC/CURP, notario e ISAI).
   const isMX = MX_CODES.has(reg.code) || country === 'MX'
   const notary = isMX ? 'notario' : 'escribano'
+  const priceUSD = Number.isFinite(propertyValueUSD) && propertyValueUSD > 0 ? propertyValueUSD : 0
 
   const rateMax = reg.stampTax.totalRateMax ?? reg.stampTax.totalRate
-  const stampBuyerUSD = propertyValueUSD * reg.stampTax.totalRate * reg.stampTax.buyerShare
+  const homeCap = primaryHomeCapArs(reg)
+  const stampBase = stampBaseUSD(reg.code, priceUSD, homeCap, assumptions)
+  const stampBuyerUSD = stampBase.usd * reg.stampTax.totalRate * reg.stampTax.buyerShare
   // Si el comprador suele pagar los dos sellos, el vendedor puede terminar sin pagar ninguno: su piso es 0, así los rangos no cuentan dos veces la misma mitad.
-  const stampSellerUSD = reg.stampTax.buyerOftenPaysAll ? 0 : propertyValueUSD * reg.stampTax.totalRate * reg.stampTax.sellerShare
+  const stampSellerUSD = reg.stampTax.buyerOftenPaysAll ? 0 : stampBase.usd * reg.stampTax.totalRate * reg.stampTax.sellerShare
   // Si en la práctica el comprador suele pagar los dos sellos, el tope del rango los suma (el piso queda en su mitad legal).
   const stampBuyerShareMax = reg.stampTax.buyerOftenPaysAll
     ? reg.stampTax.buyerShare + reg.stampTax.sellerShare : reg.stampTax.buyerShare
-  const stampBuyerMaxUSD = propertyValueUSD * rateMax * stampBuyerShareMax
-  const stampSellerMaxUSD = propertyValueUSD * rateMax * reg.stampTax.sellerShare
+  const stampBuyerMaxUSD = stampBase.usd * rateMax * stampBuyerShareMax
+  const stampSellerMaxUSD = stampBase.usd * rateMax * reg.stampTax.sellerShare
   // Los honorarios del escribano llevan IVA (Argentina): sin sumarlo el costo queda corto.
   const vat = !isMX && reg.notaryFee.vatApplies ? 1 + AR_VAT_RATE : 1
-  const notaryMin = propertyValueUSD * reg.notaryFee.minRate * vat
-  const notaryMax = propertyValueUSD * reg.notaryFee.maxRate * vat
+  const notaryMin = priceUSD * reg.notaryFee.minRate * vat
+  const notaryMax = priceUSD * reg.notaryFee.maxRate * vat
   const notaryBuyerMin = notaryMin * reg.notaryFee.buyerShare
   const notaryBuyerMax = notaryMax * reg.notaryFee.buyerShare
   const notarySellerMin = notaryMin * reg.notaryFee.sellerShare
   const notarySellerMax = notaryMax * reg.notaryFee.sellerShare
-  const registryFeeUSD = (reg.registryFee.rate ?? 0.003) * propertyValueUSD
+  const registryFeeUSD = (reg.registryFee.rate ?? 0.003) * priceUSD
   const certsMin = 400
   const certsMax = 900
 
@@ -142,21 +197,22 @@ export function generateChecklist(
    * que mostrar todavía.
    */
   const pct = (amount: number): number =>
-    propertyValueUSD > 0 ? (amount / propertyValueUSD) * 100 : 0
+    priceUSD > 0 ? (amount / priceUSD) * 100 : 0
 
   const costs: CostBreakdown = {
     currency: 'USD',
-    propertyValue: propertyValueUSD,
+    propertyValue: priceUSD,
     stampTaxBuyer: makeCostLine(
       isMX ? `ISAI ${reg.displayName} (comprador)` : `Sellos ${reg.displayName} (parte comprador)`,
       stampBuyerUSD, stampBuyerMaxUSD,
       reg.stampTax.sourceUrl ?? `Org. impositivo ${reg.displayName}`,
-      reg.stampTax.confidence !== 'VERIFIED' ? `Estimado — verificar en ${reg.displayName}` : reg.stampTax.notes
+      [reg.stampTax.confidence !== 'VERIFIED' ? `Estimado — verificar en ${reg.displayName}` : reg.stampTax.notes, stampBase.note].filter(Boolean).join(' ')
     ),
     stampTaxSeller: makeCostLine(
       isMX ? `ISAI ${reg.displayName} (vendedor)` : `Sellos ${reg.displayName} (parte vendedor)`,
       stampSellerUSD, stampSellerMaxUSD,
       reg.stampTax.sourceUrl ?? `Org. impositivo ${reg.displayName}`,
+      stampBase.note,
     ),
     notaryFeeBuyer: makeCostLine(
       `Honorarios ${notary} (parte comprador)`,
