@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vara: portada con movimiento</title>
+<meta name="claude:search" content="Maqueta de la portada de Vara con la marca Medida, para celular y escritorio: hero carbón con una medición animada de un aviso (link, regla de precio, comparables y veredicto), antes y después, tres tarjetas de producto en movimiento, video con fachada, preguntas frecuentes y cierre. Prototipo de landing page inmobiliaria con movimiento sutil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: seco, preciso, de vos (marca Medida). Método de anyone: producto en movimiento, una idea por bloque
+   IDEA: una regla de medir que mide un aviso en vivo
+   PICTURE: la tarjeta de medición animada como protagonista del hero
+   COLOUR+TYPE: carbón, blanco, naranja escaso; Archivo ancho variable + Geist Mono
+   LAYOUT: hero carbón a 2 columnas en escritorio; loops de producto; antes/con Vara; video; preguntas; cierre */
+:root{color-scheme:light dark;
+  --carbon:#0e1013;--c-muted:#a3a9b4;--c-rule:#2a2e35;--c-ctrl:#3a3f47;--c-raised:#171a1f;--c-raised2:#1d2127;
+  --orange:#ff5b14;--on-orange:#0e1013;
+  --surface:light-dark(#fff,#0e1013);--raised:light-dark(#f4f5f7,#171a1f);--muted:light-dark(#e9ebee,#22262d);
+  --ink:light-dark(#0e1013,#f3f4f6);--ink-muted:light-dark(#555c68,#a3a9b4);--rule:light-dark(#dadde2,#2a2e35);
+  --ctrl:light-dark(#868d99,#6b727e);--orange-text:light-dark(#c2410c,#ff7a3d);--fair:light-dark(#0f7a55,#3fc495);
+  --fd:"Archivo",system-ui,sans-serif;--fm:"Geist Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.55 var(--fd);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(20px,4vw)}
+.mono{font-family:var(--fm);font-variant-numeric:tabular-nums}
+.disp{font-family:var(--fd);font-stretch:68%;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;text-wrap:balance}
+button{font-family:var(--fd)}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+/* Barra superior */
+.top{display:flex;align-items:center;gap:16px;min-height:64px}
+.logo{height:24px;width:auto;display:block}
+.nav{display:none;gap:24px;margin-left:24px}
+.nav a,.top .in{font-weight:600;font-size:15px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.top .in{margin-left:auto;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;font-weight:700}
+.motion{min-height:44px;border:0;background:none;color:var(--c-muted);font-size:13px;font-weight:600;cursor:pointer;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:900px){.nav{display:flex}}
+
+/* HERO */
+.hero{background:var(--carbon);color:#fff;padding-bottom:48px}
+.hgrid{display:grid;gap:28px}
+h1{margin:12px 0 14px;font-size:clamp(46px,12.5vw,96px);line-height:.9}
+h1 span{color:var(--orange)}
+.sub{margin:0 0 20px;color:#e5e7eb;font-size:clamp(17px,1.6vw,19px);line-height:1.5;max-width:38ch}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--c-raised);border-radius:4px;margin-bottom:14px;max-width:440px}
+.seg button{min-height:44px;border:0;border-radius:3px;background:transparent;color:var(--c-muted);font-weight:600;font-size:15px;cursor:pointer;transition:background-color .15s,color .15s}
+.seg button[aria-pressed=true]{background:#fff;color:var(--carbon)}
+.lbl{display:block;font:600 13px/1.3 var(--fd);margin-bottom:8px}
+.field{display:grid;max-width:540px}
+.inp{width:100%;min-height:52px;padding:0 16px;border:0;border-radius:4px 4px 0 0;background:var(--carbon);color:#fff;font:500 16px/1.3 var(--fm);box-shadow:inset 0 0 0 1.5px var(--c-ctrl)}
+.inp::placeholder{color:var(--c-muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border:0;border-radius:0 0 4px 4px;background:var(--orange);color:var(--on-orange);font:700 16px/1.2 var(--fd);cursor:pointer;text-decoration:none}
+.btn:hover{background:#ff7034}.btn:active{background:#e94f0d}
+@media(min-width:560px){.field{grid-template-columns:1fr auto}.inp{border-radius:4px 0 0 4px}.btn{border-radius:0 4px 4px 0}}
+.help{margin:10px 0 0;font-size:14px;color:var(--c-muted)}
+@media(min-width:900px){.hgrid{grid-template-columns:minmax(0,1fr) minmax(0,.95fr);align-items:center;gap:56px;padding-top:40px}.hero{padding-bottom:88px}}
+
+/* Tarjeta de medición en vivo (protagonista) */
+.live{background:var(--c-raised);border:1px solid var(--c-rule);border-radius:8px;padding:18px 18px 16px;position:relative}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.lt{font:600 13px/1.3 var(--fd);color:#fff}
+.tag{font:500 12px/1 var(--fm);color:var(--c-muted);border:1px solid var(--c-ctrl);border-radius:4px;padding:5px 7px;white-space:nowrap}
+.mini{display:flex;align-items:stretch;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--c-ctrl);overflow:hidden;margin-bottom:12px}
+.mini .url{flex:1;padding:12px;font:500 14px/1.3 var(--fm);color:#fff;white-space:nowrap;overflow:hidden}
+.mini .url .caret{display:inline-block;width:1.5px;height:15px;background:var(--orange);vertical-align:-2px;margin-left:1px}
+.mini .go{display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--orange);color:var(--on-orange);font:700 14px/1 var(--fd);white-space:nowrap}
+.tick{width:3px;height:13px;background:currentColor;display:none}
+.status{font:500 12px/1.4 var(--fm);color:var(--c-muted);min-height:17px;margin-bottom:12px}
+.status b{color:#fff;font-weight:500}
+.ad{display:flex;justify-content:space-between;gap:12px;font:500 13px/1.4 var(--fm);color:#e5e7eb;margin-bottom:14px}
+.ad span:last-child{white-space:nowrap}
+.ruler{position:relative;height:104px;color:var(--c-muted)}
+.ticks{position:absolute;left:0;right:0;top:20px;height:22px;border-top:1.5px solid currentColor;
+  background:repeating-linear-gradient(90deg,currentColor 0 1.5px,transparent 1.5px 10%) top/100% 20px no-repeat,repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 2%) top/100% 9px no-repeat;
+  transform-origin:left}
+.lab{position:absolute;font:500 12px/1.4 var(--fm);white-space:nowrap}
+.min{left:0;top:0}.max{right:0;top:0}
+.dot{position:absolute;top:58px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#cfd3da}
+.med{position:absolute;top:50px;width:2px;height:26px;margin-left:-1px;background:#fff;transform-origin:top}
+.lmed{top:82px;transform:translateX(-50%);color:#fff}
+.me{position:absolute;top:12px;width:4px;height:66px;margin-left:-2px;background:var(--orange)}
+.lme{top:82px;transform:translateX(-50%);color:var(--orange);font-weight:600}
+.vhead{margin:10px 0 12px;font-size:clamp(30px,4.2vw,40px);line-height:.94}
+.vhead span{color:#ff7a3d}
+.figs{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:0;border-top:2px solid #fff}
+.figs dt,.figs dd{margin:0;padding:8px 0;border-bottom:1px solid var(--c-rule);font-size:14px}
+.figs dt{color:var(--c-muted)}.figs dd{font:500 14px/1.4 var(--fm);text-align:right;white-space:nowrap}
+.figs dd.k{color:#ff7a3d;font-weight:600}
+.lnote{margin:12px 0 0;font-size:13px;color:var(--c-muted)}
+
+/* Secuencia del hero: clases s1..s7 */
+.anim .ticks{transform:scaleX(0);transition:transform .6s cubic-bezier(.2,0,0,1)}
+.anim .dot{opacity:0;transform:translateY(-14px);transition:opacity .2s ease-out,transform .2s ease-out}
+.anim .med{transform:scaleY(0);transition:transform .2s ease-out}
+.anim .me{opacity:0;transform:translateY(-28px);transition:transform .2s cubic-bezier(.3,0,1,1),opacity .05s}
+.anim .lmed,.anim .lme,.anim .min,.anim .max,.anim .ad,.anim .vhead,.anim .figs{opacity:0;transition:opacity .25s}
+.anim .caret{animation:blink .8s steps(1) infinite}
+.anim.s1 .tick{display:block;animation:tk 1s steps(4) infinite}
+.anim.s2 .ad{opacity:1}
+.anim.s3 .ticks{transform:none}.anim.s3 .min,.anim.s3 .max{opacity:1}
+.anim.s4 .dot{opacity:1;transform:none}
+.anim.s5 .med{transform:none}.anim.s5 .lmed{opacity:1}
+.anim.s6 .me{opacity:1;transform:none}.anim.s6 .lme{opacity:1}
+.anim.s7 .vhead,.anim.s7 .figs{opacity:1}
+.anim.s7 .tick{display:none}
+.anim .body{transition:opacity .4s}.anim.out .body{opacity:0}
+@keyframes blink{50%{opacity:0}}
+@keyframes tk{0%{transform:translateX(-6px)}100%{transform:translateX(6px)}}
+
+/* Secciones claras */
+.band{padding:clamp(48px,7vw,96px) 0}
+.band+.band{border-top:1px solid var(--rule)}
+h2{margin:0 0 12px;font-size:clamp(36px,6vw,64px);line-height:.94}
+.lead{margin:0 0 32px;color:var(--ink-muted);font-size:17px;max-width:56ch}
+
+/* Antes / con Vara */
+.vs{display:grid;gap:16px}
+@media(min-width:820px){.vs{grid-template-columns:1fr 1fr}}
+.pan{border-radius:8px;padding:20px;background:var(--raised);min-height:320px;display:flex;flex-direction:column}
+.pan h3{margin:0;font-size:20px;line-height:1.2}
+.pan .ps{margin:2px 0 16px;color:var(--ink-muted);font-size:15px}
+.mess{position:relative;flex:1;min-height:230px}
+.chipq{position:absolute;background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:7px 10px;font-size:14px;line-height:1.25;white-space:nowrap;max-width:62%;overflow:hidden;text-overflow:ellipsis}
+.mess svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ctrl)}
+.pan.new{background:var(--carbon);color:#fff}
+.pan.new .ps{color:var(--c-muted)}
+.flow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.fstep{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}
+.fstep i{font:500 12px/1.9 var(--fm);color:var(--c-muted);font-style:normal}
+.fstep b{display:block;font-size:17px}
+.fstep span{color:var(--c-muted);font-size:14px}
+.fstep .k{color:var(--orange)}
+
+/* Producto en loops */
+.cards{display:grid;gap:16px}
+@media(min-width:760px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--raised);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:20px;line-height:1.2}
+.card p{margin:0 0 14px;color:var(--ink-muted);font-size:15px}
+.stage{margin-top:auto;background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:14px;min-height:220px}
+.rows{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:0;border-top:2px solid var(--ink)}
+.rows dt,.rows dd{margin:0;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.rows dt{color:var(--ink-muted)}.rows dd{font:500 14px/1.4 var(--fm);text-align:right;white-space:nowrap}
+.rows .tot{color:var(--ink);font-weight:700;border-bottom:0}.rows dd.tot{color:var(--orange-text);font-weight:600}
+.small{font-size:13px;color:var(--ink-muted);margin:10px 0 0}
+.qs{list-style:none;margin:0;padding:0}
+.qs li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.35}
+.qs li::before{content:"";width:16px;height:16px;margin-top:2px;border:1.5px solid var(--ctrl);border-radius:2px}
+.L.s1 .q1::before,.L.s2 .q2::before,.L.s3 .q3::before,.L.s4 .q4::before{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--surface)}
+.op{position:relative;height:150px;margin-top:20px}
+.op .line{position:absolute;left:0;right:0;top:24px;border-top:1.5px solid var(--ink-muted)}
+.op .fill{position:absolute;left:0;top:23px;height:3px;background:var(--ink);width:var(--p,0%);transition:width .5s cubic-bezier(.2,0,0,1)}
+.op .st{position:absolute;top:16px;width:1.5px;height:18px;background:var(--ink-muted);margin-left:-.75px}
+.op .sl{position:absolute;top:42px;transform:translateX(-50%);font:500 11px/1.3 var(--fm);color:var(--ink-muted);white-space:nowrap}
+.op .sl.first{transform:none}.op .sl.last{transform:translateX(-100%)}
+.op .mk{position:absolute;top:4px;width:4px;height:40px;margin-left:-2px;background:var(--orange);left:var(--p,0%);transition:left .5s cubic-bezier(.2,0,0,1)}
+.op .now{position:absolute;left:0;right:0;top:94px;margin:0;color:var(--ink);font-size:15px;font-weight:700}
+.op .now span{display:block;font-weight:400;color:var(--ink-muted);font-size:14px}
+.L .rows dt,.L .rows dd{opacity:0;transition:opacity .25s}
+.L.s1 .r1,.L.s2 .r2,.L.s3 .r3,.L.s4 .r4,.L.s5 .r5{opacity:1}
+.L .qs li{opacity:.35;transition:opacity .25s}
+.L.s1 .q1,.L.s2 .q2,.L.s3 .q3,.L.s4 .q4{opacity:1}
+.L.out .stage>*{opacity:0;transition:opacity .4s}
+
+/* Video con fachada */
+.video{display:grid;gap:24px;align-items:center}
+@media(min-width:900px){.video{grid-template-columns:1.2fr 1fr}}
+.facade{position:relative;aspect-ratio:16/9;background:var(--carbon);border-radius:8px;overflow:hidden;color:#fff;display:grid;place-items:center;border:0;width:100%;cursor:not-allowed;padding:0}
+.facade .ft{position:absolute;left:20px;top:18px;font-size:clamp(22px,3vw,34px);line-height:.95;text-align:left}
+.facade .pl{width:64px;height:64px;border-radius:50%;background:var(--orange);display:grid;place-items:center}
+.facade .pl::after{content:"";border-left:18px solid var(--on-orange);border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:4px}
+.facade .fr{position:absolute;left:20px;right:20px;bottom:18px;height:14px;border-top:1.5px solid #a3a9b4;background:repeating-linear-gradient(90deg,#a3a9b4 0 1px,transparent 1px 5%) top/100% 8px no-repeat}
+.facade .fr::after{content:"";position:absolute;left:72%;top:-10px;width:3px;height:22px;background:var(--orange)}
+.soon{display:inline-block;font:500 12px/1 var(--fm);color:var(--ink-muted);border:1px solid var(--rule);border-radius:4px;padding:6px 8px;margin-bottom:12px}
+
+/* Preguntas */
+.faq{border-top:2px solid var(--ink);max-width:820px}
+.faq details{border-bottom:1px solid var(--rule)}
+.faq summary{list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:700;font-size:18px;padding:10px 0}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:500 22px/1 var(--fm);color:var(--ink-muted)}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:0 0 18px;color:var(--ink-muted);max-width:64ch}
+
+/* Cierre */
+.end{background:var(--carbon);color:#fff;padding:clamp(56px,8vw,112px) 0}
+.end h2{font-size:clamp(44px,8vw,96px)}
+.end .sub{margin-bottom:24px}
+.foot{background:var(--carbon);color:var(--c-muted);border-top:1px solid var(--c-rule);font-size:14px;padding:24px 0}
+.foot p{margin:0}
+
+/* Notas de la maqueta */
+.notes{background:var(--muted);padding:32px 0 48px;font-size:15px}
+.notes h3{margin:0 0 4px;font-size:18px}
+.notes ul{margin:12px 0 0;padding-left:18px;max-width:80ch}.notes li{margin-bottom:8px}
+
+/* Movimiento apagado: por preferencia del sistema o por el botón */
+@media (prefers-reduced-motion:reduce){.motion{display:none}}
+.still *{transition:none!important;animation:none!important}
+
+.op .sl.alt{top:60px}
+.mini .go{background:var(--c-raised2);color:#fff;box-shadow:inset 1.5px 0 0 var(--c-ctrl)}
+.anim.s1 .go{background:#2a2e35}.anim.s7 .go{background:var(--c-raised2)}
+.mini .url{text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="-60 -747 3700 1167" role="img" aria-label="Vara"><path d="M321.4775390625 0.0 13.280029296875 -687.0H229.759033203125L373.038330078125 -338.598388671875Q380.63818359375 -320.838623046875 390.9580078125 -294.85888671875Q401.27783203125 -268.879150390625 411.377685546875 -242.2593994140625Q421.4775390625 -215.6396484375 427.637451171875 -195.31982421875H435.357421875Q442.517333984375 -213.919677734375 451.6171875 -239.5394287109375Q460.717041015625 -265.1591796875 471.036865234375 -291.138916015625Q481.356689453125 -317.11865234375 489.676513671875 -337.598388671875L634.395751953125 -687.0H842.434814453125L534.517333984375 0.0Z M904.759765625 0.0 1219.637451171875 -687.0H1443.277099609375L1758.15478515625 0.0H1546.99560546875L1498.075927734375 -112.520263671875H1155.6787109375L1106.759033203125 0.0ZM1215.9580078125 -257.31982421875H1436.07666015625L1377.717041015625 -398.719970703125Q1373.717041015625 -408.280029296875 1366.777099609375 -425.5Q1359.837158203125 -442.719970703125 1352.897216796875 -461.5799560546875Q1345.957275390625 -480.43994140625 1340.2373046875 -498.3599853515625Q1334.517333984375 -516.280029296875 1330.2373046875 -525.240234375H1323.2373046875Q1317.077392578125 -506.960205078125 1308.137451171875 -483.3201904296875Q1299.197509765625 -459.68017578125 1290.6175537109375 -436.7601318359375Q1282.03759765625 -413.840087890625 1276.03759765625 -398.719970703125Z M1890.19970703125 0.0V-687.0H2413.754638671875Q2488.314697265625 -687.0 2538.2347412109375 -657.06005859375Q2588.15478515625 -627.1201171875 2612.934814453125 -576.900146484375Q2637.71484375 -526.68017578125 2637.71484375 -466.400146484375Q2637.71484375 -401.1201171875 2607.21484375 -348.18017578125Q2576.71484375 -295.240234375 2516.675048828125 -264.80029296875L2656.114990234375 0.0H2434.515869140625L2321.23583984375 -232.640380859375H2086.47900390625V0.0ZM2086.47900390625 -377.8798828125H2355.715576171875Q2392.715576171875 -377.8798828125 2414.8555908203125 -400.93994140625Q2436.99560546875 -424.0 2436.99560546875 -460.68017578125Q2436.99560546875 -486.960205078125 2426.99560546875 -504.520263671875Q2416.99560546875 -522.080322265625 2398.99560546875 -531.5003662109375Q2380.99560546875 -540.92041015625 2355.715576171875 -540.92041015625H2086.47900390625Z M2738.759765625 0.0 3053.637451171875 -687.0H3277.277099609375L3592.15478515625 0.0H3380.99560546875L3332.075927734375 -112.520263671875H2989.6787109375L2940.759033203125 0.0ZM3049.9580078125 -257.31982421875H3270.07666015625L3211.717041015625 -398.719970703125Q3207.717041015625 -408.280029296875 3200.777099609375 -425.5Q3193.837158203125 -442.719970703125 3186.897216796875 -461.5799560546875Q3179.957275390625 -480.43994140625 3174.2373046875 -498.3599853515625Q3168.517333984375 -516.280029296875 3164.2373046875 -525.240234375H3157.2373046875Q3151.077392578125 -506.960205078125 3142.137451171875 -483.3201904296875Q3133.197509765625 -459.68017578125 3124.6175537109375 -436.7601318359375Q3116.03759765625 -413.840087890625 3110.03759765625 -398.719970703125Z" fill="#FFFFFF"/><rect x="13" y="120" width="3580" height="30" fill="#FFFFFF"/><rect x="13.0" y="120" width="30" height="160" fill="#FFFFFF"/><rect x="190.5" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="368.0" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="545.5" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="723.0" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="900.5" y="120" width="30" height="160" fill="#FFFFFF"/><rect x="1078.0" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="1255.5" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="1433.0" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="1610.5" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="1788.0" y="120" width="30" height="160" fill="#FFFFFF"/><rect x="1965.5" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="2143.0" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="2320.5" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="2675.5" y="120" width="30" height="160" fill="#FFFFFF"/><rect x="2853.0" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="3030.5" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="3208.0" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="3385.5" y="120" width="30" height="90" fill="#FFFFFF"/><rect x="3563.0" y="120" width="30" height="160" fill="#FFFFFF"/><rect x="2484.0" y="60" width="58" height="320" fill="#FF5B14"/></svg>
+      <nav class="nav" aria-label="Principal"><a href="#">Comprar</a><a href="#">Vender</a><a href="#como">Cómo mide</a><a href="#preguntas">Preguntas</a></nav>
+      <a class="in" href="#">Entrar</a>
+      <button class="motion" type="button" id="motion" aria-pressed="false">Pausar movimiento</button>
+    </div>
+    <div class="hgrid">
+      <div>
+        <h1 class="disp">Cada precio tiene su <span>medida.</span></h1>
+        <p class="sub" id="sub">Pegá el link de un aviso y Vara lo mide contra los parecidos de la zona.</p>
+        <div class="seg" role="group" aria-label="Qué querés hacer">
+          <button type="button" id="b-buy" aria-pressed="true">Quiero comprar</button>
+          <button type="button" id="b-sell" aria-pressed="false">Quiero vender</button>
+        </div>
+        <form id="f">
+          <label class="lbl" for="link" id="lab">Link del aviso</label>
+          <div class="field">
+            <input class="inp" id="link" type="url" inputmode="url" autocomplete="off" placeholder="zonaprop.com.ar/…" aria-describedby="help">
+            <button class="btn" type="submit" id="go">Medir aviso</button>
+          </div>
+          <p class="help" id="help">Gratis, sin cuenta y sin comisión. Argentina y México.</p>
+        </form>
+      </div>
+
+      <section class="live anim" id="live" aria-label="Ejemplo de una medición">
+        <div class="lhead"><span class="lt">Así mide Vara</span><span class="tag">Ejemplo</span></div>
+        <div class="mini" aria-hidden="true"><span class="url" id="url"></span><span class="go"><i class="tick"></i><span id="gotxt">Medir aviso</span></span></div>
+        <div class="status" id="st" aria-live="off"></div>
+        <div class="body">
+          <div class="ad"><span>2 amb · 45 m² · Palermo</span><span>USD 128.500</span></div>
+          <div class="ruler" aria-hidden="true">
+            <span class="lab min">2.300</span><span class="lab max">3.000</span>
+            <div class="ticks"></div>
+            <i class="dot" style="left:8.57%;transition-delay:0ms"></i><i class="dot" style="left:34.29%;transition-delay:80ms"></i><i class="dot" style="left:41.43%;transition-delay:160ms"></i><i class="dot" style="left:60.00%;transition-delay:240ms"></i><i class="dot" style="left:68.57%;transition-delay:320ms"></i><i class="dot" style="left:90.00%;transition-delay:400ms"></i>
+            <i class="med" style="left:50.71%"></i><span class="lab lmed" style="left:50.71%">2.655</span>
+            <i class="me" style="left:79.43%"></i><span class="lab lme" style="left:79.43%">2.856 · +8 %</span>
+          </div>
+          <p class="vhead disp"><span>8 % arriba</span> de la zona</p>
+          <dl class="figs">
+            <dt>Publicado</dt><dd>USD 128.500</dd>
+            <dt>Valor de la zona (45 m² × 2.655)</dt><dd>USD 119.500</dd>
+            <dt>Diferencia</dt><dd class="k">+USD 9.000</dd>
+          </dl>
+        </div>
+        <p class="lnote">Números inventados para mostrar cómo se ve. Cada punto es un aviso parecido; la línea blanca es la mediana, en USD/m².</p>
+      </section>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band" id="como">
+    <div class="wrap">
+      <h2 class="disp">Sin corazonadas.</h2>
+      <p class="lead">Hoy saber si un precio está bien es preguntar a medio mundo. Con Vara es pegar un link.</p>
+      <div class="vs">
+        <div class="pan">
+          <h3>Sin Vara</h3><p class="ps">Pestañas, grupos y opiniones.</p>
+          <div class="mess" aria-hidden="true">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"><path d="M22 10 L58 26 L18 44 L66 54 L26 72 L60 86" vector-effect="non-scaling-stroke"/><path d="M22 10 L66 54" vector-effect="non-scaling-stroke"/><path d="M58 26 L26 72" vector-effect="non-scaling-stroke"/></g></svg>
+            <span class="chipq" style="left:0;top:2%">¿Está bien el precio?</span>
+            <span class="chipq" style="left:38%;top:18%">Vi uno igual más barato</span>
+            <span class="chipq" style="left:2%;top:36%">Preguntale a tu primo</span>
+            <span class="chipq" style="left:50%;top:47%">¿Y la comisión?</span>
+            <span class="chipq" style="left:6%;top:64%">¿Cuánto sale escriturar?</span>
+            <span class="chipq" style="left:40%;top:82%">Te paso por privado</span>
+          </div>
+        </div>
+        <div class="pan new">
+          <h3>Con Vara</h3><p class="ps">Un link, una medida, qué hacer.</p>
+          <div class="flow">
+            <div class="fstep"><i>1</i><div><b>Pegás el link</b><span>Del portal donde lo viste, o el texto del aviso.</span></div></div>
+            <div class="fstep"><i>2</i><div><b>Vara lo mide contra la zona</b><span>Avisos parecidos cerca, comparados por metro.</span></div></div>
+            <div class="fstep"><i>3</i><div><b class="k">Sabés cuánto vale y cuánto ofrecer</b><span>Con los comparables a la vista. Si no hay base, te lo dice.</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2 class="disp">Lo que ves adentro.</h2>
+      <p class="lead">Pantallas de Vara en movimiento, con datos de ejemplo.</p>
+      <div class="cards">
+        <article class="card">
+          <h3>Lo que sale de verdad</h3>
+          <p>El precio publicado no es lo que pagás. Vara suma los gastos.</p>
+          <div class="stage L" id="c1" data-seq="400:s1,900:s2,1400:s3,1900:s4,2600:s5,7000:out" data-len="7500">
+            <dl class="rows">
+              <dt class="r1">Precio publicado</dt><dd class="r1">USD 120.000</dd>
+              <dt class="r2">Escribano</dt><dd class="r2">USD 2.400</dd>
+              <dt class="r3">Impuestos de la escritura</dt><dd class="r3">USD 2.700</dd>
+              <dt class="r4">Otros gastos</dt><dd class="r4">USD 900</dd>
+              <dt class="r5 tot">Para escriturar</dt><dd class="r5 tot">USD 126.000</dd>
+            </dl>
+            <p class="small">Ejemplo. Los porcentajes cambian según la provincia.</p>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Qué preguntar antes de ir</h3>
+          <p>Las preguntas que te ahorran una visita o un mal boleto.</p>
+          <div class="stage L" id="c2" data-seq="500:s1,1200:s2,1900:s3,2600:s4,7000:out" data-len="7500">
+            <ul class="qs">
+              <li class="q1">¿Tiene deudas de expensas o ABL?</li>
+              <li class="q2">¿Está a nombre de quien vende, o en sucesión?</li>
+              <li class="q3">¿Acepta crédito hipotecario?</li>
+              <li class="q4">¿Qué incluyen las expensas?</li>
+            </ul>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Tu operación, paso a paso</h3>
+          <p>Cada etapa con lo que tenés que tener listo.</p>
+          <div class="stage L" id="c3" data-seq="0:p0,1400:p1,2800:p2,4200:p3,5600:p4,8200:out" data-len="8700">
+            <div class="op" id="op">
+              <div class="line"></div><div class="fill"></div>
+              <i class="st" style="left:0%"></i><span class="sl first" style="left:0%">Medir</span><i class="st" style="left:25%"></i><span class="sl alt" style="left:25%">Ofertar</span><i class="st" style="left:50%"></i><span class="sl" style="left:50%">Reserva</span><i class="st" style="left:75%"></i><span class="sl alt" style="left:75%">Boleto</span><i class="st" style="left:100%"></i><span class="sl last" style="left:100%">Escritura</span>
+              <i class="mk"></i>
+              <p class="now" id="now"></p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap video">
+      <button class="facade" type="button" aria-disabled="true" aria-label="Video de Vara en 45 segundos (todavía no está grabado)">
+        <span class="ft disp">Vara<br>en 45 s</span><span class="pl"></span><span class="fr"></span>
+      </button>
+      <div>
+        <span class="soon">Se graba cuando un aviso real tenga veredicto</span>
+        <h2 class="disp">Una persona. Una pantalla.</h2>
+        <p class="lead">Alguien real a cámara, con Vara midiendo un aviso de verdad. Carga recién cuando tocás play, así la portada sigue rápida.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="preguntas">
+    <div class="wrap">
+      <h2 class="disp">Lo que nos preguntan.</h2>
+      <div class="faq">
+        <details><summary>¿Es gratis?</summary><p>Medir un aviso es gratis y no pide cuenta.</p></details>
+        <details><summary>¿Cobran comisión?</summary><p>No. Vara no cobra comisión por la operación.</p></details>
+        <details><summary>¿Reemplaza una tasación o al escribano?</summary><p>No. Vara te da una referencia para negociar. La última palabra es tuya y de tu escribano.</p></details>
+        <details><summary>¿Qué pasa si no hay con qué medir?</summary><p>Te lo decimos: «No hay con qué medirlo». No inventamos un veredicto. Podés sumar 2 o 3 avisos parecidos y lo medimos.</p></details>
+        <details><summary>¿Qué portales lee?</summary><p>Los portales grandes de Argentina y México. Si un link no se puede leer, pegás el texto del aviso y la medición es la misma.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="end">
+  <div class="wrap">
+    <h2 class="disp">Medí tu próxima casa.</h2>
+    <p class="sub">Sin comisión. Sin vueltas. Con números.</p>
+    <a class="btn" href="#" style="display:inline-flex;border-radius:4px">Medir un aviso</a>
+  </div>
+</section>
+<footer class="foot"><div class="wrap"><p>Vara da una referencia para negociar. No reemplaza una tasación ni a tu escribano.</p></div></footer>
+
+<aside class="notes">
+  <div class="wrap">
+    <h3>Notas de la maqueta (no va a producción)</h3>
+    <ul>
+      <li>Del método de anyone tomamos: producto en movimiento como protagonista del hero, una idea por bloque, antes y después, loops de pantallas, video con fachada que carga al tocar y preguntas que responden la objeción de plata. No copiamos colores, ilustraciones, mascota ni textos.</li>
+      <li>Cambio contra anyone: ellos ponen una ilustración en el hero; acá va Vara midiendo, porque es lo que te hace entender el producto en 5 segundos.</li>
+      <li>Sin números de escala, prensa ni testimonios: Vara no los tiene todavía y la marca prohíbe inventarlos. Cuando haya citas reales de fundadores, van entre el video y las preguntas.</li>
+      <li>Todos los números son de ejemplo y lo dicen. Las respuestas de las preguntas hay que validarlas contra lo que hace hoy el producto.</li>
+      <li>Movimiento: solo transform y opacity, sin imágenes ni librerías. Cada loop corre solo cuando está en pantalla. Con «reducir movimiento» o con el botón «Pausar movimiento» todo queda quieto en su estado final.</li>
+    </ul>
+  </div>
+</aside>
+<script>
+{
+const $=id=>document.getElementById(id);
+const copy={buy:{sub:'Pegá el link de un aviso y Vara lo mide contra los parecidos de la zona.',lab:'Link del aviso',ph:'zonaprop.com.ar/…',go:'Medir aviso'},
+ sell:{sub:'Pegá el link de tu aviso y mirá dónde queda tu precio frente a los parecidos de la zona.',lab:'Link de tu aviso',ph:'argenprop.com/…',go:'Medir mi precio'}};
+function mode(m){$('b-buy').setAttribute('aria-pressed',m==='buy');$('b-sell').setAttribute('aria-pressed',m==='sell');
+ const c=copy[m];$('sub').textContent=c.sub;$('lab').textContent=c.lab;$('link').placeholder=c.ph;$('go').textContent=c.go;}
+$('b-buy').addEventListener('click',()=>mode('buy'));$('b-sell').addEventListener('click',()=>mode('sell'));
+$('f').addEventListener('submit',e=>{e.preventDefault();$('help').textContent='En la maqueta no mide. En Vara, esto abre la medición del aviso.';});
+
+const URL_TXT='zonaprop.com.ar/propiedades/depto-2-amb-palermo';
+const OPS=[['Medir','Ya sabés si el precio está bien.'],['Ofertar','Cuánto ofrecer, con los comparables.'],['Reserva','Qué firmás y qué no.'],['Boleto','Los papeles que pide el escribano.'],['Escritura','Llegás con todo listo.']];
+const live=$('live'),url=$('url'),st=$('st'),gotxt=$('gotxt'),op=$('op'),now=$('now');
+
+/* Cada animación: lista de [ms, acción]; largo del ciclo; estado final para cuando no hay movimiento */
+function heroSeq(){
+ const a=[[0,()=>{live.classList.remove('s1','s2','s3','s4','s5','s6','s7');url.innerHTML='<i class="caret"></i>';st.textContent='';gotxt.textContent='Medir aviso';}],[300,()=>live.classList.remove('out')]];
+ for(let i=1;i<=URL_TXT.length;i++)a.push([400+i*35,()=>{url.innerHTML='';url.append(URL_TXT.slice(0,i));const c=document.createElement('i');c.className='caret';url.append(c);}]);
+ const s=(cls,html,go)=>()=>{if(cls)live.classList.add(cls);if(html!=null)st.innerHTML=html;if(go)gotxt.textContent=go;};
+ a.push([2300,s('s1','<b>Midiendo 1 de 4:</b> leyendo el aviso','Midiendo')],[3000,s('s2','<b>Midiendo 2 de 4:</b> armando la escala')],[3400,s('s3')],
+  [4100,s('s4','<b>Midiendo 3 de 4:</b> buscando parecidos en Palermo')],[4900,s('s5','<b>Midiendo 4 de 4:</b> calculando la mediana')],
+  [5400,s('s6','<b>Listo.</b> 6 comparables en la zona')],[5800,s('s7',null,'Medir aviso')],[10600,s('out')]);
+ return a;}
+function heroFinal(){live.classList.remove('out');['s1','s2','s3','s4','s5','s6','s7'].forEach(c=>live.classList.add(c));url.textContent=URL_TXT;st.innerHTML='<b>Listo.</b> 6 comparables en la zona';gotxt.textContent='Medir aviso';}
+function setOp(i){op.style.setProperty('--p',(i*25)+'%');now.innerHTML='';now.append(OPS[i][0]);const sp=document.createElement('span');sp.textContent=OPS[i][1];now.append(sp);}
+
+const loops=[{el:live,len:11100,seq:heroSeq,final:heroFinal}];
+for(const el of document.querySelectorAll('.L')){
+ const parts=el.dataset.seq.split(',').map(p=>p.split(':'));const all=parts.map(p=>p[1]);
+ const act=c=>()=>{if(c[0]==='p'&&c!=='out')setOp(+c.slice(1));else el.classList.add(c);};
+ loops.push({el,len:+el.dataset.len,
+  seq:()=>[[0,()=>el.classList.remove(...all)],...parts.map(([t,c])=>[+t,act(c)])],
+  final:()=>{el.classList.remove('out');all.filter(c=>c!=='out'&&c[0]!=='p').forEach(c=>el.classList.add(c));if(el.contains(op))setOp(4);}});
+}
+let still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stopLoop(L){(L.t||[]).forEach(clearTimeout);L.t=[];L.on=false;}
+function runLoop(L){stopLoop(L);if(still)return L.final();L.on=true;
+ L.t=L.seq().map(([ms,f])=>setTimeout(f,ms));L.t.push(setTimeout(()=>{if(L.on)runLoop(L);},L.len));}
+const io=new IntersectionObserver(es=>{for(const e of es){const L=loops.find(x=>x.el===e.target);if(!L)continue;
+ if(e.isIntersecting){if(!L.on)runLoop(L);}else{stopLoop(L);L.final();}}},{threshold:.25});
+loops.forEach(L=>{L.final();io.observe(L.el);});
+if(still)document.body.classList.add('still');
+$('motion').addEventListener('click',e=>{still=!still;e.currentTarget.setAttribute('aria-pressed',still);e.currentTarget.textContent=still?'Activar movimiento':'Pausar movimiento';
+ document.body.classList.toggle('still',still);loops.forEach(L=>{stopLoop(L);if(still)L.final();else{const r=L.el.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)runLoop(L);}});});
+}
+</script>
+</body>
+</html>

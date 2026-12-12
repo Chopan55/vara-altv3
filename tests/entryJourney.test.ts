@@ -61,19 +61,16 @@ async function productLinks() {
 }
 
 describe('home pública: el único acceso de clientes es Entrar → /login', () => {
-  it('todos los "Entrar" y "Entrar a VARA" van a /login (header, hero y cierre)', () => {
+  it('el "Entrar" de la portada va a /login (único acceso de clientes)', () => {
     const entrar = homeLinks().filter(l => /^Entrar/.test(l.text))
-    expect(entrar.map(l => l.text)).toEqual(['Entrar', 'Entrar', 'Entrar a VARA'])
-    expect(entrar.every(l => l.href === '/login')).toBe(true)
+    expect(entrar).toEqual([{ text: 'Entrar', href: '/login' }])
   })
 
-  it('el header tiene un botón visible "Entrar" y el CTA principal del hero también es "Entrar"', () => {
+  it('el header tiene un "Entrar" visible (no se esconde en el celular)', () => {
     const html = renderToStaticMarkup(createElement(LandingPage))
-    const [header, rest] = html.split('</header>')
+    const header = html.split('</header>')[0]
     expect(linksOf(header).filter(l => l.text === 'Entrar')).toEqual([{ text: 'Entrar', href: '/login' }])
-    expect(header).not.toMatch(/hidden[^"]*sm:inline/) // ya no se esconde en el celular
-    const hero = rest.split('Ver cómo funciona')[0]
-    expect(linksOf(hero).filter(l => l.text === 'Entrar')).toEqual([{ text: 'Entrar', href: '/login' }])
+    expect(header).not.toMatch(/hidden[^"]*sm:inline/)
   })
 
   it('la portada no enlaza a /onboarding (ni con intent)', async () => {
@@ -100,16 +97,18 @@ describe('home pública: el único acceso de clientes es Entrar → /login', () 
     expect(links.find(l => l.text === 'Ver cómo funciona')?.href).toBe('/vara-visit')
   })
 
-  it('"Ver cómo funciona" conserva su navegación informativa (ancla de la propia home)', () => {
-    const link = homeLinks().find(l => l.text === 'Ver cómo funciona')
-    expect(link?.href).toBe('#como-funciona')
+  it('«Cómo mide» navega a una ancla de la propia portada que existe', () => {
+    const html = renderToStaticMarkup(createElement(LandingPage))
+    expect(homeLinks().find(l => l.text === 'Cómo mide')?.href).toBe('#como')
+    expect(html).toContain('id="como"')
   })
 
-  it('el gancho de la portada es pegar el link del aviso (análisis gratis, sin cuenta)', () => {
+  it('el gancho de la portada es pegar el link del aviso (medición gratis, sin cuenta)', () => {
     const html = renderToStaticMarkup(createElement(LandingPage))
-    expect(html).toContain('id="hero-url"')
-    expect(html).toContain('Ver cuánto sale')
-    expect(read('src/components/home/HeroAnalyze.tsx')).toMatch(/router\.push\(`\/analizar\?url=/)
+    expect(html).toContain('id="portada-link"')
+    expect(html).toContain('Medir aviso')
+    expect(html).toContain('Gratis, sin cuenta y sin comisión')
+    expect(read('src/components/portada/HeroForm.tsx')).toMatch(/router\.push\(`\/analizar\?url=/)
   })
 
   it('la ruta /onboarding sigue existiendo: solo dejó de ser un acceso de la portada', () => {
