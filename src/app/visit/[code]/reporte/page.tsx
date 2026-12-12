@@ -307,6 +307,10 @@ export default function ReportePage() {
               <em>&ldquo;preguntaron dos veces por el plazo de escrituración&rdquo;</em>.
               VARA interpreta después; si interpretás vos, se razona sobre una opinión.
             </p>
+            <p className="mt-1">
+              Tu reporte no queda archivado: cada observación se cruza con las fichas de VARA y le dice al
+              cliente qué significa y qué preguntar. Cuanto más concreto (dónde, cuánto, qué), más le sirve.
+            </p>
           </div>
         </div>
 

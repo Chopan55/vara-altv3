@@ -474,6 +474,8 @@ export type Database = {
       funnel_summary: { Args: { p_days?: number }; Returns: FunnelSummary }
       /** Solo el cliente dueño de la visita. El PIN ya no se puede leer con un select. */
       get_booking_pin: { Args: { p_booking_id: string }; Returns: string | null }
+      /** Público: pedidos de cobertura por zona (solo totales, zonas con 3+). Migración 20261213000000. */
+      visit_coverage_demand: { Args: { p_limit?: number }; Returns: { zone_label: string; requests: number }[] }
       /** Solo el partner asignado. El contador de intentos vive en la base. */
       verify_visit_pin: {
         Args: { p_booking_id: string; p_pin: string }
