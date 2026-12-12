@@ -45,6 +45,18 @@ export const FAQS: Faq[] = [
     a: 'VARA funciona en Argentina y México. Los costos de escritura e impuestos se calculan según la provincia o el estado.' },
   { q: '¿Cómo empiezo?', topic: 'que-es', keys: ['empiezo', 'empezar', 'comenzar', 'registro', 'cuenta'],
     a: 'Para empezar con VARA, pegá el link del aviso en la portada o tocá «Ver un ejemplo real» para ver cómo es un análisis; no hace falta cuenta. Para seguir una operación, tocá «Entrar». La guía paso a paso está en «Cómo usar VARA», al pie de la portada.' },
+  { q: '¿Cómo vendo mi casa sin pagar comisión inmobiliaria?', topic: 'costos', keys: ['vender sin comision', 'sin pagar comision', 'vendo mi casa', 'comision inmobiliaria'],
+    a: 'Para vender tu casa sin pagar comisión inmobiliaria, podés publicarla y negociar vos, y usar VARA para preparar el aviso, conocer tus costos de venta y ordenar los documentos. VARA no cobra comisión inmobiliaria. La escritura la hace tu escribano o notario.' },
+  { q: '¿Cuánto cuesta comprar una propiedad además del precio?', topic: 'costos', keys: ['ademas del precio', 'costo total', 'gastos de escrituracion', 'gastos de compra', 'impuestos de compra'],
+    a: 'Además del precio, comprar una propiedad tiene gastos de escrituración, impuestos y honorarios que cambian según la provincia (Argentina) o el estado (México). VARA te muestra el costo total con cada gasto y su fuente; el número final lo confirma tu escribano o notario.' },
+  { q: '¿Qué documentos tengo que pedir al comprar una casa?', topic: 'escribano', keys: ['que documentos', 'documentos pedir', 'papeles', 'informe de dominio', 'libre deuda'],
+    a: 'Al comprar una casa en Argentina, lo básico es pedir el título de propiedad, los informes de dominio e inhibiciones y los libre deuda de impuestos, servicios y expensas. VARA te arma el checklist según tu operación y te dice qué preguntarle a tu escribano.' },
+  { q: '¿Tienen un checklist para comprar casa?', topic: 'escribano', keys: ['checklist', 'lista', 'pasos para comprar'],
+    a: 'Sí, VARA arma un checklist para comprar casa con cada paso de la operación, desde la visita hasta la escritura, y te explica cada documento en lenguaje claro.' },
+  { q: '¿Puedo comprar un departamento sin inmobiliaria en CDMX?', topic: 'paises', keys: ['cdmx', 'ciudad de mexico', 'comprar en mexico', 'departamento en mexico'],
+    a: 'Sí, puedes comprar un departamento sin inmobiliaria en la Ciudad de México: VARA te ayuda a analizar el aviso, conocer el costo total (incluido el ISAI y los gastos notariales) y preparar la consulta para tu notario.' },
+  { q: '¿Cuáles son los gastos notariales al comprar en México?', topic: 'paises', keys: ['gastos notariales', 'isai', 'honorarios del notario', 'notario mexico'],
+    a: 'Al comprar en México, los gastos notariales incluyen los honorarios del notario, el impuesto sobre adquisición de inmuebles (ISAI, que paga el comprador) y la inscripción en el registro público; cambian según el estado. VARA los estima con su fuente y el notario confirma el monto final.' },
 ]
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
