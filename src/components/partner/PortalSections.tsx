@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Check, Clock, MapPin, Navigation, Pause, Play, Share2, X, Loader2, TrendingUp, SlidersHorizontal } from 'lucide-react'
 import {
-  SERVICE_LABELS, VISIT_STATUS_LABELS,
+  SERVICE_LABELS, VISIT_STATUS_LABELS, payoutSplit,
   type PartnerPublicProfile, type VisitBooking,
 } from '@/types/varaVisit'
 import { formatVisitPrice } from '@/lib/varaVisit/pricing'
@@ -65,7 +65,9 @@ export function VisitRow({ booking, now, children }: { booking: VisitBooking; no
         </div>
         <div className="flex-shrink-0 text-right">
           <span className="inline-block rounded-full bg-[var(--color-cream-deep)] px-2 py-0.5 text-[10px] font-bold text-ink-soft">{VISIT_STATUS_LABELS[booking.status]}</span>
-          <p className="mt-1.5 text-sm font-bold text-ink">{formatVisitPrice(booking.price, booking.currency)}</p>
+          {/* Lo que recibe el partner (el precio menos el 5% de VARA) y, debajo, lo que paga el cliente. */}
+          <p className="mt-1.5 text-sm font-bold text-ink">Recibís {formatVisitPrice(payoutSplit(booking.price).partner, booking.currency)}</p>
+          <p className="text-[10px] text-ink-soft">Cliente paga {formatVisitPrice(booking.price, booking.currency)}</p>
         </div>
       </div>
       {booking.instructions && <p className="mt-2.5 rounded-lg bg-cream px-3 py-2 text-xs text-ink">{booking.instructions}</p>}
