@@ -7,7 +7,7 @@ import { MUSIC_STYLES, buildEvents, playEvents, type MusicStyleId } from '@/lib/
  * No usa IA ni servidor: no cuesta nada y las fotos no salen del dispositivo.
  * Es un recorrido de imágenes, no una filmación.
  */
-export interface TourItem { url: string; label?: string }
+export interface TourItem { url: string; label?: string; /** Frase corta en pantalla durante esta foto. */ caption?: string }
 
 /** Música de fondo: un estilo incluido (generado en el navegador) o un archivo que subió la persona. */
 export type MusicChoice = { kind: 'style'; id: MusicStyleId } | { kind: 'file'; buffer: AudioBuffer }
@@ -16,6 +16,8 @@ export interface SlideshowOptions {
   items: TourItem[]
   title?: string
   subtitle?: string
+  /** Líneas del cierre, sobre la última foto (precio opcional y llamado a la acción). */
+  endLines?: string[]
   secondsPerPhoto?: number
   music?: MusicChoice | null
   /** 0 a 1. */
@@ -59,6 +61,27 @@ function roundedPill(ctx: CanvasRenderingContext2D, x: number, y: number, w: num
   ctx.arcTo(x, y + h, x, y, r)
   ctx.arcTo(x, y, x + w, y, r)
   ctx.closePath()
+}
+
+/** Achica la letra hasta que el texto entra en el ancho disponible (mínimo 60 % del tamaño). */
+function fitFont(ctx: CanvasRenderingContext2D, text: string, weight: number, size: number, maxWidth: number): number {
+  let fs = size
+  ctx.font = `${weight} ${fs}px system-ui, sans-serif`
+  while (ctx.measureText(text).width > maxWidth && fs > size * 0.6) {
+    fs -= 1
+    ctx.font = `${weight} ${fs}px system-ui, sans-serif`
+  }
+  return fs
+}
+
+/** Texto con borde oscuro: se lee sobre fotos claras y oscuras. */
+function strokedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, fs: number) {
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = Math.max(3, fs * 0.16)
+  ctx.strokeStyle = 'rgba(15,23,42,0.85)'
+  ctx.strokeText(text, x, y)
+  ctx.fillStyle = '#ffffff'
+  ctx.fillText(text, x, y)
 }
 
 export async function buildSlideshow(opts: SlideshowOptions): Promise<Blob> {
@@ -123,14 +146,36 @@ export async function buildSlideshow(opts: SlideshowOptions): Promise<Blob> {
     ctx.fillRect(0, h * 0.62, w, h * 0.38)
 
     ctx.textBaseline = 'alphabetic'
-    if (opts.title && f.current === 0) {
-      ctx.fillStyle = '#ffffff'
-      ctx.font = `700 ${Math.round(h * 0.07)}px system-ui, sans-serif`
-      ctx.fillText(opts.title.slice(0, 60), w * 0.05, h * 0.86)
+    if (f.current === 0 && (opts.title || opts.subtitle)) {
+      if (opts.title) {
+        ctx.fillStyle = '#ffffff'
+        ctx.font = `700 ${Math.round(h * 0.07)}px system-ui, sans-serif`
+        ctx.fillText(opts.title.slice(0, 60), w * 0.05, h * 0.86)
+      }
       if (opts.subtitle) {
+        ctx.fillStyle = '#ffffff'
         ctx.font = `500 ${Math.round(h * 0.04)}px system-ui, sans-serif`
         ctx.fillText(opts.subtitle.slice(0, 80), w * 0.05, h * 0.93)
       }
+    }
+
+    // Frase de la foto y cierre: solo texto que la persona vio y pudo editar antes de armar el video.
+    const isFirst = f.current === 0
+    const isLast = f.current === items.length - 1
+    const caption = items[f.current].caption
+    if (caption && local > 0.12 && local < 0.88) {
+      const fs = fitFont(ctx, caption, 700, Math.round(h * 0.055), w * 0.9)
+      const closingHere = isLast && (opts.endLines?.length ?? 0) > 0
+      const y = isFirst && (opts.title || opts.subtitle) ? (closingHere ? 0.5 : 0.77) : closingHere ? 0.72 : 0.9
+      strokedText(ctx, caption, w * 0.05, h * y, fs)
+    }
+    const closing = opts.endLines ?? []
+    if (isLast && closing.length > 0 && local > 0.25) {
+      closing.forEach((line, i) => {
+        const base = Math.round(h * (i === 0 && closing.length > 1 ? 0.07 : 0.06))
+        const fs = fitFont(ctx, line, 800, base, w * 0.9)
+        strokedText(ctx, line, w * 0.05, h * ((isFirst && (opts.title || opts.subtitle) ? 0.6 : 0.82) + i * 0.075), fs)
+      })
     }
 
     // Nombre del ambiente: aparece y se va con cada foto.
