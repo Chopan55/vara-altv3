@@ -19,6 +19,7 @@ import {
   submitPartnerReview, reportIncident,
 } from '@/lib/supabase/visits'
 import { tryCreateClient } from '@/lib/supabase/client'
+import { LiveVisitTracker } from '@/components/visit/LiveVisitTracker'
 import { visitPhotoUrl } from '@/lib/supabase/visitPhotos'
 import { formatVisitPrice } from '@/lib/varaVisit/pricing'
 import { PartnerAvatar, TierBadge, VerificationList } from '@/components/visit/PartnerCard'
@@ -400,6 +401,8 @@ function VisitCard({
             </div>
           </div>
         )}
+
+        <LiveVisitTracker booking={booking} />
 
         {report && <ReportView report={report} />}
         {report && <VisitInsightsPanel report={report} serviceType={booking.serviceType} className="mt-3" />}
