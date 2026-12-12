@@ -313,6 +313,20 @@ export async function updateMyPartner(partnerId: string, d: Partial<PartnerDraft
   return !error
 }
 
+/**
+ * Pausa o reactivación por el propio partner. La base solo permite ACTIVE ↔ PAUSED_BY_PARTNER
+ * (trigger visit_partners_guard): no sirve para activarse ni para salir de una suspensión.
+ */
+export async function setMyPartnerPaused(partnerId: string, paused: boolean): Promise<boolean> {
+  const supabase = tryCreateClient()
+  if (!supabase) return false
+  const { error } = await supabase.from('visit_partners')
+    .update({ status: paused ? 'PAUSED_BY_PARTNER' : 'ACTIVE' })
+    .eq('id', partnerId)
+    .eq('status', paused ? 'ACTIVE' : 'PAUSED_BY_PARTNER')
+  return !error
+}
+
 /** Datos privados del partner. Solo el dueño o admin los obtienen (RLS). */
 export async function saveMyContact(
   partnerId: string,
