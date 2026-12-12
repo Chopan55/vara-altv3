@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
-import { pageMetadata } from '@/lib/seo'
+import { COUNTRY_ALTERNATES, pageMetadata } from '@/lib/seo'
 import { Check } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
@@ -29,6 +29,7 @@ export const metadata: Metadata = pageMetadata({
   absoluteTitle: true,
   description: 'Analizá un aviso gratis, conocé el costo total de comprar, entendé documentos y riesgos, y avanzá con tu escribano. Sin comisión inmobiliaria.',
   ownImage: true,
+  languages: { ...COUNTRY_ALTERNATES },
 })
 
 /**

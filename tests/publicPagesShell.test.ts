@@ -10,6 +10,11 @@ describe('páginas públicas con encabezado propio', () => {
     expect(readFileSync(`src/app${path}/page.tsx`, 'utf8')).toContain('<header')
     expect(noShell).toContain(`'${path}'`)
   })
+  it.each(['/ar', '/mx'])('%s (portada por país) no recibe el marco público', path => {
+    expect(readFileSync('src/components/seo/CountryLanding.tsx', 'utf8')).toContain('<header')
+    expect(noShell).toContain(`'${path}'`)
+  })
+
   it('las guías (/guias/…) tampoco', () => {
     expect(readFileSync('src/app/guias/[guia]/page.tsx', 'utf8')).toContain('<header')
     expect(shell).toContain("pathname.startsWith('/guias/')")

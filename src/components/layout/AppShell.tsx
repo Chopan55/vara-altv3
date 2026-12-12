@@ -31,7 +31,7 @@ import { shouldShowBetaGate } from '@/lib/beta/rules'
 import { BetaGateScreen, isBetaGateAllowed } from '@/components/beta/BetaGateScreen'
 
 // Páginas públicas con su propio encabezado: sin esto, el marco público les sumaba un segundo encabezado al cargar.
-const NO_SHELL = new Set(['/', '/onboarding', '/login', '/demo', '/labs', '/empezar', '/property-pack', '/planes', '/como-usar', '/design-system', '/vara-por-dentro', '/preguntas-frecuentes', '/guias'])
+const NO_SHELL = new Set(['/', '/onboarding', '/login', '/demo', '/labs', '/empezar', '/property-pack', '/planes', '/como-usar', '/design-system', '/vara-por-dentro', '/preguntas-frecuentes', '/guias', '/ar', '/mx'])
 
 type JourneyType = 'BUY' | 'SELL'
 
