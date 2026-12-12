@@ -67,7 +67,6 @@ export default function LandingPage() {
           <nav aria-label="Principal" className="hidden items-center gap-8 text-sm font-medium text-ink-soft md:flex">
             <Link href="/#comprar" className="transition-colors hover:text-ink">Comprar</Link>
             <Link href="/#vender" className="transition-colors hover:text-ink">Vender</Link>
-            <Link href="/vara-visit" className="transition-colors hover:text-ink">VARA Visit</Link>
             <Link href="/#como-funciona" className="transition-colors hover:text-ink">Cómo funciona</Link>
             <Link href="/planes" className="transition-colors hover:text-ink">Planes</Link>
           </nav>
