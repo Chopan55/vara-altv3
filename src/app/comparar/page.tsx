@@ -21,8 +21,8 @@ import {
 import { loadProfile, profileToImportance } from '@/lib/buyerProfile'
 import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 import { useOperations } from '@/hooks/useOperations'
-import { fetchVisitChecklist } from '@/lib/supabase/visitChecklist'
-import { readLocalVisitReview, ratingsByProperty, normalizeReview, ratingLabel } from '@/lib/visitReview'
+import { fetchVisitChecklist, fetchAllPropertyVisitChecklists } from '@/lib/supabase/visitChecklist'
+import { readLocalVisitReview, ratingsByProperty, normalizeReview, ratingLabel, scopeStorageId } from '@/lib/visitReview'
 
 const MAX_COMPARE = 3
 const WEIGHTS_KEY = 'vara_compare_weights'
@@ -279,24 +279,37 @@ export default function CompararPage() {
     })
   }
 
-  // Valoración que la persona le puso a la casa en el checklist de visita.
-  // El checklist vive en la operación; el puente con la propiedad es operation.propertyId.
+  // Valoración que la persona le puso a cada casa en su checklist de visita.
+  // Ahora el checklist es por casa (properties.visit_checklist). Lo cargado antes
+  // en el checklist de una operación se sigue leyendo vía operation.propertyId.
   const { operations, usingDemo, loaded: opsLoaded } = useOperations()
   const [visitRatings, setVisitRatings] = useState<Record<string, number>>({})
   useEffect(() => {
-    if (!opsLoaded || usingDemo) return
+    if (!opsLoaded || !loaded) return
     let alive = true
-    const linked = operations.filter(o => o.type === 'BUY' && o.propertyId)
-    void Promise.all(linked.map(async op => {
-      const local = readLocalVisitReview(op.id)
-      const remote = await fetchVisitChecklist(op.id).catch(() => null)
-      const useRemote = remote && (!local.updatedAt || remote.updatedAt > local.updatedAt)
-      return useRemote
-        ? { propertyId: op.propertyId, rating: normalizeReview(remote.review).rating, updatedAt: remote.updatedAt }
-        : { propertyId: op.propertyId, rating: local.review.rating, updatedAt: local.updatedAt }
-    })).then(entries => { if (alive) setVisitRatings(ratingsByProperty(entries)) })
+    const linked = usingDemo ? [] : operations.filter(o => o.type === 'BUY' && o.propertyId)
+    void (async () => {
+      const remoteByProperty = await fetchAllPropertyVisitChecklists().catch(() => ({} as Awaited<ReturnType<typeof fetchAllPropertyVisitChecklists>>))
+      const fromProperties = properties.map(p => {
+        const local = readLocalVisitReview(scopeStorageId({ kind: 'property', id: p.id }))
+        const remote = remoteByProperty[p.id]
+        const useRemote = remote && (!local.updatedAt || remote.updatedAt > local.updatedAt)
+        return useRemote
+          ? { propertyId: p.id, rating: normalizeReview(remote.review).rating, updatedAt: remote.updatedAt }
+          : { propertyId: p.id, rating: local.review.rating, updatedAt: local.updatedAt }
+      })
+      const fromOperations = await Promise.all(linked.map(async op => {
+        const local = readLocalVisitReview(op.id)
+        const remote = await fetchVisitChecklist(op.id).catch(() => null)
+        const useRemote = remote && (!local.updatedAt || remote.updatedAt > local.updatedAt)
+        return useRemote
+          ? { propertyId: op.propertyId, rating: normalizeReview(remote.review).rating, updatedAt: remote.updatedAt }
+          : { propertyId: op.propertyId, rating: local.review.rating, updatedAt: local.updatedAt }
+      }))
+      if (alive) setVisitRatings(ratingsByProperty([...fromOperations, ...fromProperties]))
+    })()
     return () => { alive = false }
-  }, [operations, usingDemo, opsLoaded])
+  }, [operations, usingDemo, opsLoaded, properties, loaded])
 
   /** Lo cargado a mano + la valoración de la visita (si existe, manda la de la visita). */
   const effManual = useMemo(() => {
@@ -595,7 +608,7 @@ export default function CompararPage() {
                             )}
                           >
                             {row.manual === 'rating' && (visitRatings[p.id] !== undefined ? (
-                              <Link href="/visitas" className="flex flex-col items-center leading-tight hover:underline" title="Cambiala desde el checklist de visita">
+                              <Link href={`/visitas?propiedad=${encodeURIComponent(p.id)}`} className="flex flex-col items-center leading-tight hover:underline" title="Cambiala desde el checklist de visita de esta casa">
                                 <span className="font-extrabold text-slate-900 tabular-nums">{visitRatings[p.id]}<span className="text-[10px] text-slate-400">/100</span></span>
                                 <span className="text-[10px] text-slate-500">{ratingLabel(visitRatings[p.id])} · de tu visita</span>
                               </Link>
@@ -610,6 +623,11 @@ export default function CompararPage() {
                                 {[100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0].map(r => <option key={r} value={r}>{r} · {ratingLabel(r)}</option>)}
                               </select>
                             ))}
+                            {row.manual === 'rating' && visitRatings[p.id] === undefined && (
+                              <Link href={`/visitas?propiedad=${encodeURIComponent(p.id)}`} className="text-[10px] text-slate-400 underline hover:text-slate-600 whitespace-nowrap">
+                                Checklist
+                              </Link>
+                            )}
                             {row.manual === 'light' && (
                               <select
                                 value={manual[p.id]?.light ?? ''}

@@ -76,6 +76,8 @@ export type PropertyRow = {
   promoted_at: string | null
   user_notes: string | null
   discard_reason: string | null
+  /** Agregada por 20261212000000_property_visit_checklist.sql: checklist de visita de esta casa. */
+  visit_checklist?: Record<string, unknown> | null
   created_at: string
   updated_at: string
 }
