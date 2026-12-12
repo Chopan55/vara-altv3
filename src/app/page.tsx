@@ -67,7 +67,6 @@ export default function LandingPage() {
           <nav aria-label="Principal" className="hidden items-center gap-8 text-sm font-medium text-ink-soft md:flex">
             <Link href="/#comprar" className="transition-colors hover:text-ink">Comprar</Link>
             <Link href="/#vender" className="transition-colors hover:text-ink">Vender</Link>
-            <Link href="/vara-visit" className="transition-colors hover:text-ink">VARA Visit</Link>
             <Link href="/#como-funciona" className="transition-colors hover:text-ink">Cómo funciona</Link>
             <Link href="/planes" className="transition-colors hover:text-ink">Planes</Link>
           </nav>
@@ -174,7 +173,6 @@ export default function LandingPage() {
           <nav aria-label="Pie" className="flex flex-wrap items-center justify-center gap-5 text-xs text-brand-200">
             <Link href="/como-usar" className="hover:text-white">Cómo usar VARA</Link>
             <Link href="/labs" className="hover:text-white">Labs</Link>
-            <Link href="/vara-visit" className="hover:text-white">VARA Visit</Link>
             <Link href="/partner/entrar" className="hover:text-white">Visit Partners</Link>
             <Link href="/admin" className="hover:text-white">Admin</Link>
           </nav>
