@@ -9,6 +9,7 @@ import {
 import { Progress } from '@/components/ui/Progress'
 import { cn, formatPrice } from '@/lib/utils'
 import { priceRef } from '@/lib/market/priceReference'
+import { countryOfProvince } from '@/lib/regulations'
 import { CATEGORY_LABELS, type NextAction } from '@/lib/nba/engine'
 import type { AttentionItem, BuyerCosts, DashboardProperty, FirstValue, OperationHealth, Uncertainty } from '@/lib/dashboard/firstValue'
 import { fetchActivity, getLastSeen, markSeen } from '@/lib/supabase/activity'
@@ -476,6 +477,8 @@ export function SellerChecklist({ tasks, onToggle, onDate, onEstimate, type = 'S
 /** Referencias generales de la venta, colapsadas: son orientativas, no un cálculo del caso del usuario. */
 export function SellerReferences({ province }: { province: string }) {
   const [m2, setM2] = useState('')
+  // Las referencias de precio y costos son argentinas: en México no se muestran.
+  if (countryOfProvince(province) === 'MX') return null
   const ref = priceRef(province)
   const n = parseFloat(m2)
   const has = !isNaN(n) && n > 0

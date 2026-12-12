@@ -514,7 +514,7 @@ export default function OperacionPage() {
               </div>
 
               {/* Dónde se entregan de verdad los papeles que el checklist pide. */}
-              <OperationDocuments operationId={operationId} />
+              <OperationDocuments operationId={operationId} country={country} />
 
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide px-1 pt-1">
                 Lo que hace falta
