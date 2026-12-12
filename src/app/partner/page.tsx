@@ -16,8 +16,12 @@ import {
 } from '@/types/varaVisit'
 import {
   getMyPartner, listPartnerBookings, acceptAssignment, rejectAssignment,
-  getMyVerification, getMyTraining, getReport, setMyPartnerPaused,
+  getMyVerification, getMyTraining, getReport, setMyPartnerPaused, listMyReferences,
+  listMyPartnerNotices, type PartnerNotice,
 } from '@/lib/supabase/visits'
+import { onboardingProgress } from '@/lib/varaVisit/onboardingProgress'
+import { OnboardingProgressCard } from '@/components/partner/OnboardingProgressCard'
+import { PartnerNotices } from '@/components/partner/PartnerNotices'
 import { NextVisitCard, VisitRow, RequestActions, Agenda, TierProgressCard, WorkControls } from '@/components/partner/PortalSections'
 import { nextVisit } from '@/lib/varaVisit/partnerDashboard'
 import { formatVisitPrice } from '@/lib/varaVisit/pricing'
@@ -174,56 +178,38 @@ function VerificationPanel({
 }
 
 function BlockedBanner({
-  partner, verification, training,
+  partner, verification, training, referenceCount,
 }: {
   partner: PartnerPublicProfile
   verification: PartnerVerification | null
   training: PartnerTraining | null
+  referenceCount: number
 }) {
-  const missing: string[] = []
-  if (!partner.verifiedIdentity) missing.push('Verificar tu identidad')
-  if (training?.certificationStatus === 'QUIZ_PENDING') missing.push('Que confirmemos tu examen (ya lo aprobaste)')
-  else if (training?.certificationStatus !== 'CERTIFIED') missing.push('Aprobar la capacitación')
-  if (verification?.referenceCheckStatus !== 'VERIFIED') missing.push('Que confirmemos tus referencias')
-  if (verification?.interviewStatus !== 'VERIFIED') missing.push('Hacer la entrevista')
+  // En pausa por decisión propia no hay nada bloqueado: se reactiva desde los controles de trabajo.
+  if (partner.status === 'PAUSED_BY_PARTNER') return null
 
-  const suspended = partner.status === 'SUSPENDED'
-
-  return (
-    <div className={cn(
-      'mt-4 rounded-2xl border p-4',
-      suspended ? 'border-red-200 bg-red-50' : 'border-amber-200 bg-amber-50',
-    )}>
-      <p className={cn(
-        'flex items-center gap-2 text-sm font-bold',
-        suspended ? 'text-red-900' : 'text-amber-900',
-      )}>
-        {suspended
-          ? <><Lock size={14} aria-hidden="true" /> Tu cuenta está suspendida</>
-          : <><AlertTriangle size={14} aria-hidden="true" /> Todavía no podés recibir visitas</>}
-      </p>
-
-      {suspended ? (
+  if (partner.status === 'SUSPENDED') {
+    return (
+      <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4">
+        <p className="flex items-center gap-2 text-sm font-bold text-red-900">
+          <Lock size={14} aria-hidden="true" /> Tu cuenta está suspendida
+        </p>
         <p className="text-xs text-red-800 mt-1.5 leading-relaxed">
           Hay una revisión de seguridad abierta. Soporte de VARA te va a contactar.
           Mientras tanto no se te asignan visitas.
         </p>
-      ) : (
-        <>
-          <p className="text-xs text-amber-800 mt-1.5">Falta:</p>
-          <ul className="mt-1.5 space-y-1">
-            {missing.map(m => (
-              <li key={m} className="flex items-center gap-1.5 text-xs text-amber-900">
-                <span className="w-1 h-1 rounded-full bg-amber-600" aria-hidden="true" />{m}
-              </li>
-            ))}
-          </ul>
-          <Link href="/partner/onboarding"
-            className="inline-flex items-center gap-1.5 mt-3 rounded-lg bg-amber-900 hover:bg-amber-800 px-3 py-2 text-xs font-semibold text-white transition-colors">
-            Continuar el alta <ArrowRight size={12} aria-hidden="true" />
-          </Link>
-        </>
-      )}
+      </div>
+    )
+  }
+
+  const progress = onboardingProgress({ partner, verification, training, referenceCount })
+  return (
+    <div className="mt-4">
+      <p className="flex items-center gap-2 text-sm font-bold text-amber-900">
+        <AlertTriangle size={14} aria-hidden="true" />
+        {progress.ready ? 'Alta completa: falta que VARA te active' : 'Todavía no podés recibir visitas'}
+      </p>
+      <OnboardingProgressCard progress={progress} />
     </div>
   )
 }
@@ -234,6 +220,8 @@ export default function PartnerPortalPage() {
   const [reported, setReported] = useState<Set<string>>(new Set())
   const [verification, setVerification] = useState<PartnerVerification | null>(null)
   const [training, setTraining] = useState<PartnerTraining | null>(null)
+  const [referenceCount, setReferenceCount] = useState(0)
+  const [notices, setNotices] = useState<PartnerNotice[]>([])
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState<Tab>('hoy')
   const [now, setNow] = useState(() => new Date())
@@ -254,6 +242,8 @@ export default function PartnerPortalPage() {
       setBookings(list)
       setVerification(await getMyVerification(me.id))
       setTraining(await getMyTraining(me.id))
+      if (me.status !== 'ACTIVE') setReferenceCount((await listMyReferences(me.id)).length)
+      setNotices(await listMyPartnerNotices(5))
 
       // Saber qué visitas ya tienen reporte: es lo que el partner adeuda.
       const done = list.filter(b => b.status === 'COMPLETED')
@@ -399,8 +389,10 @@ export default function PartnerPortalPage() {
 
         {/* Lo primero: por qué no recibís visitas, si es el caso. */}
         {partner.status !== 'ACTIVE' && (
-          <BlockedBanner partner={partner} verification={verification} training={training} />
+          <BlockedBanner partner={partner} verification={verification} training={training} referenceCount={referenceCount} />
         )}
+
+        <PartnerNotices notices={notices} />
 
         {pendingReports.length > 0 && (
           <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">

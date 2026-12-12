@@ -4,7 +4,7 @@ import { useLoad } from '@/hooks/useLoad'
 import Link from 'next/link'
 import {
   Loader2, Lock, ShieldAlert, Check, X, MapPin, Clock,
-  AlertTriangle, Users, Inbox, Radio,
+  AlertTriangle, Users, Inbox, Radio, Filter,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
@@ -24,6 +24,7 @@ import {
 import { getMyRole, listActivePartners, assignPartner } from '@/lib/supabase/visits'
 import type { CoverageRequestRow } from '@/lib/supabase/visitRows'
 import { PartnerAvatar, TierBadge } from '@/components/visit/PartnerCard'
+import { PartnerFunnelTab } from '@/components/admin/PartnerFunnelTab'
 
 /**
  * Trust & Safety Center.
@@ -37,11 +38,12 @@ import { PartnerAvatar, TierBadge } from '@/components/visit/PartnerCard'
  * decisiones sobre gente real; lo que necesita es que todo esté a la vista.
  */
 
-type Tab = 'partners' | 'incidentes' | 'sin-asignar' | 'cobertura'
+type Tab = 'partners' | 'embudo' | 'incidentes' | 'sin-asignar' | 'cobertura'
 
 const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: 'incidentes', label: 'Incidentes', icon: ShieldAlert },
   { id: 'partners', label: 'Partners', icon: Users },
+  { id: 'embudo', label: 'Embudo de alta', icon: Filter },
   { id: 'sin-asignar', label: 'Sin asignar', icon: Inbox },
   { id: 'cobertura', label: 'Cobertura pedida', icon: Radio },
 ]
@@ -492,6 +494,7 @@ export default function AdminVisitasPage() {
             const Icon = t.icon
             const count = t.id === 'incidentes' ? openIncidents.length
               : t.id === 'partners' ? pendingPartners.length
+              : t.id === 'embudo' ? 0
               : t.id === 'sin-asignar' ? unassigned.length
               : coverage.length
             return (
@@ -515,6 +518,7 @@ export default function AdminVisitasPage() {
         <div className="mt-5">
           {tab === 'incidentes' && <IncidentsTab incidents={incidents} onChanged={load} />}
           {tab === 'partners' && <PartnersTab partners={partners} quizPending={quizPending} onChanged={load} />}
+          {tab === 'embudo' && <PartnerFunnelTab partners={partners} />}
           {tab === 'sin-asignar' && <UnassignedTab bookings={unassigned} onChanged={load} />}
           {tab === 'cobertura' && <CoverageTab requests={coverage} />}
         </div>

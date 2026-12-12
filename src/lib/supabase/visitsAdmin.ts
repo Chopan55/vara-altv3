@@ -15,7 +15,7 @@ import type {
   SafetyIncidentRow, PartnerReferenceRow, CoverageRequestRow,
 } from './visitRows'
 import type {
-  PartnerPublicProfile, PartnerVerification, SafetyIncident,
+  PartnerPublicProfile, PartnerVerification, PartnerTraining, SafetyIncident,
   PartnerStatus, VerificationStatus, IncidentStatus, VisitBooking,
 } from '@/types/varaVisit'
 import { rowToPublicProfile, rowToBooking } from './visits'
@@ -277,4 +277,31 @@ export async function adminListCoverageRequests(): Promise<CoverageRequestRow[]>
   const { data } = await supabase.from('coverage_requests').select('*')
     .order('created_at', { ascending: false })
   return data ?? []
+}
+
+/** Para el embudo interno: estado de verificación de todos los partners (solo lo que el embudo usa). */
+export async function adminListVerificationsLite(): Promise<Map<string, Pick<PartnerVerification,
+  'identityStatus' | 'referenceCheckStatus' | 'interviewStatus' | 'supervisedVisitsCompleted' | 'overallStatus' | 'reviewedAt'>> | null> {
+  const supabase = tryCreateClient()
+  if (!supabase) return null
+  const { data, error } = await supabase.from('partner_verifications')
+    .select('partner_id, identity_status, reference_check_status, interview_status, supervised_visits_completed, overall_status, reviewed_at')
+  if (error) return null
+  return new Map((data ?? []).map(r => [r.partner_id, {
+    identityStatus: r.identity_status,
+    referenceCheckStatus: r.reference_check_status,
+    interviewStatus: r.interview_status,
+    supervisedVisitsCompleted: r.supervised_visits_completed,
+    overallStatus: r.overall_status,
+    reviewedAt: r.reviewed_at,
+  }]))
+}
+
+/** Para el embudo interno: capacitación de todos los partners. */
+export async function adminListTrainingsLite(): Promise<Map<string, Pick<PartnerTraining, 'certificationStatus' | 'quizAttempts'>> | null> {
+  const supabase = tryCreateClient()
+  if (!supabase) return null
+  const { data, error } = await supabase.from('partner_training').select('partner_id, certification_status, quiz_attempts')
+  if (error) return null
+  return new Map((data ?? []).map(r => [r.partner_id, { certificationStatus: r.certification_status, quizAttempts: r.quiz_attempts }]))
 }
