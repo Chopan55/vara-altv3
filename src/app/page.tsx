@@ -93,10 +93,10 @@ export default function LandingPage() {
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-cream-card/[0.86]" />
           <Eyebrow>Argentina · México</Eyebrow>
           <h1 className="font-display mt-6 text-4xl font-black leading-[1.05] tracking-tight text-brand-900 text-balance sm:text-5xl lg:text-6xl">
-            Comprá o vendé tu propiedad <span className="text-brand-gradient">con claridad y control</span>.
+            Comprá o vendé tu propiedad sin inmobiliaria, <span className="text-brand-gradient">con claridad y control</span>.
           </h1>
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft text-balance md:text-xl">
-            VARA analiza avisos inmobiliarios, estima el costo total de compra y te ayuda a entender los documentos, riesgos y próximos pasos de tu operación.
+            VARA analiza el aviso, te muestra el costo total de comprar (con gastos de escrituración e impuestos) y te dice qué documentos pedir antes de avanzar con tu escribano o notario. En Argentina y México.
           </p>
           {/* La acción primero: pegar el link de un aviso y ver cuánto vale. */}
           <div className="mx-auto max-w-3xl">
