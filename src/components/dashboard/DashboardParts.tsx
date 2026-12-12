@@ -487,7 +487,7 @@ export function SellerReferences({ province }: { province: string }) {
   const costs = [
     { label: 'Comisión inmobiliaria', value: '3–4% del precio' },
     { label: 'Honorarios escribano', value: '~1% del precio' },
-    { label: 'ITI / Ganancia', value: '1.5–3% según caso' },
+    { label: 'Impuesto de sellos', value: 'Varía por provincia (ITI derogado)' },
     { label: 'Plusvalía municipal', value: 'Varía por provincia' },
   ]
   return (
