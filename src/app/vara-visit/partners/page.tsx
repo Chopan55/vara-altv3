@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
+import { JsonLd } from '@/components/seo/JsonLd'
 import Link from 'next/link'
 import {
   ArrowRight, BadgeCheck, ChevronDown, ClipboardCheck, GraduationCap, KeyRound, MapPin,
@@ -9,10 +11,12 @@ import { EarningsSimulator } from '@/components/partner/EarningsSimulator'
 import { Reveal } from '@/components/ui/Reveal'
 import { ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, TIER_CRITERIA, TIER_PRICE_PREMIUM, type PartnerOnboardingStep, type PartnerTier } from '@/types/varaVisit'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/vara-visit/partners',
   title: 'Sé Visit Partner · VARA Visit',
+  absoluteTitle: true,
   description: 'Aceptá visitas en tus horarios, definí tu tarifa y construí una reputación verificable. Primera red de Visit Partners en CABA y Gran Buenos Aires.',
-}
+})
 
 /**
  * Landing de captación de Visit Partners.
@@ -60,6 +64,7 @@ export default function PartnersLandingPage() {
 
   return (
     <div className="min-h-screen bg-cream text-ink">
+      <JsonLd data={breadcrumbJsonLd([{ name: 'VARA Visit', path: '/vara-visit' }, { name: 'Visit Partners', path: '/vara-visit/partners' }])} />
       {/* ─────────── Hero oscuro: fuerza, crecimiento, futuro ─────────── */}
       <div className="relative isolate overflow-hidden bg-brand-950 text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">

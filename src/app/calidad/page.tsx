@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { LegalPage } from '@/components/legal/LegalPage'
 
-export const metadata: Metadata = { title: 'Políticas de Calidad', description: 'Cómo cuida VARA la calidad de lo que te muestra y de los servicios que ofrece.' }
+export const metadata: Metadata = pageMetadata({ path: '/calidad', title: 'Políticas de calidad', description: 'Cómo cuida VARA la calidad de lo que te muestra (costos, comparables y documentos) y de los servicios que ofrece.' })
 
 export default function CalidadPage() {
   return (
     <LegalPage
+      path="/calidad"
       title="Políticas de Calidad"
       intro="VARA te acompaña a comprar o vender una propiedad. Para que puedas confiar en lo que ves, nos comprometemos con estas reglas de trabajo."
       sections={[
