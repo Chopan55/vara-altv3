@@ -482,6 +482,10 @@ export type Database = {
         Returns: { ok: boolean; reason?: string; attemptsLeft?: number }
       }
       admin_reset_pin: { Args: { p_booking_id: string }; Returns: undefined }
+      admin_contact_requests: {
+        Args: { p_limit?: number }
+        Returns: { id: string; name: string; email: string; message: string; created_at: string }[]
+      }
       /** Examen del Visit Partner: lo corrige la base (clave, intentos y estado viven allá). */
       partner_submit_quiz: {
         Args: { p_partner_id: string; p_answers: Record<string, number> }
