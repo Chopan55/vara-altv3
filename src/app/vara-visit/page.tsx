@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import {
   SERVICE_LABELS, SERVICE_DESCRIPTIONS, PRICE_BANDS, TIER_CRITERIA,
-  CANCELLATION_POLICY,
+  CANCELLATION_POLICY, PAYMENT_NOTE_CLIENT,
   type VisitServiceType, type PartnerPublicProfile,
 } from '@/types/varaVisit'
 import { listActivePartners, requestCoverage, hasSession } from '@/lib/supabase/visits'
@@ -322,8 +322,9 @@ export default function VaraVisitPage() {
           </p>
           <p className="text-[11px] text-slate-500 mt-2.5">
             Incluye al partner verificado, el registro de inicio y cierre, y el reporte. No reemplaza a un
-            escribano, arquitecto o inspector. En el piloto el pago se coordina con VARA: nunca pagues por fuera.
+            escribano, arquitecto o inspector.
           </p>
+          <p className="text-[11px] text-slate-500 mt-1">{PAYMENT_NOTE_CLIENT}</p>
           <p className="text-[11px] text-slate-500 mt-1">{CANCELLATION_POLICY.text}</p>
         </section>
 

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
-  SERVICE_LABELS, SERVICE_DESCRIPTIONS, PRICE_BANDS, tierLabel,
+  SERVICE_LABELS, SERVICE_DESCRIPTIONS, PRICE_BANDS, PAYMENT_NOTE_CLIENT, tierLabel,
   type VisitServiceType, type VisitBooking, type PartnerPublicProfile,
 } from '@/types/varaVisit'
 import { findMatches, zoneAffinity, type MatchCriteria, type MatchResult } from '@/lib/varaVisit/matching'
@@ -857,10 +857,7 @@ function SolicitarInner() {
                 </div>
               </dl>
               <p className="text-[11px] text-slate-500 mt-3">{priceBreakdown.cancellationPolicy}</p>
-              <p className="text-[11px] text-slate-400 mt-1">
-                El pago se coordina con VARA una vez confirmada la visita. Todavía no cobramos
-                desde la plataforma.
-              </p>
+              <p className="text-[11px] text-slate-400 mt-1">{PAYMENT_NOTE_CLIENT}</p>
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">

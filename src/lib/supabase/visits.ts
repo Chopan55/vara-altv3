@@ -983,6 +983,20 @@ export async function listIncidents(): Promise<SafetyIncident[]> {
 // ───────────────────────── Lista de espera ─────────────────────────
 
 /** Lo que ofrecemos cuando no hay nadie, en vez de inventar un partner. */
+/**
+ * Dónde hacen falta Visit Partners: pedidos de la lista de espera por zona (solo totales, zonas con
+ * 3 pedidos o más). Si la función todavía no existe en la base, devuelve [] y la sección no se muestra.
+ */
+export async function coverageDemand(limit = 8): Promise<{ zone: string; requests: number }[]> {
+  const supabase = tryCreateClient()
+  if (!supabase) return []
+  const { data, error } = await supabase.rpc('visit_coverage_demand', { p_limit: limit })
+  if (error || !Array.isArray(data)) return []
+  return data
+    .map(r => ({ zone: String(r.zone_label ?? ''), requests: Number(r.requests ?? 0) }))
+    .filter(r => r.zone && r.requests > 0)
+}
+
 export async function requestCoverage(
   zoneLabel: string, serviceType?: VisitServiceType, note?: string,
 ): Promise<boolean> {
