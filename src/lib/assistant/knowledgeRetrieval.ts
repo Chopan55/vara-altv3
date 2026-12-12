@@ -226,3 +226,31 @@ export function selectKnowledge(
     compositeAlert: critical ? COMPOSITE_ALERT[country] : '',
   }
 }
+
+/**
+ * Respaldo de una ficha: norma u organismo, confianza, con quién se confirma y cuándo se revisó.
+ * Antes no llegaba al modelo (auditoría VARA Brain ADV-XX-0007): el prompt le pedía no inventar artículos,
+ * pero no le daba las citas que sí existen.
+ */
+export function backingLine(e: KnowledgeEntry): string {
+  const parts: string[] = []
+  if (e.sources?.length) parts.push(`Respaldo: ${e.sources.join('; ')}`)
+  if (e.confidence) parts.push(`confianza ${e.confidence}`)
+  if (e.confirmWith?.length) parts.push(`confirmar con ${e.confirmWith.join(', ')}`)
+  if (e.reviewed) parts.push(`revisado ${e.reviewed}`)
+  return parts.join(' · ')
+}
+
+/** El bloque MATERIAL DE VARA del prompt del chat. '' si no hay fichas. */
+export function formatKnowledgeBlock(entries: KnowledgeEntry[]): string {
+  if (!entries.length) return ''
+  return [
+    '',
+    'MATERIAL DE VARA sobre lo que te preguntan. Respondé con esto, es contenido propio:',
+    'Solo podés nombrar una norma o artículo si figura en la línea «Respaldo» de una ficha, y aclarando que lo confirma el profesional indicado. Una ficha sin «Respaldo» no autoriza a citar normas.',
+    ...entries.map(e => {
+      const alerta = e.watchOut?.length ? ['Señales de alerta:', ...e.watchOut.map(w => `- ${w}`)].join('\n') : ''
+      return [`### ${e.title}`, e.summary, e.body, alerta, backingLine(e)].filter(Boolean).join('\n')
+    }),
+  ].join('\n\n')
+}

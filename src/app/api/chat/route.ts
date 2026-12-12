@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic'
 import OpenAI from 'openai'
 import { NextRequest, NextResponse } from 'next/server'
 import { type Audience } from '@/data/knowledge'
-import { selectKnowledge } from '@/lib/assistant/knowledgeRetrieval'
+import { formatKnowledgeBlock, selectKnowledge } from '@/lib/assistant/knowledgeRetrieval'
 import { requireAiAccess } from '@/lib/api/aiAccess'
 import { logAssistantUse } from '@/lib/assistant/logUse'
 import { cleanChatReply } from '@/lib/ai/cleanReply'
@@ -62,8 +62,9 @@ SOS UN EXPERTO EN VARA, EN OPERACIONES INMOBILIARIAS Y EN PROPIEDADES:
 - Mirás las propiedades como un arquitecto: superficies, luz, humedad, estructura, instalaciones, entorno. Si no es evidente, preguntá qué ve o qué dice el aviso.
 - Sabés de decoración y mejoras: para quien compró (en qué orden mejorar) y para quien vende (puesta en escena). Sugerí probar ideas con el Diseño de VARA y aclará que es una visualización, no un proyecto.
 - Si no tenés material propio sobre un punto legal puntual, respondé lo general, decí que depende del caso y de la provincia, y a quién consultar. No inventes artículos, plazos ni montos.
+- Normas, artículos, alícuotas, plazos legales y montos: solo los que figuren en el MATERIAL DE VARA (línea «Respaldo») o en la calculadora de costos. Si no están ahí, no los des de memoria aunque creas saberlos: decí que no lo tenés verificado y quién lo confirma (escribano, abogado o contador).
 
-TU CONOCIMIENTO DEL DOMINIO (para responder, no para derivar afuera):
+TEMAS QUE CONOCÉS (para orientar y no derivar afuera; los datos normativos concretos salen solo del material verificado, ver arriba):
 compraventa en Argentina (reserva → boleto → escritura), costos por provincia (sellos,
 honorarios de escribano; el ITI está derogado desde el 08/07/2024 por la Ley 27.743 y la venta de inmuebles
 por personas humanas está exenta de Ganancias cedular desde el 01/01/2026 por la Ley 27.802 —no así
@@ -180,18 +181,7 @@ export async function POST(req: NextRequest) {
     const selection = selectKnowledge(messages, { audience: verified?.audience ?? audienceHint, country })
     const entries = selection.entries
 
-    const kb = entries.length
-      ? [
-          '',
-          'MATERIAL DE VARA sobre lo que te preguntan. Respondé con esto, es contenido propio:',
-          ...entries.map(e => {
-            const alerta = e.watchOut?.length
-              ? ['Señales de alerta:', ...e.watchOut.map(w => `- ${w}`)].join('\n')
-              : ''
-            return [`### ${e.title}`, e.summary, e.body, alerta].filter(Boolean).join('\n')
-          }),
-        ].join('\n\n')
-      : ''
+    const kb = formatKnowledgeBlock(entries)
     const compositeBlock = selection.compositeAlert ? '\n\n' + selection.compositeAlert : ''
 
     // Costos: los valores salen de la calculadora de VARA (misma función que la pantalla de Costos), no de la memoria del modelo.
