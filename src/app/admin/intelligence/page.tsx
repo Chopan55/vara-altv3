@@ -1,8 +1,19 @@
-'use client'
-
-import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { getMyRole } from '@/lib/supabase/visits'
+import { createClient } from '@/lib/supabase/server'
+
+export const dynamic = 'force-dynamic'
+
+async function isAdmin(): Promise<boolean> {
+  try {
+    const db = await createClient()
+    const { data: { user }, error } = await db.auth.getUser()
+    if (error || !user) return false
+    const result = await db.from('profiles').select('role').eq('id', user.id).maybeSingle()
+    return !result.error && result.data?.role === 'ADMIN'
+  } catch {
+    return false
+  }
+}
 
 const sections = [
   { title: 'Dirección general', description: 'Informes ejecutivos, prioridades y decisiones.' },
@@ -11,18 +22,8 @@ const sections = [
   { title: 'Costos de IA', description: 'Consumo y costos por agente.' },
 ]
 
-export default function AdminIntelligencePage() {
-  const [status, setStatus] = useState<'loading' | 'allowed' | 'denied'>('loading')
-  useEffect(() => {
-    let active = true
-    void getMyRole().then(role => {
-      if (active) setStatus(role === 'ADMIN' ? 'allowed' : 'denied')
-    }).catch(() => { if (active) setStatus('denied') })
-    return () => { active = false }
-  }, [])
-
-  if (status === 'loading') return <main className="p-8" role="status">Verificando acceso…</main>
-  if (status === 'denied') return <main className="p-8"><h1>Área interna</h1><Link href="/dashboard">Volver al inicio</Link></main>
+export default async function AdminIntelligencePage() {
+  if (!(await isAdmin())) return <main className="p-8"><h1>Área interna</h1><Link href="/dashboard">Volver al inicio</Link></main>
 
   return (
     <main className="min-h-screen bg-slate-50 p-4 sm:p-8 text-slate-900">
