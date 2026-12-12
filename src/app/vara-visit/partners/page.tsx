@@ -8,7 +8,7 @@ import { VaraVisitLogo } from '@/components/ui/VaraVisitLogo'
 import { EarningsSimulator } from '@/components/partner/EarningsSimulator'
 import { CoverageDemand } from '@/components/partner/CoverageDemand'
 import { Reveal } from '@/components/ui/Reveal'
-import { ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, TIER_CRITERIA, TIER_PRICE_PREMIUM, type PartnerOnboardingStep, type PartnerTier } from '@/types/varaVisit'
+import { ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, TIER_CRITERIA, TIER_PRICE_PREMIUM, PAYMENT_NOTE_PARTNER, type PartnerOnboardingStep, type PartnerTier } from '@/types/varaVisit'
 
 export const metadata: Metadata = {
   title: 'Sé Visit Partner · VARA Visit',
@@ -22,7 +22,8 @@ export const metadata: Metadata = {
  * - Ingresos variables, sin garantía de cantidad de visitas ni de monto. Nada de «ganá X por mes».
  * - Ningún porcentaje ni bono ligado a ventas: la visita es un servicio, no una comisión por venta.
  * - Sin testimonios inventados: todavía no hay red activa. Se dice tal cual.
- * - Cobro y liquidación todavía no están implementados: se dice que se muestran completos antes de la primera visita.
+ * - Modelo de cobro (Pancho, 12/12/2026): el cliente le paga a VARA, VARA retiene el 5% y transfiere el resto.
+ *   La pasarela y el plazo de transferencia todavía no están implementados ni definidos: no se promete plazo.
  * - Solo se promete lo que el producto ya hace (identidad verificada, PIN, reporte, niveles calculados, perfil público).
  */
 
@@ -48,7 +49,7 @@ const FAQ: { q: string; a: string }[] = [
   { q: '¿Puedo seguir en mi inmobiliaria?', a: 'Sí, pero revisá tu contrato con ella. Si exige avisar o autorizar actividades por fuera, avisá antes de postularte. Tampoco corresponde atender por VARA propiedades de tu propia cartera.' },
   { q: '¿Me garantizan visitas o un monto por mes?', a: 'No. Los ingresos son variables: dependen de la demanda en tu zona, tu disponibilidad, tu nivel y los resultados de tus visitas. El simulador es una cuenta de ejemplo, no una promesa.' },
   { q: '¿Quién define el precio?', a: 'Vos fijás tu tarifa dentro de las bandas que VARA define por zona. Los niveles más altos pueden cobrar un poco más, porque su trayectoria está comprobada.' },
-  { q: '¿Cuándo y cómo cobro?', a: 'Estamos terminando de definir el sistema de cobro y liquidación. Antes de tu primera visita vas a ver, por escrito, cuánto cobrás, cuándo y qué comisión retiene VARA.' },
+  { q: '¿Cuándo y cómo cobro?', a: PAYMENT_NOTE_PARTNER },
   { q: '¿Puedo negociar, recibir señas o representar a alguien?', a: 'No. Mostrás o acompañás la visita y entregás tu reporte. No negociás precios, no recibís dinero por fuera de VARA y no representás a compradores ni a vendedores.' },
   { q: '¿Necesito matrícula?', a: 'La visita en sí es un servicio de acompañamiento, no de corretaje. Igual, las reglas cambian según la jurisdicción y estamos revisándolas con asesoramiento legal. Si tenés matrícula, contalo en tu perfil.' },
   { q: '¿Qué pasa si rechazo una visita?', a: 'Nada. Elegís qué visitas aceptar. Lo que sí cuenta para tu nivel es la puntualidad y la calidad de las que aceptás.' },
@@ -196,7 +197,7 @@ export default function PartnersLandingPage() {
               <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-white/20"><ClipboardCheck size={20} aria-hidden="true" /></span>
               <div>
                 <h3 className="font-bold">Después: aceptás visitas y entregás tu reporte</h3>
-                <p className="mt-0.5 text-sm leading-relaxed text-emerald-50">Cada visita completada suma a tu historial y te acerca al siguiente nivel. Cómo y cuándo se cobra lo ves completo antes de tu primera visita.</p>
+                <p className="mt-0.5 text-sm leading-relaxed text-emerald-50">Cada visita completada suma a tu historial y te acerca al siguiente nivel. El cliente le paga a VARA y VARA te transfiere tu parte, menos su 5%.</p>
               </div>
             </li>
           </ol>

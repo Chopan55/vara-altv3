@@ -230,6 +230,8 @@ export interface PartnerDraft {
   serviceTypes?: VisitServiceType[]
   availability?: Record<string, string[]>
   ratePerVisit?: number
+  /** Moneda del partner según su país: ARS (Argentina) o MXN (México). */
+  currency?: 'ARS' | 'MXN'
 }
 
 function initialsOf(name: string): string {
@@ -308,6 +310,7 @@ export async function updateMyPartner(partnerId: string, d: Partial<PartnerDraft
   if (d.serviceTypes !== undefined) patch.service_types = d.serviceTypes
   if (d.availability !== undefined) patch.availability = d.availability
   if (d.ratePerVisit !== undefined) patch.rate_per_visit = d.ratePerVisit
+  if (d.currency !== undefined) patch.currency = d.currency
   if (Object.keys(patch).length === 0) return true
   const { error } = await supabase.from('visit_partners').update(patch).eq('id', partnerId)
   return !error
