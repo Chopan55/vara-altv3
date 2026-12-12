@@ -25,8 +25,24 @@ Leído de Vercel (`vara-ar`) el 12/12/2026, **solo nombres**:
 
 - Production y Preview: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `OPENAI_API_KEY`, `MELI_CLIENT_ID`, `MELI_CLIENT_SECRET`, `GEMINI_API_KEY`, `VARA_AI_ALLOWED_EMAILS`.
 - Solo Production: `SUPABASE_SERVICE_ROLE_KEY`, `BRIGHTDATA_API_KEY`, `VARA_BRIGHTDATA_LIVE_ENABLED`.
-- **Faltan** para que funcionen partes ya escritas: `CRON_SECRET` y `MARKET_CRON_ENABLED` (barrido diario), `RESEND_API_KEY`, `ALERTS_EMAIL_ENABLED`, `ALERTS_FROM_EMAIL` (alertas por mail), y las de #194 cuando se mergee.
+- **Faltan** para que funcionen partes ya escritas: `CRON_SECRET` y `MARKET_CRON_ENABLED` (barrido diario), `RESEND_API_KEY`, `ALERTS_EMAIL_ENABLED`, `ALERTS_FROM_EMAIL` (alertas por mail), y las de comparables en vivo (#194, ya mergeado): `MARKET_LIVE_ENABLED`, `MARKET_LIVE_DAILY_CAP`.
 - **Riesgo**: Preview usa la misma base que producción (mismas variables de Supabase).
+
+## 1b. Cómo sumar otro administrador de VARA
+
+Un admin de VARA es una cuenta con `profiles.role = 'ADMIN'` en Supabase. No hay lista de emails de admins en Vercel ni hace falta redeploy.
+
+1. La persona tiene que tener cuenta en VARA. Si no la tiene, un admin la invita desde `/admin/cuentas` (botón **Invitar cuenta**; manda el mail de Supabase y necesita `SUPABASE_SERVICE_ROLE_KEY`, que ya está cargada).
+2. Un admin entra a https://itsvara.com/admin/entrar → **Cuentas** → busca a la persona → abre su ficha → en **Rol** elige *Admin* → **Guardar datos**. La pantalla avisa: "un admin ve y modifica todas las cuentas".
+3. La persona entra por `/admin/entrar` con su propio mail y contraseña.
+4. Si además tiene que usar las funciones de IA (chat, voz, documentos), sumar su email a `VARA_AI_ALLOWED_EMAILS` en Vercel (lista separada por comas) y volver a publicar. Ser admin **no** da IA.
+
+Lo que protege esto:
+- Nadie puede ponerse admin solo: la base rechaza cualquier cambio de rol que no venga de una función interna (`private.profiles_guard`).
+- Cada cambio de rol queda en la auditoría (`ROLE_CHANGED` y `account_updated` en `audit_events`).
+- No se puede sacar ni suspender al último admin activo (`private.other_active_admins`).
+
+Riesgo: un admin ve datos personales de todos los usuarios (nombre, mail, teléfono, operaciones, visitas, identidad) y puede suspender o borrar cuentas. Darlo solo a quien lo necesite, con 2FA en su mail, y quitarlo (Rol → Cliente) cuando deje de necesitarlo.
 
 ## 2. Propiedad del código y licencias
 

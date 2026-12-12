@@ -56,7 +56,7 @@ Seguridad: auditoría inmutable (`audit_events`), PINs en `visit_pins`, quién l
 3. **Lectura**: `GET /api/v3/market` devuelve hasta 300 avisos de una zona, sin coordenadas, con tope por IP.
 4. **Comparables propios**: la persona puede cargar los suyos (`user_comparables`).
 
-**Estado real**: la base de producción tiene muy pocos avisos (Palermo 0; Pilar 300 con último barrido 15/10/2026, verificado el 10/12) y el cron no tiene sus variables. El arreglo (zonas configurables, búsqueda en vivo con topes) está en el PR #194, sin mergear. Es el problema de producto n.º 1.
+**Estado real**: la base de producción tiene muy pocos avisos (Palermo 0; Pilar 300 con último barrido 15/10/2026, verificado el 10/12) y el cron no tiene sus variables. El arreglo (zonas configurables, búsqueda en vivo con topes en `market_live_requests`/`market_live_quota`) entró con #194 el 12/12; anda recién cuando se corre su migración y se cargan sus variables. Es el problema de producto n.º 1.
 
 ## 5. VARA Brain (conocimiento y riesgos)
 

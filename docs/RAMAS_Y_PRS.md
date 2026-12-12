@@ -12,7 +12,7 @@ Inventario del **12/12/2026** (API de GitHub y de Vercel). Nada de esto se borr�
 | Línea de octubre basada en `master` (no está en `altv3`) | 7 | Archivar; ver sección 3 |
 | PR cerrado sin mergear | 6 | Archivar con tag y borrar |
 | Otras sin PR (`feat/rentals-check`, `ux-wow-v1`) | 2 | Ver sección 3 |
-| Con PR abierto | 31 | Ver sección 2 |
+| Con PR abierto | 31 al relevar (12/12 mañana); desde entonces se mergearon #194, #196, #236 y se cerraron #173, #177, #190, #82 | Ver sección 2 |
 
 ## 1. Rama por defecto
 
@@ -26,14 +26,13 @@ Estados verificados el 12/12. "Borrador" = draft. El orden de merge importa en l
 
 | PR | Rama | Tema | Recomendación |
 |---|---|---|---|
-| #194 | `fix/comparables-en-vivo-rebase` | Comparables en vivo (migración `20261210…`, variables nuevas) | **Mergear primero** (problema n.º 1 del producto) tras correr la migración en staging/producción y cargar `CRON_SECRET`, `MARKET_CRON_ENABLED`, `MARKET_LIVE_ENABLED`, `MARKET_LIVE_DAILY_CAP`. |
-| #173 | `fix/comparables-en-vivo` | Versión vieja de #194 | **Cerrar** (duplicado). |
-| #177, #190 | `sec/encabezados`, `seguridad/encabezados-http` | Encabezados HTTP | **Cerrar** los dos: ya entró en #195 (producción). |
+| ~~#194~~ | `fix/comparables-en-vivo-rebase` | Comparables en vivo | **Mergeado el 12/12.** Falta correr la migración `20261210…` y cargar `CRON_SECRET`, `MARKET_CRON_ENABLED`, `MARKET_LIVE_ENABLED`, `MARKET_LIVE_DAILY_CAP`. |
+| ~~#173, #177, #190, #82~~ | | Duplicados | **Cerrados el 12/12.** |
 | #229 → #230 → #231 | `feature/cobro-5-pesos` → `feature/landing-partners-v2` → `feature/onboarding-partner-progreso` | Visit: moneda por país y 5 %, landing de partners, progreso de alta | Mergear **en ese orden** después de correr `20261214…` y `20261215…`. |
 | #232 | `design/visit-partner-recruitment` | Landing de captación de partners | Decidir frente a #230 (las dos tocan la landing de partners) y rebasar. |
 | #216 | `feature/visitas-por-casa` | Checklist por casa | Mergear tras correr `20261212…`. |
 | #218 → #219 → #220 → #221 → #222 → #223 | `seo/*` | SEO: metadata, FAQ, casos, palabras clave, guías, /ar y /mx | Mergear en ese orden. |
-| #196 | `dominio/itsvara-seo` | Redirección de dominios viejos y canonical | Rebasar (choca con #217) y mergear después de agregar itsvara.com en Supabase → Auth → URL Configuration. |
+| ~~#196~~ | `dominio/itsvara-seo` | Redirección de dominios viejos y canonical | **Mergeado el 12/12.** |
 | #205, #206, #207 | `brain/*` | Conocimiento crítico en chat, puntaje de evals, voz | Revisar y mergear: cierran los 3 hallazgos críticos de la auditoría adversarial. |
 | #174 | `perf/sesion-unica` | Una sola consulta de sesión por pantalla | Rebasar y mergear (mejora de velocidad). |
 | #228 | `design/faro-voice-current` | Faro: controles de voz | Revisar preview y mergear. |
@@ -45,7 +44,6 @@ Estados verificados el 12/12. "Borrador" = draft. El orden de merge importa en l
 | #191 | `fix/recorrido-ia-diag2` | Diagnóstico de clips de video | Bajo impacto: mergear o cerrar. |
 | #103 | `feature/video-guion-texto` | Video de aviso, paso 1 | Cerrar y archivar (el video quedó en pausa). |
 | #202 | `fix/cost-calculator-transparent-estimates` | Calculadora de costos | **Apunta a `master`**. Cerrar: el arreglo de costos entró por #209–#215 (inferido; comparar antes). |
-| #82 | `claude/elegant-feynman-tsz9nt` | Doc de modelo de precios | **Apunta a `master`**. Cerrar y, si el doc sirve, copiarlo a `docs/`. |
 
 ## 3. Ramas que necesitan una decisión
 

@@ -89,11 +89,13 @@ with chequeos(orden, migracion, marcador, aplicada) as (
        exists (select 1 from pg_proc where proname = 'beta_admin_usage')),
   (40, '20261208000000_assistant_usage',            'tabla assistant_usage',
        to_regclass('public.assistant_usage') is not null),
-  (41, '20261211000000_auditoria_moneda_mxn',       'valor MXN en currency_code',
+  (41, '20261210000000_market_live_requests',      'tabla market_live_requests',
+       to_regclass('public.market_live_requests') is not null),
+  (42, '20261211000000_auditoria_moneda_mxn',       'valor MXN en currency_code',
        exists (select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid where t.typname = 'currency_code' and e.enumlabel = 'MXN')),
-  (42, '20261211000001_auditoria_correcciones',     'función private.partner_blocked_for_me',
+  (43, '20261211000001_auditoria_correcciones',     'función private.partner_blocked_for_me',
        exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'private' and p.proname = 'partner_blocked_for_me')),
-  (43, '20261213000000_visit_coverage_demand',      'función visit_coverage_demand',
+  (44, '20261213000000_visit_coverage_demand',      'función visit_coverage_demand',
        exists (select 1 from pg_proc where proname = 'visit_coverage_demand'))
 )
 select orden,

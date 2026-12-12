@@ -62,7 +62,7 @@ Lo que todavía no impide un error: `altv3` no tiene protección de rama (verifi
 
 ## 5. Datos
 
-- Esquema: `supabase/migrations` (43 archivos). Registro y estado en `MIGRACIONES.md`.
+- Esquema: `supabase/migrations` (44 archivos). Registro y estado en `MIGRACIONES.md`.
 - RLS en todas las tablas públicas de las migraciones; funciones sensibles en el esquema `private` y RPC con `security definer`.
 - Buckets privados: `property-photos`, `documents`, `visit-photos`, y `identity`.
 - Mucho estado de la persona vive todavía en el navegador (`localStorage`): operaciones de invitado, candidatos, memoria del asistente, preferencias. Es una decisión de producto (VARA se usa sin cuenta), pero limita el multi-dispositivo y el análisis de uso.

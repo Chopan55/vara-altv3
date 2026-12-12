@@ -56,16 +56,15 @@ Columna **Producción**: lo que se pudo saber al 12/12/2026 sin acceso a la base
 | 38 | `20261204000002_client_context` | Contexto del cliente por operación | desconocido |
 | 39 | `20261207000001_admin_beta_usage` | Uso de la beta para admin | desconocido |
 | 40 | `20261208000000_assistant_usage` | Registro de uso del asistente | desconocido |
-| 41 | `20261211000000_auditoria_moneda_mxn` | Moneda MXN | desconocido |
-| 42 | `20261211000001_auditoria_correcciones` | Correcciones de la auditoría del 11/12 (ofertas, reglas de visitas, permisos) | desconocido |
-| 43 | `20261213000000_visit_coverage_demand` | Demanda por zona para partners | **no** (pendiente al 12/12; la tiene que correr el dueño) |
+| 41 | `20261210000000_market_live_requests` | Comparables en vivo: pedidos y cupo diario (entró con #194 el 12/12) | desconocido (correrla es requisito para que funcione #194) |
+| 42 | `20261211000000_auditoria_moneda_mxn` | Moneda MXN | desconocido |
+| 43 | `20261211000001_auditoria_correcciones` | Correcciones de la auditoría del 11/12 (ofertas, reglas de visitas, permisos) | desconocido |
+| 44 | `20261213000000_visit_coverage_demand` | Demanda por zona para partners | **no** (pendiente al 12/12; la tiene que correr el dueño) |
 
 ### Migraciones en PRs abiertos (no están en `altv3`)
 
 | Archivo | PR | Estado |
 |---|---|---|
-| `20261207000000_market_live_requests` | #173 | Versión vieja de la de #194: cerrar #173. |
-| `20261210000000_market_live_requests` | #194 | Sin aplicar. |
 | `20261212000000_property_visit_checklist` | #216 | Sin aplicar. |
 | `20261214000000_visit_moneda_por_pais` | #229 | Sin aplicar. Obligatoria **antes** de mergear #229. |
 | `20261215000000_partner_onboarding_notices` | #231 | Sin aplicar. Obligatoria antes de mergear #231. |

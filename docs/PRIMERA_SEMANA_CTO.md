@@ -29,8 +29,8 @@ Antes del día 1 (lo hace el fundador): invitar al CTO a GitHub, Vercel, Supabas
 
 ## Día 4 · Lo que está en vuelo
 
-- Repasar `RAMAS_Y_PRS.md` con el fundador: cerrar duplicados (#173, #177, #190, #202, #82), decidir portada y Faro, archivar ramas viejas con tag.
-- Orden propuesto de merges: #194 (comparables, con su migración y variables) → cadena Visit #229→#230→#231 (con sus migraciones) → cadena SEO #218→#223 → #205–#207 (Brain) → #174 (sesión).
+- Repasar `RAMAS_Y_PRS.md` con el fundador: cerrar lo que quede duplicado (#202, #203), decidir portada y Faro, archivar ramas viejas con tag.
+- Orden propuesto de merges: cadena Visit #229→#230→#231 (con sus migraciones) → cadena SEO #218→#223 → #205–#207 (Brain) → #174 (sesión).
 - Apagar o archivar el bridge de agentes (`vara-agent.yml`, rama `integracion`).
 - **Entregable**: menos de 10 PRs abiertos y ramas ordenadas.
 
