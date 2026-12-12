@@ -213,7 +213,7 @@ export function CostosPanel({ operationPropertyId, provinceCode, priceUSD, role,
           <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-6 text-center">
             <p className="text-sm font-semibold text-slate-800 mb-1">Falta el valor de la propiedad</p>
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm mx-auto">
-              Poné el precio arriba y calculamos {j.transferTaxLabel === 'ITI' ? 'sellos' : 'impuestos'}, honorarios y gastos de
+              Poné el precio arriba y calculamos {j.transferTaxLabel === 'Impuesto de sellos' ? 'sellos' : 'impuestos'}, honorarios y gastos de
               registro con las tasas vigentes de la jurisdicción que elijas.
             </p>
           </div>

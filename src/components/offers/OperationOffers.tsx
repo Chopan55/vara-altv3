@@ -73,7 +73,7 @@ const EMPTY_FORM: FormValues = { amount: '', validUntil: '', conditions: '', mes
 
 function OfferForm({ title, currency, asking, submitLabel, onCancel, onSubmit, busy }: {
   title: string
-  currency: 'USD' | 'ARS'
+  currency: 'USD' | 'ARS' | 'MXN'
   asking?: number
   submitLabel: string
   onCancel: () => void
@@ -265,7 +265,7 @@ export function OperationOffers({ operationId, propertyId, askingPrice, currency
   operationId: string
   propertyId?: string
   askingPrice?: number
-  currency?: 'USD' | 'ARS'
+  currency?: 'USD' | 'ARS' | 'MXN'
 }) {
   const [offers, setOffers] = useState<Offer[]>([])
   const [session, setSession] = useState<boolean | null>(null)

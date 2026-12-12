@@ -514,7 +514,7 @@ export default function OperacionPage() {
               </div>
 
               {/* Dónde se entregan de verdad los papeles que el checklist pide. */}
-              <OperationDocuments operationId={operationId} />
+              <OperationDocuments operationId={operationId} country={country} />
 
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide px-1 pt-1">
                 Lo que hace falta
@@ -577,7 +577,7 @@ export default function OperacionPage() {
             operationId={operationId}
             propertyId={txn.propertyId}
             askingPrice={txn.property?.price && txn.property.price > 0 ? txn.property.price : undefined}
-            currency={txn.property?.currency === 'ARS' ? 'ARS' : 'USD'}
+            currency={txn.property?.currency === 'ARS' || txn.property?.currency === 'MXN' ? txn.property.currency : 'USD'}
           />
         )}
 

@@ -148,21 +148,22 @@ Los montos exactos para tu caso están en la calculadora de Costos de VARA, que 
   },
   {
     id: 'iti-ganancias',
-    title: 'ITI o Ganancias al vender',
+    title: 'ITI y Ganancias al vender',
     terms: ['iti', 'ganancias', 'impuesto a la transferencia', 'cedular'],
     audience: 'SELL',
     stage: 'Escrituración',
-    summary: 'Qué impuesto paga el vendedor depende de cuándo compró la propiedad.',
-    body: `Cuando vendés, el impuesto que te toca depende de la fecha en que adquiriste el inmueble.
+    summary: 'El ITI ya no existe; si vendés como persona y no es tu actividad habitual, en general no pagás impuesto nacional por la venta.',
+    body: `El Impuesto a la Transferencia de Inmuebles (ITI), que se pagaba sobre el precio al vender propiedades compradas antes de 2018, fue derogado por la Ley 27.743 y no se cobra en operaciones desde el 08/07/2024. Si alguien te lo quiere cobrar, preguntá por qué.
 
-Para propiedades adquiridas hasta el 31/12/2017 corresponde el Impuesto a la Transferencia de Inmuebles (ITI), que se calcula sobre el precio de venta, sin importar si ganaste o perdiste.
+El impuesto cedular de Ganancias (sobre la diferencia entre lo que pagaste y lo que cobrás), que alcanzaba a inmuebles comprados desde 2018, quedó exento para personas humanas en ventas desde el 01/01/2026 (Ley 27.802, reglamentada por el Decreto 406/2026).
 
-Para las adquiridas desde el 01/01/2018 rige el impuesto cedular sobre la ganancia: se grava la diferencia entre lo que pagaste y lo que cobrás.
+Eso no vale para todos: si vendés a través de una sociedad, o comprar y vender inmuebles es tu actividad habitual (por ejemplo, un desarrollador), Ganancias sigue aplicando por el régimen general.
 
-Existe un supuesto de no gravabilidad cuando se vende la vivienda única para comprar otra, con requisitos y plazos. Confirmá tu caso con el escribano: es la parte donde más se equivoca la gente.`,
+Siguen existiendo otros costos de la venta, como el impuesto de sellos provincial (según la provincia), los honorarios del escribano y la comisión inmobiliaria. Confirmá tu caso con el escribano o tu contador.`,
     watchOut: [
-      'Buscá la fecha exacta de tu escritura de compra: define qué régimen te aplica.',
-      'El beneficio por reemplazo de vivienda tiene plazos para concretar la compra siguiente.',
+      'No aceptes que te retengan ITI: está derogado desde julio de 2024.',
+      'Si vendés por una sociedad o como actividad habitual, consultá a tu contador: la exención de personas humanas no te alcanza.',
+      'El sellado provincial sigue vigente y cambia según la provincia.',
     ],
   },
   {
