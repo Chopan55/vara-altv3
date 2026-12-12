@@ -1,13 +1,15 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { LegalPage } from '@/components/legal/LegalPage'
 import { CookieSettingsButton } from '@/components/layout/CookieSettings'
 
-export const metadata: Metadata = { title: 'Política de Cookies', description: 'Qué guarda VARA en tu navegador y cómo cambiarlo.', alternates: { canonical: '/cookies' } }
+export const metadata: Metadata = pageMetadata({ path: '/cookies', title: 'Política de cookies', description: 'Qué guarda VARA en tu navegador y cómo cambiarlo.' })
 
 export default function CookiesPage() {
   return (
     <>
       <LegalPage
+      path="/cookies"
         title="Política de Cookies"
         intro="Las cookies y el almacenamiento local son pequeños datos que el sitio guarda en tu navegador. VARA los usa para que la plataforma funcione y, si lo permitís, para medir cómo se usa."
         sections={[

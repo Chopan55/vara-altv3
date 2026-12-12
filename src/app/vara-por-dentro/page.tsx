@@ -1,3 +1,5 @@
+import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
+import { JsonLd } from '@/components/seo/JsonLd'
 import type { Metadata } from 'next'
 import { VaraLogo } from '@/components/ui/VaraLogo'
 import { ButtonLink } from '@/components/ui/Button'
@@ -6,16 +8,19 @@ import { PageFaq } from '@/components/home/PageFaq'
 import { ExampleVoices } from '@/components/home/ExampleVoices'
 import { CompareSection, NegotiateSection, VisitSection, JourneySection, AiSection, ProductsSection } from '@/components/home/HomeSections'
 
-export const metadata: Metadata = {
-  title: 'Todo lo que hace VARA',
-  description: 'Comparar, negociar, VARA Visit, el asistente con IA, el recorrido completo y los planes de VARA.',
-  alternates: { canonical: '/vara-por-dentro' },
-}
+export const metadata: Metadata = pageMetadata({
+  path: '/vara-por-dentro',
+  title: 'Qué hace VARA para comprar o vender sin inmobiliaria',
+  absoluteTitle: true,
+  description: 'Comparar precios, negociar, VARA Visit, el asistente con IA y el recorrido completo hasta la escritura, en Argentina y México. Sin comisión inmobiliaria.',
+  ownImage: true,
+})
 
 /** Lo que antes estaba en la portada y la hacía larga: la portada queda corta y esto queda a un clic. */
 export default function VaraPorDentroPage() {
   return (
     <main id="main-content" tabIndex={-1} className="home-warm min-h-screen bg-surface text-ink">
+      <JsonLd data={breadcrumbJsonLd([{ name: 'Todo lo que hace VARA', path: '/vara-por-dentro' }])} />
       <header className="sticky top-0 z-50 border-b border-line/70 bg-surface/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
           <VaraLogo size={26} />

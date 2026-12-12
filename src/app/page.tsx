@@ -1,5 +1,6 @@
-import type { Metadata } from 'next'
 import { Suspense } from 'react'
+import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { Check } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
@@ -21,8 +22,13 @@ import { PastelCard } from '@/components/ui/PastelCard'
 import { HomeMoments } from '@/components/home/HomeMoments'
 import { ParadigmSection, BenefitsSection, AnalyzeSection, OperationSection, TrustSection } from '@/components/home/HomeSections'
 
-/** La portada es la dirección oficial: itsvara.com (sin www ni vercel.app). */
-export const metadata: Metadata = { alternates: { canonical: '/' } }
+export const metadata: Metadata = pageMetadata({
+  path: '/',
+  title: 'VARA: comprá o vendé sin inmobiliaria en Argentina y México',
+  absoluteTitle: true,
+  description: 'Analizá un aviso gratis, conocé el costo total de comprar, entendé documentos y riesgos, y avanzá con tu escribano. Sin comisión inmobiliaria.',
+  ownImage: true,
+})
 
 /**
  * Home pública. Primero la promesa, después los resultados, después el producto real.

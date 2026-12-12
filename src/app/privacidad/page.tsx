@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { LegalPage } from '@/components/legal/LegalPage'
 
-export const metadata: Metadata = { title: 'Políticas de Privacidad', description: 'Qué datos usa VARA, para qué y cómo los cuidamos.', alternates: { canonical: '/privacidad' } }
+export const metadata: Metadata = pageMetadata({ path: '/privacidad', title: 'Política de privacidad', description: 'Qué datos usa VARA, para qué y cómo los cuidamos.' })
 
 export default function PrivacidadPage() {
   return (
     <LegalPage
+      path="/privacidad"
       title="Políticas de Privacidad"
       intro="Tu operación inmobiliaria incluye datos personales y económicos. Acá explicamos qué guardamos, para qué lo usamos y qué podés hacer con tus datos."
       sections={[
