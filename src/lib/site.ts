@@ -23,6 +23,7 @@ export const SITEMAP_ENTRIES: SitemapEntry[] = [
   { path: '/vara-por-dentro', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/vara-visit', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/como-usar', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/preguntas-frecuentes', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/guia', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/vara-visit/partners', changeFrequency: 'monthly', priority: 0.5 },
   { path: '/vara-visit/postular', changeFrequency: 'monthly', priority: 0.4 },

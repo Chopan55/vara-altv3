@@ -15,6 +15,7 @@ import { ContactForm } from '@/components/home/ContactForm'
 import { FaqAssistant } from '@/components/home/FaqAssistant'
 import { HeroAnalyze } from '@/components/home/HeroAnalyze'
 import { FaqList } from '@/components/home/FaqList'
+import { FAQS, KEY_QUESTIONS } from '@/lib/faq/faq'
 import { StickyCta } from '@/components/home/StickyCta'
 import { RealCases } from '@/components/home/RealCases'
 import { LlavecitaBanner } from '@/components/home/LlavecitaBanner'
@@ -164,7 +165,11 @@ export default function LandingPage() {
         <h2 className="font-display text-center text-3xl font-extrabold text-brand-900 text-balance md:text-4xl">¿Todavía tenés dudas?</h2>
         <p className="mb-8 mt-3 text-center text-ink-soft">Preguntale a VARA. Si no sabe la respuesta, te lo dice.</p>
         <FaqAssistant />
-        <FaqList />
+        {/* Solo las preguntas clave: todas están en /preguntas-frecuentes (la única con FAQPage). */}
+        <FaqList items={FAQS.filter(f => KEY_QUESTIONS.includes(f.q))} />
+        <p className="mt-4 text-center text-sm">
+          <Link href="/preguntas-frecuentes" className="font-semibold text-brand-700 hover:underline">Ver todas las preguntas</Link>
+        </p>
       </Section>
 
       {/* CTA final: el único acceso para clientes es entrar con su cuenta. */}
