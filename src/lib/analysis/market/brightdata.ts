@@ -184,7 +184,7 @@ export function mapBrightDataRecord(record: Record<string, unknown>): BrightData
   }
 }
 
-function validListingUrl(rawUrl: string): URL {
+export function validListingUrl(rawUrl: string): URL {
   if (rawUrl.length > MAX_LISTING_URL_LENGTH) throw new BrightDataError('Solo se pueden leer links HTTPS de avisos de zonaprop.com.ar.')
   const url = new URL(rawUrl)
   if (
