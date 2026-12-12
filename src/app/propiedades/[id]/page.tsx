@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowLeft, MapPin, Bed, Bath, Square, Upload, Sparkles, ChevronRight, TrendingUp, AlertCircle, Clock, DollarSign, Zap, Palette, Lightbulb, Layers3, CookingPot, ShowerHead, Sofa, Leaf, House, Package, Wrench, type LucideIcon } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
 import { PropertyJourney } from '@/components/properties/PropertyJourney'
+import { PropertyVisitReports } from '@/components/visit/PropertyVisitReports'
 import { Badge } from '@/components/ui/Badge'
 import { formatPrice, cn } from '@/lib/utils'
 import { propertyClosingCosts } from '@/lib/propertyClosingCosts'
@@ -227,6 +228,9 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
 
         {/* Camino de la propiedad: compra o venta según el modo de la persona. */}
         {vara.loaded && <PropertyJourney mode={isSeller ? 'sell' : 'buy'} />}
+
+        {/* VARA Visit: lo que un Visit Partner vio en esta casa, leído por VARA (o la invitación a pedir una visita). */}
+        {vara.loaded && <PropertyVisitReports propertyId={id} mode={isSeller ? 'sell' : 'buy'} />}
 
         {/* Valor de referencia: rango según comparables parecidos que cargó la persona (motor en lib/valuation). */}
         <ValuationCard property={property} />

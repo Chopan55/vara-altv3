@@ -1,8 +1,9 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { Suspense, useState, useEffect } from 'react'
 import { useCountryPreference } from '@/hooks/useCountryPreference'
 import { useOperations } from '@/hooks/useOperations'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import {
   ArrowLeft, ChevronDown, Copy, Check,
   AlertTriangle, Phone, FileText, BarChart3, Lightbulb,
@@ -854,13 +855,16 @@ function ContextEditor({ ctx, onSave }: { ctx: NegotiationContext; onSave: (c: N
 
 // ── Main Page ──────────────────────────────────────────────────────────────
 
-export default function NegociacionPage() {
+function NegociacionPage() {
   const store = useNegotiationStore()
   // El país de la operación activa; sin operación, el país por defecto de la persona.
   const { activeOperation } = useOperations()
   const { country: preferred } = useCountryPreference()
   const country: CountryCode = activeOperation?.country ?? preferred
-  const [mode, setMode] = useState<NegotiationMode>('reply')
+  const requestedMode = useSearchParams().get('modo')
+  const [mode, setMode] = useState<NegotiationMode>(
+    MODES.some(m => m.id === requestedMode) ? (requestedMode as NegotiationMode) : 'reply',
+  )
   const [channel, setChannel] = useState<Channel>('whatsapp')
   const [message, setMessage] = useState('')
   const [analyzing, setAnalyzing] = useState(false)
@@ -1125,5 +1129,13 @@ export default function NegociacionPage() {
 
       </div>
     </div>
+  )
+}
+
+export default function NegociacionRoute() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[var(--background)]" role="status" aria-label="Cargando negociación" />}>
+      <NegociacionPage />
+    </Suspense>
   )
 }
