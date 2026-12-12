@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { LegalPage } from '@/components/legal/LegalPage'
 
-export const metadata: Metadata = { title: 'Políticas de Calidad', description: 'Cómo cuida VARA la calidad de lo que te muestra y de los servicios que ofrece.' }
+export const metadata: Metadata = { title: 'Políticas de Calidad', description: 'Cómo cuida VARA la calidad de lo que te muestra y de los servicios que ofrece.', alternates: { canonical: '/calidad' } }
 
 export default function CalidadPage() {
   return (
