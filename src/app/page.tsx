@@ -386,6 +386,7 @@ export default function LandingPage() {
             <Link href="/costos" className="hover:text-slate-700 transition-colors">Costos</Link>
             <Link href="/vara-visit" className="hover:text-slate-700 transition-colors">VARA Visit</Link>
             <Link href="/partner/entrar" className="hover:text-slate-700 transition-colors">Visit Partners</Link>
+            <Link href="/admin" className="hover:text-slate-700 transition-colors">Admin</Link>
           </div>
         </div>
       </footer>
