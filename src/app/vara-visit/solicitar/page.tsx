@@ -167,16 +167,18 @@ function SolicitarInner() {
   useEffect(() => {
     void loadUserProperties().then(list => {
       setProperties(list)
-      // Si tiene una sola propiedad, la elegimos: es la respuesta obvia.
-      if (list.length === 1) {
-        setPropertyId(list[0].id)
-        setLocationLabel(list[0].city || list[0].neighborhood || '')
+      // Si llega desde la ficha de una casa (?propiedad=<id>), esa es la casa. Si tiene una sola, también.
+      const fromLink = list.find(p => p.id === params.get('propiedad'))
+      const chosen = fromLink ?? (list.length === 1 ? list[0] : null)
+      if (chosen) {
+        setPropertyId(chosen.id)
+        setLocationLabel(chosen.city || chosen.neighborhood || '')
       } else {
         // Sin una propiedad que lo defina, partimos de la ciudad o provincia que ya contó.
         void loadKnownLocation().then(k => { if (k.label) setLocationLabel(prev => prev || k.label) })
       }
     })
-  }, [])
+  }, [params])
 
   // Partners del servicio apenas se elige: así el paso 2 puede avisar si la zona no tiene cobertura.
   useEffect(() => {

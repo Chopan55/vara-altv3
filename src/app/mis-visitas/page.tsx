@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { EmptyState } from '@/components/ui/EmptyState'
 import {
   MapPin, Clock, KeyRound, Eye, EyeOff, Star, ShieldAlert,
-  FileText, Loader2, Plus, Check, AlertTriangle, CalendarCheck } from 'lucide-react'
+  FileText, Loader2, Plus, Check, AlertTriangle, CalendarCheck, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   SERVICE_LABELS, VISIT_STATUS_LABELS, ACTIVE_VISIT_STATUSES,
@@ -13,6 +13,7 @@ import {
   type VisitBooking, type VisitReport, type PartnerPublicProfile,
   type IncidentCategory, type VisitStatus,
 } from '@/types/varaVisit'
+import { VisitInsightsPanel } from '@/components/visit/VisitInsightsPanel'
 import {
   listMyBookings, getBookingPin, getReport, getPartnerById,
   submitPartnerReview, reportIncident,
@@ -401,6 +402,13 @@ function VisitCard({
         )}
 
         {report && <ReportView report={report} />}
+        {report && <VisitInsightsPanel report={report} serviceType={booking.serviceType} className="mt-3" />}
+        {report && booking.propertyId && (
+          <Link href={`/propiedades/${booking.propertyId}#visitas-vara`}
+            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline">
+            Ver todo lo de esta casa <ArrowRight size={12} aria-hidden="true" />
+          </Link>
+        )}
       </div>
 
       <div className="border-t border-slate-100 px-4 py-2.5 flex flex-wrap gap-2">
