@@ -17,6 +17,7 @@ const PUBLIC_EXACT = new Set([
   '/seguridad',
   '/cookies',
   '/preguntas-frecuentes',
+  '/guias',
   '/vara-visit/partners',
   '/vara-visit/postular',
   '/partner/entrar',
@@ -54,7 +55,7 @@ const SHARE_IMAGE = /^(.*)\/(?:opengraph|twitter)-image[^/]*$/
 const STATIC_FILE = /^\/(?:(?:manual|marketing|vara)\/.+|[^/]+)\.(?:svg|png|jpe?g|webp|gif|ico|txt|xml|webmanifest|mp4|webm|pdf)$/i
 
 /** Rutas con un código o flujo propio que no usan la cuenta principal. */
-const PUBLIC_PREFIXES = ['/visit/', '/invitacion/', '/visitador/', '/casos/']
+const PUBLIC_PREFIXES = ['/visit/', '/invitacion/', '/visitador/', '/casos/', '/guias/']
 
 /** Invitación a la beta (/beta/<código>): la ve quien todavía no tiene cuenta. /beta/canjear sí pide sesión. */
 const BETA_PREFIX = '/beta/'
