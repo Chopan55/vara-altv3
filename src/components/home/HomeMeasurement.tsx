@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { HOME_MEASUREMENT as M, num } from '@/data/homeMeasurement'
 import { formatCopiedAt } from '@/data/exampleListing'
+import { priceHeadline } from '@/lib/analysis/priceHeadline'
 
 // Escala de la regla: del aviso parecido más barato al más caro, con aire a cada lado.
 const SCALE_MIN = 100_000
@@ -20,7 +21,7 @@ export function HomeMeasurement() {
   return (
     <figure data-hide-sticky-cta className="mx-auto mt-14 max-w-2xl md:mt-20">
       <Link href={`/analizar?ejemplo=${M.example.id}`}
-        aria-label={`Ver la medición completa del aviso de ${M.where}: ${M.currency} ${num(M.asking)}, ${pct} % abajo de la mediana de ${M.comparables.length} avisos parecidos`}
+        aria-label={`Ver la medición completa del aviso de ${M.where}: ${M.currency} ${num(M.asking)}, ${pct} % por debajo de la mediana de ${M.comparables.length} avisos parecidos`}
         className="group block rounded-[var(--radius-card)] border border-line bg-white p-4 text-left transition hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs text-ink-soft">
           <span className="font-semibold text-ink">{M.where}</span>
@@ -33,7 +34,7 @@ export function HomeMeasurement() {
           Abajo de la zona
         </p>
         <p className="font-display mt-2 text-2xl font-extrabold leading-tight text-ink text-balance sm:text-3xl">
-          Publicado {pct} % abajo de la mediana de {M.comparables.length} avisos parecidos.
+          {priceHeadline({ differencePct: M.differencePct, sampleSize: M.comparables.length })}
         </p>
         <p className="mt-2 text-sm text-ink-soft">
           Antes de ofertar, preguntá por qué: el aviso no dice {M.missing}, y eso puede explicar la diferencia.
