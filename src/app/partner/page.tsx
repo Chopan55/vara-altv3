@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 import {
   SERVICE_LABELS, VISIT_STATUS_LABELS, ACTIVE_VISIT_STATUSES,
   ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, VERIFICATION_STATUS_LABELS,
-  PARTNER_STATUS_LABELS, PAYMENT_NOTE_PARTNER, CANCELLATION_POLICY, tierLabel,
+  PARTNER_STATUS_LABELS, PAYMENT_NOTE_PARTNER, CANCELLATION_POLICY, payoutSplit, tierLabel,
   type VisitBooking, type PartnerPublicProfile,
   type PartnerVerification, type PartnerTraining, type VerificationStatus,
 } from '@/types/varaVisit'
@@ -58,8 +58,9 @@ function BookingRow({ booking, children }: { booking: VisitBooking; children?: R
             {VISIT_STATUS_LABELS[booking.status]}
           </span>
           <p className="text-sm font-bold text-slate-900 mt-1.5">
-            {formatVisitPrice(booking.price, booking.currency)}
+            Recibís {formatVisitPrice(payoutSplit(booking.price).partner, booking.currency)}
           </p>
+          <p className="text-[10px] text-slate-500">Cliente paga {formatVisitPrice(booking.price, booking.currency)}</p>
         </div>
       </div>
       {booking.instructions && (
