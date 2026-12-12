@@ -5,6 +5,7 @@
   "crons": [
     { "path": "/api/v3/market/sweep/cron", "schedule": "0 9 * * *" },
     { "path": "/api/alerts/digest/cron", "schedule": "0 13 * * *" },
+    { "path": "/api/partners/notices/cron", "schedule": "0 14 * * *" },
     { "path": "/api/keepalive/cron", "schedule": "0 6 * * *" }
   ]
 }

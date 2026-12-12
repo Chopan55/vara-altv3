@@ -25,6 +25,8 @@ import {
   getMyVerification, hasSession, getMyContact,
 } from '@/lib/supabase/visits'
 import { isRateWithinBand, formatBandRange, formatVisitPrice } from '@/lib/varaVisit/pricing'
+import { onboardingProgress, STEP_STATE_LABELS } from '@/lib/varaVisit/onboardingProgress'
+import { StepStateChip } from '@/components/partner/OnboardingProgressCard'
 import { resumeStep } from '@/lib/varaVisit/onboarding'
 import { PROFILE_LIMITS, profileCompleteness, profileProblems } from '@/lib/varaVisit/profile'
 
@@ -986,6 +988,8 @@ export default function PartnerOnboardingPage() {
   }
 
   const idx = ONBOARDING_STEPS.indexOf(step)
+  const progress = onboardingProgress({ partner, verification, training, referenceCount: references.length })
+  const stateOf = new Map(progress.steps.map(st => [st.step, st]))
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -1000,7 +1004,13 @@ export default function PartnerOnboardingPage() {
         </h1>
         <p className="text-sm text-slate-500 mt-1">
           Paso {idx + 1} de {ONBOARDING_STEPS.length}: {ONBOARDING_STEP_LABELS[step]}
+          {' · '}<span className="font-semibold text-slate-700">{progress.doneCount} de {progress.total} aprobados</span>
         </p>
+        {stateOf.get(step) && (
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <StepStateChip state={stateOf.get(step)!.state} /> {stateOf.get(step)!.detail}
+          </p>
+        )}
 
         {/* Los pasos posteriores se desbloquean recién cuando existe el perfil. */}
         <nav className="flex flex-wrap gap-1.5 mt-4" aria-label="Pasos del alta">
@@ -1009,14 +1019,18 @@ export default function PartnerOnboardingPage() {
             return (
               <button key={s} onClick={() => reachable && setStep(s)} disabled={!reachable}
                 aria-current={s === step ? 'step' : undefined}
+                title={stateOf.get(s) ? STEP_STATE_LABELS[stateOf.get(s)!.state] : undefined}
                 className={cn(
                   'rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors',
                   s === step ? 'bg-brand-600 text-white'
+                    : stateOf.get(s)?.state === 'DONE' ? 'bg-emerald-50 text-emerald-800'
+                    : stateOf.get(s)?.state === 'IN_REVIEW' ? 'bg-amber-50 text-amber-900'
+                    : stateOf.get(s)?.state === 'REJECTED' ? 'bg-red-50 text-red-800'
                     : i < idx ? 'bg-brand-50 text-brand-700'
                     : reachable ? 'bg-white border border-slate-200 text-slate-500'
                     : 'bg-slate-100 text-slate-300 cursor-not-allowed',
                 )}>
-                {i + 1}. {ONBOARDING_STEP_LABELS[s]}
+                {stateOf.get(s)?.state === 'DONE' ? '✓' : `${i + 1}.`} {ONBOARDING_STEP_LABELS[s]}
               </button>
             )
           })}

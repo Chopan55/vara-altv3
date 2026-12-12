@@ -316,6 +316,40 @@ export async function updateMyPartner(partnerId: string, d: Partial<PartnerDraft
   return !error
 }
 
+export interface PartnerNotice {
+  id: string
+  kind: string
+  title: string
+  body: string
+  step: string | null
+  createdAt: string
+  read: boolean
+}
+
+/**
+ * Avisos del alta (identidad verificada, examen aprobado, activación...). Los escriben triggers de la
+ * base; si la migración 20261215000000 todavía no corrió, la consulta falla y se devuelve vacío.
+ */
+export async function listMyPartnerNotices(limit = 5): Promise<PartnerNotice[]> {
+  const supabase = tryCreateClient()
+  if (!supabase) return []
+  const { data, error } = await supabase.from('partner_onboarding_notices')
+    .select('id, kind, title, body, step, created_at, read_at')
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error || !data) return []
+  return data.map(r => ({
+    id: r.id, kind: r.kind, title: r.title, body: r.body, step: r.step,
+    createdAt: r.created_at, read: r.read_at !== null,
+  }))
+}
+
+export async function markMyPartnerNoticesRead(): Promise<void> {
+  const supabase = tryCreateClient()
+  if (!supabase) return
+  await supabase.rpc('mark_partner_notices_read')
+}
+
 /**
  * Pausa o reactivación por el propio partner. La base solo permite ACTIVE ↔ PAUSED_BY_PARTNER
  * (trigger visit_partners_guard): no sirve para activarse ni para salir de una suspensión.

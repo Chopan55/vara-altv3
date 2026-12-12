@@ -475,6 +475,7 @@ export type Database = {
       /** Solo el cliente dueño de la visita. El PIN ya no se puede leer con un select. */
       get_booking_pin: { Args: { p_booking_id: string }; Returns: string | null }
       /** Público: pedidos de cobertura por zona (solo totales, zonas con 3+). Migración 20261213000000. */
+      mark_partner_notices_read: { Args: Record<string, never>; Returns: undefined }
       visit_coverage_demand: { Args: { p_limit?: number }; Returns: { zone_label: string; requests: number }[] }
       /** Solo el partner asignado. El contador de intentos vive en la base. */
       verify_visit_pin: {
@@ -536,6 +537,7 @@ export type Database = {
       partner_verifications: Tbl<V.PartnerVerificationRow, 'partner_id' | 'user_id'>
       partner_references: Tbl<V.PartnerReferenceRow, 'partner_id' | 'user_id' | 'name' | 'relationship'>
       partner_training: Tbl<V.PartnerTrainingRow, 'partner_id' | 'user_id'>
+      partner_onboarding_notices: Tbl<V.PartnerOnboardingNoticeRow, 'partner_id' | 'user_id' | 'kind' | 'title' | 'body'>
       visit_bookings: Tbl<V.VisitBookingRow,
         'visit_code' | 'requester_user_id' | 'service_type'
         | 'requested_date' | 'requested_time' | 'location_label'>
