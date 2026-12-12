@@ -19,7 +19,7 @@ export function RealCases() {
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         {EXAMPLES.map((e, i) => (
           <Reveal key={e.id} delay={i * 120}>
-          <Link href={`/analizar?ejemplo=${e.id}`}
+          <Link href={`/casos/${e.id}`}
             className="group flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
             <p className="font-display text-lg font-bold text-brand-900">{e.label}</p>
             {askingPrice(e.text) && <p className="mt-1 text-sm text-ink-soft">Publicado a {askingPrice(e.text)}</p>}

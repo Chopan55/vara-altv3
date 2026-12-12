@@ -57,7 +57,7 @@ export const GUIDES: Guide[] = [
         <Box tone="info" title="Para guardarlo y comparar mejor">Al final del análisis está <B>Guardar análisis como PDF</B>. Si viste otras propiedades parecidas, sumalas en <B>Sumar un aviso parecido</B>: con 3 o más avisos, VARA puede mostrarte un rango para comparar el precio.</Box>
       </>
     ),
-    cta: { href: '/analizar?ejemplo=1', label: 'Ver un análisis real de ejemplo' },
+    cta: { href: '/casos/palermo', label: 'Ver un análisis real de ejemplo' },
   },
   {
     id: 'comprar',

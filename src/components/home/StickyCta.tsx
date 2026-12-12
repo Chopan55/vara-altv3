@@ -32,7 +32,7 @@ export function StickyCta() {
           className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
           Pegá el link del aviso <ArrowRight size={16} aria-hidden="true" />
         </button>
-        <Link href="/analizar?ejemplo=1"
+        <Link href="/casos/palermo"
           className="inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
           Ver ejemplo
         </Link>

@@ -9,7 +9,9 @@ export const SITE_NAME = 'VARA'
 /** Dirección absoluta de una ruta del sitio ('/' → https://itsvara.com). */
 export const absoluteUrl = (path: string) => (path === '/' ? SITE_URL : `${SITE_URL}${path}`)
 
-type SitemapEntry = { path: string; changeFrequency: 'weekly' | 'monthly' | 'yearly'; priority: number }
+import { EXAMPLES } from '@/data/exampleListing'
+
+type SitemapEntry = { path: string; changeFrequency: 'weekly' | 'monthly' | 'yearly'; priority: number; lastModified?: string }
 
 /**
  * Páginas públicas que tiene sentido que buscadores e IA indexen (todas visibles sin cuenta).
@@ -33,6 +35,8 @@ export const SITEMAP_ENTRIES: SitemapEntry[] = [
   { path: '/privacidad', changeFrequency: 'yearly', priority: 0.2 },
   { path: '/terminos', changeFrequency: 'yearly', priority: 0.2 },
   { path: '/cookies', changeFrequency: 'yearly', priority: 0.2 },
+  // Casos reales: la fecha es la real, la de la copia del aviso.
+  ...EXAMPLES.map(e => ({ path: `/casos/${e.id}`, changeFrequency: 'monthly' as const, priority: 0.6, lastModified: e.copiedAt })),
 ]
 
 /**
