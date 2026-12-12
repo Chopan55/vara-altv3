@@ -8,12 +8,11 @@ import { VaraVisitLogo } from '@/components/ui/VaraVisitLogo'
 import { EarningsSimulator } from '@/components/partner/EarningsSimulator'
 import { CoverageDemand } from '@/components/partner/CoverageDemand'
 import { Reveal } from '@/components/ui/Reveal'
-import { ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, TIER_CRITERIA, TIER_PRICE_PREMIUM, PAYMENT_NOTE_PARTNER, type PartnerOnboardingStep, type PartnerTier } from '@/types/varaVisit'
+import { ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, TIER_CRITERIA, TIER_PRICE_PREMIUM, type PartnerOnboardingStep, type PartnerTier } from '@/types/varaVisit'
 
 export const metadata: Metadata = {
   title: 'Sé Visit Partner · VARA Visit',
-  description: 'Acepta visitas en tus horarios, define tu tarifa y construye una reputación verificable. Estamos formando la red de Visit Partners en CABA y Gran Buenos Aires.',
-  alternates: { canonical: '/vara-visit/partners' },
+  description: 'Aceptá visitas en tus horarios, definí tu tarifa y construí una reputación verificable. Primera red de Visit Partners en CABA y Gran Buenos Aires.',
 }
 
 /**
@@ -23,13 +22,12 @@ export const metadata: Metadata = {
  * - Ingresos variables, sin garantía de cantidad de visitas ni de monto. Nada de «ganá X por mes».
  * - Ningún porcentaje ni bono ligado a ventas: la visita es un servicio, no una comisión por venta.
  * - Sin testimonios inventados: todavía no hay red activa. Se dice tal cual.
- * - Modelo de cobro (Pancho, 12/12/2026): el cliente le paga a VARA, VARA retiene el 5% y transfiere el resto.
- *   La pasarela y el plazo de transferencia todavía no están implementados ni definidos: no se promete plazo.
+ * - Cobro y liquidación todavía no están implementados: se dice que se muestran completos antes de la primera visita.
  * - Solo se promete lo que el producto ya hace (identidad verificada, PIN, reporte, niveles calculados, perfil público).
  */
 
 const STEP_TEXT: Record<PartnerOnboardingStep, string> = {
-  PERSONAL_DATA: 'Quién eres y cómo te contactamos.',
+  PERSONAL_DATA: 'Quién sos y cómo te contactamos.',
   WORK_ZONE: 'Zonas y horarios en los que te queda cómodo trabajar.',
   IDENTITY: 'Verificamos tu identidad. No alcanza con subir documentos: la aprueba una persona de VARA.',
   REFERENCES: 'Dos referencias que podamos comprobar.',
@@ -39,21 +37,21 @@ const STEP_TEXT: Record<PartnerOnboardingStep, string> = {
 }
 
 const TRUST = [
-  { icon: ShieldCheck, title: 'Identidad verificada', body: 'Cada partner pasa por una revisión de VARA antes de su primera visita. Eso te protege y le da confianza al cliente.' },
+  { icon: ShieldCheck, title: 'Identidad verificada', body: 'Cada partner pasa por una revisión de VARA antes de su primera visita. Eso te protege a vos y le da confianza al cliente.' },
   { icon: KeyRound, title: 'La visita empieza con PIN', body: 'El cliente te da un PIN de 4 números al llegar. Queda registrado quién entró y cuándo.' },
-  { icon: FileText, title: 'Reporte con hechos', body: 'Entregas un reporte claro de lo observado. Tu trabajo queda documentado.' },
+  { icon: FileText, title: 'Reporte con hechos', body: 'Entregás un reporte claro de lo observado. Tu trabajo queda documentado.' },
   { icon: GraduationCap, title: 'Capacitación y examen', body: 'Te formamos en el protocolo de visita. Un examen con intentos limitados valida lo aprendido.' },
 ]
 
 const FAQ: { q: string; a: string }[] = [
-  { q: '¿Me piden exclusividad?', a: 'No. Puedes seguir trabajando donde estás. VARA Visit es un ingreso adicional por visitas que decides aceptar.' },
-  { q: '¿Puedo seguir en mi inmobiliaria?', a: 'Sí, pero revisa tu contrato con ella. Si exige avisar o autorizar actividades por fuera, avisa antes de postularte. Tampoco corresponde atender por VARA propiedades de tu propia cartera.' },
+  { q: '¿Me piden exclusividad?', a: 'No. Podés seguir trabajando donde estás. VARA Visit es un ingreso adicional por visitas que vos decidís aceptar.' },
+  { q: '¿Puedo seguir en mi inmobiliaria?', a: 'Sí, pero revisá tu contrato con ella. Si exige avisar o autorizar actividades por fuera, avisá antes de postularte. Tampoco corresponde atender por VARA propiedades de tu propia cartera.' },
   { q: '¿Me garantizan visitas o un monto por mes?', a: 'No. Los ingresos son variables: dependen de la demanda en tu zona, tu disponibilidad, tu nivel y los resultados de tus visitas. El simulador es una cuenta de ejemplo, no una promesa.' },
-  { q: '¿Quién define el precio?', a: 'Fijas tu tarifa dentro de las bandas que VARA define por zona. Los niveles más altos pueden cobrar un poco más, porque su trayectoria está comprobada.' },
-  { q: '¿Cuándo y cómo cobro?', a: PAYMENT_NOTE_PARTNER },
-  { q: '¿Puedo negociar, recibir señas o representar a alguien?', a: 'No. Muestras o acompañas la visita y entregas tu reporte. No negocias precios, no recibes dinero por fuera de VARA y no representas a compradores ni a vendedores.' },
-  { q: '¿Necesito matrícula?', a: 'La visita en sí es un servicio de acompañamiento, no de corretaje. Igual, las reglas cambian según la jurisdicción y estamos revisándolas con asesoramiento legal. Si tienes matrícula, indícalo en tu perfil.' },
-  { q: '¿Qué pasa si rechazo una visita?', a: 'Nada. Eliges qué visitas aceptar. Lo que sí cuenta para tu nivel es la puntualidad y la calidad de las que aceptas.' },
+  { q: '¿Quién define el precio?', a: 'Vos fijás tu tarifa dentro de las bandas que VARA define por zona. Los niveles más altos pueden cobrar un poco más, porque su trayectoria está comprobada.' },
+  { q: '¿Cuándo y cómo cobro?', a: 'Estamos terminando de definir el sistema de cobro y liquidación. Antes de tu primera visita vas a ver, por escrito, cuánto cobrás, cuándo y qué comisión retiene VARA.' },
+  { q: '¿Puedo negociar, recibir señas o representar a alguien?', a: 'No. Mostrás o acompañás la visita y entregás tu reporte. No negociás precios, no recibís dinero por fuera de VARA y no representás a compradores ni a vendedores.' },
+  { q: '¿Necesito matrícula?', a: 'La visita en sí es un servicio de acompañamiento, no de corretaje. Igual, las reglas cambian según la jurisdicción y estamos revisándolas con asesoramiento legal. Si tenés matrícula, contalo en tu perfil.' },
+  { q: '¿Qué pasa si rechazo una visita?', a: 'Nada. Elegís qué visitas aceptar. Lo que sí cuenta para tu nivel es la puntualidad y la calidad de las que aceptás.' },
 ]
 
 const TIER_ORDER: PartnerTier[] = ['VERIFIED', 'PRO', 'EXPERT', 'ELITE']
@@ -92,10 +90,10 @@ export default function PartnersLandingPage() {
             </p>
             <h1 className="font-display mt-6 text-4xl font-black leading-[1.04] tracking-tight text-balance sm:text-5xl lg:text-6xl">
               Tu conocimiento de la zona,{' '}
-              <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-200 bg-clip-text text-transparent">servicio profesional</span>.
+              <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-200 bg-clip-text text-transparent">un servicio profesional</span>.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300 text-balance">
-              Muestra propiedades o acompaña a quienes quieren conocerlas. Elige cuándo y dónde trabajar, define tu tarifa dentro de las bandas de VARA y construye una reputación verificable.
+              Mostrá propiedades o acompañá a quienes quieren conocerlas. Elegí cuándo y dónde trabajar, definí tu tarifa dentro de las bandas de VARA y construí una reputación verificable.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
@@ -116,7 +114,7 @@ export default function PartnersLandingPage() {
             </ul>
           </div>
 
-          {/* Recorrido ilustrativo, sin simular demanda real. */}
+          {/* Una jornada ilustrativa explica el servicio, sin simular demanda real. */}
           <div className="relative mx-auto w-full max-w-md rounded-[2rem] bg-white p-6 text-slate-900 shadow-2xl sm:p-8">
             <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
               <div><p className="text-xs font-semibold uppercase tracking-widest text-teal-700">Así funciona tu trabajo</p><h2 className="mt-1 text-xl font-extrabold">Una visita, de principio a fin</h2></div>
@@ -124,10 +122,10 @@ export default function PartnersLandingPage() {
             </div>
             <ol className="mt-5 space-y-5">
               {[
-                { icon: Clock, title: 'Elige una visita', body: 'Revisa la zona, el horario y las condiciones antes de aceptar.' },
-                { icon: KeyRound, title: 'Llega y valida el PIN', body: 'El inicio queda registrado en VARA.' },
-                { icon: FileText, title: 'Recorre y entrega tu reporte', body: 'Registra hechos para ayudar al cliente a decidir.' },
-                { icon: TrendingUp, title: 'Construye tu trayectoria', body: 'Las visitas completadas suman a tu historial.' },
+                { icon: Clock, title: 'Elegís una visita', body: 'Revisás zona, horario y condiciones antes de aceptar.' },
+                { icon: KeyRound, title: 'Llegás y validás el PIN', body: 'El inicio queda registrado en VARA.' },
+                { icon: FileText, title: 'Recorrés y entregás tu reporte', body: 'Registrás hechos para ayudar al cliente a decidir.' },
+                { icon: TrendingUp, title: 'Construís tu trayectoria', body: 'Las visitas completadas suman a tu historial.' },
               ].map(({ icon: Icon, title, body }, i) => (
                 <li key={title} className="flex items-start gap-3">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-800"><Icon size={19} aria-hidden="true" /></span>
@@ -147,15 +145,15 @@ export default function PartnersLandingPage() {
             Tu tiempo vale, aunque no se cierre una venta.
           </h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft text-balance">
-            Si conoces propiedades y barrios, puedes postularte para brindar un servicio de visita independiente. Tu trabajo consiste en acompañar y registrar lo observado, no en vender.
+            Si conocés propiedades y barrios, podés postularte para brindar un servicio de visita independiente. Tu trabajo consiste en acompañar y registrar lo observado, no en vender.
           </p>
         </Reveal>
         <Reveal delay={120}>
           <div className="mt-10 grid gap-4 text-left sm:grid-cols-3">
             {[
-              { icon: Clock, t: 'Tus horarios', d: 'Aceptas las visitas que te quedan bien. Puedes pausar cuando quieras.' },
-              { icon: MapPin, t: 'Tu zona', d: 'Eliges dónde trabajar. Tu conocimiento local es lo que el cliente busca.' },
-              { icon: UserRoundCheck, t: 'Tu marca', d: 'Tienes un perfil público con tu nombre, tus reseñas y tu nivel.' },
+              { icon: Clock, t: 'Tus horarios', d: 'Aceptás las visitas que te quedan bien. Podés pausar cuando quieras.' },
+              { icon: MapPin, t: 'Tu zona', d: 'Elegís dónde trabajar. Tu conocimiento local es lo que el cliente busca.' },
+              { icon: UserRoundCheck, t: 'Tu marca', d: 'Tenés un perfil público con tu nombre, tus reseñas y tu nivel.' },
             ].map(({ icon: Icon, t, d }) => (
               <div key={t} className="rounded-3xl border border-cream-line bg-cream-card p-6 shadow-card">
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><Icon size={20} aria-hidden="true" /></span>
@@ -170,9 +168,9 @@ export default function PartnersLandingPage() {
       <section className="mx-auto max-w-6xl px-5 pb-16 md:pb-24" aria-labelledby="partner-fit">
         <div className="grid gap-8 rounded-3xl border border-cream-line bg-white p-6 md:grid-cols-2 md:p-10">
           <div>
-            <p className="text-sm font-bold text-teal-700">¿Es para ti?</p>
+            <p className="text-sm font-bold text-teal-700">¿Es para vos?</p>
             <h2 id="partner-fit" className="mt-2 font-display text-3xl font-extrabold tracking-tight text-brand-900">Buscamos personas confiables que conozcan su zona.</h2>
-            <p className="mt-4 leading-relaxed text-ink-soft">Puedes postularte si tienes experiencia relevante o conocimiento local y disponibilidad para capacitarte. Cada solicitud se evalúa según los requisitos del servicio y la normativa aplicable.</p>
+            <p className="mt-4 leading-relaxed text-ink-soft">Podés postularte si tenés experiencia relevante o conocimiento local y disponibilidad para capacitarte. Cada solicitud se evalúa según los requisitos del servicio y la normativa aplicable.</p>
           </div>
           <div className="flex flex-col justify-center">
             <ul className="space-y-3 text-sm text-ink-soft">
@@ -189,10 +187,10 @@ export default function PartnersLandingPage() {
           <div className="text-center">
             <p className="text-sm font-bold text-teal-700">Cómo funciona</p>
             <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-brand-900 text-balance md:text-4xl">
-              Prepárate para ser Visit Partner
+              Prepararte para ser Visit Partner
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-ink-soft">
-              Cuidamos a quien entra a una casa ajena. Por eso el alta es seria: esa seriedad es la que hace que los clientes confíen en ti.
+              Cuidamos a quien entra a una casa ajena. Por eso el alta es seria: esa seriedad es la que hace que los clientes confíen en vos.
             </p>
           </div>
           <ol className="mt-12 grid gap-4 md:grid-cols-2">
@@ -208,8 +206,8 @@ export default function PartnersLandingPage() {
             <li className="flex gap-4 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-5 text-white md:col-span-2">
               <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-white/20"><ClipboardCheck size={20} aria-hidden="true" /></span>
               <div>
-                <h3 className="font-bold">Después: aceptas visitas y entregas tu reporte</h3>
-                <p className="mt-0.5 text-sm leading-relaxed text-emerald-50">Cada visita completada suma a tu historial y te acerca al siguiente nivel. El cliente le paga a VARA y VARA te transfiere tu parte, menos su 5%.</p>
+                <h3 className="font-bold">Después: aceptás visitas y entregás tu reporte</h3>
+                <p className="mt-0.5 text-sm leading-relaxed text-emerald-50">Cada visita completada suma a tu historial y te acerca al siguiente nivel. Cómo y cuándo se cobra lo ves completo antes de tu primera visita.</p>
               </div>
             </li>
           </ol>
@@ -221,7 +219,7 @@ export default function PartnersLandingPage() {
         <div className="text-center">
           <p className="text-sm font-bold text-teal-700">Crecimiento</p>
           <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-brand-900 text-balance md:text-4xl">
-            Cuanta más trayectoria, más puedes cobrar por tu visita
+            Cuanta más trayectoria, más podés cobrar por tu visita
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-ink-soft">
             Los niveles no se compran ni se editan: se calculan con tus visitas completadas, tus calificaciones, tu puntualidad y la ausencia de incidentes.
@@ -261,8 +259,8 @@ export default function PartnersLandingPage() {
         </div>
         <div className="mx-auto max-w-5xl px-5">
           <div className="mb-10 text-center">
-            <p className="text-sm font-bold text-emerald-300">Calcula tus ingresos estimados</p>
-            <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-balance md:text-4xl">¿Cuánto podría representar para ti?</h2>
+            <p className="text-sm font-bold text-emerald-300">Hacé la cuenta</p>
+            <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-balance md:text-4xl">¿Cuánto podría representar para vos?</h2>
           </div>
           <EarningsSimulator />
           <CoverageDemand />
@@ -291,7 +289,7 @@ export default function PartnersLandingPage() {
           <div>
             <h3 className="text-xl font-extrabold">Tu rol es la visita, no la venta</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-200">
-              VARA Visit se basa en el servicio de visita. No te pedimos que cierres operaciones ni que representes a compradores o vendedores, y no recibes dinero por fuera de la plataforma. Eso nos permite decirle a los clientes que su acompañante no tiene un interés en que compren.
+              VARA Visit se basa en el servicio de visita. No te pedimos que cierres operaciones ni que representes a compradores o vendedores, y no recibís dinero por fuera de la plataforma. Eso nos permite decirle a los clientes que su acompañante no tiene un interés en que compren.
             </p>
           </div>
         </div>
@@ -301,7 +299,7 @@ export default function PartnersLandingPage() {
       <section className="mx-auto max-w-3xl px-5 pb-10 text-center">
         <p className="rounded-3xl border border-dashed border-brand-300 bg-brand-50/60 px-6 py-6 text-brand-900">
           <span className="block text-base font-extrabold">Estamos formando la primera red de Visit Partners.</span>
-          <span className="mt-1 block text-sm text-brand-800">Empezamos en CABA y Gran Buenos Aires. Postúlate hoy: revisamos cada solicitud una por una y te avisamos cuando se abra tu zona.</span>
+          <span className="mt-1 block text-sm text-brand-800">Empezamos en CABA y Gran Buenos Aires. Postulate hoy: revisamos cada solicitud una por una y te avisamos cuando se abra tu zona.</span>
         </p>
       </section>
 
@@ -325,8 +323,8 @@ export default function PartnersLandingPage() {
       <section className="relative isolate overflow-hidden bg-gradient-to-br from-brand-900 via-brand-800 to-teal-800 py-16 text-center text-white md:py-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_0%,rgba(110,231,183,0.25),transparent_60%)]" />
         <div className="mx-auto max-w-3xl px-5">
-          <h2 className="font-display text-3xl font-black tracking-tight text-balance md:text-5xl">Súmate a la primera etapa de VARA Visit.</h2>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-slate-200 text-balance">Ofrece visitas profesionales y sigue siendo independiente.</p>
+          <h2 className="font-display text-3xl font-black tracking-tight text-balance md:text-5xl">Sumate a la primera etapa de VARA Visit.</h2>
+          <p className="mx-auto mt-4 max-w-xl text-lg text-slate-200 text-balance">Ofrecé visitas profesionales y seguí siendo independiente.</p>
           <Link
             href="/vara-visit/postular"
             className="group mt-9 inline-flex min-h-12 items-center gap-2 rounded-full bg-amber-300 px-8 text-base font-bold text-brand-950 shadow-[0_10px_40px_-10px_rgba(252,211,77,0.7)] transition hover:-translate-y-0.5 hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
@@ -334,7 +332,7 @@ export default function PartnersLandingPage() {
             Quiero ser Visit Partner
             <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
-          <p className="mt-6 text-xs text-slate-300">¿Ya tienes cuenta? <Link href="/partner/entrar" className="font-semibold text-white underline underline-offset-4">Accede a tu portal</Link></p>
+          <p className="mt-6 text-xs text-slate-300">¿Ya tenés cuenta? <Link href="/partner/entrar" className="font-semibold text-white underline underline-offset-4">Entrá a tu portal</Link></p>
         </div>
       </section>
 
