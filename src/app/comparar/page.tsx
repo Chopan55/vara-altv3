@@ -23,6 +23,8 @@ import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 import { useOperations } from '@/hooks/useOperations'
 import { fetchVisitChecklist } from '@/lib/supabase/visitChecklist'
 import { readLocalVisitReview, ratingsByProperty, normalizeReview, ratingLabel } from '@/lib/visitReview'
+import { listMyBookings, getReport } from '@/lib/supabase/visits'
+import { buildVisitInsights } from '@/lib/varaVisit/reportInsights'
 
 const MAX_COMPARE = 3
 const WEIGHTS_KEY = 'vara_compare_weights'
@@ -297,6 +299,29 @@ export default function CompararPage() {
     })).then(entries => { if (alive) setVisitRatings(ratingsByProperty(entries)) })
     return () => { alive = false }
   }, [operations, usingDemo, opsLoaded])
+
+  // Hallazgos de VARA Visit por casa: la visita de un partner, leída por VARA.
+  const [visitFindings, setVisitFindings] = useState<Record<string, { total: number; high: number; medium: number }>>({})
+  useEffect(() => {
+    let alive = true
+    void listMyBookings().then(async list => {
+      const done = list.filter(b => b.status === 'COMPLETED' && b.propertyId)
+      const out: Record<string, { total: number; high: number; medium: number }> = {}
+      for (const b of done) {
+        const report = await getReport(b.id).catch(() => null)
+        if (!report || !b.propertyId) continue
+        const ins = buildVisitInsights(report, { serviceType: b.serviceType })
+        const prev = out[b.propertyId] ?? { total: 0, high: 0, medium: 0 }
+        out[b.propertyId] = {
+          total: prev.total + ins.findings.length,
+          high: prev.high + ins.counts.HIGH,
+          medium: prev.medium + ins.counts.MEDIUM,
+        }
+      }
+      if (alive) setVisitFindings(out)
+    }).catch(() => {})
+    return () => { alive = false }
+  }, [])
 
   /** Lo cargado a mano + la valoración de la visita (si existe, manda la de la visita). */
   const effManual = useMemo(() => {
@@ -640,6 +665,35 @@ export default function CompararPage() {
                     </div>
                   )
                 })}
+
+                {/* VARA Visit: hallazgos de la visita de un partner a cada casa. Informativo: no entra al puntaje. */}
+                {compared.some(p => visitFindings[p.id]) && (
+                  <div className="grid border-b border-slate-100" style={{ gridTemplateColumns: cols }}>
+                    <div className="p-3 flex flex-col justify-center gap-1">
+                      <span className="text-xs text-slate-600 font-medium">Visita VARA Visit</span>
+                      <span className="text-[10px] text-slate-400">No suma al puntaje</span>
+                    </div>
+                    {compared.map(p => {
+                      const v = visitFindings[p.id]
+                      return (
+                        <div key={p.id} className="p-3 border-l border-slate-100 flex items-center justify-center text-center">
+                          {v ? (
+                            <Link href={`/propiedades/${p.id}#visitas-vara`} className="flex flex-col items-center leading-tight hover:underline">
+                              <span className="text-xs font-bold text-slate-900">
+                                {v.total === 0 ? 'Sin hallazgos' : `${v.total} hallazgo${v.total > 1 ? 's' : ''}`}
+                              </span>
+                              {v.total > 0 && (
+                                <span className="text-[10px] text-slate-500">
+                                  {[v.high && `${v.high} importante${v.high > 1 ? 's' : ''}`, v.medium && `${v.medium} a revisar`].filter(Boolean).join(' · ') || 'para tener en cuenta'}
+                                </span>
+                              )}
+                            </Link>
+                          ) : <span className="text-xs text-slate-300">Sin visita</span>}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
 
                 {/* Un botón por propiedad, debajo de su columna y con su nombre. */}
                 <div className="grid p-3 gap-2" style={{ gridTemplateColumns: cols }}>

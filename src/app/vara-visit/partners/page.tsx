@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { VaraVisitLogo } from '@/components/ui/VaraVisitLogo'
 import { EarningsSimulator } from '@/components/partner/EarningsSimulator'
+import { CoverageDemand } from '@/components/partner/CoverageDemand'
 import { Reveal } from '@/components/ui/Reveal'
 import { ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, TIER_CRITERIA, TIER_PRICE_PREMIUM, type PartnerOnboardingStep, type PartnerTier } from '@/types/varaVisit'
 
@@ -256,6 +257,7 @@ export default function PartnersLandingPage() {
             <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-balance md:text-4xl">¿Cuánto podría representar para vos?</h2>
           </div>
           <EarningsSimulator />
+          <CoverageDemand />
         </div>
       </section>
 
