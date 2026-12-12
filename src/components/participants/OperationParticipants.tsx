@@ -17,6 +17,7 @@ import { tryCreateClient, isSupabaseConfigured } from '@/lib/supabase/client'
 import type { OperationParticipantRow, ParticipantRoleDb } from '@/lib/supabase/types'
 import type { CountryCode } from '@/types'
 import { PARTICIPANT_ROLES, participantRoleLabels } from '@/lib/participants/roles'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 const ROLES = PARTICIPANT_ROLES
 
@@ -131,7 +132,7 @@ export function OperationParticipants({ operationId, country }: { operationId: s
     if (!supabase) return
     let alive = true
 
-    supabase.auth.getUser().then(async ({ data }) => {
+    getSessionUser(supabase).then(async ({ data }) => {
       if (!alive) return
       const ok = Boolean(data.user)
       setSession(ok)
@@ -146,7 +147,7 @@ export function OperationParticipants({ operationId, country }: { operationId: s
     if (!supabase) return
     setBusy(true); setError(null)
 
-    const { data: u } = await supabase.auth.getUser()
+    const { data: u } = await getSessionUser(supabase)
     const userId = u.user?.id
     if (!userId) { setError('Necesitás iniciar sesión.'); setBusy(false); return }
 

@@ -1,5 +1,6 @@
 import { tryCreateClient } from './client'
 import { log } from '@/lib/observability/logger'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /**
  * Fotos del reporte de visita.
@@ -52,7 +53,7 @@ export async function uploadVisitPhoto(
 
   const supabase = tryCreateClient()
   if (!supabase) return { ok: false, error: 'No hay conexión.' }
-  const { data: u } = await supabase.auth.getUser()
+  const { data: u } = await getSessionUser(supabase)
   const userId = u.user?.id
   if (!userId) return { ok: false, error: 'Necesitás iniciar sesión.' }
 

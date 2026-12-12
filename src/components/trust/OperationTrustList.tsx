@@ -6,6 +6,7 @@ import { tryCreateClient } from '@/lib/supabase/client'
 import { participantRoleLabel } from '@/lib/participants/roles'
 import type { OperationTrustEntry } from '@/lib/supabase/types'
 import { cn } from '@/lib/utils'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 function Signal({ ok, label }: { ok: boolean; label: string }) {
   return (
@@ -23,7 +24,8 @@ export function OperationTrustList({ operationId, country }: { operationId: stri
   useEffect(() => {
     let alive = true
     void (async () => {
-      const me = (await tryCreateClient()?.auth.getUser())?.data.user?.id
+      const client = tryCreateClient()
+      const me = client ? (await getSessionUser(client)).data.user?.id : undefined
       const list = await getOperationTrust(operationId)
       if (alive) setEntries(list.filter(e => e.userId !== me))
     })()

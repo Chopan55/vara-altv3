@@ -1,6 +1,7 @@
 import { tryCreateClient } from './client'
 import { generateApiKey, randomToken, sha256Hex } from '@/lib/apiKeys'
 import type { ApiKeyRow, WebhookEndpointRow } from './types'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /**
  * Claves de API y webhooks del usuario (migración 20261105000002_public_api).
@@ -19,7 +20,7 @@ function isMissingSchema(err: { code?: string; message?: string } | null): boole
 async function uid(): Promise<string | null> {
   const supabase = tryCreateClient()
   if (!supabase) return null
-  return (await supabase.auth.getUser()).data.user?.id ?? null
+  return (await getSessionUser(supabase)).data.user?.id ?? null
 }
 
 export async function listApiKeys(): Promise<{ data: ApiKeyRow[]; error?: DevError }> {

@@ -2,6 +2,7 @@ import { tryCreateClient } from './client'
 import { log } from '@/lib/observability/logger'
 import type { OfferRow } from './types'
 import { canTransitionOffer, type Offer, type OfferStatus, type OfferParty } from '@/lib/offers/model'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /**
  * Ofertas contra Supabase.
@@ -36,7 +37,7 @@ function rowToOffer(r: OfferRow): Offer {
 export async function hasOfferSession(): Promise<boolean> {
   const supabase = tryCreateClient()
   if (!supabase) return false
-  const { data } = await supabase.auth.getUser()
+  const { data } = await getSessionUser(supabase)
   return Boolean(data.user)
 }
 
@@ -104,7 +105,7 @@ export async function createOffer(input: {
 }): Promise<OfferResult> {
   const supabase = tryCreateClient()
   if (!supabase) return { ok: false, error: 'No hay conexión con la base.' }
-  const { data: u } = await supabase.auth.getUser()
+  const { data: u } = await getSessionUser(supabase)
   const userId = u.user?.id
   if (!userId) return { ok: false, error: 'Necesitás iniciar sesión para hacer una oferta.' }
 

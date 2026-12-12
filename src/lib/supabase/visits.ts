@@ -31,6 +31,7 @@ import type {
 import type { Currency } from '@/types'
 import { buildVisitCode } from '@/types/varaVisit'
 import { hasPassedQuiz } from '@/lib/varaVisit/onboarding'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 // ───────────────────────────── Mappers ─────────────────────────────
 
@@ -156,7 +157,7 @@ export function rowToReport(r: VisitReportRow): VisitReport {
 async function currentUserId(): Promise<string | null> {
   const supabase = tryCreateClient()
   if (!supabase) return null
-  const { data } = await supabase.auth.getUser()
+  const { data } = await getSessionUser(supabase)
   return data.user?.id ?? null
 }
 

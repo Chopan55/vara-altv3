@@ -1,4 +1,5 @@
 import { tryCreateClient } from './client'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /**
  * Preferencia del resumen diario por email. La fila es del usuario (RLS) y
@@ -13,7 +14,7 @@ export type AlertPrefState =
 export async function getEmailDigest(): Promise<AlertPrefState> {
   const supabase = tryCreateClient()
   if (!supabase) return { status: 'unavailable' }
-  const { data: u } = await supabase.auth.getUser()
+  const { data: u } = await getSessionUser(supabase)
   if (!u.user) return { status: 'signed_out' }
   const { data, error } = await supabase
     .from('alert_preferences')
@@ -28,7 +29,7 @@ export async function getEmailDigest(): Promise<AlertPrefState> {
 export async function setEmailDigest(on: boolean): Promise<boolean> {
   const supabase = tryCreateClient()
   if (!supabase) return false
-  const { data: u } = await supabase.auth.getUser()
+  const { data: u } = await getSessionUser(supabase)
   if (!u.user) return false
   // Sin upsert: el usuario no tiene permiso de escribir user_id en un UPDATE.
   const updated = await supabase

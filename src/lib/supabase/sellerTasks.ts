@@ -1,5 +1,6 @@
 import { tryCreateClient } from './client'
 import type { OperationTaskRow } from './types'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 export interface SellerTaskDef {
   key: string
@@ -86,7 +87,7 @@ async function fetchChecklist(
 ): Promise<SellerTaskState[] | null> {
   const supabase = tryCreateClient()
   if (!supabase) return null
-  const { data: u } = await supabase.auth.getUser()
+  const { data: u } = await getSessionUser(supabase)
   if (!u.user) return null
 
   const { data, error } = await supabase

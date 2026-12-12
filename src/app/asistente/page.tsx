@@ -17,6 +17,7 @@ import { isErrorMessage, isSpeakable, moodLabel, orbMoodFor } from '@/lib/assist
 import { liveErrorMessage, liveLabel, liveOrbMood } from '@/lib/assistant/realtime'
 import { addAssistantMemory, clearAssistantMemories, deleteAssistantMemory, readAssistantMemories, readAssistantMemoryEnabled, writeAssistantMemoryEnabled, type AssistantMemory } from '@/lib/assistant/memory'
 import { tryCreateClient } from '@/lib/supabase/client'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 const BUYER_FAQS = [
   '¿Qué documentos le pido al vendedor?',
@@ -109,7 +110,7 @@ function AssistantConversation({ vara, journey, activeOperation, scope }: {
     const supabase = tryCreateClient()
     if (!supabase) return
     let alive = true
-    void supabase.auth.getUser().then(({ data }) => { if (alive) setMemoryScope(data.user?.id ?? null) })
+    void getSessionUser(supabase).then(({ data }) => { if (alive) setMemoryScope(data.user?.id ?? null) })
     return () => { alive = false }
   }, [])
   const memoryKey = `${vara.loaded}:${memoryScope ?? ''}`

@@ -1,5 +1,6 @@
 import { tryCreateClient } from './client'
 import { sanitizeProfile, type ProfileForm } from '@/lib/profileEdit'
+import { forgetSessionUser, getSessionUser } from '@/lib/supabase/sessionUser'
 
 export type MyProfile =
   | { status: 'ok'; email: string; role: 'CLIENT' | 'PARTNER' | 'ADMIN'; form: ProfileForm }
@@ -14,7 +15,7 @@ export async function loadMyProfile(): Promise<MyProfile> {
 async function loadMyProfileUnsafe(): Promise<MyProfile> {
   const supabase = tryCreateClient()
   if (!supabase) return { status: 'unavailable' }
-  const { data: u } = await supabase.auth.getUser()
+  const { data: u } = await getSessionUser(supabase)
   if (!u.user) return { status: 'signed_out' }
   const { data, error } = await supabase.from('profiles').select('full_name, phone, role').eq('id', u.user.id).maybeSingle()
   if (error) return { status: 'unavailable' }
@@ -36,7 +37,7 @@ export async function saveMyProfile(raw: ProfileForm): Promise<boolean> {
 async function saveMyProfileUnsafe(raw: ProfileForm): Promise<boolean> {
   const supabase = tryCreateClient()
   if (!supabase) return false
-  const { data: u } = await supabase.auth.getUser()
+  const { data: u } = await getSessionUser(supabase)
   if (!u.user) return false
   const f = sanitizeProfile(raw)
   const { data, error } = await supabase
@@ -45,6 +46,7 @@ async function saveMyProfileUnsafe(raw: ProfileForm): Promise<boolean> {
     .eq('id', u.user.id)
     .select('id')
   if (error || (data ?? []).length === 0) return false
+  forgetSessionUser(supabase) // el nombre cambió: la próxima consulta lo trae de nuevo
   try { localStorage.setItem('vara_user_name', f.fullName); window.dispatchEvent(new Event('vara-user-name-changed')) } catch {}
   return true
 }

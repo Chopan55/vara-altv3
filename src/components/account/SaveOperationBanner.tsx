@@ -5,6 +5,7 @@ import { Cloud, X } from 'lucide-react'
 import { accountUrl, shouldInviteToSave } from '@/lib/auth/entryJourney'
 import { tryCreateClient } from '@/lib/supabase/client'
 import { hasRealOperations } from '@/lib/userOperations'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 const DISMISS_KEY = 'vara_save_banner_dismissed'
 
@@ -26,7 +27,7 @@ export function SaveOperationBanner() {
       setShow(shouldInviteToSave({ accountsAvailable: Boolean(supabase), signedIn, hasLocalOperations: hasRealOperations(), dismissed }))
     }
     if (!supabase) { decide(false); return }
-    supabase.auth.getUser().then(({ data }) => decide(Boolean(data.user)), () => decide(false))
+    getSessionUser(supabase).then(({ data }) => decide(Boolean(data.user)), () => decide(false))
     return () => { alive = false }
   }, [])
 

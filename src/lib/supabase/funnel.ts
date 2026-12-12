@@ -1,5 +1,6 @@
 import { tryCreateClient } from './client'
 import type { FunnelSummary } from './types'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 export type FunnelError = 'NO_SESSION' | 'FORBIDDEN' | 'NOT_READY' | 'FAILED'
 
@@ -7,7 +8,7 @@ export type FunnelError = 'NO_SESSION' | 'FORBIDDEN' | 'NOT_READY' | 'FAILED'
 export async function fetchFunnelSummary(days: number): Promise<{ data?: FunnelSummary; error?: FunnelError }> {
   const supabase = tryCreateClient()
   if (!supabase) return { error: 'NOT_READY' }
-  const { data: auth } = await supabase.auth.getUser()
+  const { data: auth } = await getSessionUser(supabase)
   if (!auth.user) return { error: 'NO_SESSION' }
   const { data, error } = await supabase.rpc('funnel_summary', { p_days: days })
   if (error) {

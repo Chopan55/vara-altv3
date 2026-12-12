@@ -1,5 +1,6 @@
 import { tryCreateClient } from './client'
 import { sanitizeContext, type ClientContext } from '@/lib/clientContext'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /**
  * «Mi situación» de una operación. La fila es de la dueña (RLS).
@@ -13,7 +14,7 @@ export type ContextLoad =
 export async function loadClientContext(operationId: string): Promise<ContextLoad> {
   const supabase = tryCreateClient()
   if (!supabase || !operationId) return { status: 'unavailable' }
-  const { data: u } = await supabase.auth.getUser()
+  const { data: u } = await getSessionUser(supabase)
   if (!u.user) return { status: 'signed_out' }
   const { data, error } = await supabase
     .from('operation_client_context')
@@ -28,7 +29,7 @@ export async function loadClientContext(operationId: string): Promise<ContextLoa
 export async function saveClientContext(operationId: string, raw: ClientContext): Promise<boolean> {
   const supabase = tryCreateClient()
   if (!supabase || !operationId) return false
-  const { data: u } = await supabase.auth.getUser()
+  const { data: u } = await getSessionUser(supabase)
   if (!u.user) return false
   const c = sanitizeContext(raw)
   const { error } = await supabase.from('operation_client_context').upsert({

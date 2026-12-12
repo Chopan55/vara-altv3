@@ -1,6 +1,7 @@
 import { tryCreateClient } from './client'
 import type { ActivityEventRow } from './types'
 import type { ActivityEvent } from '@/lib/activity/model'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /**
  * Historial contra Supabase.
@@ -29,7 +30,7 @@ function rowToEvent(r: ActivityEventRow): ActivityEvent {
 export async function hasActivitySession(): Promise<boolean> {
   const supabase = tryCreateClient()
   if (!supabase) return false
-  const { data } = await supabase.auth.getUser()
+  const { data } = await getSessionUser(supabase)
   return Boolean(data.user)
 }
 

@@ -19,6 +19,7 @@ import type {
   PartnerStatus, VerificationStatus, IncidentStatus, VisitBooking,
 } from '@/types/varaVisit'
 import { rowToPublicProfile, rowToBooking } from './visits'
+import { getSessionUser } from '@/lib/supabase/sessionUser'
 
 /** Todos los partners, en cualquier estado. Un cliente solo ve los ACTIVE. */
 export async function adminListPartners(): Promise<PartnerPublicProfile[]> {
@@ -63,7 +64,7 @@ export async function adminUpsertVerification(
 ): Promise<boolean> {
   const supabase = tryCreateClient()
   if (!supabase) return false
-  const { data: me } = await supabase.auth.getUser()
+  const { data: me } = await getSessionUser(supabase)
 
   const { error } = await supabase.from('partner_verifications').upsert({
     partner_id: partnerId,
@@ -240,7 +241,7 @@ export async function adminResolveIncident(
 ): Promise<boolean> {
   const supabase = tryCreateClient()
   if (!supabase) return false
-  const { data: me } = await supabase.auth.getUser()
+  const { data: me } = await getSessionUser(supabase)
   const { error } = await supabase.from('safety_incidents').update({
     status,
     resolution,
