@@ -10,14 +10,18 @@ import { cn } from '@/lib/utils'
 import {
   SERVICE_LABELS, VISIT_STATUS_LABELS, ACTIVE_VISIT_STATUSES,
   ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, VERIFICATION_STATUS_LABELS,
-  PARTNER_STATUS_LABELS, PAYMENT_NOTE_PARTNER, CANCELLATION_POLICY, tierLabel,
+  PARTNER_STATUS_LABELS, PAYMENT_NOTE_PARTNER, CANCELLATION_POLICY, payoutSplit, tierLabel,
   type VisitBooking, type PartnerPublicProfile,
   type PartnerVerification, type PartnerTraining, type VerificationStatus,
 } from '@/types/varaVisit'
 import {
   getMyPartner, listPartnerBookings, acceptAssignment, rejectAssignment,
-  getMyVerification, getMyTraining, getReport, setMyPartnerPaused,
+  getMyVerification, getMyTraining, getReport, setMyPartnerPaused, listMyReferences,
+  listMyPartnerNotices, type PartnerNotice,
 } from '@/lib/supabase/visits'
+import { onboardingProgress } from '@/lib/varaVisit/onboardingProgress'
+import { OnboardingProgressCard } from '@/components/partner/OnboardingProgressCard'
+import { PartnerNotices } from '@/components/partner/PartnerNotices'
 import { NextVisitCard, VisitRow, RequestActions, Agenda, TierProgressCard, WorkControls } from '@/components/partner/PortalSections'
 import { nextVisit } from '@/lib/varaVisit/partnerDashboard'
 import { formatVisitPrice } from '@/lib/varaVisit/pricing'
@@ -58,8 +62,9 @@ function BookingRow({ booking, children }: { booking: VisitBooking; children?: R
             {VISIT_STATUS_LABELS[booking.status]}
           </span>
           <p className="text-sm font-bold text-slate-900 mt-1.5">
-            {formatVisitPrice(booking.price, booking.currency)}
+            Recibís {formatVisitPrice(payoutSplit(booking.price).partner, booking.currency)}
           </p>
+          <p className="text-[10px] text-slate-500">Cliente paga {formatVisitPrice(booking.price, booking.currency)}</p>
         </div>
       </div>
       {booking.instructions && (
@@ -94,7 +99,7 @@ function MetricsPanel({ partner }: { partner: PartnerPublicProfile }) {
   const m = partner.metrics
   return (
     <div className="bg-white rounded-[var(--radius-panel)] border border-cream-line p-4">
-      <h2 className="text-sm font-bold text-slate-900 mb-3">Tu desempeño</h2>
+      <h2 className="text-sm font-bold text-slate-900 mb-3">Cómo venís</h2>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Metric icon={Star} label="Calificación"
           value={m.averageRating === null ? '—' : m.averageRating.toFixed(2)}
@@ -103,7 +108,7 @@ function MetricsPanel({ partner }: { partner: PartnerPublicProfile }) {
           sub={`de ${m.totalVisits}`} />
         <Metric icon={Clock} label="Puntualidad"
           value={m.punctualityRate === null ? '—' : `${Math.round(m.punctualityRate * 100)}%`}
-          sub="Registro de llegada puntual" />
+          sub="check-in a horario" />
         <Metric icon={TrendingUp} label="Nivel" value={tierLabel(partner.tier)}
           sub="según criterios" />
       </div>
@@ -142,8 +147,8 @@ function VerificationPanel({
         <ShieldCheck size={14} className="text-brand-600" aria-hidden="true" /> Verificaciones
       </h2>
       <p className="text-[11px] text-slate-500 mb-3 leading-relaxed">
-        VARA verifica estos estados para que el cliente pueda
-        confiar en la insignia de verificación.
+        Estos estados los define VARA, no vos. Es lo que hace que un cliente pueda
+        confiar en el badge.
       </p>
       <ul className="divide-y divide-slate-100">
         {rows.map(r => (
@@ -173,56 +178,38 @@ function VerificationPanel({
 }
 
 function BlockedBanner({
-  partner, verification, training,
+  partner, verification, training, referenceCount,
 }: {
   partner: PartnerPublicProfile
   verification: PartnerVerification | null
   training: PartnerTraining | null
+  referenceCount: number
 }) {
-  const missing: string[] = []
-  if (!partner.verifiedIdentity) missing.push('Verificar tu identidad')
-  if (training?.certificationStatus === 'QUIZ_PENDING') missing.push('Que confirmemos tu examen (ya lo aprobaste)')
-  else if (training?.certificationStatus !== 'CERTIFIED') missing.push('Aprobar la capacitación')
-  if (verification?.referenceCheckStatus !== 'VERIFIED') missing.push('Que confirmemos tus referencias')
-  if (verification?.interviewStatus !== 'VERIFIED') missing.push('Completar la entrevista')
+  // En pausa por decisión propia no hay nada bloqueado: se reactiva desde los controles de trabajo.
+  if (partner.status === 'PAUSED_BY_PARTNER') return null
 
-  const suspended = partner.status === 'SUSPENDED'
-
-  return (
-    <div className={cn(
-      'mt-4 rounded-2xl border p-4',
-      suspended ? 'border-red-200 bg-red-50' : 'border-amber-200 bg-amber-50',
-    )}>
-      <p className={cn(
-        'flex items-center gap-2 text-sm font-bold',
-        suspended ? 'text-red-900' : 'text-amber-900',
-      )}>
-        {suspended
-          ? <><Lock size={14} aria-hidden="true" /> Tu cuenta está suspendida</>
-          : <><AlertTriangle size={14} aria-hidden="true" /> Aún no puedes recibir visitas</>}
-      </p>
-
-      {suspended ? (
+  if (partner.status === 'SUSPENDED') {
+    return (
+      <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4">
+        <p className="flex items-center gap-2 text-sm font-bold text-red-900">
+          <Lock size={14} aria-hidden="true" /> Tu cuenta está suspendida
+        </p>
         <p className="text-xs text-red-800 mt-1.5 leading-relaxed">
           Hay una revisión de seguridad abierta. Soporte de VARA te va a contactar.
           Mientras tanto no se te asignan visitas.
         </p>
-      ) : (
-        <>
-          <p className="text-xs text-amber-800 mt-1.5">Falta:</p>
-          <ul className="mt-1.5 space-y-1">
-            {missing.map(m => (
-              <li key={m} className="flex items-center gap-1.5 text-xs text-amber-900">
-                <span className="w-1 h-1 rounded-full bg-amber-600" aria-hidden="true" />{m}
-              </li>
-            ))}
-          </ul>
-          <Link href="/partner/onboarding"
-            className="inline-flex items-center gap-1.5 mt-3 rounded-lg bg-amber-900 hover:bg-amber-800 px-3 py-2 text-xs font-semibold text-white transition-colors">
-            Continuar el registro <ArrowRight size={12} aria-hidden="true" />
-          </Link>
-        </>
-      )}
+      </div>
+    )
+  }
+
+  const progress = onboardingProgress({ partner, verification, training, referenceCount })
+  return (
+    <div className="mt-4">
+      <p className="flex items-center gap-2 text-sm font-bold text-amber-900">
+        <AlertTriangle size={14} aria-hidden="true" />
+        {progress.ready ? 'Alta completa: falta que VARA te active' : 'Todavía no podés recibir visitas'}
+      </p>
+      <OnboardingProgressCard progress={progress} />
     </div>
   )
 }
@@ -233,9 +220,9 @@ export default function PartnerPortalPage() {
   const [reported, setReported] = useState<Set<string>>(new Set())
   const [verification, setVerification] = useState<PartnerVerification | null>(null)
   const [training, setTraining] = useState<PartnerTraining | null>(null)
+  const [referenceCount, setReferenceCount] = useState(0)
+  const [notices, setNotices] = useState<PartnerNotice[]>([])
   const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState(false)
-  const [actionError, setActionError] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('hoy')
   const [now, setNow] = useState(() => new Date())
   const [pauseBusy, setPauseBusy] = useState(false)
@@ -247,15 +234,16 @@ export default function PartnerPortalPage() {
   const [busyId, setBusyId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    setLoadError(false)
     try {
-    const me = await getMyPartner(true)
+    const me = await getMyPartner()
     setPartner(me)
     if (me) {
-      const list = await listPartnerBookings(me.id, true)
+      const list = await listPartnerBookings(me.id)
       setBookings(list)
       setVerification(await getMyVerification(me.id))
       setTraining(await getMyTraining(me.id))
+      if (me.status !== 'ACTIVE') setReferenceCount((await listMyReferences(me.id)).length)
+      setNotices(await listMyPartnerNotices(5))
 
       // Saber qué visitas ya tienen reporte: es lo que el partner adeuda.
       const done = list.filter(b => b.status === 'COMPLETED')
@@ -265,7 +253,7 @@ export default function PartnerPortalPage() {
       setReported(new Set(withReport.filter((x): x is string => x !== null)))
     }
     } catch {
-      setLoadError(true)
+      setPartner(null)
     } finally {
       setLoading(false)
     }
@@ -276,49 +264,25 @@ export default function PartnerPortalPage() {
   async function accept(b: VisitBooking) {
     if (!partner) return
     setBusyId(b.id)
-    setActionError(null)
-    try {
-      const ok = await acceptAssignment(b.id, partner.id)
-      if (!ok) setActionError('No pudimos confirmar la visita. Verifica el estado antes de intentarlo de nuevo.')
-      await load()
-    } catch {
-      setActionError('No pudimos confirmar la visita. Verifica el estado antes de intentarlo de nuevo.')
-      await load()
-    } finally {
-      setBusyId(null)
-    }
+    await acceptAssignment(b.id, partner.id)
+    await load()
+    setBusyId(null)
   }
 
   async function reject(b: VisitBooking, reason: string) {
     if (!partner) return
     setBusyId(b.id)
-    setActionError(null)
-    try {
-      const ok = await rejectAssignment(b.id, partner.id, reason || undefined)
-      if (!ok) setActionError('No pudimos rechazar la visita. Verifica el estado antes de intentarlo de nuevo.')
-      await load()
-    } catch {
-      setActionError('No pudimos rechazar la visita. Verifica el estado antes de intentarlo de nuevo.')
-      await load()
-    } finally {
-      setBusyId(null)
-    }
+    await rejectAssignment(b.id, partner.id, reason || undefined)
+    await load()
+    setBusyId(null)
   }
 
   async function togglePause() {
     if (!partner) return
     setPauseBusy(true)
-    setActionError(null)
-    try {
-      const ok = await setMyPartnerPaused(partner.id, partner.status === 'ACTIVE')
-      if (!ok) setActionError('No pudimos actualizar tu disponibilidad. Verifica el estado antes de intentarlo de nuevo.')
-      await load()
-    } catch {
-      setActionError('No pudimos actualizar tu disponibilidad. Verifica el estado antes de intentarlo de nuevo.')
-      await load()
-    } finally {
-      setPauseBusy(false)
-    }
+    await setMyPartnerPaused(partner.id, partner.status === 'ACTIVE')
+    await load()
+    setPauseBusy(false)
   }
 
   if (loading) {
@@ -329,56 +293,45 @@ export default function PartnerPortalPage() {
     )
   }
 
-  if (loadError) {
-    return (
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-8">
-        <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          <p>No pudimos cargar tu portal. Revisa tu conexión e inténtalo de nuevo.</p>
-          <button type="button" className="mt-3 rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white" onClick={() => { setLoading(true); void load() }}>Reintentar</button>
-        </div>
-      </main>
-    )
-  }
-
   // Sin perfil de partner: invitación a sumarse, con el proceso a la vista.
   if (!partner) {
     return (
       <div className="min-h-screen bg-cream">
         <div className="max-w-2xl mx-auto px-4 lg:px-6 py-8">
-          <h1 id="main-content" tabIndex={-1} className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            Aún no eres Visit Partner
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+            Todavía no sos Visit Partner
           </h1>
           <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-            Muestras propiedades o acompañas visitas, con una lista de verificación y un informe.
-            No actúas como agente inmobiliario ni participas en la negociación.
+            Mostrás propiedades o acompañás visitas, con un checklist y un reporte.
+            No sos agente inmobiliario y no participás de la negociación.
           </p>
 
           <div className="mt-4 grid sm:grid-cols-2 gap-3 text-xs text-slate-600">
             <div className="rounded-[var(--radius-panel)] bg-white border border-cream-line p-4">
-              <p className="font-bold text-slate-900 text-sm">Qué haces</p>
+              <p className="font-bold text-slate-900 text-sm">Qué hacés</p>
               <ul className="mt-1.5 space-y-1">
-                <li>• Llegas a tiempo y solicitas el PIN antes de comenzar.</li>
-                <li>• Sigues la lista de verificación y registras hechos, no opiniones.</li>
-                <li>• Cargas el informe al terminar.</li>
+                <li>• Llegás a horario y pedís el PIN antes de empezar.</li>
+                <li>• Seguís el checklist y registrás hechos, no opiniones.</li>
+                <li>• Cargás el reporte al terminar.</li>
               </ul>
             </div>
             <div className="rounded-[var(--radius-panel)] bg-white border border-cream-line p-4">
-              <p className="font-bold text-slate-900 text-sm">Qué no haces</p>
+              <p className="font-bold text-slate-900 text-sm">Qué no hacés</p>
               <ul className="mt-1.5 space-y-1">
-                <li>• No negocias ni sustituyes al escribano o notario, arquitecto o inspector.</li>
-                <li>• No recibes pagos fuera de VARA.</li>
-                <li>• No recibes llaves, salvo un protocolo especial acordado.</li>
+                <li>• No negociás ni reemplazás a escribano, arquitecto o inspector.</li>
+                <li>• No cobrás por fuera de VARA.</li>
+                <li>• No recibís llaves, salvo un protocolo especial acordado.</li>
               </ul>
             </div>
           </div>
 
           <div className="mt-6 bg-white rounded-[var(--radius-panel)] border border-cream-line p-5">
             <h2 className="font-bold text-slate-900 text-sm">
-              El proceso tiene siete pasos obligatorios
+              El proceso tiene 7 pasos, y ninguno se saltea
             </h2>
             <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-              Cargar documentos no es suficiente para obtener la habilitación. Ingresas a la vivienda de
-              otra persona, por lo que exigimos un alto estándar de seguridad.
+              Subir documentos no alcanza para quedar habilitado. Entrás a la casa de
+              alguien: el estándar es alto a propósito.
             </p>
             <ol className="mt-4 space-y-2">
               {ONBOARDING_STEPS.map((s, i) => (
@@ -392,11 +345,11 @@ export default function PartnerPortalPage() {
             </ol>
             <Link href="/partner/onboarding"
               className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 px-4 py-3 text-sm font-semibold text-white transition-colors">
-              Iniciar el registro <ArrowRight size={15} aria-hidden="true" />
+              Empezar alta <ArrowRight size={15} aria-hidden="true" />
             </Link>
             <p className="text-[11px] text-slate-500 mt-3 leading-relaxed">
-              La revisión final es manual y la hace el equipo de VARA. Si no cumples los
-              requisitos de verificación o de referencias, no se aprueba tu incorporación.
+              La revisión final es manual y la hace el equipo de VARA. Si no cumplís los
+              requisitos de verificación o de referencias, no se habilita el alta.
               {PAYMENT_NOTE_PARTNER} {CANCELLATION_POLICY.partnerText}
             </p>
           </div>
@@ -416,7 +369,7 @@ export default function PartnerPortalPage() {
     <div className="min-h-screen bg-cream">
       <div className="max-w-3xl mx-auto px-4 lg:px-6 py-6">
         <div>
-          <h1 id="main-content" tabIndex={-1} className="text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
             {partner.displayName}
           </h1>
           <div className="flex items-center gap-2 mt-1.5">
@@ -436,19 +389,19 @@ export default function PartnerPortalPage() {
 
         {/* Lo primero: por qué no recibís visitas, si es el caso. */}
         {partner.status !== 'ACTIVE' && (
-          <BlockedBanner partner={partner} verification={verification} training={training} />
+          <BlockedBanner partner={partner} verification={verification} training={training} referenceCount={referenceCount} />
         )}
 
-        {actionError && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{actionError}</p>}
+        <PartnerNotices notices={notices} />
 
         {pendingReports.length > 0 && (
           <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
             <p className="flex items-center gap-2 text-sm font-bold text-amber-900">
               <FileText size={14} aria-hidden="true" />
-              Tienes {pendingReports.length} reporte{pendingReports.length > 1 ? 's' : ''} pendiente{pendingReports.length > 1 ? 's' : ''}
+              Tenés {pendingReports.length} reporte{pendingReports.length > 1 ? 's' : ''} pendiente{pendingReports.length > 1 ? 's' : ''}
             </p>
             <p className="text-xs text-amber-800 mt-1">
-              Una visita sin informe queda incompleta y afecta tu tasa de finalización.
+              Una visita sin reporte queda incompleta y afecta tu completion rate.
             </p>
             <div className="mt-2.5 space-y-1.5">
               {pendingReports.map(b => (
@@ -480,11 +433,11 @@ export default function PartnerPortalPage() {
               ? <NextVisitCard booking={next} now={now} />
               : (
                 <div className="rounded-[var(--radius-panel)] border border-cream-line bg-[var(--color-cream-card)] p-5">
-                  <p className="text-sm font-bold text-ink">Por ahora no tienes visitas confirmadas.</p>
+                  <p className="text-sm font-bold text-ink">No tenés visitas confirmadas por ahora.</p>
                   <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                     {partner.status === 'ACTIVE'
-                      ? 'Cuando un cliente de tu zona solicite una visita y VARA te la asigne, aparecerá aquí. Mientras tanto, comparte tu perfil y mantén actualizados tu zona y tus horarios.'
-                      : 'Cuando obtengas la habilitación, tus visitas aparecerán aquí.'}
+                      ? 'Cuando un cliente de tu zona pida una visita y VARA te la asigne, aparece acá. Mientras tanto, compartí tu perfil y revisá que tu zona y tus horarios estén al día.'
+                      : 'Cuando estés habilitado, tus visitas aparecen acá.'}
                   </p>
                 </div>
               )}
@@ -508,7 +461,7 @@ export default function PartnerPortalPage() {
 
         {tab === 'agenda' && (
           <div className="mt-5 space-y-6">
-            <Agenda bookings={active} now={now} empty="No tienes visitas programadas." />
+            <Agenda bookings={active} now={now} empty="No tenés visitas en agenda." />
             {history.length > 0 && (
               <section>
                 <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-soft">Historial</h3>

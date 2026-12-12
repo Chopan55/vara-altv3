@@ -148,6 +148,20 @@ export type PartnerTrainingRow = {
   updated_at: string
 }
 
+/** Avisos del alta (migración 20261215000000). Solo los escriben triggers. */
+export type PartnerOnboardingNoticeRow = {
+  id: string
+  partner_id: string
+  user_id: string
+  kind: string
+  title: string
+  body: string
+  step: string | null
+  created_at: string
+  read_at: string | null
+  emailed_at: string | null
+}
+
 export type VisitBookingRow = {
   id: string
   visit_code: string
