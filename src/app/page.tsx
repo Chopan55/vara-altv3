@@ -8,12 +8,12 @@ import { VaraLogo } from '@/components/ui/VaraLogo'
 import { Section } from '@/components/ui/Section'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { ButtonLink } from '@/components/ui/Button'
-import { ProductFrame } from '@/components/ui/ProductFrame'
 import { ContactForm } from '@/components/home/ContactForm'
 import { FaqAssistant } from '@/components/home/FaqAssistant'
 import { HeroAnalyze } from '@/components/home/HeroAnalyze'
 import { FaqList } from '@/components/home/FaqList'
 import { StickyCta } from '@/components/home/StickyCta'
+import { HomeMeasurement } from '@/components/home/HomeMeasurement'
 import { RealCases } from '@/components/home/RealCases'
 import { LlavecitaBanner } from '@/components/home/LlavecitaBanner'
 import { PastelCard } from '@/components/ui/PastelCard'
@@ -114,20 +114,8 @@ export default function LandingPage() {
             </ul>
           </PastelCard>
         </div>
-        {/* El producto real arriba: el análisis de un aviso real, no datos de ejemplo. Tocarlo abre ese análisis. */}
-        <div className="mx-auto mt-14 max-w-2xl md:mt-20">
-          <Link href="/analizar?ejemplo=1" aria-label="Análisis real de VARA de un aviso de Zonaprop (22/11/2026). Tocalo para verlo completo."
-            className="block rounded-[var(--radius-card)] transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600">
-            <ProductFrame
-              src="/marketing/real/analisis-palermo.webp"
-              width={1120}
-              height={1091}
-              alt="Análisis de VARA de un departamento real en Palermo: precio publicado USD 149.000, total para avanzar USD 153.721 a 155.115 con gastos, y rango de avisos parecidos de USD 115.000 a 230.000"
-              caption="Análisis real de VARA de un aviso de Zonaprop (22/11/2026). Tocalo para verlo completo."
-              priority
-            />
-          </Link>
-        </div>
+        {/* El producto real arriba: la medición real de un aviso, en código. Tocarla abre ese análisis completo. */}
+        <HomeMeasurement />
       </Section>
 
       <LlavecitaBanner />
