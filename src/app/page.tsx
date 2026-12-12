@@ -194,6 +194,7 @@ export default function LandingPage() {
             <Link href="/labs" className="hover:text-white">Labs</Link>
             <Link href="/vara-visit" className="hover:text-white">VARA Visit</Link>
             <Link href="/partner/entrar" className="hover:text-white">Visit Partners</Link>
+            <Link href="/admin" className="hover:text-white">Admin</Link>
           </nav>
         </div>
       </footer>
