@@ -23,7 +23,7 @@ function rowToOffer(r: OfferRow): Offer {
     party: r.party,
     status: r.status,
     amount: Number(r.amount),
-    currency: r.currency === 'ARS' ? 'ARS' : 'USD',
+    currency: r.currency === 'ARS' || r.currency === 'MXN' ? r.currency : 'USD',
     conditions: r.conditions ?? [],
     validUntil: r.valid_until ?? undefined,
     message: r.message ?? undefined,
@@ -95,7 +95,7 @@ export async function createOffer(input: {
   parentOfferId?: string
   party?: OfferParty
   amount: number
-  currency: 'USD' | 'ARS'
+  currency: 'USD' | 'ARS' | 'MXN'
   conditions: string[]
   validUntil?: string
   message?: string

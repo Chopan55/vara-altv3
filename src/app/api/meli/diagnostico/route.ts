@@ -5,12 +5,28 @@ import { NextResponse } from 'next/server'
 import { allowRequest, clientKey } from '@/lib/api/rateLimit'
 import { meliItemIdFromUrl } from '@/lib/comparables/model'
 import { cleanCredential, credentialShape, meliConfigured } from '@/lib/meli/api'
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/server'
 
 /**
  * Diagnóstico de la conexión con MercadoLibre: ¿se consigue el token de
  * aplicación? ¿MeLi devuelve el aviso, con y sin token? Devuelve solo códigos
  * HTTP y los mensajes de error de MeLi; nunca las credenciales ni el token.
+ *
+ * Solo para ADMIN activo: aunque no muestra claves, sí da pistas (si están
+ * cargadas, su largo, si el token anda) y permite hacer llamadas a MeLi en
+ * nombre de VARA. Sin sesión → 401; cualquier otra cuenta → 403.
  */
+async function requireActiveAdmin(): Promise<NextResponse | null> {
+  if (!isSupabaseConfigured) return NextResponse.json({ error: 'NOT_READY' }, { status: 503 })
+  const supabase = await createClient()
+  const { data: auth } = await supabase.auth.getUser()
+  if (!auth.user) return NextResponse.json({ error: 'NO_SESSION' }, { status: 401 })
+  const { data: profile } = await supabase.from('profiles').select('role, suspended_at, deleted_at').eq('id', auth.user.id).maybeSingle()
+  const p = profile as { role?: string; suspended_at?: string | null; deleted_at?: string | null } | null
+  if (p?.role !== 'ADMIN' || p.suspended_at || p.deleted_at) return NextResponse.json({ error: 'FORBIDDEN' }, { status: 403 })
+  return null
+}
+
 async function probe(url: string, init?: RequestInit) {
   try {
     const res = await fetch(url, { ...init, cache: 'no-store', signal: AbortSignal.timeout(8000) })
@@ -31,6 +47,8 @@ export async function GET(req: Request) {
   if (!allowRequest(`meli-diag:${clientKey(req)}`, 10, 10 * 60_000)) {
     return NextResponse.json({ error: 'Demasiados pedidos.' }, { status: 429 })
   }
+  const denied = await requireActiveAdmin()
+  if (denied) return denied
   const raw = new URL(req.url).searchParams.get('aviso') ?? ''
   const itemId = meliItemIdFromUrl(raw) ?? (/^MLA\d{6,}$/.test(raw) ? raw : null)
 

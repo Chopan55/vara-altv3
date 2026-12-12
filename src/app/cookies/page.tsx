@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { LegalPage } from '@/components/legal/LegalPage'
 import { CookieSettingsButton } from '@/components/layout/CookieSettings'
 
-export const metadata: Metadata = { title: 'Política de Cookies', description: 'Qué guarda VARA en tu navegador y cómo cambiarlo.' }
+export const metadata: Metadata = { title: 'Política de Cookies', description: 'Qué guarda VARA en tu navegador y cómo cambiarlo.', alternates: { canonical: '/cookies' } }
 
 export default function CookiesPage() {
   return (

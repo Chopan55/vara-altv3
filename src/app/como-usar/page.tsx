@@ -10,6 +10,7 @@ import { BENEFICIOS, FUNCIONES, PROBLEMAS, REQUISITO_TEXTO, type Requisito } fro
 export const metadata = {
   title: 'Cómo usar VARA',
   description: 'Guía paso a paso, con fotos, para comprar o vender sin inmobiliaria aunque nunca hayas usado una aplicación así.',
+  alternates: { canonical: '/como-usar' },
 }
 
 /**

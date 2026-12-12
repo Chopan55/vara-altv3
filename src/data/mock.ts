@@ -159,7 +159,7 @@ export const mockSellPilar: Transaction = {
   costs: [
     { id: 'sc-01', label: 'Comisión inmobiliaria', category: 'COMISION', minAmount: 5550, maxAmount: 7400, currency: 'USD', isEstimate: true, source: 'Arancel CUCICBA', notes: '3–4% del precio de venta estimado (USD 185.000)' },
     { id: 'sc-02', label: 'Honorarios escribano (vendedor)', category: 'ESCRIBANIA', minAmount: 1850, maxAmount: 1850, currency: 'USD', isEstimate: true, source: 'Arancel colegial', notes: '~1% del precio' },
-    { id: 'sc-03', label: 'ITI (Impuesto a la Transferencia)', category: 'IMPUESTO', minAmount: 2775, maxAmount: 5550, currency: 'USD', isEstimate: true, source: 'AFIP Ley 23.905', notes: '1.5–3% según caso' },
+    { id: 'sc-03', label: 'Impuesto de sellos (Provincia de Buenos Aires)', category: 'IMPUESTO', minAmount: 0, maxAmount: 3330, currency: 'USD', isEstimate: true, source: 'Ley Impositiva PBA 2026', notes: 'Hasta 1,8% a cargo del vendedor (en GBA el comprador suele absorberlo), salvo exenciones; lo confirma el escribano. El ITI está derogado desde 07/2024 (Ley 27.743).' },
   ],
   timeline: [
     { id: 'se-01', date: '2026-09-01', title: 'Operación de venta iniciada', type: 'SYSTEM' },

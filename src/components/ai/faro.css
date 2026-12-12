@@ -1,0 +1,20 @@
+
+.faro-avatar { position:relative; isolation:isolate; }
+.faro-avatar::before { content:""; position:absolute; z-index:-1; bottom:2%; left:28%; width:44%; height:8%; border-radius:50%; background:rgba(18,35,56,.24); filter:blur(2px); animation:faro-shadow 3.4s ease-in-out infinite; }
+.faro-voice { transform:scale(var(--faro-voice, 1)); }
+.faro-motion { display:inline-flex; height:100%; align-items:center; justify-content:center; transform-origin:50% 65%; animation:faro-float 3.4s ease-in-out infinite; }
+.faro-art { object-fit:contain; }
+[data-faro-state="listening"] .faro-motion { animation:faro-listen 2.8s ease-in-out infinite; }
+[data-faro-state="thinking"] .faro-motion { animation:faro-think 2.6s ease-in-out infinite; }
+[data-faro-state="speaking"] .faro-motion { animation:faro-talk 1.8s ease-in-out infinite; }
+[data-faro-state="error"] .faro-motion { animation:faro-concern .65s ease-out both; }
+[data-faro-state="greeting"] .faro-motion { animation:faro-greet 1.2s ease-out both, faro-float 3.4s 1.2s ease-in-out infinite; }
+[data-faro-state="confirmation"] .faro-motion { animation:faro-greet 1s ease-out both, faro-float 3.4s 1s ease-in-out infinite; }
+@keyframes faro-float { 0%,100% { transform:translateY(0) rotate(-2deg) scale(1) } 48% { transform:translateY(-9%) rotate(3deg) scale(1.025) } }
+@keyframes faro-shadow { 0%,100% { transform:scale(1);opacity:.9 } 48% { transform:scale(.75);opacity:.45 } }
+@keyframes faro-listen { 0%,100% { transform:translateY(-3%) rotate(3deg) } 50% { transform:translateY(-7%) rotate(7deg) } }
+@keyframes faro-think { 0%,100% { transform:translateY(-3%) rotate(-7deg) } 50% { transform:translateY(-8%) rotate(7deg) } }
+@keyframes faro-talk { 0%,100% { transform:translateY(-2%) rotate(-2deg) } 50% { transform:translateY(-6%) rotate(2deg) } }
+@keyframes faro-concern { 0% { transform:rotate(0) } 40% { transform:rotate(-6deg) translateY(3%) } 100% { transform:rotate(-3deg) } }
+@keyframes faro-greet { 0% { transform:translateY(0) rotate(0) } 30% { transform:translateY(-12%) rotate(-12deg) } 65% { transform:translateY(-5%) rotate(8deg) } 100% { transform:translateY(0) rotate(0) } }
+@media (prefers-reduced-motion: reduce) { .faro-avatar::before,.faro-motion { animation:none !important; } .faro-voice { transform:none !important; } }

@@ -63,7 +63,7 @@ async function saveImported(url: string, r: ScrapeResult): Promise<void> {
         portal: r.portal,
         title: d.title,
         price: d.price,
-        currency: d.currency === 'ARS' ? 'ARS' : 'USD',
+        currency: d.currency === 'ARS' || d.currency === 'MXN' ? d.currency : 'USD',
         address: d.address,
         neighborhood: d.neighborhood,
         city: d.city,

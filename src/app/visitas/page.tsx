@@ -4,13 +4,17 @@ import { useBrowserState } from '@/hooks/useHydrated'
 import Link from 'next/link'
 import {
   ArrowLeft, CheckCircle2, Circle, ChevronDown, ChevronUp,
-  MessageSquare, StickyNote, RotateCcw, AlertTriangle, Camera, House, Sofa, Trees, FileText, type LucideIcon } from 'lucide-react'
+  MessageSquare, RotateCcw, AlertTriangle, Camera, House, Sofa, Trees, FileText, type LucideIcon } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
 import { mockVisitChecklist } from '@/data/mock'
 import { cn } from '@/lib/utils'
 import { useOperations } from '@/hooks/useOperations'
 import { fetchVisitChecklist, saveVisitChecklist, pickNewer, type SavedVisitChecklist } from '@/lib/supabase/visitChecklist'
 import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
+import { NoteEditor, RatingCard } from '@/components/visit/VisitNotes'
+import {
+  normalizeReview, setNoteText, countComments, clampRating, visitReviewKey, visitUpdatedKey, type VisitReview,
+} from '@/lib/visitReview'
 
 type ChecklistItem = { id: string; section: string; label: string; checked: boolean; note?: string }
 type UserNotes = Record<string, string>
@@ -27,8 +31,8 @@ const freshItems = (country?: string): ChecklistItem[] => mockVisitChecklist.map
   label: country === 'MX' ? (MX_LABELS[i.id] ?? i.label) : i.label,
 }))
 const fromChecked = (ids: string[], country?: string): ChecklistItem[] => freshItems(country).map(i => ({ ...i, checked: ids.includes(i.id) }))
-const toSaved = (items: ChecklistItem[], notes: UserNotes, updatedAt: string): SavedVisitChecklist =>
-  ({ checked: items.filter(i => i.checked).map(i => i.id), notes, updatedAt })
+const toSaved = (items: ChecklistItem[], notes: UserNotes, updatedAt: string, review: VisitReview = {}): SavedVisitChecklist =>
+  ({ checked: items.filter(i => i.checked).map(i => i.id), notes, updatedAt, review })
 
 const SECTION_META: Record<string, { tip: string; icon: LucideIcon; weight: number }> = {
   Exterior:      { tip: 'Mirar la fachada y el techo antes de entrar. El mantenimiento exterior refleja el cuidado general del inmueble.', icon: House, weight: 25 },
@@ -72,12 +76,14 @@ function varaRecommendation(progress: number, docsOk: boolean, interiorPct: numb
 }
 
 export default function VisitasPage() {
-  const { operations, activeOperationId } = useOperations()
+  const { operations, activeOperationId, usingDemo } = useOperations()
   const scopeId = activeOperationId ?? operations[0]?.id ?? 'default'
-  const country = operations.find(o => o.id === scopeId)?.country
+  const scopeOp = operations.find(o => o.id === scopeId)
+  const country = scopeOp?.country
   const checklistKey = `vara_visit_checklist_${scopeId}`
   const notesKey = `vara_visit_notes_${scopeId}`
-  const updatedKey = `vara_visit_updated_${scopeId}`
+  const updatedKey = visitUpdatedKey(scopeId)
+  const reviewKey = visitReviewKey(scopeId)
 
   // Al cambiar de operación: primero lo del navegador (instantáneo), después la cuenta si es más nueva.
   const [items, setItems] = useBrowserState<ChecklistItem[]>(() => {
@@ -88,9 +94,11 @@ export default function VisitasPage() {
     const saved = localStorage.getItem(notesKey)
     return saved ? (JSON.parse(saved) as UserNotes) : {}
   }, {}, scopeId)
+  const [review, setReview] = useBrowserState<VisitReview>(() => {
+    const saved = localStorage.getItem(reviewKey)
+    return normalizeReview(saved ? JSON.parse(saved) : null)
+  }, {}, scopeId)
   const [openSections, setOpenSections] = useState<Set<string>>(new Set(SECTION_ORDER))
-  const [editingNote, setEditingNote] = useState<string | null>(null)
-  const [noteInput, setNoteInput] = useState('')
   // Sincronizado con la cuenta, para esta operación.
   const [syncedFor, setSyncedFor] = useState<string | null>(null)
   const synced = syncedFor === scopeId
@@ -106,11 +114,13 @@ export default function VisitasPage() {
       const updated = localStorage.getItem(updatedKey)
       const savedItems = localStorage.getItem(checklistKey)
       const savedNotes = localStorage.getItem(notesKey)
+      const savedReview = localStorage.getItem(reviewKey)
       if (updated) {
         local = toSaved(
           savedItems ? (JSON.parse(savedItems) as ChecklistItem[]) : freshItems(country),
           savedNotes ? (JSON.parse(savedNotes) as UserNotes) : {},
           updated,
+          normalizeReview(savedReview ? JSON.parse(savedReview) : null),
         )
       }
     } catch { /* storage bloqueado: manda la cuenta */ }
@@ -120,26 +130,30 @@ export default function VisitasPage() {
       if (pickNewer(local, remote) === remote) {
         setItems(fromChecked(remote.checked, country))
         setNotes(remote.notes)
+        setReview(normalizeReview(remote.review))
+        try { localStorage.setItem(reviewKey, JSON.stringify(normalizeReview(remote.review))) } catch { /* sin storage */ }
       }
       setSyncedFor(scopeId)
     })
     return () => { alive = false }
-  }, [scopeId, country, checklistKey, notesKey, updatedKey, setItems, setNotes])
+  }, [scopeId, country, checklistKey, notesKey, updatedKey, reviewKey, setItems, setNotes, setReview])
 
   /** Única vía de escritura: navegador al instante, cuenta con un pequeño retraso. */
-  const commit = (nextItems: ChecklistItem[], nextNotes: UserNotes) => {
+  const commit = (nextItems: ChecklistItem[], nextNotes: UserNotes, nextReview: VisitReview = review) => {
     touched.current = true
     setItems(nextItems)
     setNotes(nextNotes)
+    setReview(nextReview)
     const updatedAt = new Date().toISOString()
     try {
       localStorage.setItem(checklistKey, JSON.stringify(nextItems))
       localStorage.setItem(notesKey, JSON.stringify(nextNotes))
+      localStorage.setItem(reviewKey, JSON.stringify(nextReview))
       localStorage.setItem(updatedKey, updatedAt)
     } catch { /* sin storage: queda en memoria */ }
     if (saveTimer.current) clearTimeout(saveTimer.current)
     saveTimer.current = setTimeout(() => {
-      void saveVisitChecklist(scopeId, toSaved(nextItems, nextNotes, updatedAt)).then(ok => { if (ok) setSyncedFor(scopeId) })
+      void saveVisitChecklist(scopeId, toSaved(nextItems, nextNotes, updatedAt, nextReview)).then(ok => { if (ok) setSyncedFor(scopeId) })
     }, 800)
   }
 
@@ -160,12 +174,24 @@ export default function VisitasPage() {
       return next
     })
 
-  const saveNote = (id: string, text: string) => {
-    commit(items, { ...notes, [id]: text })
-    setEditingNote(null)
+  const saveNote = (id: string, text: string) => commit(items, setNoteText(notes, id, text))
+
+  const saveSectionNote = (section: string, text: string) => {
+    const sections = setNoteText(review.sections ?? {}, section, text)
+    commit(items, notes, normalizeReview({ ...review, sections }))
   }
 
-  const resetAll = () => commit(freshItems(country), {})
+  const saveGeneral = (text: string) => commit(items, notes, normalizeReview({ ...review, general: text }))
+
+  const setRating = (r: number | undefined) =>
+    commit(items, notes, normalizeReview({ ...review, rating: clampRating(r) }))
+
+  /** Reiniciar borra también comentarios y valoración: avisamos antes si hay algo escrito. */
+  const resetAll = () => {
+    const written = countComments(notes, review) > 0 || review.rating !== undefined
+    if (written && !window.confirm('Se borran los tildes, los comentarios y tu valoración de esta visita. ¿Seguimos?')) return
+    commit(freshItems(country), {}, {})
+  }
 
   const total = items.length
   const done = items.filter(i => i.checked).length
@@ -250,6 +276,16 @@ export default function VisitasPage() {
           </div>
         </div>
 
+        {/* Lo que te pareció a vos: nota propia de 0 a 100 + comentario general */}
+        <RatingCard
+          rating={review.rating}
+          onChange={setRating}
+          general={review.general}
+          onSaveGeneral={saveGeneral}
+          comments={countComments(notes, review)}
+          linkedToCompare={!usingDemo && !!scopeOp?.propertyId}
+        />
+
         {/* Recomendación VARA */}
         <div className={cn('rounded-2xl border p-4 space-y-1', recommendation.color)}>
           <div className="flex items-center gap-2">
@@ -264,6 +300,7 @@ export default function VisitasPage() {
         {/* Secciones */}
         {sections.map(({ name, items: sectionItems, meta }) => {
           const sectionDone = sectionItems.filter(i => i.checked).length
+          const sectionComments = sectionItems.filter(i => notes[i.id]).length + (review.sections?.[name] ? 1 : 0)
           const pct = sectionItems.length > 0 ? Math.round((sectionDone / sectionItems.length) * 100) : 0
           const sc = sectionScore(pct)
           const isOpen = openSections.has(name)
@@ -281,7 +318,10 @@ export default function VisitasPage() {
                         {pct}%
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400">{sectionDone}/{sectionItems.length} ítems · peso {meta.weight}%</p>
+                    <p className="text-xs text-slate-400">
+                      {sectionDone}/{sectionItems.length} ítems · peso {meta.weight}%
+                      {sectionComments > 0 && ` · ${sectionComments} ${sectionComments === 1 ? 'comentario' : 'comentarios'}`}
+                    </p>
                   </div>
                 </div>
                 {isOpen ? <ChevronUp size={14} className="text-slate-300" /> : <ChevronDown size={14} className="text-slate-300" />}
@@ -308,43 +348,28 @@ export default function VisitasPage() {
                               {item.note && <p className="text-xs text-slate-400 mt-0.5">{item.note}</p>}
                             </button>
 
-                            {/* Nota del usuario */}
-                            {editingNote === item.id ? (
-                              <div className="mt-2 space-y-1.5">
-                                <textarea
-                                  value={noteInput}
-                                  onChange={e => setNoteInput(e.target.value)}
-                                  rows={2}
-                                  placeholder="Tu observación sobre este punto..."
-                                  className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-none focus:border-brand-400 resize-none"
-                                  autoFocus
-                                />
-                                <div className="flex gap-1.5">
-                                  <button onClick={() => saveNote(item.id, noteInput)}
-                                    className="flex-1 bg-slate-900 text-white text-[10px] font-bold py-1.5 rounded-lg">
-                                    Guardar
-                                  </button>
-                                  <button onClick={() => setEditingNote(null)}
-                                    className="px-3 bg-slate-100 text-slate-500 text-[10px] rounded-lg">
-                                    Cancelar
-                                  </button>
-                                </div>
-                              </div>
-                            ) : (
-                              <button
-                                onClick={() => { setEditingNote(item.id); setNoteInput(notes[item.id] ?? '') }}
-                                className="flex items-center gap-1 mt-1.5 text-[10px] text-slate-400 hover:text-slate-600 transition-colors"
-                              >
-                                <StickyNote size={10} />
-                                {notes[item.id]
-                                  ? <span className="italic text-brand-500">{notes[item.id]}</span>
-                                  : <span>Agregar nota</span>}
-                              </button>
-                            )}
+                            {/* Comentario del usuario sobre este punto */}
+                            <NoteEditor
+                              value={notes[item.id]}
+                              onSave={text => saveNote(item.id, text)}
+                              addLabel="Comentar"
+                              placeholder="Qué viste en este punto: estado, dudas, qué preguntar..."
+                              ariaLabel={`Comentario sobre ${item.label}`}
+                            />
                           </div>
                         </div>
                       </div>
                     ))}
+                  </div>
+                  <div className="px-4 py-3.5 border-t border-slate-100 bg-slate-50/50">
+                    <p className="text-xs font-semibold text-slate-700">Comentario sobre {name.toLowerCase()}</p>
+                    <NoteEditor
+                      value={review.sections?.[name]}
+                      onSave={text => saveSectionNote(name, text)}
+                      addLabel={`Agregar comentario sobre ${name.toLowerCase()}`}
+                      placeholder={`Tu impresión general de ${name.toLowerCase()}...`}
+                      ariaLabel={`Comentario sobre ${name}`}
+                    />
                   </div>
                 </div>
               )}

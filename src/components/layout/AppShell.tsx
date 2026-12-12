@@ -24,6 +24,7 @@ import { searchApp } from '@/lib/search/appSearch'
 import { clearAllAssistantMemories } from '@/lib/assistant/memory'
 import { clearGuidedJourney } from '@/hooks/useGuidedJourney'
 import { GuiameButton, GuiameTrigger } from '@/components/guidance/GuiameButton'
+import { FaroAvatar } from '@/components/ai/FaroAvatar'
 import { VaraAIFloat } from '@/components/ai/VaraAIFloat'
 import { useBetaStatus } from '@/hooks/useBetaStatus'
 import { shouldShowBetaGate } from '@/lib/beta/rules'
@@ -333,16 +334,16 @@ function SidebarContent({
         <Link
           href="/asistente"
           onClick={onClose}
-          title={collapsed ? 'VARA AI' : undefined}
+          title={collapsed ? 'Faro · VARA AI' : undefined}
           className={cn(
             'flex items-center gap-3 rounded-xl bg-brand-600 hover:bg-brand-700 transition-colors px-3 py-3 text-white',
             collapsed ? 'justify-center' : ''
           )}
         >
-          <Sparkles size={16} className="flex-shrink-0" />
+          <FaroAvatar size={32} />
           {!collapsed && (
             <div className="min-w-0">
-              <p className="text-xs font-bold leading-tight">VARA AI</p>
+              <p className="text-xs font-bold leading-tight">Faro · VARA AI</p>
               <p className="text-[10px] text-brand-100 leading-tight truncate">Tu asistente para la operación</p>
             </div>
           )}
