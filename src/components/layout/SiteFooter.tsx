@@ -6,6 +6,7 @@ import { CookieSettingsButton } from '@/components/layout/CookieSettings'
 
 export const FOOTER_LINKS = [
   { href: '/preguntas-frecuentes', label: 'Preguntas frecuentes' },
+  { href: '/guias', label: 'Guías' },
   { href: '/calidad', label: 'Políticas de Calidad' },
   { href: '/terminos', label: 'Términos y Condiciones' },
   { href: '/privacidad', label: 'Políticas de Privacidad' },
