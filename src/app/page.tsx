@@ -117,7 +117,7 @@ export default function LandingPage() {
             </ul>
           </PastelCard>
         </div>
-        {/* El producto real arriba: el análisis de un aviso real, no datos de ejemplo. Tocarlo abre ese análisis. */}
+        {/* La evidencia del diagnóstico: comparables, rango y confianza. Tocarla abre el análisis completo. */}
         <div className="mx-auto mt-14 max-w-2xl md:mt-20">
           <Link href="/analizar?ejemplo=1" aria-label="Análisis real de VARA de un aviso de Zonaprop (22/11/2026). Tocalo para verlo completo."
             className="block rounded-[var(--radius-card)] transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600">
@@ -125,8 +125,9 @@ export default function LandingPage() {
               src="/marketing/real/analisis-palermo.webp"
               width={1120}
               height={1091}
+              crop="evidence"
               alt="Análisis de VARA de un departamento real en Palermo: precio publicado USD 149.000, total para avanzar USD 153.721 a 155.115 con gastos, y rango de avisos parecidos de USD 115.000 a 230.000"
-              caption="Análisis real de VARA de un aviso de Zonaprop (22/11/2026). Tocalo para verlo completo."
+              caption="La evidencia detrás del diagnóstico: comparables, rango y confianza. Tocalo para verlo completo."
               priority
             />
           </Link>
