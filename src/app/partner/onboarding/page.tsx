@@ -10,7 +10,8 @@ import { cn } from '@/lib/utils'
 import {
   ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, REFERENCE_QUESTIONS,
   MIN_REFERENCES_REQUIRED, QUIZ_PASSING_SCORE, MAX_QUIZ_ATTEMPTS,
-  PRICE_BANDS, bandFor, maxRateFor, TIER_PRICE_PREMIUM, tierLabel,
+  bandsFor, bandFor, maxRateFor, TIER_PRICE_PREMIUM, tierLabel,
+  VISIT_MARKETS, PAYMENT_NOTE_PARTNER, PRICES_PENDING_CONFIRMATION, payoutSplit, type VisitMarketCurrency,
   type PartnerOnboardingStep, type PartnerPublicProfile,
   type PartnerReference, type PartnerTraining, type PartnerVerification,
   type VisitServiceType,
@@ -23,7 +24,7 @@ import {
   getMyTraining, markModuleCompleted, submitQuiz, type QuizSubmitResult,
   getMyVerification, hasSession, getMyContact,
 } from '@/lib/supabase/visits'
-import { isRateWithinBand } from '@/lib/varaVisit/pricing'
+import { isRateWithinBand, formatBandRange, formatVisitPrice } from '@/lib/varaVisit/pricing'
 import { resumeStep } from '@/lib/varaVisit/onboarding'
 import { PROFILE_LIMITS, profileCompleteness, profileProblems } from '@/lib/varaVisit/profile'
 
@@ -277,13 +278,17 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
   const [radius, setRadius] = useState(String(partner.maxTravelRadiusKm))
   const [services, setServices] = useState<VisitServiceType[]>(partner.serviceTypes)
   const [duration, setDuration] = useState(30)
-  const [rate, setRate] = useState(String(partner.ratePerVisit || bandFor(30).defaultPrice))
+  // Moneda por país (ARS en Argentina, MXN en México). Un partner viejo en USD pasa a elegir país.
+  const [currency, setCurrency] = useState<VisitMarketCurrency>(partner.currency === 'MXN' ? 'MXN' : 'ARS')
+  const [rate, setRate] = useState(String(
+    partner.currency === currency && partner.ratePerVisit ? partner.ratePerVisit : bandFor(30, currency).defaultPrice,
+  ))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const band = bandFor(duration)
-  const topRate = maxRateFor(duration, partner.tier)
-  const rateOk = isRateWithinBand(Number(rate), duration, partner.tier)
+  const band = bandFor(duration, currency)
+  const topRate = maxRateFor(duration, partner.tier, currency)
+  const rateOk = isRateWithinBand(Number(rate), duration, partner.tier, currency)
 
   async function save() {
     const zp = profileProblems({ homeZoneLabel: homeZone, coverageZones: zones })
@@ -296,6 +301,7 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
       maxTravelRadiusKm: Number(radius) || 10,
       serviceTypes: services,
       ratePerVisit: Number(rate),
+      currency,
     })
     setBusy(false)
     if (!ok) {
@@ -393,8 +399,22 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
           ? `VARA define una banda por duración. Por tu nivel (${tierLabel(partner.tier)}) podés cobrar hasta un ${Math.round((TIER_PRICE_PREMIUM[partner.tier] - 1) * 100)}% por encima del tope.`
           : 'VARA define una banda por duración. Podés elegir dentro de ese rango. Al subir de nivel (PRO, EXPERT, ELITE) el tope sube.'}
       >
+        <div className="flex gap-2 mb-2" role="radiogroup" aria-label="País donde trabajás">
+          {VISIT_MARKETS.map(m => (
+            <button key={m.country} type="button" role="radio" aria-checked={currency === m.currency}
+              onClick={() => { setCurrency(m.currency); setRate(String(bandFor(duration, m.currency).defaultPrice)) }}
+              className={cn(
+                'flex-1 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors',
+                currency === m.currency
+                  ? 'border-brand-400 bg-brand-50 text-brand-700'
+                  : 'border-slate-200 text-slate-600',
+              )}>
+              {m.label} ({m.currency})
+            </button>
+          ))}
+        </div>
         <div className="flex gap-2 mb-3">
-          {PRICE_BANDS.map(b => (
+          {bandsFor(currency).map(b => (
             <button key={b.durationMinutes}
               onClick={() => { setDuration(b.durationMinutes); setRate(String(b.defaultPrice)) }}
               className={cn(
@@ -407,14 +427,18 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
             </button>
           ))}
         </div>
-        <Field id="rate" label={`Tu precio (${band.currency} ${band.minPrice}–${topRate})`}
+        <Field id="rate" label={`Tu precio (${formatBandRange(band.minPrice, topRate, currency)})`}
           type="number" min={band.minPrice} max={topRate}
           value={rate} onChange={e => setRate(e.target.value)} />
         {!rateOk && (
           <p className="text-[11px] text-red-600 mt-1">
-            Tiene que estar entre {band.currency} {band.minPrice} y {topRate}.
+            Tiene que estar entre {formatVisitPrice(band.minPrice, currency)} y {formatVisitPrice(topRate, currency)}.
           </p>
         )}
+        <p className="text-[11px] text-slate-500 mt-2">
+          {PAYMENT_NOTE_PARTNER} Con este precio recibís {formatVisitPrice(payoutSplit(Number(rate) || 0).partner, currency)} por visita.
+          {PRICES_PENDING_CONFIRMATION && ' Montos de referencia, todavía no definitivos.'}
+        </p>
       </Card>
 
       {error && <SaveError>{error}</SaveError>}

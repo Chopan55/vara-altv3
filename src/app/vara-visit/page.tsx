@@ -9,10 +9,11 @@ import {
   KeyRound, FileText, MapPin, Clock, ChevronDown,
 } from 'lucide-react'
 import {
-  SERVICE_LABELS, SERVICE_DESCRIPTIONS, PRICE_BANDS, TIER_CRITERIA,
+  SERVICE_LABELS, SERVICE_DESCRIPTIONS, VISIT_MARKETS, PRICES_PENDING_CONFIRMATION, bandsFor, TIER_CRITERIA,
   CANCELLATION_POLICY, PAYMENT_NOTE_CLIENT,
   type VisitServiceType, type PartnerPublicProfile,
 } from '@/types/varaVisit'
+import { formatBandRange } from '@/lib/varaVisit/pricing'
 import { listActivePartners, requestCoverage, hasSession } from '@/lib/supabase/visits'
 import { loadKnownLocation } from '@/lib/knownLocation'
 import { accountUrl } from '@/lib/auth/entryJourney'
@@ -305,18 +306,26 @@ export default function VaraVisitPage() {
           <p className="text-xs text-slate-500 mt-1">
             El partner elige su precio dentro de la banda que define VARA. Lo ves completo antes de confirmar.
           </p>
-          <div className="grid grid-cols-3 gap-2 mt-3">
-            {PRICE_BANDS.map(b => (
-              <div key={b.durationMinutes} className="rounded-2xl bg-white border border-slate-200/70 p-3 text-center">
-                <p className="flex items-center justify-center gap-1 text-xs font-semibold text-slate-500">
-                  <Clock size={11} aria-hidden="true" />{b.durationMinutes} min
-                </p>
-                <p className="text-sm sm:text-base font-extrabold text-slate-900 mt-1.5 tabular-nums">
-                  {b.currency} {b.minPrice}–{b.maxPrice}
-                </p>
+          {VISIT_MARKETS.map(m => (
+            <div key={m.country} className="mt-3">
+              <p className="text-xs font-semibold text-slate-600">{m.label} <span className="font-normal text-slate-400">({m.currency})</span></p>
+              <div className="grid grid-cols-3 gap-2 mt-1.5">
+                {bandsFor(m.currency).map(b => (
+                  <div key={b.durationMinutes} className="rounded-2xl bg-white border border-slate-200/70 p-3 text-center">
+                    <p className="flex items-center justify-center gap-1 text-xs font-semibold text-slate-500">
+                      <Clock size={11} aria-hidden="true" />{b.durationMinutes} min
+                    </p>
+                    <p className="text-sm sm:text-base font-extrabold text-slate-900 mt-1.5 tabular-nums">
+                      {formatBandRange(b.minPrice, b.maxPrice, b.currency)}
+                    </p>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
+          {PRICES_PENDING_CONFIRMATION && (
+            <p className="text-[11px] text-slate-500 mt-2">Montos de referencia en pesos, todavía no definitivos.</p>
+          )}
           <p className="text-[11px] text-slate-500 mt-2.5">
             Los Visit Partners de mayor nivel (PRO, EXPERT y ELITE) pueden cobrar hasta un 10%, 20% y 30% por encima del tope, por su trayectoria comprobada: visitas hechas, calificaciones, puntualidad y cero incidentes. El precio final siempre lo ves completo antes de confirmar.
           </p>
