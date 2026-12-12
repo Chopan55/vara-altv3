@@ -313,6 +313,20 @@ export async function updateMyPartner(partnerId: string, d: Partial<PartnerDraft
   return !error
 }
 
+/**
+ * Pausa o reactivación por el propio partner. La base solo permite ACTIVE ↔ PAUSED_BY_PARTNER
+ * (trigger visit_partners_guard): no sirve para activarse ni para salir de una suspensión.
+ */
+export async function setMyPartnerPaused(partnerId: string, paused: boolean): Promise<boolean> {
+  const supabase = tryCreateClient()
+  if (!supabase) return false
+  const { error } = await supabase.from('visit_partners')
+    .update({ status: paused ? 'PAUSED_BY_PARTNER' : 'ACTIVE' })
+    .eq('id', partnerId)
+    .eq('status', paused ? 'ACTIVE' : 'PAUSED_BY_PARTNER')
+  return !error
+}
+
 /** Datos privados del partner. Solo el dueño o admin los obtienen (RLS). */
 export async function saveMyContact(
   partnerId: string,
@@ -983,6 +997,20 @@ export async function listIncidents(): Promise<SafetyIncident[]> {
 // ───────────────────────── Lista de espera ─────────────────────────
 
 /** Lo que ofrecemos cuando no hay nadie, en vez de inventar un partner. */
+/**
+ * Dónde hacen falta Visit Partners: pedidos de la lista de espera por zona (solo totales, zonas con
+ * 3 pedidos o más). Si la función todavía no existe en la base, devuelve [] y la sección no se muestra.
+ */
+export async function coverageDemand(limit = 8): Promise<{ zone: string; requests: number }[]> {
+  const supabase = tryCreateClient()
+  if (!supabase) return []
+  const { data, error } = await supabase.rpc('visit_coverage_demand', { p_limit: limit })
+  if (error || !Array.isArray(data)) return []
+  return data
+    .map(r => ({ zone: String(r.zone_label ?? ''), requests: Number(r.requests ?? 0) }))
+    .filter(r => r.zone && r.requests > 0)
+}
+
 export async function requestCoverage(
   zoneLabel: string, serviceType?: VisitServiceType, note?: string,
 ): Promise<boolean> {

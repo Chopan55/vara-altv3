@@ -740,6 +740,13 @@ export const PRICE_SURCHARGES: PriceSurcharge[] = [
 ]
 
 /** Política de cancelación. Se muestra antes de contratar, no en letra chica. */
+/**
+ * Cómo se paga, mientras el cobro no esté en la plataforma. Un solo texto para todas las pantallas
+ * del cliente, así no dicen cosas distintas. Cambia cuando Pancho defina el modelo de cobro.
+ */
+export const PAYMENT_NOTE_CLIENT =
+  'Todavía no cobramos desde la plataforma. Con la visita confirmada, VARA te dice por escrito el precio final y cómo se paga. Nunca le pagues ni le entregues dinero al partner.'
+
 export const CANCELLATION_POLICY = {
   freeUntilHoursBefore: 24,
   lateCancellationChargeRate: 0.5,
