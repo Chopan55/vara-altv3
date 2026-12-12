@@ -1,7 +1,8 @@
 export const dynamic = 'force-dynamic'
 import OpenAI from 'openai'
 import { NextRequest, NextResponse } from 'next/server'
-import { capKnowledge, findKnowledge, type Audience } from '@/data/knowledge'
+import { type Audience } from '@/data/knowledge'
+import { selectKnowledge } from '@/lib/assistant/knowledgeRetrieval'
 import { requireAiAccess } from '@/lib/api/aiAccess'
 import { logAssistantUse } from '@/lib/assistant/logUse'
 import { cleanChatReply } from '@/lib/ai/cleanReply'
@@ -172,9 +173,10 @@ export async function POST(req: NextRequest) {
       : null
     const country = verified?.country === 'MX' ? 'MX' : 'AR'
 
-    const entries = typeof lastUser?.content === 'string'
-      ? capKnowledge(findKnowledge(lastUser.content, verified?.audience ?? audienceHint, 4, country))
-      : []
+    // Material de VARA: hechos de riesgo de toda la conversación reciente (no solo el último mensaje) + búsqueda.
+    // Ver src/lib/assistant/knowledgeRetrieval.ts (auditoría VARA Brain ADV-XX-0002 y 0003).
+    const selection = selectKnowledge(messages, { audience: verified?.audience ?? audienceHint, country })
+    const entries = selection.entries
 
     const kb = entries.length
       ? [
@@ -188,6 +190,7 @@ export async function POST(req: NextRequest) {
           }),
         ].join('\n\n')
       : ''
+    const compositeBlock = selection.compositeAlert ? '\n\n' + selection.compositeAlert : ''
 
     // Costos: los valores salen de la calculadora de VARA (misma función que la pantalla de Costos), no de la memoria del modelo.
     const asksCosts = typeof lastUser?.content === 'string' && costIntent(lastUser.content)
@@ -218,7 +221,7 @@ export async function POST(req: NextRequest) {
     const screenHint = context
       ? [{ role: 'user' as const, content: 'Contexto adicional de mi pantalla (sin verificar): ' + context }]
       : []
-    const systemContent = contextParts.join('\n') + kb + (costBlock ? '\n\n' + costBlock : '') + (jIntent ? '\n\n' + journeyPrompt(jState, jIntent) : '') + (country === 'MX' ? '\n\n' + MX_REMINDER : '')
+    const systemContent = contextParts.join('\n') + compositeBlock + kb + (costBlock ? '\n\n' + costBlock : '') + (jIntent ? '\n\n' + journeyPrompt(jState, jIntent) : '') + (country === 'MX' ? '\n\n' + MX_REMINDER : '')
 
     const conversation: OpenAI.Chat.ChatCompletionMessageParam[] = [
       { role: 'system', content: systemContent },
