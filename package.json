@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
+    "release:check": "node scripts/release-guard.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "eval:assistant": "EVAL_REAL=1 vitest run tests/assistantEvalsReal.test.ts"
