@@ -482,6 +482,7 @@ export default function AdminVisitasPage() {
           <Link href="/admin/identidad" className="text-xs font-semibold text-brand-700 underline">
             Revisar identidades del Trust Passport →
           </Link>
+          <Link href="/admin/intelligence" className="text-xs font-semibold text-brand-700 underline">VARA Intelligence →</Link>
           <Link href="/admin/embudo" className="text-xs font-semibold text-brand-700 underline">
             Ver el embudo de producto →
           </Link>
