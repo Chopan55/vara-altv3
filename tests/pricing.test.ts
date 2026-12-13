@@ -15,7 +15,7 @@ import {
   formatVisitPrice, URGENCY_THRESHOLD_HOURS, DISTANCE_THRESHOLD_KM,
   type PriceContext,
 } from '@/lib/varaVisit/pricing'
-import { PRICE_BANDS, PRICE_SURCHARGES, CANCELLATION_POLICY, bandFor, computePrice, maxRateFor, TIER_PRICE_PREMIUM } from '@/types/varaVisit'
+import { PRICE_BANDS, PRICE_SURCHARGES, bandsFor, payoutSplit, VARA_COMMISSION_RATE, DEFAULT_VISIT_CURRENCY, CANCELLATION_POLICY, bandFor, computePrice, maxRateFor, TIER_PRICE_PREMIUM } from '@/types/varaVisit'
 
 const NOW = new Date('2026-10-10T12:00:00')
 
@@ -33,31 +33,31 @@ function ctx(over: Partial<PriceContext> = {}): PriceContext {
 
 describe('bandas', () => {
   it('cada duración tiene su banda', () => {
-    expect(bandFor(30).minPrice).toBe(25)
-    expect(bandFor(60).minPrice).toBe(35)
-    expect(bandFor(90).minPrice).toBe(50)
+    expect(bandFor(30, 'USD').minPrice).toBe(25)
+    expect(bandFor(60, 'USD').minPrice).toBe(35)
+    expect(bandFor(90, 'USD').minPrice).toBe(50)
   })
 
   it('una duración desconocida cae en la primera banda, no rompe', () => {
-    expect(bandFor(45)).toEqual(PRICE_BANDS[0])
+    expect(bandFor(45, 'USD')).toEqual(bandsFor('USD')[0])
   })
 
   it('valida si la tarifa del partner está dentro de la banda', () => {
-    expect(isRateWithinBand(30, 30)).toBe(true)
-    expect(isRateWithinBand(20, 30)).toBe(false)
-    expect(isRateWithinBand(40, 30)).toBe(false)
+    expect(isRateWithinBand(30, 30, 'TRAINEE', 'USD')).toBe(true)
+    expect(isRateWithinBand(20, 30, 'TRAINEE', 'USD')).toBe(false)
+    expect(isRateWithinBand(40, 30, 'TRAINEE', 'USD')).toBe(false)
   })
 })
 
 describe('el precio del partner se acota a la banda', () => {
   it('un precio por encima del máximo se recorta', () => {
     // Nadie cobra fuera de lo que VARA publicó.
-    expect(quote(ctx({ partnerRate: 999 })).base).toBe(bandFor(30).maxPrice)
+    expect(quote(ctx({ partnerRate: 999 })).base).toBe(bandFor(30, 'USD').maxPrice)
   })
 
   it('un precio por debajo del mínimo se sube', () => {
     // Tampoco hay carrera al fondo: el piso protege al partner.
-    expect(quote(ctx({ partnerRate: 1 })).base).toBe(bandFor(30).minPrice)
+    expect(quote(ctx({ partnerRate: 1 })).base).toBe(bandFor(30, 'USD').minPrice)
   })
 
   it('un precio dentro de la banda se respeta', () => {
@@ -70,20 +70,23 @@ describe('paridad con la base (la guarda de precio usa el techo 1,518 y las band
     const juntos = PRICE_SURCHARGES.reduce((acc, s) => acc * s.multiplier, 1)
     expect(juntos).toBeCloseTo(1.518, 10)
   })
-  it('las bandas coinciden con las de la base', () => {
-    expect(PRICE_BANDS.map(b => [b.durationMinutes, b.minPrice, b.maxPrice])).toEqual([[30, 25, 35], [60, 35, 50], [90, 50, 70]])
+  it('las bandas coinciden con las de la base (USD legado, ARS y MXN)', () => {
+    const shape = (c: 'USD' | 'ARS' | 'MXN') => bandsFor(c).map(b => [b.durationMinutes, b.minPrice, b.maxPrice])
+    expect(shape('USD')).toEqual([[30, 25, 35], [60, 35, 50], [90, 50, 70]])
+    expect(shape('ARS')).toEqual([[30, 40_000, 58_000], [60, 58_000, 83_000], [90, 83_000, 116_000]])
+    expect(shape('MXN')).toEqual([[30, 500, 700], [60, 700, 1_000], [90, 1_000, 1_400]])
   })
 })
 
 describe('premium por nivel', () => {
   it('los niveles de entrada cobran hasta el tope de la banda; los altos, un porcentaje más', () => {
     expect(TIER_PRICE_PREMIUM).toEqual({ TRAINEE: 1, VERIFIED: 1, PRO: 1.10, EXPERT: 1.20, ELITE: 1.30 })
-    expect(maxRateFor(60)).toBe(50)
-    expect(maxRateFor(60, 'VERIFIED')).toBe(50)
-    expect(maxRateFor(60, 'PRO')).toBe(55)
-    expect(maxRateFor(60, 'EXPERT')).toBe(60)
-    expect(maxRateFor(60, 'ELITE')).toBe(65)
-    expect(maxRateFor(30, 'ELITE')).toBe(46) // 35 × 1,30 = 45,5 → 46
+    expect(maxRateFor(60, 'TRAINEE', 'USD')).toBe(50)
+    expect(maxRateFor(60, 'VERIFIED', 'USD')).toBe(50)
+    expect(maxRateFor(60, 'PRO', 'USD')).toBe(55)
+    expect(maxRateFor(60, 'EXPERT', 'USD')).toBe(60)
+    expect(maxRateFor(60, 'ELITE', 'USD')).toBe(65)
+    expect(maxRateFor(30, 'ELITE', 'USD')).toBe(46) // 35 × 1,30 = 45,5 → 46
   })
   it('el precio de un partner de nivel alto se acota a SU tope, no al de la banda', () => {
     expect(quote(ctx({ partnerRate: 500, durationMinutes: 60 })).base).toBe(50)
@@ -94,9 +97,9 @@ describe('premium por nivel', () => {
     expect(quote(ctx({ partnerRate: 1, durationMinutes: 60, partnerTier: 'ELITE' })).base).toBe(35)
   })
   it('un precio de nivel alto solo es válido para ese nivel', () => {
-    expect(isRateWithinBand(60, 60)).toBe(false)
-    expect(isRateWithinBand(60, 60, 'EXPERT')).toBe(true)
-    expect(isRateWithinBand(61, 60, 'EXPERT')).toBe(false)
+    expect(isRateWithinBand(60, 60, 'TRAINEE', 'USD')).toBe(false)
+    expect(isRateWithinBand(60, 60, 'EXPERT', 'USD')).toBe(true)
+    expect(isRateWithinBand(61, 60, 'EXPERT', 'USD')).toBe(false)
   })
 })
 
@@ -196,5 +199,43 @@ describe('formato', () => {
   it('muestra moneda y monto', () => {
     expect(formatVisitPrice(1500, 'USD')).toContain('USD')
     expect(formatVisitPrice(1500, 'USD')).toContain('1.500')
+  })
+})
+
+describe('moneda por país (ARS en Argentina, MXN en México)', () => {
+  it('el mercado por defecto es Argentina en pesos', () => {
+    expect(DEFAULT_VISIT_CURRENCY).toBe('ARS')
+    expect(PRICE_BANDS.every(b => b.currency === 'ARS')).toBe(true)
+    expect(bandFor(60).minPrice).toBe(58_000)
+  })
+  it('cada banda de cada moneda tiene un precio por defecto dentro del rango', () => {
+    for (const c of ['ARS', 'MXN', 'USD'] as const) {
+      for (const b of bandsFor(c)) {
+        expect(b.defaultPrice).toBeGreaterThanOrEqual(b.minPrice)
+        expect(b.defaultPrice).toBeLessThanOrEqual(b.maxPrice)
+      }
+    }
+  })
+  it('la cotización usa las bandas de la moneda del partner', () => {
+    expect(quote(ctx({ currency: 'MXN', partnerRate: 99_999, durationMinutes: 60 })).base).toBe(1_000)
+    expect(quote(ctx({ currency: 'ARS', partnerRate: 1, durationMinutes: 30 })).base).toBe(40_000)
+  })
+  it('el tope por nivel también es por moneda', () => {
+    expect(maxRateFor(60, 'ELITE', 'MXN')).toBe(1_300)
+    expect(isRateWithinBand(600, 30, 'TRAINEE', 'MXN')).toBe(true)
+    expect(isRateWithinBand(600, 30, 'TRAINEE', 'ARS')).toBe(false)
+  })
+})
+
+describe('comisión de VARA', () => {
+  it('VARA retiene el 5% y el partner recibe el resto', () => {
+    expect(VARA_COMMISSION_RATE).toBe(0.05)
+    expect(payoutSplit(70_000)).toEqual({ total: 70_000, vara: 3_500, partner: 66_500 })
+  })
+  it('lo de VARA más lo del partner siempre suma lo que pagó el cliente', () => {
+    for (const total of [1, 599, 851, 58_001, 116_000]) {
+      const s = payoutSplit(total)
+      expect(s.vara + s.partner).toBe(total)
+    }
   })
 })

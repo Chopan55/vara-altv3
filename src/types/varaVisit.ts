@@ -719,11 +719,59 @@ export interface PriceBand {
   currency: VisitCurrency
 }
 
-export const PRICE_BANDS: PriceBand[] = [
-  { durationMinutes: 30, minPrice: 25, maxPrice: 35, defaultPrice: 30, currency: 'USD' },
-  { durationMinutes: 60, minPrice: 35, maxPrice: 50, defaultPrice: 42, currency: 'USD' },
-  { durationMinutes: 90, minPrice: 50, maxPrice: 70, defaultPrice: 58, currency: 'USD' },
+/**
+ * Mercados de VARA Visit. Decisión de Pancho (12/12/2026): en Argentina se cobra en pesos argentinos
+ * y en México en pesos mexicanos. La moneda del partner define en qué moneda se cotiza su visita.
+ */
+export type VisitMarketCurrency = 'ARS' | 'MXN'
+
+export interface VisitMarket {
+  country: 'AR' | 'MX'
+  label: string
+  currency: VisitMarketCurrency
+}
+
+export const VISIT_MARKETS: VisitMarket[] = [
+  { country: 'AR', label: 'Argentina', currency: 'ARS' },
+  { country: 'MX', label: 'México', currency: 'MXN' },
 ]
+
+export const DEFAULT_VISIT_CURRENCY: VisitMarketCurrency = 'ARS'
+
+/**
+ * PROVISORIO: montos en pesos pendientes de confirmación de Pancho. Son la conversión de las bandas
+ * que había en USD (25–35 / 35–50 / 50–70) al dólar BNA venta $1.655 y al FIX de Banxico 19,87
+ * (10/12/2026), redondeadas. Mientras sea true, las pantallas avisan que los montos son de referencia.
+ * Si se cambian acá, cambiar también supabase/migrations/20261214000000_visit_moneda_por_pais.sql.
+ */
+export const PRICES_PENDING_CONFIRMATION = true
+
+export const PRICE_BANDS_BY_CURRENCY: Partial<Record<VisitCurrency, PriceBand[]>> = {
+  ARS: [
+    { durationMinutes: 30, minPrice: 40_000, maxPrice: 58_000, defaultPrice: 50_000, currency: 'ARS' },
+    { durationMinutes: 60, minPrice: 58_000, maxPrice: 83_000, defaultPrice: 70_000, currency: 'ARS' },
+    { durationMinutes: 90, minPrice: 83_000, maxPrice: 116_000, defaultPrice: 96_000, currency: 'ARS' },
+  ],
+  MXN: [
+    { durationMinutes: 30, minPrice: 500, maxPrice: 700, defaultPrice: 600, currency: 'MXN' },
+    { durationMinutes: 60, minPrice: 700, maxPrice: 1_000, defaultPrice: 850, currency: 'MXN' },
+    { durationMinutes: 90, minPrice: 1_000, maxPrice: 1_400, defaultPrice: 1_150, currency: 'MXN' },
+  ],
+  /** Legado: partners y visitas creados antes del cambio a pesos. No se ofrece a partners nuevos. */
+  USD: [
+    { durationMinutes: 30, minPrice: 25, maxPrice: 35, defaultPrice: 30, currency: 'USD' },
+    { durationMinutes: 60, minPrice: 35, maxPrice: 50, defaultPrice: 42, currency: 'USD' },
+    { durationMinutes: 90, minPrice: 50, maxPrice: 70, defaultPrice: 58, currency: 'USD' },
+  ],
+}
+
+/** Bandas de una moneda. Si la moneda no tiene bandas propias, las del mercado por defecto (ARS). */
+export function bandsFor(currency: VisitCurrency = DEFAULT_VISIT_CURRENCY): PriceBand[] {
+  return PRICE_BANDS_BY_CURRENCY[currency] ?? PRICE_BANDS_BY_CURRENCY[DEFAULT_VISIT_CURRENCY]!
+}
+
+/** Bandas del mercado por defecto (Argentina, ARS). Para listar duraciones. */
+export const PRICE_BANDS: PriceBand[] = bandsFor(DEFAULT_VISIT_CURRENCY)
 
 export interface PriceSurcharge {
   id: string
@@ -739,18 +787,37 @@ export const PRICE_SURCHARGES: PriceSurcharge[] = [
   { id: 'distance', label: 'Distancia', description: 'Más de 15 km desde la zona del partner.', multiplier: 1.10 },
 ]
 
-/** Política de cancelación. Se muestra antes de contratar, no en letra chica. */
 /**
- * Cómo se paga, mientras el cobro no esté en la plataforma. Un solo texto para todas las pantallas
- * del cliente, así no dicen cosas distintas. Cambia cuando Pancho defina el modelo de cobro.
+ * Modelo de cobro (decisión de Pancho, 12/12/2026): el cliente le paga la visita a VARA, nunca al partner.
+ * Cuando se cobra la visita, VARA retiene el 5% y le transfiere el resto al partner.
+ * Es una tarifa por el SERVICIO de visita: no depende del precio de la propiedad ni de que haya venta.
+ * VARA cobra solo la visita: nunca recibe ni administra plata de la operación inmobiliaria.
  */
-export const PAYMENT_NOTE_CLIENT =
-  'Todavía no cobramos desde la plataforma. Con la visita confirmada, VARA te dice por escrito el precio final y cómo se paga. Nunca le pagues ni le entregues dinero al partner.'
+export const VARA_COMMISSION_RATE = 0.05
 
+/** Cómo se reparte lo que paga el cliente: lo que retiene VARA y lo que recibe el partner. */
+export function payoutSplit(total: number): { total: number; vara: number; partner: number } {
+  const vara = Math.round(total * VARA_COMMISSION_RATE)
+  return { total, vara, partner: total - vara }
+}
+
+const COMMISSION_PCT = `${Math.round(VARA_COMMISSION_RATE * 100)}%`
+const PARTNER_PCT = `${Math.round((1 - VARA_COMMISSION_RATE) * 100)}%`
+
+/** Un solo texto de pago para todas las pantallas del cliente, así no dicen cosas distintas. */
+export const PAYMENT_NOTE_CLIENT =
+  'La visita se le paga a VARA, nunca al partner. Con la visita confirmada te decimos por escrito el monto final y cómo pagarlo. No le entregues dinero al partner.'
+
+/** El mismo modelo, contado al partner. */
+export const PAYMENT_NOTE_PARTNER =
+  `El cliente le paga la visita a VARA. Cuando se cobra, VARA retiene el ${COMMISSION_PCT} y te transfiere el ${PARTNER_PCT} restante. Nunca cobrás directamente al cliente.`
+
+/** Política de cancelación. Se muestra antes de contratar, no en letra chica. */
 export const CANCELLATION_POLICY = {
   freeUntilHoursBefore: 24,
   lateCancellationChargeRate: 0.5,
-  text: 'Cancelás sin costo hasta 24 horas antes. Después, se cobra el 50%.',
+  text: 'Cancelás sin costo hasta 24 horas antes. Después, se cobra el 50% de la visita, que va al partner por el horario que te reservó.',
+  partnerText: `Si el cliente cancela con menos de 24 horas, se cobra el 50% de la visita y recibís ese monto menos el ${COMMISSION_PCT} de VARA.`,
 } as const
 
 /**
@@ -769,12 +836,17 @@ export const TIER_PRICE_PREMIUM: Record<PartnerTier, number> = {
 }
 
 /** Lo máximo que puede cobrar un partner de ese nivel por esa duración (redondeado al entero). */
-export function maxRateFor(durationMinutes: number, tier: PartnerTier = 'TRAINEE'): number {
-  return Math.round(bandFor(durationMinutes).maxPrice * (TIER_PRICE_PREMIUM[tier] ?? 1))
+export function maxRateFor(
+  durationMinutes: number,
+  tier: PartnerTier = 'TRAINEE',
+  currency: VisitCurrency = DEFAULT_VISIT_CURRENCY,
+): number {
+  return Math.round(bandFor(durationMinutes, currency).maxPrice * (TIER_PRICE_PREMIUM[tier] ?? 1))
 }
 
-export function bandFor(durationMinutes: number): PriceBand {
-  return PRICE_BANDS.find(b => b.durationMinutes === durationMinutes) ?? PRICE_BANDS[0]
+export function bandFor(durationMinutes: number, currency: VisitCurrency = DEFAULT_VISIT_CURRENCY): PriceBand {
+  const bands = bandsFor(currency)
+  return bands.find(b => b.durationMinutes === durationMinutes) ?? bands[0]
 }
 
 /** Precio final = base del partner × suplementos aplicables. Redondeado al entero. */
