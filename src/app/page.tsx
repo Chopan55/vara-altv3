@@ -73,7 +73,6 @@ export default function LandingPage() {
           <nav aria-label="Principal" className="hidden items-center gap-8 text-sm font-medium text-ink-soft md:flex">
             <Link href="/#comprar" className="transition-colors hover:text-ink">Comprar</Link>
             <Link href="/#vender" className="transition-colors hover:text-ink">Vender</Link>
-            <Link href="/vara-visit" className="transition-colors hover:text-ink">VARA Visit</Link>
             <Link href="/#como-funciona" className="transition-colors hover:text-ink">Cómo funciona</Link>
             <Link href="/planes" className="transition-colors hover:text-ink">Planes</Link>
           </nav>
@@ -124,7 +123,7 @@ export default function LandingPage() {
             </ul>
           </PastelCard>
         </div>
-        {/* El producto real arriba: el análisis de un aviso real, no datos de ejemplo. Tocarlo abre ese análisis. */}
+        {/* La evidencia del diagnóstico: comparables, rango y confianza. Tocarla abre el análisis completo. */}
         <div className="mx-auto mt-14 max-w-2xl md:mt-20">
           <Link href="/analizar?ejemplo=1" aria-label="Análisis real de VARA de un aviso de Zonaprop (22/11/2026). Tocalo para verlo completo."
             className="block rounded-[var(--radius-card)] transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600">
@@ -132,8 +131,9 @@ export default function LandingPage() {
               src="/marketing/real/analisis-palermo.webp"
               width={1120}
               height={1091}
+              crop="evidence"
               alt="Análisis de VARA de un departamento real en Palermo: precio publicado USD 149.000, total para avanzar USD 153.721 a 155.115 con gastos, y rango de avisos parecidos de USD 115.000 a 230.000"
-              caption="Análisis real de VARA de un aviso de Zonaprop (22/11/2026). Tocalo para verlo completo."
+              caption="La evidencia detrás del diagnóstico: comparables, rango y confianza. Tocalo para verlo completo."
               priority
             />
           </Link>
@@ -192,7 +192,6 @@ export default function LandingPage() {
           <nav aria-label="Pie" className="flex flex-wrap items-center justify-center gap-5 text-xs text-brand-200">
             <Link href="/como-usar" className="hover:text-white">Cómo usar VARA</Link>
             <Link href="/labs" className="hover:text-white">Labs</Link>
-            <Link href="/vara-visit" className="hover:text-white">VARA Visit</Link>
             <Link href="/partner/entrar" className="hover:text-white">Visit Partners</Link>
             <Link href="/admin" className="hover:text-white">Admin</Link>
           </nav>
