@@ -234,6 +234,8 @@ export default function PartnerPortalPage() {
   const [verification, setVerification] = useState<PartnerVerification | null>(null)
   const [training, setTraining] = useState<PartnerTraining | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('hoy')
   const [now, setNow] = useState(() => new Date())
   const [pauseBusy, setPauseBusy] = useState(false)
@@ -245,11 +247,12 @@ export default function PartnerPortalPage() {
   const [busyId, setBusyId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
+    setLoadError(false)
     try {
-    const me = await getMyPartner()
+    const me = await getMyPartner(true)
     setPartner(me)
     if (me) {
-      const list = await listPartnerBookings(me.id)
+      const list = await listPartnerBookings(me.id, true)
       setBookings(list)
       setVerification(await getMyVerification(me.id))
       setTraining(await getMyTraining(me.id))
@@ -262,7 +265,7 @@ export default function PartnerPortalPage() {
       setReported(new Set(withReport.filter((x): x is string => x !== null)))
     }
     } catch {
-      setPartner(null)
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
@@ -273,25 +276,49 @@ export default function PartnerPortalPage() {
   async function accept(b: VisitBooking) {
     if (!partner) return
     setBusyId(b.id)
-    await acceptAssignment(b.id, partner.id)
-    await load()
-    setBusyId(null)
+    setActionError(null)
+    try {
+      const ok = await acceptAssignment(b.id, partner.id)
+      if (!ok) setActionError('No pudimos confirmar la visita. Verifica el estado antes de intentarlo de nuevo.')
+      await load()
+    } catch {
+      setActionError('No pudimos confirmar la visita. Verifica el estado antes de intentarlo de nuevo.')
+      await load()
+    } finally {
+      setBusyId(null)
+    }
   }
 
   async function reject(b: VisitBooking, reason: string) {
     if (!partner) return
     setBusyId(b.id)
-    await rejectAssignment(b.id, partner.id, reason || undefined)
-    await load()
-    setBusyId(null)
+    setActionError(null)
+    try {
+      const ok = await rejectAssignment(b.id, partner.id, reason || undefined)
+      if (!ok) setActionError('No pudimos rechazar la visita. Verifica el estado antes de intentarlo de nuevo.')
+      await load()
+    } catch {
+      setActionError('No pudimos rechazar la visita. Verifica el estado antes de intentarlo de nuevo.')
+      await load()
+    } finally {
+      setBusyId(null)
+    }
   }
 
   async function togglePause() {
     if (!partner) return
     setPauseBusy(true)
-    await setMyPartnerPaused(partner.id, partner.status === 'ACTIVE')
-    await load()
-    setPauseBusy(false)
+    setActionError(null)
+    try {
+      const ok = await setMyPartnerPaused(partner.id, partner.status === 'ACTIVE')
+      if (!ok) setActionError('No pudimos actualizar tu disponibilidad. Verifica el estado antes de intentarlo de nuevo.')
+      await load()
+    } catch {
+      setActionError('No pudimos actualizar tu disponibilidad. Verifica el estado antes de intentarlo de nuevo.')
+      await load()
+    } finally {
+      setPauseBusy(false)
+    }
   }
 
   if (loading) {
@@ -299,6 +326,17 @@ export default function PartnerPortalPage() {
       <div className="min-h-screen bg-cream flex items-center justify-center">
         <Loader2 size={24} className="animate-spin text-slate-400" aria-hidden="true" />
       </div>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-8">
+        <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p>No pudimos cargar tu portal. Revisa tu conexión e inténtalo de nuevo.</p>
+          <button type="button" className="mt-3 rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white" onClick={() => { setLoading(true); void load() }}>Reintentar</button>
+        </div>
+      </main>
     )
   }
 
@@ -400,6 +438,8 @@ export default function PartnerPortalPage() {
         {partner.status !== 'ACTIVE' && (
           <BlockedBanner partner={partner} verification={verification} training={training} />
         )}
+
+        {actionError && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{actionError}</p>}
 
         {pendingReports.length > 0 && (
           <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
