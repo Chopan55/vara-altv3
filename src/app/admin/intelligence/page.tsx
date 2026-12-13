@@ -10,8 +10,9 @@ async function isAdmin(): Promise<boolean> {
     const db = await createClient()
     const { data: { user }, error } = await db.auth.getUser()
     if (error || !user) return false
-    const result = await db.from('profiles').select('role').eq('id', user.id).maybeSingle()
-    return !result.error && result.data?.role === 'ADMIN'
+    const rpc = db as unknown as { rpc: (name: string) => Promise<{ data: unknown; error: unknown }> }
+    const result = await rpc.rpc('admin_is_active')
+    return !result.error && result.data === true
   } catch {
     return false
   }
