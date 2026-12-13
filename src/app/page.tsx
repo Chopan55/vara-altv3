@@ -9,7 +9,6 @@ import { VaraLogo } from '@/components/ui/VaraLogo'
 import { Section } from '@/components/ui/Section'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { ButtonLink } from '@/components/ui/Button'
-import { ProductFrame } from '@/components/ui/ProductFrame'
 import { ContactForm } from '@/components/home/ContactForm'
 import { FaqAssistant } from '@/components/home/FaqAssistant'
 import { HeroAnalyze } from '@/components/home/HeroAnalyze'
@@ -117,20 +116,31 @@ export default function LandingPage() {
             </ul>
           </PastelCard>
         </div>
-        {/* La evidencia del diagnóstico: comparables, rango y confianza. Tocarla abre el análisis completo. */}
-        <div className="mx-auto mt-14 max-w-2xl md:mt-20">
-          <Link href="/analizar?ejemplo=1" aria-label="Análisis real de VARA de un aviso de Zonaprop (22/11/2026). Tocalo para verlo completo."
-            className="block rounded-[var(--radius-card)] transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600">
-            <ProductFrame
-              src="/marketing/real/analisis-palermo.webp"
-              width={1120}
-              height={1091}
-              crop="evidence"
-              alt="Análisis de VARA de un departamento real en Palermo: precio publicado USD 149.000, total para avanzar USD 153.721 a 155.115 con gastos, y rango de avisos parecidos de USD 115.000 a 230.000"
-              caption="La evidencia detrás del diagnóstico: comparables, rango y confianza. Tocalo para verlo completo."
-              priority
-            />
-          </Link>
+        {/* Una vista clara de lo que VARA ayuda a entender, sin capturas ni cifras de muestra. */}
+        <div className="mx-auto mt-12 max-w-4xl rounded-[2rem] border border-line bg-surface p-6 sm:p-9 md:mt-16">
+          <p className="text-xs font-bold uppercase tracking-widest text-ink-soft">Antes de decidir</p>
+          <h2 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-brand-900 md:text-4xl">Una propiedad. Cuatro preguntas clave.</h2>
+          <p className="mt-3 max-w-2xl text-ink-soft">Entendé qué estás comprando, cuánto necesitás y qué conviene revisar antes de avanzar.</p>
+          <div className="mt-7 grid gap-3 sm:grid-cols-2">
+            {[
+              { n: '01', title: '¿El precio tiene sentido?', description: 'Compará el aviso con propiedades similares.' },
+              { n: '02', title: '¿Cuánto necesito en total?', description: 'Estimá el precio y los gastos de la operación.' },
+              { n: '03', title: '¿Qué debería revisar?', description: 'Identificá dudas, riesgos y preguntas para la visita.' },
+              { n: '04', title: '¿Qué documentación falta?', description: 'Prepará los próximos pasos con tu escribano o notario.' },
+            ].map(item => (
+              <div key={item.n} className="flex gap-4 rounded-2xl border border-line bg-cream-card p-5">
+                <span aria-hidden="true" className="text-sm font-bold tabular-nums text-brand-800">{item.n}</span>
+                <div>
+                  <h3 className="font-bold text-brand-900">{item.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-soft">{item.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <ButtonLink href="/analizar?ejemplo=1" variant="secondary">Explorá un ejemplo</ButtonLink>
+            <p className="text-xs text-ink-soft">Información orientativa, no reemplaza la revisión profesional.</p>
+          </div>
         </div>
       </Section>
 
