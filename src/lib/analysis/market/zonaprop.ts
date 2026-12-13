@@ -51,7 +51,7 @@ function currencyOf(v: unknown): 'USD' | 'ARS' | undefined {
 function kindOf(v: unknown): PropertyKind | undefined {
   const s = (str(v) ?? '').toLowerCase()
   if (s.includes('casa')) return 'house'
-  if (s.includes('departamento') || s.includes('depto')) return 'apartment'
+  if (s.includes('departamento') || s.includes('depto') || s.includes('apartamento')) return 'apartment'
   if (/\bph\b/.test(s)) return 'ph'
   if (s.includes('terreno') || s.includes('lote')) return 'lot'
   return s ? 'other' : undefined
