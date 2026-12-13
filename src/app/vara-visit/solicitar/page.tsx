@@ -8,11 +8,11 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
-  SERVICE_LABELS, SERVICE_DESCRIPTIONS, PRICE_BANDS, PAYMENT_NOTE_CLIENT, tierLabel,
+  SERVICE_LABELS, SERVICE_DESCRIPTIONS, PRICE_BANDS, PAYMENT_NOTE_CLIENT, VISIT_MARKETS, bandFor, tierLabel,
   type VisitServiceType, type VisitBooking, type PartnerPublicProfile,
 } from '@/types/varaVisit'
 import { findMatches, zoneAffinity, type MatchCriteria, type MatchResult } from '@/lib/varaVisit/matching'
-import { quote, formatVisitPrice } from '@/lib/varaVisit/pricing'
+import { quote, formatVisitPrice, formatBandRange } from '@/lib/varaVisit/pricing'
 import {
   listActivePartners, createBooking, requestCoverage, hasSession,
 } from '@/lib/supabase/visits'
@@ -47,8 +47,9 @@ function Req() { return <span className="text-rose-500" aria-label="obligatorio"
  *   que está vacía y ofrece una salida real (lista de espera). Esa fue la falla
  *   P0-1 de la versión anterior: elegías entre tres personas que no existían.
  *
- * - No cobra. El precio se calcula, se muestra desglosado y se registra; el
- *   cobro se coordina a mano en el piloto. Ver VARA_VISIT_AUDIT.md §4.
+ * - Todavía no cobra desde la plataforma. El precio se calcula, se muestra desglosado
+ *   y se registra. Modelo decidido (12/12/2026): el cliente le paga a VARA, VARA retiene
+ *   el 5% y transfiere el resto al partner; la pasarela de cobro no está implementada.
  */
 
 type Step = 'servicio' | 'cuando' | 'quien' | 'confirmar'
@@ -539,9 +540,14 @@ function SolicitarInner() {
                           : 'border-slate-200 text-slate-600 hover:border-slate-300',
                       )}>
                       {b.durationMinutes} min
-                      <span className="block text-[10px] font-normal text-slate-400">
-                        {b.currency} {b.minPrice}–{b.maxPrice}
-                      </span>
+                      {VISIT_MARKETS.map(m => {
+                        const mb = bandFor(b.durationMinutes, m.currency)
+                        return (
+                          <span key={m.country} className="block text-[10px] font-normal text-slate-400 tabular-nums">
+                            {formatBandRange(mb.minPrice, mb.maxPrice, m.currency)}
+                          </span>
+                        )
+                      })}
                     </button>
                   ))}
                 </div>
