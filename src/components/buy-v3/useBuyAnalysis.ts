@@ -151,7 +151,7 @@ export function useBuyAnalysis() {
                 confidence: e.analysis.pricePositioning.confidence,
                 nba: e.analysis.nextBestAction.type,
               })
-              if (e.analysis.pricePositioning.confidence === 'INSUFFICIENT' && e.analysis.subjectProperty.country === 'AR' && !onlineSearchStartedRef.current) {
+              if (e.analysis.subjectProperty.country === 'AR' && (e.analysis.subjectProperty.fields.neighborhood?.value || e.analysis.subjectProperty.fields.city?.value) && !onlineSearchStartedRef.current) {
                 onlineSearchStartedRef.current = true
                 void onlineSearchRef.current?.(e.analysis.subjectProperty, 5_000, seq)
               }
