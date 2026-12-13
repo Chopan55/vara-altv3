@@ -97,7 +97,7 @@ function photoKeys(v: unknown): string[] | undefined {
 }
 
 export function listingFromZonaprop(r: ZonapropRecord, observedAt: Date = new Date()): ListingFacts | null {
-  const url = str(r.url)
+  const url = str(r.url) ?? str(r.URL)
   const postingId = str(r.posting_id) ?? (typeof r.posting_id === 'number' ? String(r.posting_id) : undefined)
   if (!url || !/^https:\/\/(www\.)?zonaprop\.com\.ar\//.test(url)) return null
   const id = postingId ? `zp-${postingId}` : `zp-${url}`
@@ -114,8 +114,12 @@ export function listingFromZonaprop(r: ZonapropRecord, observedAt: Date = new Da
   const community = detectCommunity(text)
   const amenities = detectAmenities(text)
   const { ageYears, condition } = ageAndCondition(r.Nueva_usada)
-  const lat = typeof r.latitude === 'number' && isFinite(r.latitude) ? r.latitude : undefined
-  const lng = typeof r.longitude === 'number' && isFinite(r.longitude) ? r.longitude : undefined
+  const coord = (v: unknown) => {
+    const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v.replace(',', '.')) : NaN
+    return Number.isFinite(n) && Math.abs(n) > 0 ? n : undefined
+  }
+  const lat = coord(r.latitude ?? r.Latitude ?? r.lat)
+  const lng = coord(r.longitude ?? r.Longitude ?? r.lng ?? r.lon)
 
   return {
     id,

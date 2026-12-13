@@ -14,7 +14,7 @@ import type { SurfaceWarning } from '@/lib/scrape/surfaces'
 import { analyzeProperty } from '@/lib/analysis/run'
 import { track, type EventName } from '@/lib/analysis/events'
 import { trackFunnel } from '@/lib/funnel/track'
-import { listingFromScrape, type UserOverrides } from '@/lib/analysis/normalize'
+import { flattenSubject, listingFromScrape, type UserOverrides } from '@/lib/analysis/normalize'
 import type { ListingFacts } from '@/lib/analysis/types'
 import { withSubjectLocation } from '@/lib/scrape/locationFromTitle'
 import { exampleLocation } from '@/data/exampleListing'
@@ -41,6 +41,7 @@ export interface BuyState {
   /** Mensaje para mostrar; nunca un error interno. */
   message?: string
   brightDataProgress?: { status: string; records?: number; errors?: number }
+  onlineSearch?: { state: 'idle' | 'starting' | 'running' | 'ready' | 'error'; radiusM: number; found?: number; message?: string }
   subject?: SubjectProperty
   extraction?: ExtractionQuality
   insight?: string
@@ -74,6 +75,9 @@ export function useBuyAnalysis() {
   const submittedRef = useRef<Set<string>>(new Set())
   /** Comparables del ejemplo de la portada: entran al análisis pero no se guardan en «Avisos que sumaste». */
   const exampleComparablesRef = useRef<ListingFacts[]>([])
+  const onlineComparablesRef = useRef<ListingFacts[]>([])
+  const onlineSearchStartedRef = useRef(false)
+  const onlineSearchRef = useRef<((subject: SubjectProperty, radiusM: number, seq: number) => Promise<void>) | null>(null)
   const startedAt = useRef(0)
   /** Número de la última lectura pedida: si la persona pega el texto mientras se lee el link, gana la más nueva. */
   const seqRef = useRef(0)
@@ -109,6 +113,7 @@ export function useBuyAnalysis() {
           candidatesProvider(candidates),
           userListingsProvider(readUserComparables()),
           ...(exampleComparablesRef.current.length ? [{ name: 'Avisos del ejemplo', fetch: async () => exampleComparablesRef.current }] : []),
+          ...(onlineComparablesRef.current.length ? [{ name: 'Comparables online (Zonaprop)', fetch: async () => onlineComparablesRef.current }] : []),
           marketProvider(),
         ],
         preferences: readPreferences(),
@@ -146,6 +151,10 @@ export function useBuyAnalysis() {
                 confidence: e.analysis.pricePositioning.confidence,
                 nba: e.analysis.nextBestAction.type,
               })
+              if (e.analysis.pricePositioning.confidence === 'INSUFFICIENT' && e.analysis.subjectProperty.country === 'AR' && !onlineSearchStartedRef.current) {
+                onlineSearchStartedRef.current = true
+                void onlineSearchRef.current?.(e.analysis.subjectProperty, 5_000, seq)
+              }
             }
           }
         },
@@ -168,6 +177,8 @@ export function useBuyAnalysis() {
     if (!clean) return
     exampleComparablesRef.current = []
     isExampleRef.current = !!opts?.example
+    onlineComparablesRef.current = []
+    onlineSearchStartedRef.current = false
     // El ejemplo de la portada no es una propiedad de la persona: no cuenta en las métricas.
     if (!opts?.example) {
       ev('listing_submitted', { listingKey: clean })
@@ -267,6 +278,8 @@ export function useBuyAnalysis() {
   /** Datos cargados a mano cuando el portal no deja leer el aviso. */
   const submitManual = useCallback(async (url: string, m: ManualListing) => {
     exampleComparablesRef.current = []
+    onlineComparablesRef.current = []
+    onlineSearchStartedRef.current = false
     ev('listing_submitted', { listingKey: url, manual: true })
     trackFunnel('analyze_start', { manual: true })
     const seq = ++seqRef.current
@@ -290,6 +303,46 @@ export function useBuyAnalysis() {
     setState(s => ({ ...s, refreshing: true }))
     await run(scrapeRef.current, true, seqRef.current)
   }, [run])
+
+  const searchOnline = useCallback(async (subject: SubjectProperty, radiusM: number, seq: number) => {
+    const facts = flattenSubject(subject, new Date())
+    if (facts.country !== 'AR' || (!facts.neighborhood && !facts.city)) return
+    setState(s => ({ ...s, onlineSearch: { state: 'starting', radiusM, message: `Buscando comparables online en ${Math.round(radiusM / 1000)} km…` } }))
+    try {
+      const started = await fetch('/api/v3/market/online', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ radiusM, subject: facts }),
+      }).then(r => r.json() as Promise<{ state?: string; jobId?: string; message?: string }>)
+      if (seq !== seqRef.current) return
+      if (started.state !== 'starting' || !started.jobId) throw new Error(started.message || 'No se pudo iniciar la búsqueda online.')
+      setState(s => ({ ...s, onlineSearch: { state: 'running', radiusM, message: `Buscando comparables online en ${Math.round(radiusM / 1000)} km…` } }))
+      for (let attempt = 0; attempt < 30; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 5000))
+        const status = await fetch(`/api/v3/market/online?jobId=${encodeURIComponent(started.jobId)}`).then(r => r.json() as Promise<{ state?: string; listings?: ListingFacts[]; radiusM?: number; message?: string }>)
+        if (seq !== seqRef.current) return
+        if (status.state === 'ready') {
+          onlineComparablesRef.current = status.listings ?? []
+          setState(s => ({ ...s, onlineSearch: { state: 'ready', radiusM: status.radiusM ?? radiusM, found: onlineComparablesRef.current.length, message: onlineComparablesRef.current.length ? `Encontré ${onlineComparablesRef.current.length} avisos online dentro del radio.` : 'No encontré suficientes avisos con ubicación verificable dentro de este radio.' } }))
+          if (scrapeRef.current) await run(scrapeRef.current, true, seq)
+          return
+        }
+        if (status.state === 'failed' || status.state === 'expired' || status.state === 'disabled' || status.state === 'unavailable') throw new Error(status.message || 'No se pudo completar la búsqueda online.')
+      }
+      throw new Error('La búsqueda online tardó demasiado. Podés intentarlo de nuevo más tarde.')
+    } catch (error) {
+      if (seq !== seqRef.current) return
+      setState(s => ({ ...s, onlineSearch: { state: 'error', radiusM, message: error instanceof Error ? error.message : 'No se pudo completar la búsqueda online.' } }))
+    }
+  }, [run])
+
+  useEffect(() => { onlineSearchRef.current = searchOnline }, [searchOnline])
+
+  const expandOnlineSearch = useCallback(async () => {
+    const subject = state.analysis?.subjectProperty
+    if (!subject) return
+    onlineSearchStartedRef.current = true
+    await searchOnline(subject, 10_000, seqRef.current)
+  }, [searchOnline, state.analysis?.subjectProperty])
 
   /**
    * Si la zona del aviso no tiene comparables, el servidor los trae en segundo plano (apagado por defecto en el servidor).
@@ -423,11 +476,13 @@ export function useBuyAnalysis() {
 
   const reset = useCallback(() => {
     scrapeRef.current = null
+    onlineComparablesRef.current = []
+    onlineSearchStartedRef.current = false
     setState(INITIAL)
   }, [])
 
   return {
-    state, submit, submitManual, addComparable, removeComparable, confirmField, applyProfile,
+    state, submit, submitManual, addComparable, removeComparable, confirmField, applyProfile, expandOnlineSearch,
     save, discard, share, reset, holdRead, track: ev,
   }
 }
