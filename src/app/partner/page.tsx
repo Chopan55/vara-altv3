@@ -94,7 +94,7 @@ function MetricsPanel({ partner }: { partner: PartnerPublicProfile }) {
   const m = partner.metrics
   return (
     <div className="bg-white rounded-[var(--radius-panel)] border border-cream-line p-4">
-      <h2 className="text-sm font-bold text-slate-900 mb-3">Cómo venís</h2>
+      <h2 className="text-sm font-bold text-slate-900 mb-3">Tu desempeño</h2>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Metric icon={Star} label="Calificación"
           value={m.averageRating === null ? '—' : m.averageRating.toFixed(2)}
@@ -103,7 +103,7 @@ function MetricsPanel({ partner }: { partner: PartnerPublicProfile }) {
           sub={`de ${m.totalVisits}`} />
         <Metric icon={Clock} label="Puntualidad"
           value={m.punctualityRate === null ? '—' : `${Math.round(m.punctualityRate * 100)}%`}
-          sub="check-in a horario" />
+          sub="Registro de llegada puntual" />
         <Metric icon={TrendingUp} label="Nivel" value={tierLabel(partner.tier)}
           sub="según criterios" />
       </div>
@@ -142,8 +142,8 @@ function VerificationPanel({
         <ShieldCheck size={14} className="text-brand-600" aria-hidden="true" /> Verificaciones
       </h2>
       <p className="text-[11px] text-slate-500 mb-3 leading-relaxed">
-        Estos estados los define VARA, no vos. Es lo que hace que un cliente pueda
-        confiar en el badge.
+        VARA verifica estos estados para que el cliente pueda
+        confiar en la insignia de verificación.
       </p>
       <ul className="divide-y divide-slate-100">
         {rows.map(r => (
@@ -184,7 +184,7 @@ function BlockedBanner({
   if (training?.certificationStatus === 'QUIZ_PENDING') missing.push('Que confirmemos tu examen (ya lo aprobaste)')
   else if (training?.certificationStatus !== 'CERTIFIED') missing.push('Aprobar la capacitación')
   if (verification?.referenceCheckStatus !== 'VERIFIED') missing.push('Que confirmemos tus referencias')
-  if (verification?.interviewStatus !== 'VERIFIED') missing.push('Hacer la entrevista')
+  if (verification?.interviewStatus !== 'VERIFIED') missing.push('Completar la entrevista')
 
   const suspended = partner.status === 'SUSPENDED'
 
@@ -199,7 +199,7 @@ function BlockedBanner({
       )}>
         {suspended
           ? <><Lock size={14} aria-hidden="true" /> Tu cuenta está suspendida</>
-          : <><AlertTriangle size={14} aria-hidden="true" /> Todavía no podés recibir visitas</>}
+          : <><AlertTriangle size={14} aria-hidden="true" /> Aún no puedes recibir visitas</>}
       </p>
 
       {suspended ? (
@@ -219,7 +219,7 @@ function BlockedBanner({
           </ul>
           <Link href="/partner/onboarding"
             className="inline-flex items-center gap-1.5 mt-3 rounded-lg bg-amber-900 hover:bg-amber-800 px-3 py-2 text-xs font-semibold text-white transition-colors">
-            Continuar el alta <ArrowRight size={12} aria-hidden="true" />
+            Continuar el registro <ArrowRight size={12} aria-hidden="true" />
           </Link>
         </>
       )}
@@ -308,39 +308,39 @@ export default function PartnerPortalPage() {
       <div className="min-h-screen bg-cream">
         <div className="max-w-2xl mx-auto px-4 lg:px-6 py-8">
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            Todavía no sos Visit Partner
+            Aún no eres Visit Partner
           </h1>
           <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-            Mostrás propiedades o acompañás visitas, con un checklist y un reporte.
-            No sos agente inmobiliario y no participás de la negociación.
+            Muestras propiedades o acompañas visitas, con una lista de verificación y un informe.
+            No actúas como agente inmobiliario ni participas en la negociación.
           </p>
 
           <div className="mt-4 grid sm:grid-cols-2 gap-3 text-xs text-slate-600">
             <div className="rounded-[var(--radius-panel)] bg-white border border-cream-line p-4">
-              <p className="font-bold text-slate-900 text-sm">Qué hacés</p>
+              <p className="font-bold text-slate-900 text-sm">Qué haces</p>
               <ul className="mt-1.5 space-y-1">
-                <li>• Llegás a horario y pedís el PIN antes de empezar.</li>
-                <li>• Seguís el checklist y registrás hechos, no opiniones.</li>
-                <li>• Cargás el reporte al terminar.</li>
+                <li>• Llegas a tiempo y solicitas el PIN antes de comenzar.</li>
+                <li>• Sigues la lista de verificación y registras hechos, no opiniones.</li>
+                <li>• Cargas el informe al terminar.</li>
               </ul>
             </div>
             <div className="rounded-[var(--radius-panel)] bg-white border border-cream-line p-4">
-              <p className="font-bold text-slate-900 text-sm">Qué no hacés</p>
+              <p className="font-bold text-slate-900 text-sm">Qué no haces</p>
               <ul className="mt-1.5 space-y-1">
-                <li>• No negociás ni reemplazás a escribano, arquitecto o inspector.</li>
-                <li>• No cobrás por fuera de VARA.</li>
-                <li>• No recibís llaves, salvo un protocolo especial acordado.</li>
+                <li>• No negocias ni sustituyes al escribano o notario, arquitecto o inspector.</li>
+                <li>• No recibes pagos fuera de VARA.</li>
+                <li>• No recibes llaves, salvo un protocolo especial acordado.</li>
               </ul>
             </div>
           </div>
 
           <div className="mt-6 bg-white rounded-[var(--radius-panel)] border border-cream-line p-5">
             <h2 className="font-bold text-slate-900 text-sm">
-              El proceso tiene 7 pasos, y ninguno se saltea
+              El proceso tiene siete pasos obligatorios
             </h2>
             <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-              Subir documentos no alcanza para quedar habilitado. Entrás a la casa de
-              alguien: el estándar es alto a propósito.
+              Cargar documentos no es suficiente para obtener la habilitación. Ingresas a la vivienda de
+              otra persona, por lo que exigimos un alto estándar de seguridad.
             </p>
             <ol className="mt-4 space-y-2">
               {ONBOARDING_STEPS.map((s, i) => (
@@ -354,11 +354,11 @@ export default function PartnerPortalPage() {
             </ol>
             <Link href="/partner/onboarding"
               className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 px-4 py-3 text-sm font-semibold text-white transition-colors">
-              Empezar alta <ArrowRight size={15} aria-hidden="true" />
+              Iniciar el registro <ArrowRight size={15} aria-hidden="true" />
             </Link>
             <p className="text-[11px] text-slate-500 mt-3 leading-relaxed">
-              La revisión final es manual y la hace el equipo de VARA. Si no cumplís los
-              requisitos de verificación o de referencias, no se habilita el alta.
+              La revisión final es manual y la hace el equipo de VARA. Si no cumples los
+              requisitos de verificación o de referencias, no se aprueba tu incorporación.
               {PAYMENT_NOTE_PARTNER} {CANCELLATION_POLICY.partnerText}
             </p>
           </div>
@@ -405,10 +405,10 @@ export default function PartnerPortalPage() {
           <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
             <p className="flex items-center gap-2 text-sm font-bold text-amber-900">
               <FileText size={14} aria-hidden="true" />
-              Tenés {pendingReports.length} reporte{pendingReports.length > 1 ? 's' : ''} pendiente{pendingReports.length > 1 ? 's' : ''}
+              Tienes {pendingReports.length} reporte{pendingReports.length > 1 ? 's' : ''} pendiente{pendingReports.length > 1 ? 's' : ''}
             </p>
             <p className="text-xs text-amber-800 mt-1">
-              Una visita sin reporte queda incompleta y afecta tu completion rate.
+              Una visita sin informe queda incompleta y afecta tu tasa de finalización.
             </p>
             <div className="mt-2.5 space-y-1.5">
               {pendingReports.map(b => (
@@ -440,11 +440,11 @@ export default function PartnerPortalPage() {
               ? <NextVisitCard booking={next} now={now} />
               : (
                 <div className="rounded-[var(--radius-panel)] border border-cream-line bg-[var(--color-cream-card)] p-5">
-                  <p className="text-sm font-bold text-ink">No tenés visitas confirmadas por ahora.</p>
+                  <p className="text-sm font-bold text-ink">Por ahora no tienes visitas confirmadas.</p>
                   <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                     {partner.status === 'ACTIVE'
-                      ? 'Cuando un cliente de tu zona pida una visita y VARA te la asigne, aparece acá. Mientras tanto, compartí tu perfil y revisá que tu zona y tus horarios estén al día.'
-                      : 'Cuando estés habilitado, tus visitas aparecen acá.'}
+                      ? 'Cuando un cliente de tu zona solicite una visita y VARA te la asigne, aparecerá aquí. Mientras tanto, comparte tu perfil y mantén actualizados tu zona y tus horarios.'
+                      : 'Cuando obtengas la habilitación, tus visitas aparecerán aquí.'}
                   </p>
                 </div>
               )}
@@ -468,7 +468,7 @@ export default function PartnerPortalPage() {
 
         {tab === 'agenda' && (
           <div className="mt-5 space-y-6">
-            <Agenda bookings={active} now={now} empty="No tenés visitas en agenda." />
+            <Agenda bookings={active} now={now} empty="No tienes visitas programadas." />
             {history.length > 0 && (
               <section>
                 <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-soft">Historial</h3>
