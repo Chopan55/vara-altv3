@@ -428,6 +428,20 @@ export function BlockedPaste({
         <p className="text-xs font-semibold uppercase tracking-widest text-amber-800">{ENTRY_COPY.portalBlockedTitle}</p>
         <h1 className="font-display mt-1 text-xl font-extrabold text-slate-900">{message ?? ENTRY_COPY.portalBlockedBody}</h1>
         <p className="mt-1 text-sm text-slate-700">{ENTRY_COPY.pasteRecommendation}</p>
+        {message?.toLowerCase().includes('mercadolibre') && (
+          <div className="mt-4 rounded-2xl border border-blue-200 bg-blue-50 p-3">
+            <p className="text-sm font-semibold text-blue-950">Conectá MercadoLibre para leer la ficha oficial</p>
+            <p className="mt-1 text-xs leading-relaxed text-blue-900">
+              La autorización se hace en MercadoLibre. VARA no ve ni guarda tu contraseña.
+            </p>
+            <a
+              href="/api/meli/connect"
+              className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800"
+            >
+              Conectar MercadoLibre <ExternalLink size={13} aria-hidden />
+            </a>
+          </div>
+        )}
       </div>
       <ol className="mt-5 space-y-3 text-sm text-slate-700">
         <li className="flex items-center gap-2">
