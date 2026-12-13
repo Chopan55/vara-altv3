@@ -38,18 +38,18 @@ import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 
 const HOW: Record<VisitServiceType, string[]> = {
   SHOW_PROPERTY: [
-    'Completás zona, fecha y quién puede entrar.',
+    'Indicas la zona, la fecha y quién puede ingresar.',
     'VARA asigna un Visit Partner verificado en tu zona y ves el precio final.',
     'El partner llega y te pide el PIN. Sin PIN, la visita no empieza.',
-    'Muestra la propiedad con el checklist y las reglas que fijaste.',
-    'Recibís un reporte: quién fue, qué preguntaron y qué se observó.',
+    'Muestra la propiedad con la lista de verificación y las reglas que fijaste.',
+    'Recibes un informe: quién fue, qué preguntaron y qué se observó.',
   ],
   ACCOMPANY_VISIT: [
-    'Cargás la propiedad que vas a ver y el punto de encuentro.',
-    'Marcás qué querés que revise: humedad, ruido, luz, documentación visible…',
+    'Registras la propiedad que vas a ver y el punto de encuentro.',
+    'Indicas qué quieres que revise: humedad, ruido, luz, documentación visible…',
     'VARA asigna un Visit Partner verificado y ves el precio final.',
-    'La visita empieza con tu PIN y el partner sigue el checklist.',
-    'Recibís el reporte y los próximos pasos sugeridos.',
+    'La visita empieza con tu PIN y el Visit Partner sigue la lista de verificación.',
+    'Recibes el informe y los próximos pasos sugeridos.',
   ],
 }
 const PROTOCOL = [
@@ -61,7 +61,7 @@ const SAMPLE_REPORT = [
   ['Servicio', 'Acompañar una visita'],
   ['Fecha y hora', 'Sábado 11:00 · 45 min'],
   ['Inicio / cierre', '11:02 / 11:46 (con PIN)'],
-  ['Checklist', 'Humedad: manchas visibles en el baño · Ruido: calle con tránsito medio · Luz: buena a la mañana'],
+  ['Lista de verificación', 'Humedad: manchas visibles en el baño · Ruido: calle con tránsito medio · Luz: buena a la mañana'],
   ['Preguntas al corredor', 'Expensas del último mes · Antigüedad del edificio'],
   ['Alertas', 'Ninguna'],
   ['Resumen objetivo', 'Se visitaron 3 ambientes. Se tomaron 8 fotos permitidas.'],
@@ -77,7 +77,7 @@ const GUARANTEES = [
   {
     icon: KeyRound,
     title: 'La visita no empieza sin tu PIN',
-    body: 'El partner te pide un PIN de 4 números que solo vos tenés. Si no se lo das, la visita no arranca. Queda registrado quién entró y a qué hora.',
+    body: 'El partner te pide un PIN de 4 números que solo tú tienes. Si no se lo das, la visita no comienza. Queda registrado quién entró y a qué hora.',
   },
   {
     icon: FileText,
@@ -128,7 +128,7 @@ function CoverageWaitlist({ serviceType }: { serviceType: VisitServiceType }) {
     return (
       <Link href={accountUrl('/vara-visit', 'login')}
         className="mt-3 block rounded-xl bg-brand-600 hover:bg-brand-700 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors">
-        Entrá para anotarte en la lista de espera
+        Inicia sesión para inscribirte en la lista de espera
       </Link>
     )
   }
@@ -147,7 +147,7 @@ function CoverageWaitlist({ serviceType }: { serviceType: VisitServiceType }) {
           {state === 'sending' ? <Loader2 size={15} className="animate-spin" aria-label="Enviando" /> : 'Avisame'}
         </button>
       </div>
-      {state === 'error' && <p className="mt-1.5 text-xs text-rose-600">No pudimos anotarte. Probá de nuevo en un momento.</p>}
+      {state === 'error' && <p className="mt-1.5 text-xs text-rose-600">No pudimos completar tu inscripción. Inténtalo más tarde.</p>}
     </form>
   )
 }
@@ -177,8 +177,8 @@ export default function VaraVisitPage() {
         </h1>
         <p className="text-sm text-slate-600 mt-2 leading-relaxed max-w-xl">
           {isSeller
-            ? 'Muestra tu propiedad a los interesados cuando vos no podés estar, y te deja un reporte.'
-            : 'Te acompaña a conocer una propiedad, revisa lo que le pidas y te deja un reporte.'}
+            ? 'Muestra tu propiedad a los interesados cuando no puedes asistir y te entrega un informe.'
+            : 'Te acompaña a conocer una propiedad, revisa lo que le pidas y te entrega un informe.'}
         </p>
 
         <div className="mt-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3"><FaroAvatar size={56} /><p className="text-sm text-slate-700"><strong>Soy Faro.</strong> Te ayudo a entender cómo funciona VARA Visit. La visita la realiza una persona verificada, no un asistente virtual.</p></div>
@@ -205,7 +205,7 @@ export default function VaraVisitPage() {
             <>
               <p className="text-sm font-bold text-amber-900">Piloto: todavía no hay Visit Partners activos</p>
               <p className="text-xs text-amber-900/80 mt-1 leading-relaxed">
-                Estamos armando la red por zonas. Te lo decimos antes de que reserves, no después.
+                Estamos desarrollando la red por zonas. Te lo decimos antes de que reserves, no después.
                 Dejanos tu zona y te avisamos cuando haya cobertura. No se cobra nada hasta entonces.
               </p>
               <CoverageWaitlist serviceType={suggested} />
@@ -281,7 +281,7 @@ export default function VaraVisitPage() {
 
         {/* Qué garantiza VARA. Va antes del precio a propósito. */}
         <section className="mt-8">
-          <h2 className="text-sm font-bold text-slate-900">Por qué podés confiar en quien llega</h2>
+          <h2 className="text-sm font-bold text-slate-900">Por qué puedes confiar en quien realiza la visita</h2>
           <div className="mt-3 space-y-2.5">
             {GUARANTEES.map(g => {
               const Icon = g.icon
@@ -407,8 +407,8 @@ export default function VaraVisitPage() {
         <Link href="/vara-visit/partners"
           className="mt-8 flex items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-3.5 hover:border-slate-400 transition-colors">
           <span>
-            <span className="block text-sm font-bold text-slate-900">¿Querés ser Visit Partner?</span>
-            <span className="block text-xs text-slate-500">Sumá ingresos variables haciendo visitas en tu zona.</span>
+            <span className="block text-sm font-bold text-slate-900">¿Quieres ser Visit Partner?</span>
+            <span className="block text-xs text-slate-500">Genera ingresos variables realizando visitas en tu zona.</span>
           </span>
           <ArrowRight size={15} className="text-slate-400 flex-shrink-0" aria-hidden="true" />
         </Link>
