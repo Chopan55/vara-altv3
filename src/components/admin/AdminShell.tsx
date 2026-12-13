@@ -25,6 +25,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
     items: [
       { href: '/admin', label: 'Resumen', icon: LayoutDashboard, exact: true },
       { href: '/admin/indicadores', label: 'Indicadores', icon: LineChart },
+      { href: '/admin/intelligence', label: 'Intelligence', icon: LayoutDashboard },
       { href: '/admin/embudo', label: 'Embudo', icon: Filter },
     ],
   },
