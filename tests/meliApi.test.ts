@@ -175,6 +175,8 @@ describe('scrape-property con un link de MeLi', () => {
     })
     const body = await (await POST(req as never)).json()
     expect(body.status).toBe('blocked')
+    expect(body.blockedReason).toBe('meli-api-permission')
+    expect(body.errorMessage).toContain('acceso oficial de VARA')
     expect(body.data.title).toBeUndefined()
   })
 })
