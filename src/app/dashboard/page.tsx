@@ -138,7 +138,7 @@ function OperationView({ op, operations, onSelect, onDelete, getTransactionData 
       {kind === 'BUY' ? (
         <>
           <SellerChecklist tasks={plan.tasks} onToggle={plan.toggle} onDate={plan.setDate} onEstimate={plan.estimate} type="BUY" />
-          {property && <PropertyCard property={property} label="La propiedad que estás mirando" />}
+          {property && <PropertyCard property={property} label="La propiedad que estás evaluando" />}
           <CostsCard costs={fv.costs} />
           <DocsRow operationId={op.id} />
         </>
@@ -167,7 +167,7 @@ function DashboardContent() {
       <main className="mx-auto max-w-3xl px-4 py-5">
         <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
           <p className="font-semibold">No pudimos cargar tus operaciones.</p>
-          <p className="mt-1">Revisá tu conexión y volvé a intentar. Lo guardado en tu cuenta no se borra.</p>
+          <p className="mt-1">Revisa tu conexión e inténtalo de nuevo. Lo guardado en tu cuenta no se borra.</p>
           <button type="button" onClick={() => window.location.reload()} className="mt-3 rounded-xl bg-brand-600 px-4 py-2 font-semibold text-white">Reintentar</button>
         </div>
       </main>
