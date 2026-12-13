@@ -15,6 +15,7 @@
 import type { ScrapedData } from '@/app/api/scrape-property/route'
 import type { MeliItem } from '@/lib/comparables/model'
 import { log } from '@/lib/observability/logger'
+import { readMeliRefreshToken, saveMeliOAuth } from '@/lib/meli/oauthStore'
 
 /** Lo que MeLi dice cuando rechaza (código y mensaje), sin nada de las credenciales. */
 async function rejection(res: Response): Promise<string> {
@@ -64,18 +65,29 @@ export async function getMeliToken(
   if (cached && cached.expiresAt > Date.now() + 60_000) return cached.value
 
   try {
+    const refreshToken = await readMeliRefreshToken()
+    const body = refreshToken
+      ? new URLSearchParams({ grant_type: 'refresh_token', client_id: clientId, client_secret: clientSecret, refresh_token: refreshToken })
+      : new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId, client_secret: clientSecret })
     const res = await fetchImpl(TOKEN_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
-      body: new URLSearchParams({ grant_type: 'client_credentials', client_id: clientId, client_secret: clientSecret }),
+      body,
       cache: 'no-store',
     })
     if (!res.ok) {
       log.warn('meli.token.rejected', await rejection(res), { httpStatus: res.status })
       return null
     }
-    const data = (await res.json()) as { access_token?: string; expires_in?: number }
+    const data = (await res.json()) as { access_token?: string; refresh_token?: string; expires_in?: number }
     if (!data.access_token) return null
+    if (refreshToken && data.refresh_token) {
+      await saveMeliOAuth({
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token,
+        expiresAt: new Date(Date.now() + (data.expires_in ?? 21_600) * 1000).toISOString(),
+      }).catch(() => undefined)
+    }
     cached = { value: data.access_token, expiresAt: Date.now() + (data.expires_in ?? 3600) * 1000 }
     return cached.value
   } catch {
