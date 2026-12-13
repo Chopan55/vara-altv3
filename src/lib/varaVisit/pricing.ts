@@ -14,6 +14,7 @@
 
 import {
   CANCELLATION_POLICY,
+  DEFAULT_VISIT_CURRENCY,
   PRICE_SURCHARGES,
   bandFor,
   computePrice,
@@ -106,10 +107,10 @@ export function detectSurcharges(ctx: PriceContext): PriceSurcharge[] {
  * y discutir, no un ajuste invisible dentro del total.
  */
 export function quote(ctx: PriceContext): PriceBreakdown {
-  const band = bandFor(ctx.durationMinutes)
+  const band = bandFor(ctx.durationMinutes, ctx.currency)
   // El precio del partner se acota a la banda: nadie cobra fuera del rango
   // que VARA publicó, ni por arriba ni por abajo.
-  const base = Math.min(Math.max(ctx.partnerRate, band.minPrice), maxRateFor(ctx.durationMinutes, ctx.partnerTier))
+  const base = Math.min(Math.max(ctx.partnerRate, band.minPrice), maxRateFor(ctx.durationMinutes, ctx.partnerTier, ctx.currency))
 
   const surcharges = detectSurcharges(ctx)
   const lines: PriceLine[] = []
@@ -154,9 +155,19 @@ export function cancellationCharge(
 }
 
 /** ¿El precio que quiere cobrar el partner está dentro de lo que VARA publica? */
-export function isRateWithinBand(rate: number, durationMinutes: number, tier: PartnerTier = 'TRAINEE'): boolean {
-  const band = bandFor(durationMinutes)
-  return rate >= band.minPrice && rate <= maxRateFor(durationMinutes, tier)
+export function isRateWithinBand(
+  rate: number,
+  durationMinutes: number,
+  tier: PartnerTier = 'TRAINEE',
+  currency: VisitCurrency = DEFAULT_VISIT_CURRENCY,
+): boolean {
+  const band = bandFor(durationMinutes, currency)
+  return rate >= band.minPrice && rate <= maxRateFor(durationMinutes, tier, currency)
+}
+
+/** Rango de una banda listo para mostrar: «ARS 40.000–58.000». */
+export function formatBandRange(minPrice: number, maxPrice: number, currency: VisitCurrency): string {
+  return `${formatVisitPrice(minPrice, currency)}–${maxPrice.toLocaleString('es-AR')}`
 }
 
 export function formatVisitPrice(amount: number, currency: VisitCurrency): string {
