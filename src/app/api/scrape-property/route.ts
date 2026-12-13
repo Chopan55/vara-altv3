@@ -42,7 +42,7 @@ export interface ScrapeResult {
   status: 'success' | 'partial' | 'expired' | 'blocked' | 'error'
   url: string
   portal: string | null
-  method: 'json-ld' | 'meta' | 'reader' | 'ai' | 'paste' | 'brightdata' | 'none'
+  method: 'json-ld' | 'meta' | 'reader' | 'ai' | 'paste' | 'brightdata' | 'meli-api' | 'none'
   data: ScrapedData
   photos: string[]
   missingFields: string[]
@@ -51,6 +51,8 @@ export interface ScrapeResult {
   /** Advertencias de calidad de una fuente externa; no se convierten en hechos. */
   brightDataWarnings?: string[]
   errorMessage?: string
+  /** Diagnóstico seguro para distinguir un muro del portal de un permiso API rechazado. */
+  blockedReason?: 'portal' | 'meli-api-permission'
 }
 
 /**
@@ -421,6 +423,7 @@ export async function POST(req: NextRequest) {
     let method: ScrapeResult['method'] = 'none'
     let expired = false
     let blocked = false
+    let meliApiRejected = false
     let html = ''
 
     // ── Atajo: el usuario pegó el texto del aviso (evita el muro anti-bot) ──
@@ -452,11 +455,15 @@ export async function POST(req: NextRequest) {
         data = { ...m.data, ...(extras.description ? { description: extras.description } : {}) }
         if (extras.features.length) data.features = [...(data.features ?? []), ...extras.features]
         photos = m.photos
-        method = 'json-ld'
+        method = 'meli-api'
         // Finalizado o pausado: se muestran los datos, avisando que ya no está publicado.
         if (r.item.status && r.item.status !== 'active') expired = true
       } else if (r.status === 'not_found') {
         expired = true
+      } else if (r.status === 'rejected') {
+        // La API oficial entrega un token válido pero puede rechazar el recurso
+        // por permisos de la app/IP/scope. No equivale a que el link esté mal.
+        meliApiRejected = true
       }
     }
 
@@ -551,10 +558,13 @@ export async function POST(req: NextRequest) {
 
     if (got === 0) {
       return NextResponse.json({
-        status: blocked ? 'blocked' : 'error',
+        status: blocked || meliApiRejected ? 'blocked' : 'error',
         url, portal, method, data, photos, missingFields,
-        errorMessage: blocked
-          ? `${portal ?? 'Este portal'} bloquea la lectura automática. ${ENTRY_COPY.pasteRecommendation}`
+        ...(meliApiRejected ? { blockedReason: 'meli-api-permission' as const } : blocked ? { blockedReason: 'portal' as const } : {}),
+        errorMessage: blocked || meliApiRejected
+          ? meliApiRejected
+            ? 'MercadoLibre rechazó el acceso oficial de VARA a este aviso. No es un problema con tu link. Pegá el encabezado del aviso o cargá los datos principales para continuar.'
+            : `${portal ?? 'Este portal'} bloquea la lectura automática. ${ENTRY_COPY.pasteRecommendation}`
           : expired
             ? 'Este aviso ya no está publicado en el portal.'
             : 'No pudimos leer los datos de este aviso. Cargalos a mano — toma un minuto.',
