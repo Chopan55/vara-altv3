@@ -77,7 +77,6 @@ export function useBuyAnalysis() {
   const exampleComparablesRef = useRef<ListingFacts[]>([])
   const onlineComparablesRef = useRef<ListingFacts[]>([])
   const onlineSearchStartedRef = useRef(false)
-  const onlineSearchRef = useRef<((subject: SubjectProperty, radiusM: number, seq: number) => Promise<void>) | null>(null)
   const startedAt = useRef(0)
   /** Número de la última lectura pedida: si la persona pega el texto mientras se lee el link, gana la más nueva. */
   const seqRef = useRef(0)
@@ -151,10 +150,6 @@ export function useBuyAnalysis() {
                 confidence: e.analysis.pricePositioning.confidence,
                 nba: e.analysis.nextBestAction.type,
               })
-              if (e.analysis.subjectProperty.country === 'AR' && (e.analysis.subjectProperty.fields.neighborhood?.value || e.analysis.subjectProperty.fields.city?.value) && !onlineSearchStartedRef.current) {
-                onlineSearchStartedRef.current = true
-                void onlineSearchRef.current?.(e.analysis.subjectProperty, 5_000, seq)
-              }
             }
           }
         },
@@ -335,7 +330,14 @@ export function useBuyAnalysis() {
     }
   }, [run])
 
-  useEffect(() => { onlineSearchRef.current = searchOnline }, [searchOnline])
+  useEffect(() => {
+    const analysis = state.analysis
+    if (state.phase !== 'done' || !analysis || isExampleRef.current || onlineSearchStartedRef.current) return
+    if (analysis.subjectProperty.country !== 'AR') return
+    if (!analysis.subjectProperty.fields.neighborhood?.value && !analysis.subjectProperty.fields.city?.value) return
+    onlineSearchStartedRef.current = true
+    void searchOnline(analysis.subjectProperty, 5_000, seqRef.current)
+  }, [searchOnline, state.analysis, state.phase])
 
   const expandOnlineSearch = useCallback(async () => {
     const subject = state.analysis?.subjectProperty
