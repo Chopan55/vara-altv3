@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 import {
   SERVICE_LABELS, VISIT_STATUS_LABELS, ACTIVE_VISIT_STATUSES,
   ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, VERIFICATION_STATUS_LABELS,
-  PARTNER_STATUS_LABELS, tierLabel,
+  PARTNER_STATUS_LABELS, PAYMENT_NOTE_PARTNER, CANCELLATION_POLICY, tierLabel,
   type VisitBooking, type PartnerPublicProfile,
   type PartnerVerification, type PartnerTraining, type VerificationStatus,
 } from '@/types/varaVisit'
@@ -359,7 +359,7 @@ export default function PartnerPortalPage() {
             <p className="text-[11px] text-slate-500 mt-3 leading-relaxed">
               La revisión final es manual y la hace el equipo de VARA. Si no cumplís los
               requisitos de verificación o de referencias, no se habilita el alta.
-              El cobro lo coordina VARA; nunca cobrás directamente al cliente.
+              {PAYMENT_NOTE_PARTNER} {CANCELLATION_POLICY.partnerText}
             </p>
           </div>
         </div>
