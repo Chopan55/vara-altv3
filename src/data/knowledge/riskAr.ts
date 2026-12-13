@@ -323,7 +323,9 @@ Qué hacer ahora: antes de pagar, que el escribano revise la cadena completa y c
   {
     id: 'riesgo-dueno-fallecido',
     title: 'Murió el dueño de la propiedad: ¿quién puede vender y cómo?',
-    terms: ['murio el dueno', 'fallecio el dueno', 'dueno fallecido', 'esta muerto el dueno', 'sucesion', 'heredero', 'declaratoria de herederos', 'herencia'],
+    terms: ['murio el dueno', 'fallecio el dueno', 'dueno fallecido', 'esta muerto el dueno', 'sucesion', 'heredero', 'declaratoria de herederos', 'herencia',
+      // Cómo lo dice la gente (auditoría VARA Brain ADV-XX-0002: «heredamos de nuestro padre» no encontraba esta ficha).
+      'heredamos', 'herede', 'heredaron', 'heredo', 'fallecio', 'murio', 'fallecimiento', 'propiedad heredada', 'casa heredada', 'departamento heredado'],
     audience: 'BOTH',
     kind: 'risk',
     botOnly: true,
@@ -352,7 +354,8 @@ Qué hacer ahora: si comprás, no firmes boleto hasta que el escribano vea el ex
   {
     id: 'riesgo-venta-durante-sucesion',
     title: 'Vender una propiedad con la sucesión en trámite: qué se necesita',
-    terms: ['sucesion en tramite', 'sucesion abierta', 'vender durante la sucesion', 'tracto abreviado', 'autorizacion judicial', 'administrador de la herencia', 'juicio sucesorio'],
+    terms: ['sucesion en tramite', 'sucesion abierta', 'vender durante la sucesion', 'tracto abreviado', 'autorizacion judicial', 'administrador de la herencia', 'juicio sucesorio',
+      'vender lo que heredamos', 'vender la herencia', 'vender lo heredado', 'propiedad heredada', 'heredamos', 'heredaron'],
     audience: 'SELL',
     kind: 'risk',
     botOnly: true,
