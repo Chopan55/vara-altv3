@@ -204,12 +204,13 @@ export async function getPartnerById(id: string): Promise<PartnerPublicProfile |
 }
 
 /** El perfil de partner del usuario actual, si tiene uno. */
-export async function getMyPartner(): Promise<PartnerPublicProfile | null> {
+export async function getMyPartner(strict = false): Promise<PartnerPublicProfile | null> {
   const supabase = tryCreateClient()
   if (!supabase) return null
   const uid = await currentUserId()
   if (!uid) return null
-  const { data } = await supabase.from('visit_partners').select('*').eq('user_id', uid).maybeSingle()
+  const { data, error } = await supabase.from('visit_partners').select('*').eq('user_id', uid).maybeSingle()
+  if (strict && error) throw error
   return data ? rowToPublicProfile(data) : null
 }
 
@@ -663,12 +664,13 @@ export async function setBookingStatus(
 }
 
 /** Visitas asignadas al partner actual. Es la bandeja de su portal. */
-export async function listPartnerBookings(partnerId: string): Promise<VisitBooking[]> {
+export async function listPartnerBookings(partnerId: string, strict = false): Promise<VisitBooking[]> {
   const supabase = tryCreateClient()
   if (!supabase) return []
-  const { data } = await supabase.from('visit_bookings').select('*')
+  const { data, error } = await supabase.from('visit_bookings').select('*')
     .eq('assigned_partner_id', partnerId)
     .order('requested_date')
+  if (strict && error) throw error
   return withAccess((data ?? []).map(rowToBooking))
 }
 
