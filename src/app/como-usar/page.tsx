@@ -92,7 +92,7 @@ export default function ComoUsarPage() {
           <ol className="mt-4 grid gap-3 md:grid-cols-3">
             {[
               ['Copiá el link del aviso', 'El aviso de la propiedad que te interesa, en Zonaprop, Argenprop, MercadoLibre o Inmuebles24.', '#link'],
-              ['Pegalo en VARA', 'En la página de inicio, donde dice «Pegá el link del aviso», y tocá «Ver cuánto sale».', '#analizar'],
+              ['Pega el enlace en VARA', 'En la página de inicio, donde dice «Pega el enlace del anuncio», y selecciona «Ver cuánto cuesta».', '#analizar'],
               ['Mirá el resultado', 'Precio, gastos estimados, si está caro o barato y qué preguntar antes de dar plata.', '#analizar'],
             ].map(([t, d, h], i) => (
               <li key={t} className="rounded-2xl bg-white p-4">
@@ -252,8 +252,8 @@ export default function ComoUsarPage() {
         </Box>
         <Box tone="info" title="Si te trabás">
           <ol className="list-decimal space-y-1 pl-5">
-            <li>En la página de inicio, bajá hasta <Link href="/#preguntas" className="font-semibold underline">¿Todavía tenés dudas?</Link>: ahí están las preguntas frecuentes.</li>
-            <li>Si no encontrás la respuesta, completá <Link href="/#contacto" className="font-semibold underline">Hablá con una persona</Link>. Te respondemos por mail.</li>
+            <li>En la página de inicio, bajá hasta <Link href="/#preguntas" className="font-semibold underline">¿Todavía tienes dudas?</Link>: ahí están las preguntas frecuentes.</li>
+            <li>Si no encontrás la respuesta, completá <Link href="/#contacto" className="font-semibold underline">Habla con una persona</Link>. Te respondemos por mail.</li>
             <li>Los precios están en <Link href="/planes" className="font-semibold underline">Planes</Link>. Analizar un aviso es gratis.</li>
           </ol>
         </Box>
