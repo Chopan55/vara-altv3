@@ -28,6 +28,7 @@ import { buildSharedAnalysis, encodeShared } from '@/lib/analysis/share'
 import type {
   ComparableEvidence, ExtractionQuality, PropertyAnalysis, SubjectProperty,
 } from '@/lib/analysis/types'
+import type { PhotoConditionResult } from '@/lib/analysis/photoCondition'
 import type { ManualListing } from './Entry'
 import { resolveProvinceCode } from '@/lib/regulations'
 import { ENTRY_COPY } from '@/lib/copy'
@@ -42,6 +43,7 @@ export interface BuyState {
   message?: string
   brightDataProgress?: { status: string; records?: number; errors?: number }
   onlineSearch?: { state: 'idle' | 'starting' | 'running' | 'ready' | 'error'; radiusM: number; found?: number; message?: string }
+  photoCondition?: { state: 'idle' | 'loading' | 'ready' | 'error'; result?: PhotoConditionResult; message?: string }
   subject?: SubjectProperty
   extraction?: ExtractionQuality
   insight?: string
@@ -346,6 +348,22 @@ export function useBuyAnalysis() {
     await searchOnline(subject, 10_000, seqRef.current)
   }, [searchOnline, state.analysis?.subjectProperty])
 
+  const analyzePhotos = useCallback(async () => {
+    const photos = state.subject?.photos.filter(Boolean).slice(0, 6) ?? []
+    if (!photos.length) return
+    setState(s => ({ ...s, photoCondition: { state: 'loading', message: 'Analizando el estado visible en las fotos…' } }))
+    try {
+      const res = await fetch('/api/analysis/photo-condition', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ photos }),
+      })
+      const body = await res.json() as PhotoConditionResult & { error?: string }
+      if (!res.ok) throw new Error(body.error || 'No pudimos analizar las fotos.')
+      setState(s => ({ ...s, photoCondition: { state: 'ready', result: body } }))
+    } catch (error) {
+      setState(s => ({ ...s, photoCondition: { state: 'error', message: error instanceof Error ? error.message : 'No pudimos analizar las fotos.' } }))
+    }
+  }, [state.subject?.photos])
+
   /**
    * Si la zona del aviso no tiene comparables, el servidor los trae en segundo plano (apagado por defecto en el servidor).
    * El análisis ya se mostró con lo que había; cuando llegan, se recalcula sin borrar lo que se ve.
@@ -484,7 +502,7 @@ export function useBuyAnalysis() {
   }, [])
 
   return {
-    state, submit, submitManual, addComparable, removeComparable, confirmField, applyProfile, expandOnlineSearch,
+    state, submit, submitManual, addComparable, removeComparable, confirmField, applyProfile, expandOnlineSearch, analyzePhotos,
     save, discard, share, reset, holdRead, track: ev,
   }
 }
