@@ -10,7 +10,7 @@ import type { StoredOperation } from '@/lib/userOperations'
 import { useVaraState } from '@/hooks/useVaraState'
 import { resolveOperationContext, type Journey } from '@/lib/journey'
 import { getOperations, toSummary, loadOperations, deleteOperationAnywhere } from '@/lib/userOperations'
-import { buildTransaction, clearTaskState } from '@/lib/operationFromChecklist'
+import { buildTransaction } from '@/lib/operationFromChecklist'
 
 export interface OperationsState {
   operations: UserOperationSummary[]
@@ -30,7 +30,7 @@ export interface OperationsState {
   usingDemo: boolean
   loaded: boolean
   error: boolean
-  deleteOperation: (id: string) => void
+  deleteOperation: (id: string) => Promise<void>
 }
 
 export function useOperations(): OperationsState {
@@ -56,12 +56,22 @@ export function useOperations(): OperationsState {
 
   useLoad(reload)
 
-  const deleteOperation = useCallback((id: string) => {
-    clearTaskState(id)
-    void deleteOperationAnywhere(id).finally(reload)
-    setOwn(prev => prev.filter(o => o.id !== id))
-    setOwnRaw(prev => prev.filter(o => o.id !== id))
-  }, [reload])
+  const deleteOperation = useCallback(async (id: string) => {
+    await deleteOperationAnywhere(id)
+    const remaining = await loadOperations()
+    if (remaining.length === 0) {
+      try {
+        for (const key of ['vara_operation_id', 'vara_property_url', 'vara_province', 'vara_onboarding_done', 'vara_journey_type', 'vara_dismissed_guidance']) {
+          localStorage.removeItem(key)
+        }
+        window.dispatchEvent(new Event('vara-state-changed'))
+      } catch {}
+    } else if (vara.operationId === id) {
+      vara.setOperationId('')
+    }
+    setOwn(remaining.map(toSummary))
+    setOwnRaw(remaining)
+  }, [vara.operationId, vara.setOperationId])
 
   const state = useMemo(() => {
     // Una operación propia arma sus etapas con el motor regulatorio; las demo salen del store.
