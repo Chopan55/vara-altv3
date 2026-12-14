@@ -121,7 +121,7 @@ export function useGlobalNextBestAction() {
     const alerts: Array<{ operationId: string; title: string; label: string; severity: 'HIGH' | 'MEDIUM'; opType: 'BUY' | 'SELL' }> = []
 
     for (const op of operations) {
-      if (op.status !== 'ACTIVE') continue
+      if (op.status !== 'ACTIVE' || !op.propertyId) continue
       const txn = getTransactionData(op.id)
       if (!txn) continue
 
