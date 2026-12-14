@@ -231,11 +231,11 @@ describe('venta', () => {
 describe('qué propiedad se muestra', () => {
   const imported = { source: 'imported', id: 'imp' }
   const draft = { source: 'draft', id: 'dr' }
-  it('la vinculada manda; si no, compra usa la importada y venta el borrador', () => {
+  it('solo la vinculada; nunca toma propiedades de otras operaciones', () => {
     const linked = { source: 'imported', id: 'linked' }
     expect(pickDashboardProperty('BUY', linked, [draft, imported])?.id).toBe('linked')
-    expect(pickDashboardProperty('BUY', null, [draft, imported])?.id).toBe('imp')
-    expect(pickDashboardProperty('SELL', null, [imported, draft])?.id).toBe('dr')
+    expect(pickDashboardProperty('BUY', null, [draft, imported])).toBeNull()
+    expect(pickDashboardProperty('SELL', null, [imported, draft])).toBeNull()
     expect(pickDashboardProperty('SELL', null, [imported])).toBeNull()
     expect(pickDashboardProperty('BUY', null, [])).toBeNull()
   })

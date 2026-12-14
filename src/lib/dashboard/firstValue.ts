@@ -137,17 +137,13 @@ export function withProperty(txn: Transaction, property: DashboardProperty | nul
   return property ? { ...txn, property } : txn
 }
 
-/**
- * Qué propiedad corresponde mostrar. La vinculada a la operación manda; si no hay vínculo explícito,
- * en compra se usa la última que el usuario importó ("la que estás mirando") y en venta el borrador propio.
- */
+/** Solo una propiedad vinculada explícitamente corresponde a esta operación. */
 export function pickDashboardProperty<T extends { source: string }>(
-  kind: OperationKind,
+  _kind: OperationKind,
   linked: T | null,
-  all: T[],
+  _all: T[],
 ): T | null {
-  if (linked) return linked
-  return (kind === 'BUY' ? all.find(p => p.source === 'imported') : all.find(p => p.source === 'draft')) ?? null
+  return linked
 }
 
 /** El estado vacío depende SOLO de que no haya operaciones (con o sin cuenta), y solo cuando ya se terminó de cargar. */
