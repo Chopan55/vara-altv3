@@ -972,7 +972,7 @@ export default function PartnerOnboardingPage() {
     return (
       <div className="min-h-screen bg-slate-50 px-4 py-10">
         <div className="max-w-md mx-auto bg-white rounded-2xl border border-slate-200/70 p-6 text-center">
-          <h1 className="font-bold text-slate-900">Necesitas una cuenta</h1>
+          <h1 id="main-content" tabIndex={-1} className="font-bold text-slate-900">Necesitas una cuenta</h1>
           <p className="text-sm text-slate-500 mt-2">
             El alta de Visit Partner queda asociada a tu cuenta de VARA.
           </p>
@@ -995,7 +995,7 @@ export default function PartnerOnboardingPage() {
           <ArrowLeft size={14} aria-hidden="true" /> Volver al portal
         </Link>
 
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+        <h1 id="main-content" tabIndex={-1} className="text-2xl font-extrabold text-slate-900 tracking-tight">
           Alta de Visit Partner
         </h1>
         <p className="text-sm text-slate-500 mt-1">
