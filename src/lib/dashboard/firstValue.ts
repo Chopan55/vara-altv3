@@ -271,6 +271,21 @@ export function buildFirstValue(input: FirstValueInput): FirstValue {
   const { kind, operationId, property } = input
   const txn = input.transaction ? withProperty(input.transaction, property) : null
   const kindLabel = kind === 'BUY' ? 'Compra' : 'Venta'
+  if (!property) {
+    const primary: NextAction = kind === 'BUY' ? SETUP_PROPERTY_BUY : {
+      ...SETUP_PLAN_SELL,
+      title: 'Primero, vincula tu propiedad',
+      why: 'Necesitamos los datos de tu propiedad para preparar un plan de venta personalizado.',
+      evidence: ['No hay una propiedad vinculada'],
+      cta: { label: 'Agregar propiedad', href: '/publicar' },
+    }
+    return {
+      kind, kindLabel, stage: null, progress: 0,
+      health: 'NEW', healthLabel: 'Sin propiedad vinculada', healthReason: 'Aún no hay un cronograma activo',
+      primary, upNext: [], attention: [], uncertainties: [], pendingDocs: 0,
+      stepsDone: 0, stepsTotal: 0, costs: { known: false, reason: 'NO_PROPERTY' },
+    }
+  }
   const attention = attentionItems(txn)
   const blockedCount = txn ? txn.stages.flatMap(s => s.tasks).filter(t => t.status === 'BLOCKED').length : 0
   const highRisks = (txn?.risks ?? []).filter(r => r.severity === 'HIGH').length

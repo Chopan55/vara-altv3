@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations } from '@/hooks/useOperations'
 import { journeyToStored } from '@/lib/journey'
@@ -119,6 +120,18 @@ function OperationView({ op, operations, onSelect, onDelete, getTransactionData 
   const fv = buildFirstValue({ kind, operationId: op.id, transaction: getTransactionData(op.id), property, steps: plan.steps })
   const refs = operations.map(o => ({ id: o.id, title: o.title, type: o.type, progress: o.progress, country: o.country }))
   const place = [op.city, op.province].filter(Boolean).join(', ')
+
+  if (!property) return (
+    <>
+      <OperationHeader fv={fv} title={`${kind === 'BUY' ? 'Compra' : 'Venta'} sin propiedad vinculada`} place="" country={op.country} operations={refs} activeId={op.id} onSelect={onSelect} />
+      <section className="rounded-2xl border border-slate-200 bg-white p-5">
+        <h2 className="text-sm font-bold text-slate-900">Primero, vincula una propiedad</h2>
+        <p className="mt-2 text-sm text-slate-600">Cuando tengas una propiedad asociada, podrás organizar las tareas y fechas de tu operación. Por ahora no hay un cronograma activo.</p>
+        <Link href={kind === 'BUY' ? '/propiedades' : '/publicar'} className="mt-4 inline-flex rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Agregar propiedad</Link>
+      </section>
+      <OperationsPanel operations={refs} activeId={op.id} onSelect={onSelect} onDelete={onDelete} />
+    </>
+  )
 
   return (
     <>
