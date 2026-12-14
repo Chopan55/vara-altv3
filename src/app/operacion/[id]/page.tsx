@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useBrowserValue } from '@/hooks/useHydrated'
 import Link from 'next/link'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
-import { Handshake, History } from 'lucide-react'
+import { Handshake, History, Trash2 } from 'lucide-react'
 import { ArrowLeft, CheckCircle2, Clock, AlertCircle, Lock, ChevronDown, ChevronUp, MapPin, FileText, User, DollarSign, Calendar, ShieldAlert, Zap, Sparkles } from 'lucide-react'
 import { InfoTip } from '@/components/ui/InfoTip'
 import { Badge } from '@/components/ui/Badge'
@@ -123,7 +123,7 @@ export default function OperacionPage() {
     : 'tareas'
   const operationId = typeof params.id === 'string' ? params.id : 'txn-001'
   const { operation } = useOperation(operationId)
-  const { relations, getTransactionData, getStoredOperation, operations, activeOperation, journey, loaded: opsLoaded } = useOperations()
+  const { relations, getTransactionData, getStoredOperation, operations, activeOperation, journey, loaded: opsLoaded, deleteOperation } = useOperations()
   // «/operacion/inicio» es el link del menú cuando todavía no se sabe cuál es la operación activa
   // (por ejemplo, alguien sin cuenta recién creó la suya): se abre la activa, o la primera.
   const router = useRouter()
@@ -178,6 +178,22 @@ export default function OperacionPage() {
   // Sin elección, queda abierta la etapa en curso; '' = todas cerradas.
   const [chosenStage, setOpenStage] = useState<string | null>(null)
   const openStage = chosenStage ?? txn?.currentStageId ?? ''
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState(false)
+  const removeOperation = async () => {
+    if (!userOp || deleting || !confirm('¿Eliminar esta operación? Esta acción no se puede deshacer.')) return
+    setDeleting(true)
+    setDeleteError(false)
+    try {
+      await deleteOperation(userOp.id)
+      router.replace('/dashboard')
+    } catch {
+      setDeleteError(true)
+    } finally {
+      setDeleting(false)
+    }
+  }
+
 
   if (!txn) {
     // Estado puente: nunca una pantalla vacía sin explicación.
@@ -287,8 +303,12 @@ export default function OperacionPage() {
                 </Link>
               )}
             </div>
+            <div className="flex flex-col items-end gap-2">
             <Badge variant="brand">{txn.progress > 0 ? `${txn.progress}%` : 'Sin avances todavía'}</Badge>
+              {userOp && <button type="button" disabled={deleting} onClick={() => void removeOperation()} className="flex min-h-10 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"><Trash2 size={14} aria-hidden="true" /> {deleting ? 'Eliminando…' : 'Eliminar operación'}</button>}
+            </div>
           </div>
+          {deleteError && <p role="alert" className="mb-2 text-sm text-red-700">No pudimos completar la eliminación. Actualiza la página y verifica el estado antes de volver a intentarlo.</p>}
           <Progress value={txn.progress} />
         </div>
       </header>
