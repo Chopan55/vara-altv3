@@ -48,11 +48,11 @@ describe('subida de una operación a la cuenta (insertOperation)', () => {
     expect(fake.inserts).toHaveLength(0)
   })
 
-  it('una propiedad local (no UUID) no rompe la subida: se sube sin ese vínculo; una real se conserva', async () => {
-    await insertOperation(op({ propertyId: 'imported-1760000000000' }))
-    expect(fake.inserts[0].property_id).toBeNull()
-    await insertOperation(op({ propertyId: PROP_UUID }))
-    expect(fake.inserts[1].property_id).toBe(PROP_UUID)
+  it('una propiedad local impide subir una operación sin vínculo; una real se conserva', async () => {
+    expect(await insertOperation(op({ propertyId: 'imported-1760000000000' }))).toBeNull()
+    expect(fake.inserts).toHaveLength(0)
+    expect(await insertOperation(op({ propertyId: PROP_UUID }))).toBe(UUID)
+    expect(fake.inserts[0].property_id).toBe(PROP_UUID)
   })
 
   it('si ya estaba subida (clave duplicada) no la duplica: devuelve la existente, y solo si es del usuario', async () => {
