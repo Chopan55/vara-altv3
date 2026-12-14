@@ -106,7 +106,7 @@ function OperationView({ op, operations, onSelect, onDelete, getTransactionData 
   op: UserOperationSummary
   operations: UserOperationSummary[]
   onSelect: (id: string) => void
-  onDelete: (id: string) => void
+  onDelete: (id: string) => Promise<void>
   getTransactionData: (id: string) => Transaction | null
 }) {
   const kind: OperationKind = op.type === 'SELL' ? 'SELL' : 'BUY'
