@@ -22,7 +22,7 @@ export const metadata = {
 
 export default function ComoUsarPage() {
   return (
-    <main className="min-h-screen bg-surface text-ink">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-surface text-ink">
       <header className="border-b border-line bg-white/80 print:hidden">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
           <VaraLogo size={26} />
