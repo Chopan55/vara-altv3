@@ -355,7 +355,7 @@ export default function VaraVisitPage() {
               ))}
             </div>
             <p className="text-[11px] text-slate-500 mt-3">
-              El partner no negocia por vos y no recibe llaves salvo un protocolo especial acordado.
+              El Visit Partner no negocia en tu nombre y no recibe llaves salvo un protocolo especial acordado.
             </p>
           </Fold>
 
