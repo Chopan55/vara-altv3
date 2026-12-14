@@ -76,18 +76,18 @@ describe('compra · operación nueva sin propiedad', () => {
   it('estado "Recién empezada" con su motivo, sin alarmas falsas', () => {
     const v = fv()
     expect(v.health).toBe('NEW')
-    expect(v.healthLabel).toBe('Recién empezada')
-    expect(v.healthReason).toBe('Todavía no marcaste ningún paso')
+    expect(v.healthLabel).toBe('Sin propiedad vinculada')
+    expect(v.healthReason).toBe('Aún no hay un cronograma activo')
     expect(v.attention).toEqual([]) // los documentos pendientes no son un riesgo
-    expect(v.pendingDocs).toBeGreaterThan(0)
-    expect(v.stage?.index).toBe(1)
+    expect(v.pendingDocs).toBe(0)
+    expect(v.stage).toBeNull()
     expect(v.progress).toBe(0)
   })
 
   it('no inventa costos: dice que no puede calcularlos y no repite "cargá el precio"', () => {
     const v = fv()
     expect(v.costs).toEqual({ known: false, reason: 'NO_PROPERTY' })
-    expect(v.uncertainties.map(u => u.id)).toContain('costs_unknown')
+    expect(v.uncertainties).toEqual([])
     expect(v.upNext.map(a => a.id)).not.toContain('missing_price')
     expect(v.upNext.length).toBeLessThanOrEqual(2)
     expect(v.upNext.map(a => a.id)).not.toContain(v.primary.id)
@@ -190,13 +190,13 @@ describe('venta', () => {
     const v = buildFirstValue({ kind: 'SELL', operationId: sellOp.id, transaction: buildTransaction(sellOp), property: null })
     expect(v.kind).toBe('SELL')
     expect(v.kindLabel).toBe('Venta')
-    expect(v.primary.id).toMatch(/^sell_/)
-    expect(v.primary.evidence[0]).toMatch(/^Paso 1 de \d+ de tu venta$/)
-    expect(v.primary.cta.href).toBe(`/operacion/${sellOp.id}?tab=tareas`)
-    expect(v.upNext).toHaveLength(2)
+    expect(v.primary.id).toBe('setup_plan_sell')
+    expect(v.primary.evidence[0]).toBe('No hay una propiedad vinculada')
+    expect(v.primary.cta.href).toBe('/publicar')
+    expect(v.upNext).toHaveLength(0)
     expect(v.health).toBe('NEW')
     const u = v.uncertainties.find(x => x.id === 'no_property')
-    expect(u?.cta?.href).toBe('/preparar-venta')
+    expect(u).toBeUndefined()
   })
 
   it('con el plan de la cuenta, la acción es el primer paso sin hacer y el avance sale de los pasos', () => {
@@ -219,12 +219,12 @@ describe('venta', () => {
   })
 
   it('todo hecho, o ni siquiera hay plan, también tienen una acción clara', () => {
-    const done = buildFirstValue({ kind: 'SELL', operationId: 'o', transaction: null, property: null, steps: [{ key: 'a', title: 'A', description: '', done: true }] })
+    const done = buildFirstValue({ kind: 'SELL', operationId: 'o', transaction: null, property: prop(), steps: [{ key: 'a', title: 'A', description: '', done: true }] })
     expect(done.primary.id).toBe('sell_all_done')
     const none = buildFirstValue({ kind: 'SELL', operationId: 'o', transaction: null, property: null })
     expect(none.primary.id).toBe('setup_plan_sell')
-    expect(none.primary.cta.href).toBe('/preparar-venta')
-    expect(none.uncertainties.map(u => u.id)).toContain('no_plan')
+    expect(none.primary.cta.href).toBe('/publicar')
+    expect(none.uncertainties).toEqual([])
   })
 })
 
@@ -264,7 +264,7 @@ describe('la pantalla se lee en 5 segundos', () => {
     const at = (s: string) => screen.indexOf(s)
     expect(at('Compra')).toBeGreaterThan(-1)
     // Encabezado: "Compra · estado" (arriba) → título → motivo; después la acción, lo que falta y lo que sigue.
-    const order = ['Recién empezada', 'Mi compra', 'Todavía no marcaste ningún paso', 'Primero, la propiedad que estás mirando', 'En qué me baso', 'Cargar la propiedad', 'Lo que falta saber', 'Después de esto']
+    const order = ['Sin propiedad vinculada', 'Mi compra', 'Aún no hay un cronograma activo', 'Primero, la propiedad que estás mirando', 'En qué me baso', 'Cargar la propiedad']
     const positions = order.map(at)
     expect(positions.every(p => p > -1)).toBe(true)
     expect([...positions].sort((a, b) => a - b)).toEqual(positions)
@@ -292,5 +292,15 @@ describe('la página ya no repite ni inventa', () => {
     const p = read('src/app/dashboard/page.tsx')
     expect(p).toContain('buildFirstValue')
     expect(p.match(/buildFirstValue\(/g)).toHaveLength(1)
+  })
+})
+
+ describe('sin propiedad vinculada, no hay cronograma activo', () => {
+  it.each(['BUY', 'SELL'] as const)('ignora avance residual y tareas completadas de %s', kind => {
+    const txn = buildTransaction(kind === 'BUY' ? buyOp : sellOp)
+    txn.stages[0].tasks[0].status = 'DONE'
+    txn.progress = 50
+    const v = buildFirstValue({kind, operationId: txn.id, transaction: txn, property: null, steps: [{key:'offer',title:'Oferta',description:'',done:true}]})
+    expect(v).toMatchObject({stage:null,progress:0,pendingDocs:0,stepsDone:0,stepsTotal:0,upNext:[],attention:[]})
   })
 })
