@@ -53,7 +53,7 @@ describe('estado vacío', () => {
 
   it('muestra una sola decisión y ninguna demo ni promoción', () => {
     const html = renderToStaticMarkup(createElement(EmptyDashboard))
-    expect(html).toContain('Empezá tu operación')
+    expect(html).toContain('Inicia tu operación')
     expect(html).toContain('href="/onboarding"')
     expect(html).toContain('Crear mi operación')
     expect(html).toContain('href="/analizar"')

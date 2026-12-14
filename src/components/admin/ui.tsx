@@ -75,7 +75,7 @@ export function PeriodPicker({ value, onChange, options = [7, 30, 90, 365] }: { 
 const STATUS: Record<AccountStatus, { label: string; cls: string }> = {
   active: { label: 'Activa', cls: 'bg-emerald-50 text-emerald-700' },
   suspended: { label: 'Suspendida', cls: 'bg-amber-50 text-amber-700' },
-  deleted: { label: 'De baja', cls: 'bg-slate-200 text-slate-600' },
+  deleted: { label: 'Desactivada', cls: 'bg-slate-200 text-slate-600' },
 }
 export function StatusBadge({ status }: { status: AccountStatus }) {
   const s = STATUS[status]
@@ -84,9 +84,9 @@ export function StatusBadge({ status }: { status: AccountStatus }) {
 
 export const PLAN_LABEL: Record<PlanId, string> = { none: 'Sin plan', essential: 'Essential', plus: 'Plus', premium: 'Premium' }
 export const BILLING_LABEL: Record<BillingStatus, string> = {
-  free_beta: 'Beta gratis', trial: 'Prueba', active: 'Activo', past_due: 'Con deuda', canceled: 'Cancelado',
+  free_beta: 'Beta gratuita', trial: 'Prueba', active: 'Activo', past_due: 'Con deuda', canceled: 'Cancelado',
 }
-export const ROLE_LABEL = { CLIENT: 'Cliente', PARTNER: 'Partner', ADMIN: 'Admin' } as const
+export const ROLE_LABEL = { CLIENT: 'Cliente', PARTNER: 'Visit Partner', ADMIN: 'Administrador' } as const
 
 export const fieldCls = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20'
 export const btnPrimary = 'inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50'
