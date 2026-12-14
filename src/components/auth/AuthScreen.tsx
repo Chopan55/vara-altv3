@@ -32,7 +32,7 @@ const THEME = {
 } as const
 
 const FIELD_BASE =
-  'w-full pl-11 py-3.5 rounded-2xl border-2 border-slate-100 outline-none text-slate-800 text-sm placeholder:text-slate-300 transition-all duration-200 focus:shadow-[0_0_0_4px_rgba(110,111,237,0.15)]'
+  'w-full pl-11 py-3.5 rounded-2xl border-2 border-slate-100 outline-none text-slate-800 text-sm placeholder:text-slate-600 transition-all duration-200 focus:shadow-[0_0_0_4px_rgba(110,111,237,0.15)]'
 
 function translateError(raw: string): string {
   const m = raw.toLowerCase()
@@ -366,7 +366,7 @@ const CLIENT_VALUE_PROPS = [
   {
     icon: Compass,
     title: 'Qué falta, qué riesgo hay y qué hacer ahora',
-    detail: 'Convierte información en acción con Next Best Action. Una buena recomendación puede ser “no avances”.',
+    detail: 'Faro te sugiere el siguiente paso y te avisa si conviene esperar.',
   },
   {
     icon: Scale,
