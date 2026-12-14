@@ -36,19 +36,6 @@ export function FaroAvatar({ state = 'idle', size = 48, levelRef, audio = false 
         <span className="faro-motion"><Image src="/vara/faro/faro.svg" alt="" width={107} height={180} unoptimized className="faro-art h-full w-auto object-contain" /></span>
         {state === 'speaking' && audio && <span className="faro-mouth" /> }
       </span>
-      <style jsx>{`
-        .faro-voice { transform: scale(var(--faro-voice, 1)); }
-        .faro-mouth { position: absolute; left: 50%; top: 29%; width: 10%; height: 4%; border-radius: 50%; background: #49331e; opacity: var(--faro-mouth, 0); transform: translate(-50%, -50%) scaleY(var(--faro-mouth, 0)); pointer-events: none; }
-        .faro-art { animation: faro-float 3.5s ease-in-out infinite; }
-        [data-faro-state="listening"] .faro-art { animation: faro-listen 3s ease-in-out infinite; }
-        [data-faro-state="thinking"] .faro-art { animation: faro-think 2s ease-in-out infinite; }
-        [data-faro-state="speaking"] .faro-art { animation: none; }
-        [data-faro-state="error"] .faro-art { animation: none; }
-        @keyframes faro-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-3%) } }
-        @keyframes faro-listen { 0%,100% { transform: rotate(3deg) } 50% { transform: rotate(6deg) translateY(-2%) } }
-        @keyframes faro-think { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(3deg) translateY(-3%) } }
-        @media (prefers-reduced-motion: reduce) { .faro-art { animation: none !important; } .faro-voice { transform: none !important; } .faro-mouth { display: none; } }
-      `}</style>
     </span>
   )
 }
