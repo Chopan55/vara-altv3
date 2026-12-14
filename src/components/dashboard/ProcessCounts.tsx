@@ -11,7 +11,7 @@ const ITEMS: { key: keyof ProcessCounts; label: string; href: string; Icon: Luci
   { key: 'properties', label: 'Propiedades', href: '/propiedades', Icon: Home },
   { key: 'visits', label: 'Visitas', href: '/mis-visitas', Icon: CalendarCheck },
   { key: 'offers', label: 'Ofertas', href: '/ofertas', Icon: Handshake },
-  { key: 'agreements', label: 'Acuerdos', href: '/ofertas', Icon: BadgeCheck },
+  { key: 'agreements', label: 'Ofertas aceptadas', href: '/ofertas', Icon: BadgeCheck },
 ]
 
 /** Cuatro números del proceso completo, con datos reales. Mientras carga no muestra nada (no inventa ceros). */
@@ -36,7 +36,9 @@ export function ProcessCountsBar() {
 
   if (!counts) return null
   return (
-    <nav aria-label="Tu proceso en números" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <section aria-label="Resumen de tu cuenta">
+    <p className="mb-2 text-xs font-medium text-slate-600">Resumen de toda tu cuenta</p>
+    <nav aria-label="Propiedades, visitas y ofertas de tu cuenta" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {ITEMS.map(({ key, label, href, Icon }) => (
         <Link key={key} href={href}
           className="flex min-h-14 items-center gap-3 rounded-2xl border border-cream-line bg-white px-3 py-2 hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
@@ -48,5 +50,6 @@ export function ProcessCountsBar() {
         </Link>
       ))}
     </nav>
+    </section>
   )
 }
