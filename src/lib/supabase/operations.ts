@@ -73,7 +73,8 @@ export async function insertOperation(op: StoredOperation): Promise<string | nul
   // property_id es uuid en la base: un id local de propiedad (no UUID) haría fallar toda la operación y no se migraría nunca.
   const propertyId = op.propertyId && isUuid(op.propertyId) ? op.propertyId : null
   if (op.propertyId && !propertyId) {
-    log.warn('operation.insert.property_id_not_uuid', 'La propiedad vinculada todavía es local: la operación se sube sin ese vínculo.', { operationId: op.id })
+    log.warn('operation.insert.property_id_not_uuid', 'La propiedad vinculada todavía es local: se conserva la operación local hasta migrar la propiedad.', { operationId: op.id })
+    return null
   }
   const payload = {
     // Misma identidad que en el navegador (UUID): no cambia la selección ni el estado de las tareas.
