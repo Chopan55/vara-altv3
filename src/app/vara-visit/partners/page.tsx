@@ -12,7 +12,7 @@ import { ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, TIER_CRITERIA, TIER_PRICE_PRE
 
 export const metadata: Metadata = {
   title: 'Sé Visit Partner · VARA Visit',
-  description: 'Acepta visitas en tus horarios, define tu tarifa y construye una reputación verificable. Primera red de Visit Partners en CABA y Gran Buenos Aires.',
+  description: 'Acepta visitas en tus horarios, define tu tarifa y construye una reputación verificable. Estamos formando la red de Visit Partners en CABA y Gran Buenos Aires.',
   alternates: { canonical: '/vara-visit/partners' },
 }
 
@@ -88,14 +88,14 @@ export default function PartnersLandingPage() {
         <section id="main-content" tabIndex={-1} className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-10 md:pb-28 md:pt-16 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 ring-1 ring-white/15">
-              <Sparkles size={13} aria-hidden="true" /> Primera red de Visit Partners · CABA y Gran Buenos Aires
+              <Sparkles size={13} aria-hidden="true" /> Estamos formando la red · CABA y Gran Buenos Aires
             </p>
             <h1 className="font-display mt-6 text-4xl font-black leading-[1.04] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              Convierte tus visitas en un{' '}
+              Tu conocimiento de la zona,{' '}
               <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-200 bg-clip-text text-transparent">servicio profesional</span>.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300 text-balance">
-              Acepta visitas en tus horarios libres, define tu tarifa y construye una reputación verificable. Tu conocimiento de la zona, convertido en ingresos variables.
+              Muestra propiedades o acompaña a quienes quieren conocerlas. Elige cuándo y dónde trabajar, define tu tarifa dentro de las bandas de VARA y construye una reputación verificable.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
@@ -116,31 +116,26 @@ export default function PartnersLandingPage() {
             </ul>
           </div>
 
-          {/* Escalera de crecimiento: los niveles se ganan con trayectoria. */}
-          <div aria-hidden="true" className="relative mx-auto w-full max-w-md">
-            <div className="rounded-3xl bg-white/[0.07] p-6 ring-1 ring-white/15 backdrop-blur">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
-                <span className="inline-flex items-center gap-1.5"><TrendingUp size={14} className="text-emerald-300" /> Tu camino</span>
-                <span className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-emerald-200">se calcula con tus visitas</span>
-              </div>
-              <div className="mt-6 flex h-44 items-end gap-3">
-                {[34, 56, 80, 108, 140].map((h, i) => (
-                  <div key={i} className="flex flex-1 flex-col items-center justify-end gap-2">
-                    <div
-                      className="w-full rounded-t-xl bg-gradient-to-t from-brand-600 via-teal-400 to-emerald-300 shadow-[0_0_30px_-6px_rgba(52,211,153,0.6)]"
-                      style={{ height: h }}
-                    />
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2 grid grid-cols-5 gap-2 text-center text-[9px] sm:gap-3 sm:text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                {['Inicio', 'Verified', 'Pro', 'Expert', 'Elite'].map(l => <span key={l} className="truncate">{l}</span>)}
-              </div>
+          {/* Recorrido ilustrativo, sin simular demanda real. */}
+          <div className="relative mx-auto w-full max-w-md rounded-[2rem] bg-white p-6 text-slate-900 shadow-2xl sm:p-8">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
+              <div><p className="text-xs font-semibold uppercase tracking-widest text-teal-700">Así funciona tu trabajo</p><h2 className="mt-1 text-xl font-extrabold">Una visita, de principio a fin</h2></div>
+              <span className="rounded-full bg-teal-50 p-3 text-teal-700"><ClipboardCheck size={22} aria-hidden="true" /></span>
             </div>
-            <div className="absolute -bottom-5 -left-3 hidden rounded-2xl bg-white px-4 py-3 text-brand-950 shadow-2xl sm:block">
-              <p className="text-xs font-semibold text-slate-500">Tu reputación</p>
-              <p className="text-sm font-extrabold">Es tuya y se construye visita a visita</p>
-            </div>
+            <ol className="mt-5 space-y-5">
+              {[
+                { icon: Clock, title: 'Elige una visita', body: 'Revisa la zona, el horario y las condiciones antes de aceptar.' },
+                { icon: KeyRound, title: 'Llega y valida el PIN', body: 'El inicio queda registrado en VARA.' },
+                { icon: FileText, title: 'Recorre y entrega tu reporte', body: 'Registra hechos para ayudar al cliente a decidir.' },
+                { icon: TrendingUp, title: 'Construye tu trayectoria', body: 'Las visitas completadas suman a tu historial.' },
+              ].map(({ icon: Icon, title, body }, i) => (
+                <li key={title} className="flex items-start gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-800"><Icon size={19} aria-hidden="true" /></span>
+                  <div><p className="text-sm font-bold">{i + 1}. {title}</p><p className="mt-1 text-sm leading-relaxed text-slate-600">{body}</p></div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-6 border-t border-slate-200 pt-4 text-xs leading-relaxed text-slate-600">Recorrido ilustrativo. No representa una solicitud real ni garantiza ingresos.</p>
           </div>
         </section>
       </div>
@@ -149,10 +144,10 @@ export default function PartnersLandingPage() {
       <section className="mx-auto max-w-4xl px-5 py-16 text-center md:py-24">
         <Reveal>
           <h2 className="font-display text-3xl font-extrabold tracking-tight text-brand-900 text-balance md:text-5xl">
-            Muchas visitas. Mucho tiempo. Pocos cierres.
+            Tu tiempo vale, aunque no se cierre una venta.
           </h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft text-balance">
-            Si ya conoces propiedades y barrios, puedes ofrecer una visita profesional como servicio, sin depender de que la operación termine en una venta.
+            Si conoces propiedades y barrios, puedes postularte para brindar un servicio de visita independiente. Tu trabajo consiste en acompañar y registrar lo observado, no en vender.
           </p>
         </Reveal>
         <Reveal delay={120}>
@@ -172,13 +167,29 @@ export default function PartnersLandingPage() {
         </Reveal>
       </section>
 
+      <section className="mx-auto max-w-6xl px-5 pb-16 md:pb-24" aria-labelledby="partner-fit">
+        <div className="grid gap-8 rounded-3xl border border-cream-line bg-white p-6 md:grid-cols-2 md:p-10">
+          <div>
+            <p className="text-sm font-bold text-teal-700">¿Es para ti?</p>
+            <h2 id="partner-fit" className="mt-2 font-display text-3xl font-extrabold tracking-tight text-brand-900">Buscamos personas confiables que conozcan su zona.</h2>
+            <p className="mt-4 leading-relaxed text-ink-soft">Puedes postularte si tienes experiencia relevante o conocimiento local y disponibilidad para capacitarte. Cada solicitud se evalúa según los requisitos del servicio y la normativa aplicable.</p>
+          </div>
+          <div className="flex flex-col justify-center">
+            <ul className="space-y-3 text-sm text-ink-soft">
+              {['Puntualidad y trato profesional', 'Capacidad para observar y registrar hechos', 'Identidad y referencias verificables', 'Respeto por los límites del rol: sin negociar ni recibir señas'].map(item => <li key={item} className="flex items-start gap-2"><BadgeCheck size={18} className="mt-0.5 shrink-0 text-teal-700" aria-hidden="true" />{item}</li>)}
+            </ul>
+            <Link href="/vara-visit/postular" className="mt-6 inline-flex min-h-12 w-fit items-center gap-2 rounded-full bg-brand-900 px-6 font-bold text-white hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900">Iniciar mi postulación <ArrowRight size={17} aria-hidden="true" /></Link>
+          </div>
+        </div>
+      </section>
+
       {/* ─────────── Cómo funciona ─────────── */}
       <section id="como-funciona" className="scroll-mt-6 bg-white py-16 md:py-24">
         <div className="mx-auto max-w-5xl px-5">
           <div className="text-center">
             <p className="text-sm font-bold text-teal-700">Cómo funciona</p>
             <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-brand-900 text-balance md:text-4xl">
-              Siete pasos obligatorios
+              Prepárate para ser Visit Partner
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-ink-soft">
               Cuidamos a quien entra a una casa ajena. Por eso el alta es seria: esa seriedad es la que hace que los clientes confíen en ti.
@@ -314,7 +325,7 @@ export default function PartnersLandingPage() {
       <section className="relative isolate overflow-hidden bg-gradient-to-br from-brand-900 via-brand-800 to-teal-800 py-16 text-center text-white md:py-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_0%,rgba(110,231,183,0.25),transparent_60%)]" />
         <div className="mx-auto max-w-3xl px-5">
-          <h2 className="font-display text-3xl font-black tracking-tight text-balance md:text-5xl">Empieza a construir tu reputación.</h2>
+          <h2 className="font-display text-3xl font-black tracking-tight text-balance md:text-5xl">Súmate a la primera etapa de VARA Visit.</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-slate-200 text-balance">Ofrece visitas profesionales y sigue siendo independiente.</p>
           <Link
             href="/vara-visit/postular"
