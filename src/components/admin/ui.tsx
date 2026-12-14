@@ -26,7 +26,7 @@ export function Page({ title, subtitle, actions, children, wide }: {
   title: string; subtitle?: string; actions?: React.ReactNode; children: React.ReactNode; wide?: boolean
 }) {
   return (
-    <main className={cn('mx-auto w-full px-4 py-6 sm:px-8 sm:py-8', wide ? 'max-w-[1240px]' : 'max-w-4xl')}>
+    <main id="main-content" tabIndex={-1} className={cn('mx-auto w-full px-4 py-6 sm:px-8 sm:py-8', wide ? 'max-w-[1240px]' : 'max-w-4xl')}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-[26px] font-bold tracking-tight text-ink">{title}</h1>
