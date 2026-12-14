@@ -11,7 +11,7 @@ import {
   AttentionCard, CostsCard, DashboardLoading, DocsRow, EmptyDashboard, NovedadesWidget, OperationHeader, OperationsPanel,
   PropertyCard, SellerChecklist, SellerReferences, UncertaintyNotice, UpNextList, estimatedDueDate,
 } from '@/components/dashboard/DashboardParts'
-import { loadUserProperties, loadUserPropertyById, type UserProperty } from '@/lib/userProperties'
+import { loadUserPropertyById, type UserProperty } from '@/lib/userProperties'
 import { buildFirstValue, pickDashboardProperty, shouldShowEmptyState, type OperationKind, type PlanStep } from '@/lib/dashboard/firstValue'
 import { fetchSellerTasks, fetchBuyerTasks, toggleOperationTask, setOperationTaskDueDate, taskDefsFor, type SellerTaskState } from '@/lib/supabase/sellerTasks'
 import type { Transaction, UserOperationSummary } from '@/types'
@@ -31,7 +31,7 @@ function useDashboardProperty(op: UserOperationSummary, kind: OperationKind) {
     let alive = true
     ;(async () => {
       const linked = op.propertyId ? await loadUserPropertyById(op.propertyId) : null
-      const all = linked ? [] : await loadUserProperties()
+      const all: UserProperty[] = []
       if (alive) setState({ ready: true, property: pickDashboardProperty(kind, linked, all) })
     })().catch(() => { if (alive) setState({ ready: true, property: null }) })
     return () => { alive = false }
@@ -122,7 +122,7 @@ function OperationView({ op, operations, onSelect, onDelete, getTransactionData 
 
   return (
     <>
-      <OperationHeader fv={fv} title={op.title} place={place} country={op.country} operations={refs} activeId={op.id} onSelect={onSelect} />
+      <OperationHeader fv={fv} title={property ? op.title : `${kind === 'BUY' ? 'Compra' : 'Venta'} sin propiedad vinculada`} place={property ? place : ''} country={op.country} operations={refs} activeId={op.id} onSelect={onSelect} />
 
       <ProcessCountsBar />
 
