@@ -71,7 +71,7 @@ export const FUNCIONES: GrupoFunciones[] = [
     titulo: 'Para comprar y para vender',
     intro: 'Están en el menú principal y en «Más».',
     funciones: [
-      { nombre: 'Inicio', beneficio: 'Ver de un vistazo cómo va tu operación y qué conviene hacer ahora.', uso: 'Seguí el botón de la próxima acción. Si algo no se entiende, tocá «Explicámelo simple».', donde: '«Inicio» en el menú.', requisito: 'cuenta' },
+      { nombre: 'Inicio', beneficio: 'Ver de un vistazo cómo va tu operación y qué conviene hacer ahora.', uso: 'Selecciona el botón de la próxima acción. Si tienes dudas, selecciona «Explícamelo con claridad».', donde: '«Inicio» en el menú.', requisito: 'cuenta' },
       { nombre: 'Qué hago ahora', beneficio: 'Tus próximos pasos ordenados, para no olvidarte de nada.', uso: 'Abre una acción y sigue su botón.', donde: '«Qué hago ahora» en el menú.', requisito: 'cuenta' },
       { nombre: 'Mi operación', beneficio: 'Toda tu operación en un lugar: tareas, riesgos, documentos, ofertas, costos, historial y quién participa.', uso: 'Usa las pestañas: «Tareas» (qué falta hacer), «Riesgos», «Documentos», «Ofertas», «Costos», «Qué pasó» (historial), «Timeline» (fechas) y «Equipo» (quién participa).', donde: '«Mi operación» en el menú.', requisito: 'cuenta' },
       { nombre: 'Documentos', beneficio: 'Saber qué papeles tienes, cuáles faltan y a quién pedírselos.', uso: 'Abre «Documentos» y revisa el estado de cada uno.', donde: '«Documentos» en el menú.', requisito: 'cuenta' },

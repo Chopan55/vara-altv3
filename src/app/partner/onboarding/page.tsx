@@ -144,7 +144,7 @@ function PersonalStep({
     if (ok && id) await saveMyContact(id, { phone: phone.trim(), email: email.trim() })
     setBusy(false)
     if (!ok || !id) {
-      setError('No pudimos guardar tus datos. Revisá tu conexión o volvé a entrar a tu cuenta.')
+      setError('No pudimos guardar tus datos. Revisa tu conexión o vuelve a iniciar sesión.')
       return
     }
     onSaved()
@@ -155,7 +155,7 @@ function PersonalStep({
       <Card title="Tus datos" hint="El nombre y la profesión se muestran en tu perfil público.">
         <div className="space-y-3">
           <Field id="name" label="Nombre y apellido" value={name}
-            onChange={e => setName(e.target.value)} placeholder="Como querés que te vean" />
+            onChange={e => setName(e.target.value)} placeholder="Cómo quieres aparecer en tu perfil" />
           <Field id="prof" label="Profesión u ocupación" value={profession}
             onChange={e => setProfession(e.target.value)} placeholder="Ej: Arquitecta, técnico en construcciones" />
           <Field id="years" label="Años de experiencia" type="number" min={0} max={60}
@@ -166,7 +166,7 @@ function PersonalStep({
             </label>
             <textarea id="bio" rows={3} maxLength={280} value={bio}
               onChange={e => setBio(e.target.value)}
-              placeholder="Qué zona conocés, cómo trabajás."
+              placeholder="Qué zona conoces y cómo trabajas."
               className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm resize-none" />
           </div>
         </div>
@@ -212,9 +212,9 @@ function PersonalStep({
             {problems.specialties && <SaveError>{problems.specialties}</SaveError>}
           </div>
           {([
-            ['aboutWhy', 'Por qué hacés esto', aboutWhy, setAboutWhy, 'Ej: Me gusta que nadie compre una casa con miedo a lo que no vio.'],
-            ['aboutFirst', 'Qué mirás primero en una propiedad', aboutFirst, setAboutFirst, 'Ej: La humedad y la luz: dicen más que el living.'],
-            ['aboutPromise', 'Qué le decís a quien te contrata', aboutPromise, setAboutPromise, 'Ej: Te cuento exactamente lo que veo, sin adornos.'],
+            ['aboutWhy', 'Por qué haces esto', aboutWhy, setAboutWhy, 'Ej: Me gusta que nadie compre una casa con miedo a lo que no vio.'],
+            ['aboutFirst', 'Qué observas primero en una propiedad', aboutFirst, setAboutFirst, 'Ej: La humedad y la luz: dicen más que el living.'],
+            ['aboutPromise', 'Qué le dices a quien te contrata', aboutPromise, setAboutPromise, 'Ej: Te cuento exactamente lo que veo, sin adornos.'],
           ] as const).map(([key, label, value, set, ph]) => (
             <div key={key}>
               <label htmlFor={key} className="text-xs font-semibold text-slate-600 block mb-1.5">{label}</label>
@@ -228,7 +228,7 @@ function PersonalStep({
         <div className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2.5">
           <Lock size={13} className="text-slate-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-[11px] text-slate-600 leading-relaxed">
-            Tu perfil es público: no incluyas teléfono, mail, redes ni enlaces. El cliente te contacta a través de VARA, y así queda protegido el trato. Tampoco prometas resultados.
+            Tu perfil es público: no incluyas teléfono, correo electrónico, redes sociales ni enlaces. El cliente te contacta a través de VARA, y así queda protegido el trato. Tampoco prometas resultados.
           </p>
         </div>
       </Card>
@@ -305,7 +305,7 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
     })
     setBusy(false)
     if (!ok) {
-      setError('No pudimos guardar tu zona. Revisá tu conexión o volvé a entrar a tu cuenta.')
+      setError('No pudimos guardar tu zona. Revisa tu conexión o vuelve a iniciar sesión.')
       return
     }
     onSaved()
@@ -325,17 +325,17 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
   return (
     <div className="space-y-4">
       <Card
-        title="Dónde trabajás"
+        title="Dónde trabajas"
         hint="Priorizamos el matching local: un partner que conoce la zona hace mejor el trabajo."
       >
         <div className="space-y-3">
-          <Field id="home" label="Zona donde trabajás habitualmente" value={homeZone}
+          <Field id="home" label="Zona donde trabajas habitualmente" value={homeZone}
             onChange={e => setHomeZone(e.target.value)} placeholder="Ej: Pilar, Buenos Aires"
-            hint="Aproximada. Nunca publicamos tu domicilio: al cliente le decimos que trabajás habitualmente en esta zona." />
+            hint="Aproximada. Nunca publicamos tu domicilio: al cliente le decimos que trabajas habitualmente en esta zona." />
 
           <div>
             <span className="text-xs font-semibold text-slate-600 block mb-1.5">
-              Otros barrios que cubrís
+              Otras zonas que cubres
             </span>
             {zones.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mb-2">
@@ -367,10 +367,10 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
         </div>
       </Card>
 
-      <Card title="Qué servicios ofrecés">
+      <Card title="Qué servicios ofreces">
         <div className="space-y-2">
           {([
-            ['SHOW_PROPERTY', 'Mostrar propiedades', 'Recibís interesados en una propiedad del cliente.'],
+            ['SHOW_PROPERTY', 'Mostrar propiedades', 'Recibes a personas interesadas en una propiedad del cliente.'],
             ['ACCOMPANY_VISIT', 'Acompañar visitas', 'Vas con un comprador a conocer una propiedad.'],
           ] as [VisitServiceType, string, string][]).map(([v, label, desc]) => (
             <button key={v} onClick={() => toggleService(v)}
@@ -396,10 +396,10 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
       <Card
         title="Tu precio"
         hint={partner.tier === 'PRO' || partner.tier === 'EXPERT' || partner.tier === 'ELITE'
-          ? `VARA define una banda por duración. Por tu nivel (${tierLabel(partner.tier)}) podés cobrar hasta un ${Math.round((TIER_PRICE_PREMIUM[partner.tier] - 1) * 100)}% por encima del tope.`
-          : 'VARA define una banda por duración. Podés elegir dentro de ese rango. Al subir de nivel (PRO, EXPERT, ELITE) el tope sube.'}
+          ? `VARA define una banda por duración. Por tu nivel (${tierLabel(partner.tier)}) puedes cobrar hasta un ${Math.round((TIER_PRICE_PREMIUM[partner.tier] - 1) * 100)}% por encima del tope.`
+          : 'VARA define una banda por duración. Puedes elegir dentro de ese rango. Al subir de nivel (PRO, EXPERT, ELITE) el tope sube.'}
       >
-        <div className="flex gap-2 mb-2" role="radiogroup" aria-label="País donde trabajás">
+        <div className="flex gap-2 mb-2" role="radiogroup" aria-label="País donde trabajas">
           {VISIT_MARKETS.map(m => (
             <button key={m.country} type="button" role="radio" aria-checked={currency === m.currency}
               onClick={() => { setCurrency(m.currency); setRate(String(bandFor(duration, m.currency).defaultPrice)) }}
@@ -436,7 +436,7 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
           </p>
         )}
         <p className="text-[11px] text-slate-500 mt-2">
-          {PAYMENT_NOTE_PARTNER} Con este precio recibís {formatVisitPrice(payoutSplit(Number(rate) || 0).partner, currency)} por visita.
+          {PAYMENT_NOTE_PARTNER} Con este precio recibes {formatVisitPrice(payoutSplit(Number(rate) || 0).partner, currency)} por visita.
           {PRICES_PENDING_CONFIRMATION && ' Montos de referencia, todavía no definitivos.'}
         </p>
       </Card>
@@ -541,7 +541,7 @@ function ReferencesStep({
         hint="Personas que puedan responder por vos. Las contactamos nosotros."
       >
         <ManualNotice>
-          <strong>El contacto lo hace VARA.</strong> Todavía no enviamos mails automáticos:
+          <strong>El contacto lo hace VARA.</strong> Aún no enviamos correos electrónicos automáticos:
           una persona del equipo llama o escribe y carga la respuesta.
         </ManualNotice>
 
@@ -580,7 +580,7 @@ function ReferencesStep({
           <Field id="rrel" label="Relación" value={relationship}
             onChange={e => setRelationship(e.target.value)}
             placeholder="Ej: Ex jefe, colega, cliente" />
-          <Field id="rcon" label="Email o teléfono" value={contact}
+          <Field id="rcon" label="Correo electrónico o teléfono" value={contact}
             onChange={e => setContact(e.target.value)} />
           <button onClick={add} disabled={busy || !name.trim() || !relationship.trim()}
             className="w-full rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 py-2.5 text-sm font-semibold text-white transition-colors">
@@ -604,7 +604,7 @@ function ReferencesStep({
         className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
         {enough
           ? <>Continuar <ArrowRight size={15} aria-hidden="true" /></>
-          : `Cargá al menos ${MIN_REFERENCES_REQUIRED} referencias`}
+          : `Ingresa al menos ${MIN_REFERENCES_REQUIRED} referencias`}
       </button>
     </div>
   )
@@ -648,12 +648,12 @@ function InterviewStep({
 }
 
 const QUIZ_PROBLEMS: Record<Extract<QuizSubmitResult, { ok: false }>['reason'], string> = {
-  NO_TRAINING: 'Todavía no tenés la capacitación iniciada. Volvé atrás y leé los módulos.',
+  NO_TRAINING: 'Aún no has iniciado la capacitación. Regresa y lee los módulos.',
   ALREADY_PASSED: 'Ya aprobaste el examen. VARA va a confirmar tu certificación.',
-  EXPIRED: 'Tu certificación venció. Escribinos para renovarla.',
+  EXPIRED: 'Tu certificación venció. Contáctanos para renovarla.',
   NO_ATTEMPTS: 'Usaste todos los intentos del examen. Escribinos y lo vemos.',
-  MODULES_PENDING: 'Faltan módulos por leer antes de rendir.',
-  ERROR: 'No pudimos corregir el examen. Probá de nuevo en un momento.',
+  MODULES_PENDING: 'Debes leer todos los módulos antes de presentar el examen.',
+  ERROR: 'No pudimos corregir el examen. Inténtalo de nuevo más tarde.',
 }
 
 function Quiz({
@@ -686,7 +686,7 @@ function Quiz({
     const passed = result.passed
     const wrongQuestions = QUIZ_QUESTIONS.filter(q => result.wrong.includes(q.id))
     return (
-      <Card title={passed ? 'Aprobaste el examen' : 'No alcanzó'}>
+      <Card title={passed ? 'Aprobaste el examen' : 'Examen no aprobado'}>
         <p className="text-3xl font-extrabold text-slate-900">
           {Math.round(result.score * 100)}%
         </p>
@@ -759,7 +759,7 @@ function Quiz({
 
       <button onClick={submit} disabled={!complete || busy}
         className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors">
-        {busy ? 'Corrigiendo…' : complete ? 'Entregar examen' : 'Respondé todas las preguntas'}
+        {busy ? 'Corrigiendo…' : complete ? 'Entregar examen' : 'Responde todas las preguntas'}
       </button>
     </div>
   )
@@ -845,8 +845,8 @@ function TrainingStep({
         <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <p className="font-semibold">Usaste todos los intentos del examen.</p>
           <p className="mt-1 text-xs">
-            Para habilitar uno nuevo, VARA tiene que aprobarlo a mano. Todavía no hay un botón para pedirlo desde acá:
-            escribile a VARA por el mismo medio por el que te invitamos al programa y decile que querés otro intento.
+            Para habilitar uno nuevo, VARA tiene que aprobarlo manualmente. Todavía no hay un botón para solicitarlo desde aquí:
+            Contacta a VARA por el mismo medio por el que recibiste la invitación y solicita otro intento.
           </p>
         </div>
       )}
@@ -854,14 +854,14 @@ function TrainingStep({
       {!quizPassed && attemptsLeft > 0 && (
         <button onClick={() => setQuizOpen(true)} disabled={!allDone}
           className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors">
-          {!allDone ? 'Leé todos los módulos para rendir'
+          {!allDone ? 'Lee todos los módulos antes de presentar el examen'
             : `Rendir el examen (${attemptsLeft} intento${attemptsLeft > 1 ? 's' : ''})`}
         </button>
       )}
 
       {!quizPassed && attemptsLeft <= 0 && !allDone && (
         <button disabled className="w-full rounded-xl bg-brand-600 disabled:opacity-40 py-3 text-sm font-semibold text-white">
-          Leé todos los módulos para rendir
+          Lee todos los módulos antes de presentar el examen
         </button>
       )}
 
@@ -882,7 +882,7 @@ function SupervisedStep({ verification }: { verification: PartnerVerification | 
     <div className="space-y-4">
       <Card
         title="Visitas supervisadas"
-        hint="Las primeras visitas las hacés acompañado por alguien de VARA."
+        hint="Realizas las primeras visitas con el acompañamiento de una persona de VARA."
       >
         <p className="text-sm text-slate-600 leading-relaxed">
           Nadie queda habilitado solo por haber subido documentos y aprobado un examen.
@@ -972,7 +972,7 @@ export default function PartnerOnboardingPage() {
     return (
       <div className="min-h-screen bg-slate-50 px-4 py-10">
         <div className="max-w-md mx-auto bg-white rounded-2xl border border-slate-200/70 p-6 text-center">
-          <h1 className="font-bold text-slate-900">Necesitás una cuenta</h1>
+          <h1 className="font-bold text-slate-900">Necesitas una cuenta</h1>
           <p className="text-sm text-slate-500 mt-2">
             El alta de Visit Partner queda asociada a tu cuenta de VARA.
           </p>
