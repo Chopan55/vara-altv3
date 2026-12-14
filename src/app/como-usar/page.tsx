@@ -22,7 +22,7 @@ export const metadata = {
 
 export default function ComoUsarPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-surface text-ink">
+    <main className="min-h-screen bg-surface text-ink">
       <header className="border-b border-line bg-white/80 print:hidden">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
           <VaraLogo size={26} />
@@ -31,7 +31,7 @@ export default function ComoUsarPage() {
       </header>
 
       {/* Portada */}
-      <section className="mx-auto max-w-5xl px-5 pt-10">
+      <section id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-5 pt-10">
         <div className="rounded-3xl bg-gradient-to-br from-brand-900 via-brand-700 to-violet-600 p-8 text-white md:p-12">
           <p className="text-sm font-semibold uppercase tracking-wide text-brand-100">Guía para empezar</p>
           <h1 className="font-display mt-2 text-4xl font-black leading-tight md:text-6xl">Cómo usar VARA</h1>
