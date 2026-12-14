@@ -56,6 +56,7 @@ export function useOperations(): OperationsState {
 
   useLoad(reload)
 
+  const { operationId: selectedOperationId, setOperationId } = vara
   const deleteOperation = useCallback(async (id: string) => {
     await deleteOperationAnywhere(id)
     const remaining = await loadOperations()
@@ -66,12 +67,12 @@ export function useOperations(): OperationsState {
         }
         window.dispatchEvent(new Event('vara-state-changed'))
       } catch {}
-    } else if (vara.operationId === id) {
-      vara.setOperationId('')
+    } else if (selectedOperationId === id) {
+      setOperationId('')
     }
     setOwn(remaining.map(toSummary))
     setOwnRaw(remaining)
-  }, [vara.operationId, vara.setOperationId])
+  }, [selectedOperationId, setOperationId])
 
   const state = useMemo(() => {
     // Una operación propia arma sus etapas con el motor regulatorio; las demo salen del store.
