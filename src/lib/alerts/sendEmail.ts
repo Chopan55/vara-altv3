@@ -8,7 +8,8 @@ export interface EmailMessage {
   subject: string
   html: string
   text: string
-  unsubscribeUrl: string
+  /** Para resúmenes y marketing. Los avisos transaccionales (estado del alta) no lo llevan. */
+  unsubscribeUrl?: string
 }
 
 export interface EmailConfig {
@@ -32,10 +33,12 @@ export async function sendEmail(cfg: EmailConfig, msg: EmailMessage, fetchImpl: 
       subject: msg.subject,
       html: msg.html,
       text: msg.text,
-      headers: {
-        'List-Unsubscribe': `<${msg.unsubscribeUrl}>`,
-        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-      },
+      ...(msg.unsubscribeUrl ? {
+        headers: {
+          'List-Unsubscribe': `<${msg.unsubscribeUrl}>`,
+          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+        },
+      } : {}),
     }),
     signal: AbortSignal.timeout(10_000),
   })
