@@ -7,7 +7,7 @@ const manual = readFileSync('src/app/como-usar/page.tsx', 'utf8')
 describe('manual «Cómo usar VARA»', () => {
   it('nombra botones que existen en la app', () => {
     const where: Record<string, string> = {
-      'Ver cuánto sale': 'src/components/home/HeroAnalyze.tsx',
+      'Ver cuánto cuesta': 'src/components/home/HeroAnalyze.tsx',
       'Guardar análisis como PDF': 'src/components/buy-v3/ResultView.tsx',
       'Preparar mi compra': 'src/components/buy-v3/ResultView.tsx',
       'Empezar mi operación': 'src/app/onboarding/page.tsx',
