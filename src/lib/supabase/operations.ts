@@ -116,8 +116,8 @@ export async function insertOperation(op: StoredOperation): Promise<string | nul
 export async function removeOperationRemote(id: string): Promise<boolean> {
   const supabase = tryCreateClient()
   if (!supabase) return false
-  const { error } = await supabase.from('operations').delete().eq('id', id)
-  return !error
+  const { data, error } = await supabase.from('operations').delete().eq('id', id).select('id')
+  return !error && Array.isArray(data) && data.some(row => row.id === id)
 }
 
 /** Nombre del perfil. Con sesión, esto manda sobre lo que haya en el navegador. */
