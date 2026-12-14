@@ -52,7 +52,7 @@ const FAQ: { q: string; a: string }[] = [
   { q: '¿Quién define el precio?', a: 'Fijas tu tarifa dentro de las bandas que VARA define por zona. Los niveles más altos pueden cobrar un poco más, porque su trayectoria está comprobada.' },
   { q: '¿Cuándo y cómo cobro?', a: PAYMENT_NOTE_PARTNER },
   { q: '¿Puedo negociar, recibir señas o representar a alguien?', a: 'No. Muestras o acompañas la visita y entregas tu reporte. No negocias precios, no recibes dinero por fuera de VARA y no representas a compradores ni a vendedores.' },
-  { q: '¿Necesito matrícula?', a: 'La visita en sí es un servicio de acompañamiento, no de corretaje. Igual, las reglas cambian según la jurisdicción y estamos revisandolas con asesoramiento legal. Si tienes matrícula, contalo en tu perfil.' },
+  { q: '¿Necesito matrícula?', a: 'La visita en sí es un servicio de acompañamiento, no de corretaje. Igual, las reglas cambian según la jurisdicción y estamos revisándolas con asesoramiento legal. Si tienes matrícula, contalo en tu perfil.' },
   { q: '¿Qué pasa si rechazo una visita?', a: 'Nada. Eliges qué visitas aceptar. Lo que sí cuenta para tu nivel es la puntualidad y la calidad de las que aceptas.' },
 ]
 
