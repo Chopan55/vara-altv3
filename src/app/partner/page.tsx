@@ -331,7 +331,7 @@ export default function PartnerPortalPage() {
 
   if (loadError) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-8">
         <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <p>No pudimos cargar tu portal. Revisa tu conexión e inténtalo de nuevo.</p>
           <button type="button" className="mt-3 rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white" onClick={() => { setLoading(true); void load() }}>Reintentar</button>
@@ -345,7 +345,7 @@ export default function PartnerPortalPage() {
     return (
       <div className="min-h-screen bg-cream">
         <div className="max-w-2xl mx-auto px-4 lg:px-6 py-8">
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 id="main-content" tabIndex={-1} className="text-2xl font-extrabold text-slate-900 tracking-tight">
             Aún no eres Visit Partner
           </h1>
           <p className="text-sm text-slate-600 mt-2 leading-relaxed">
@@ -416,7 +416,7 @@ export default function PartnerPortalPage() {
     <div className="min-h-screen bg-cream">
       <div className="max-w-3xl mx-auto px-4 lg:px-6 py-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 id="main-content" tabIndex={-1} className="text-2xl font-extrabold text-slate-900 tracking-tight">
             {partner.displayName}
           </h1>
           <div className="flex items-center gap-2 mt-1.5">
