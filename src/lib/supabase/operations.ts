@@ -116,8 +116,11 @@ export async function insertOperation(op: StoredOperation): Promise<string | nul
 export async function removeOperationRemote(id: string): Promise<boolean> {
   const supabase = tryCreateClient()
   if (!supabase) return false
-  const { error } = await supabase.from('operations').delete().eq('id', id)
-  return !error
+  // A successful DELETE with RLS can affect zero rows without returning an
+  // error. Select the deleted id so callers only clear local state when the
+  // requested operation was actually removed.
+  const { data, error } = await supabase.from('operations').delete().eq('id', id).select('id')
+  return !error && Array.isArray(data) && data.length === 1 && data[0]?.id === id
 }
 
 /** Nombre del perfil. Con sesión, esto manda sobre lo que haya en el navegador. */
