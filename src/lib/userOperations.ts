@@ -277,11 +277,14 @@ export async function loadOperation(id: string): Promise<StoredOperation | null>
 }
 
 export async function deleteOperationAnywhere(id: string): Promise<void> {
-  deleteOperation(id)
   if (await hasSession()) {
-    try {
-      const { removeOperationRemote } = await remoteOperations()
-      await removeOperationRemote(id)
-    } catch (err) { log.error('operations.delete.supabase.failed', err) }
+    const { removeOperationRemote } = await remoteOperations()
+    if (!await removeOperationRemote(id)) throw new Error('No pudimos eliminar la operación. Inténtalo nuevamente.')
   }
+  deleteOperation(id)
+  try {
+    for (const prefix of ['vara_op_tasks_', 'vara_buy_tasks_', 'vara_sell_tasks_']) {
+      localStorage.removeItem(prefix + id)
+    }
+  } catch {}
 }
