@@ -456,7 +456,7 @@ export default function AdminVisitasPage() {
       <div className="min-h-screen bg-[var(--background)] flex items-center justify-center px-4">
         <div className="max-w-sm text-center">
           <Lock size={28} className="text-slate-300 mx-auto mb-3" aria-hidden="true" />
-          <h1 className="font-bold text-slate-900">Área interna</h1>
+          <h1 id="main-content" tabIndex={-1} className="font-bold text-slate-900">Área interna</h1>
           <p className="text-sm text-slate-500 mt-2">Esta pantalla es del equipo de VARA.</p>
           <Link href="/dashboard" className="inline-block mt-5 text-sm font-semibold text-brand-700 underline">
             Volver al inicio
@@ -472,7 +472,7 @@ export default function AdminVisitasPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="mx-auto w-full max-w-[1100px] px-4 py-6 sm:px-8 sm:py-8">
-        <h1 className="text-[26px] font-bold text-slate-900 tracking-tight">
+        <h1 id="main-content" tabIndex={-1} className="text-[26px] font-bold text-slate-900 tracking-tight">
           Confianza y seguridad
         </h1>
         <p className="text-sm text-slate-500 mt-1">
