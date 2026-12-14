@@ -43,7 +43,7 @@ const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: 'incidentes', label: 'Incidentes', icon: ShieldAlert },
   { id: 'partners', label: 'Partners', icon: Users },
   { id: 'sin-asignar', label: 'Sin asignar', icon: Inbox },
-  { id: 'cobertura', label: 'Cobertura pedida', icon: Radio },
+  { id: 'cobertura', label: 'Cobertura solicitada', icon: Radio },
 ]
 
 function Empty({ children }: { children: React.ReactNode }) {
@@ -187,7 +187,7 @@ function PartnersTab({
     const ok = await adminCertifyPartner(p.id)
     setBusyId(null)
     if (!ok) {
-      setMessage(`No se pudo confirmar la certificación de ${p.displayName}: ya no figura con el examen aprobado o falló la conexión. Actualizá la pantalla.`)
+      setMessage(`No se pudo confirmar la certificación de ${p.displayName}: ya no figura con el examen aprobado o falló la conexión. Actualiza la página.`)
       return
     }
     setMessage(`Certificación de ${p.displayName} confirmada.`)
@@ -235,7 +235,7 @@ function PartnersTab({
 
       {quizPending === null && (
         <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
-          No pude leer qué partners aprobaron el examen. Actualizá la pantalla para ver los que esperan confirmación.
+          No se pudo consultar quiénes aprobaron el examen. Actualiza la página para ver las confirmaciones pendientes.
         </p>
       )}
 
@@ -341,7 +341,7 @@ function UnassignedTab({
     setBusyId(null)
   }
 
-  if (bookings.length === 0) return <Empty>No hay visitas esperando asignación.</Empty>
+  if (bookings.length === 0) return <Empty>No hay visitas pendientes de asignación.</Empty>
 
   return (
     <div className="space-y-3">
@@ -363,7 +363,7 @@ function UnassignedTab({
           <div className="mt-3 pt-3 border-t border-slate-100">
             {candidates.length === 0 ? (
               <p className="text-xs text-slate-500">
-                No hay partners activos para asignar. Hay que sumar cobertura en esta zona.
+                No hay Visit Partners activos disponibles en esta zona.
               </p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
@@ -400,7 +400,7 @@ function CoverageTab({ requests }: { requests: CoverageRequestRow[] }) {
     <div className="bg-white rounded-2xl border border-slate-200/70 p-4">
       <h2 className="text-sm font-bold text-slate-900">Dónde nos están pidiendo cobertura</h2>
       <p className="text-xs text-slate-500 mt-1">
-        Ordenado por demanda. Es la lista de zonas donde conviene sumar partners.
+        Zonas ordenadas por demanda para incorporar Visit Partners.
       </p>
       <ul className="mt-3 divide-y divide-slate-100">
         {Object.entries(byZone)
@@ -473,10 +473,10 @@ export default function AdminVisitasPage() {
     <div className="min-h-screen bg-slate-50">
       <div className="mx-auto w-full max-w-[1100px] px-4 py-6 sm:px-8 sm:py-8">
         <h1 className="text-[26px] font-bold text-slate-900 tracking-tight">
-          Trust &amp; Safety
+          Confianza y seguridad
         </h1>
         <p className="text-sm text-slate-500 mt-1">
-          Panel interno de VARA Visit. Lo que se decide acá afecta a personas reales.
+          Panel interno de VARA Visit. Las decisiones que tomes aquí afectan a personas reales.
         </p>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
           <Link href="/admin/identidad" className="text-xs font-semibold text-brand-700 underline">
