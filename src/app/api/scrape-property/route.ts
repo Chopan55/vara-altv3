@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import OpenAI from 'openai'
 import { requireAiAccess } from '@/lib/api/aiAccess'
 import { isMexicanUrl } from '@/lib/analysis/country'
-import { canAnalyzePastedText, parseListingText } from '@/lib/scrape/parseText'
+import { canAnalyzePastedText, parseListingReader, parseListingText } from '@/lib/scrape/parseText'
 import { withLocationFromTitle } from '@/lib/scrape/locationFromTitle'
 import { reviewSurfaces, type SurfaceWarning } from '@/lib/scrape/surfaces'
 import { allowRequest, clientKey } from '@/lib/api/rateLimit'
@@ -157,8 +157,13 @@ function stripTags(s: string): string {
   return decodeEntities(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
 }
 
+function isPortalTitle(title: string, portal: string | null): boolean {
+  return title.trim().toLowerCase() === portal?.toLowerCase()
+    || /^Solodueños\s*[-–]\s*Todos los dueños en una misma dirección$/i.test(title)
+}
+
 /* ── Layer 1: JSON-LD (schema.org) ── */
-function fromJsonLd(html: string): { data: ScrapedData; photos: string[] } {
+function fromJsonLd(html: string, portal: string | null): { data: ScrapedData; photos: string[] } {
   const data: ScrapedData = {}
   const photos: string[] = []
   const blocks = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
@@ -169,6 +174,8 @@ function fromJsonLd(html: string): { data: ScrapedData; photos: string[] } {
     const o = node as Record<string, unknown>
 
     if (o['@graph']) visit(o['@graph'])
+    const type = o['@type']
+    if (typeof type === 'string' && /^(?:WebSite|Organization|RealEstateAgent|Person|BreadcrumbList)$/i.test(type)) return
 
     const offer = (o.offers ?? o.offer) as Record<string, unknown> | undefined
     if (offer && typeof offer === 'object') {
@@ -179,7 +186,7 @@ function fromJsonLd(html: string): { data: ScrapedData; photos: string[] } {
     data.price ??= num(o.price)
     if (typeof o.priceCurrency === 'string') data.currency ??= o.priceCurrency
 
-    if (typeof o.name === 'string' && o.name.length > 5) data.title ??= o.name
+    if (typeof o.name === 'string' && o.name.length > 5 && !isPortalTitle(o.name, portal)) data.title ??= o.name
     if (typeof o.description === 'string' && o.description.length > 20) {
       data.description ??= stripTags(o.description).slice(0, 1200)
     }
@@ -212,7 +219,7 @@ function fromJsonLd(html: string): { data: ScrapedData; photos: string[] } {
 }
 
 /* ── Layer 2: OpenGraph + inline JSON blobs ── */
-function fromMeta(html: string, mx = false): { data: ScrapedData; photos: string[] } {
+function fromMeta(html: string, portal: string | null, mx = false): { data: ScrapedData; photos: string[] } {
   const data: ScrapedData = {}
   const photos: string[] = []
 
@@ -223,7 +230,9 @@ function fromMeta(html: string, mx = false): { data: ScrapedData; photos: string
   }
 
   const t = meta('og:title')
-  if (t) data.title = t.replace(/\s*[-|]\s*(Zonaprop|Argenprop|MercadoLibre|Properati).*$/i, '').trim()
+  if (t && !isPortalTitle(t, portal)) {
+    data.title = t.replace(/\s*[-|]\s*(Zonaprop|Argenprop|MercadoLibre|Properati).*$/i, '').trim()
+  }
   const d = meta('og:description') ?? meta('description')
   if (d) data.description = d
   const img = meta('og:image')
@@ -484,7 +493,7 @@ export async function POST(req: NextRequest) {
     } catch { /* cae a reader */ }
 
     if (html) {
-      const ld = fromJsonLd(html)
+      const ld = fromJsonLd(html, portal)
       if (Object.keys(ld.data).length) { data = merge(data, ld.data); if (method === 'none') method = 'json-ld' }
       photos = [...photos, ...ld.photos]
 
@@ -500,7 +509,7 @@ export async function POST(req: NextRequest) {
       })
       if (Object.keys(data).length && method === 'none') method = 'meta'
 
-      const meta = fromMeta(html, mx)
+      const meta = fromMeta(html, portal, mx)
       data = merge(data, meta.data)
       photos = [...photos, ...meta.photos]
       if (method === 'none' && Object.keys(meta.data).length) method = 'meta'
@@ -519,7 +528,7 @@ export async function POST(req: NextRequest) {
       }
       if (readerText && method === 'none') method = 'reader'
       // Sin IA también se lee algo: precio, m² y ambientes con reglas.
-      if (readerText) data = merge(data, parseListingText(readerText, { mx }))
+      if (readerText) data = merge(data, parseListingReader(readerText, portal, mx))
     }
 
     // ── Layer 4: LLM extraction over whatever text we obtained ──
