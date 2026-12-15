@@ -67,7 +67,7 @@ function firstInt(text: string, re: RegExp): number | undefined {
 }
 
 type SurfaceKind = 'total' | 'covered' | 'lot'
-export interface FoundSurface { kind: SurfaceKind; m2: number; raw: string }
+export interface FoundSurface { kind: SurfaceKind; m2: number; raw: string; explicit: boolean }
 
 const AREA_UNIT = '(m²|m2|mts2?|mts|metros|ha|has|hect[aá]reas?)'
 
@@ -77,7 +77,7 @@ function toM2(n: number, unit: string): number {
 
 function kindOf(label: string): SurfaceKind {
   const l = label.toLowerCase()
-  if (/cubie|construid|construcci/.test(l)) return 'covered'
+  if (/^cub|construid|construcci/.test(l)) return 'covered'
   if (/terreno|lote/.test(l)) return 'lot'
   return 'total'
 }
@@ -90,14 +90,16 @@ export function findSurfaces(text: string): FoundSurface[] {
     if (!n) return
     const m2 = toM2(n, unit)
     if (m2 < 10 || m2 > 1e10) return
-    out.push({ kind: kindOf(label), m2, raw: raw.trim() })
+    out.push({ kind: kindOf(label), m2, raw: raw.trim(), explicit: Boolean(label) })
   }
   // "Superficie total\n108 ha" · "Superficie cubierta: 120 m²" · "Superficie de terreno 1.066 m²"
   const labelled = new RegExp(`superficie\\s+(total|cubierta|construida|de[l]?\\s+terreno|de[l]?\\s+lote|terreno|lote)[ \\t]*[:\\n]?[ \\t]*([\\d][\\d.,]*)[ \\t]*${AREA_UNIT}`, 'gi')
-  for (const m of text.matchAll(labelled)) add(m[2], m[3], m[1], m[0])
-  // "250 m² totales" · "108 ha totales" · "180 m² cubiertos" · "1066 m² de terreno"
-  const inline = new RegExp(`([\\d][\\d.,]*)[ \\t]*${AREA_UNIT}\\.?[ \\t]*(?:²)?[ \\t]*(totales|total|cubiertos?|cubierta|cubie|construid[oa]s?|de construcci[oó]n|de terreno|de lote|terreno|lote)?`, 'gi')
+  const labelledRanges = [...text.matchAll(labelled)]
+  for (const m of labelledRanges) add(m[2], m[3], m[1], m[0])
+  // "250 m² tot." · "108 ha totales" · "180 m² cub." · "1066 m² de terreno"
+  const inline = new RegExp(`([\\d][\\d.,]*)[ \\t]*${AREA_UNIT}\\.?[ \\t]*(?:²)?[ \\t]*(?:(totales?|tot|cubiert[oa]s?|cubie|cub|construid[oa]s?|de construcci[oó]n|de terreno|de lote|terreno|lote)\\b)?`, 'gi')
   for (const m of text.matchAll(inline)) {
+    if (labelledRanges.some(label => m.index >= label.index && m.index < label.index + label[0].length)) continue
     if (/^(?:metros)$/i.test(m[2]) && !m[3]) continue
     add(m[1], m[2], m[3] ?? '', m[0])
   }
@@ -121,11 +123,12 @@ export function parseListingText(raw: string, opts: { mx?: boolean } = {}): Scra
   // Superficies. Se leen en m² (las hectáreas se convierten) y SIN descartar las absurdas: eso lo decide
   // `reviewSurfaces`, que las aparta y avisa en vez de callar. Un aviso real de MercadoLibre trajo
   // "108 ha totales" y "1.080.000 m² cubiertos" para una casa en un lote de 1.066 m².
-  for (const s of findSurfaces(text)) {
-    if (s.kind === 'covered') data.coveredM2 ??= s.m2
-    else if (s.kind === 'lot') data.lotM2 ??= s.m2
-    else data.totalM2 ??= s.m2
-  }
+  const surfaces = findSurfaces(text)
+  data.coveredM2 = surfaces.find(s => s.kind === 'covered')?.m2
+  data.lotM2 = surfaces.find(s => s.kind === 'lot')?.m2
+  // Portales como Zonaprop muestran la cubierta sin etiqueta en el encabezado.
+  data.totalM2 = (surfaces.find(s => s.kind === 'total' && s.explicit)
+    ?? surfaces.find(s => s.kind === 'total' && s.m2 !== data.coveredM2 && s.m2 !== data.lotM2))?.m2
 
   data.rooms = firstInt(text, /(\d{1,2})\s*amb(?:ientes?|\.|\b)/i) ?? firstInt(text, /^[ \t]*ambientes?[ \t]*[:\n][ \t]*(\d{1,2})\b/im)
   data.bedrooms = firstInt(text, /(\d{1,2})\s*(?:dormitorios?|dorm\.?|habitaciones|rec[aá]maras?)\b/i) ?? firstInt(text, /^[ \t]*(?:dormitorios?|habitaciones|rec[aá]maras?)[ \t]*[:\n][ \t]*(\d{1,2})\b/im)
@@ -141,6 +144,17 @@ export function parseListingText(raw: string, opts: { mx?: boolean } = {}): Scra
 
   for (const k of Object.keys(data) as (keyof ScrapedData)[]) if (data[k] === undefined) delete data[k]
   return data
+}
+
+export function parseListingReader(raw: string, portal: string | null, mx = false): ScrapedData {
+  if (portal !== 'Solodueños') return parseListingText(raw, { mx })
+
+  // The HTML shell has the portal title. The rendered listing has its own H1,
+  // followed by recommendations that can contain prices from other properties.
+  const heading = raw.match(/^# (\S[^\r\n]*)/m)
+  if (!heading || heading.index === undefined || heading[1].length > 140) return {}
+  const article = raw.slice(heading.index).split(/^##\s+Destacadas cerca\b/im, 1)[0]
+  return { ...parseListingText(article, { mx }), title: heading[1].trim() }
 }
 
 /** A short portal heading is enough when it carries the three facts we can trust. */
