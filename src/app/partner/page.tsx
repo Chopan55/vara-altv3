@@ -147,7 +147,7 @@ function VerificationPanel({
         <ShieldCheck size={14} className="text-brand-600" aria-hidden="true" /> Verificaciones
       </h2>
       <p className="text-[11px] text-slate-500 mb-3 leading-relaxed">
-        Estos estados los define VARA, no vos. Es lo que hace que un cliente pueda
+        Estos estados los define VARA, no tú. Es lo que hace que un cliente pueda
         confiar en el badge.
       </p>
       <ul className="divide-y divide-slate-100">
@@ -207,7 +207,7 @@ function BlockedBanner({
     <div className="mt-4">
       <p className="flex items-center gap-2 text-sm font-bold text-amber-900">
         <AlertTriangle size={14} aria-hidden="true" />
-        {progress.ready ? 'Alta completa: falta que VARA te active' : 'Todavía no podés recibir visitas'}
+        {progress.ready ? 'Alta completa: falta que VARA te active' : 'Todavía no puedes recibir visitas'}
       </p>
       <OnboardingProgressCard progress={progress} />
     </div>
@@ -308,7 +308,7 @@ export default function PartnerPortalPage() {
 
           <div className="mt-4 grid sm:grid-cols-2 gap-3 text-xs text-slate-600">
             <div className="rounded-[var(--radius-panel)] bg-white border border-cream-line p-4">
-              <p className="font-bold text-slate-900 text-sm">Qué hacés</p>
+              <p className="font-bold text-slate-900 text-sm">Qué haces</p>
               <ul className="mt-1.5 space-y-1">
                 <li>• Llegás a horario y pedís el PIN antes de empezar.</li>
                 <li>• Seguís el checklist y registrás hechos, no opiniones.</li>
@@ -316,7 +316,7 @@ export default function PartnerPortalPage() {
               </ul>
             </div>
             <div className="rounded-[var(--radius-panel)] bg-white border border-cream-line p-4">
-              <p className="font-bold text-slate-900 text-sm">Qué no hacés</p>
+              <p className="font-bold text-slate-900 text-sm">Qué no haces</p>
               <ul className="mt-1.5 space-y-1">
                 <li>• No negociás ni reemplazás a escribano, arquitecto o inspector.</li>
                 <li>• No cobrás por fuera de VARA.</li>
@@ -433,7 +433,7 @@ export default function PartnerPortalPage() {
               ? <NextVisitCard booking={next} now={now} />
               : (
                 <div className="rounded-[var(--radius-panel)] border border-cream-line bg-[var(--color-cream-card)] p-5">
-                  <p className="text-sm font-bold text-ink">No tenés visitas confirmadas por ahora.</p>
+                  <p className="text-sm font-bold text-ink">No tienes visitas confirmadas por ahora.</p>
                   <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                     {partner.status === 'ACTIVE'
                       ? 'Cuando un cliente de tu zona pida una visita y VARA te la asigne, aparece acá. Mientras tanto, compartí tu perfil y revisá que tu zona y tus horarios estén al día.'
@@ -461,7 +461,7 @@ export default function PartnerPortalPage() {
 
         {tab === 'agenda' && (
           <div className="mt-5 space-y-6">
-            <Agenda bookings={active} now={now} empty="No tenés visitas en agenda." />
+            <Agenda bookings={active} now={now} empty="No tienes visitas en agenda." />
             {history.length > 0 && (
               <section>
                 <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-soft">Historial</h3>
