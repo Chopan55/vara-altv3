@@ -103,7 +103,8 @@ export interface MeliItem {
  */
 export function meliItemIdFromUrl(url: string): string | null {
   if (!/mercadolibre\.com/i.test(url)) return null
-  const m = url.match(/MLA-?(\d{6,})/i)
+  // Acepta permalinks y enlaces de producto con el ID en la query.
+  const m = url.match(/(?:MLA-?|item_id%3DMLA)(\d{6,})/i) ?? url.match(/[?&]item_id=(?:MLA-?)(\d{6,})/i)
   return m ? `MLA${m[1]}` : null
 }
 

@@ -181,6 +181,14 @@ describe('scrape-property con un link de MeLi', () => {
   })
 })
 
+describe('meliItemIdFromUrl', () => {
+  it('reconoce permalinks y enlaces de producto con item_id', async () => {
+    const { meliItemIdFromUrl } = await import('@/lib/comparables/model')
+    expect(meliItemIdFromUrl('https://departamento.mercadolibre.com.ar/MLA-2385494215-venta-_JM')).toBe('MLA2385494215')
+    expect(meliItemIdFromUrl('https://www.mercadolibre.com.ar/producto?item_id=MLA2385494215')).toBe('MLA2385494215')
+  })
+})
+
 describe('credenciales pegadas a mano', () => {
   it('limpia espacios, saltos de línea, comillas e invisibles', () => {
     expect(cleanCredential(' 2812844893070877\n')).toBe('2812844893070877')

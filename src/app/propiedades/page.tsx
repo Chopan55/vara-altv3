@@ -102,11 +102,12 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<ScrapeResult | null>(null)
   const [mode, setMode] = useState<'link' | 'manual'>('link')
+  const [manualInitial, setManualInitial] = useState<Partial<ManualForm>>({})
 
   const addManual = async (form: ManualForm) => {
     const r = manualToResult(form)
     setResult(r)
-    await saveImported(`manual:${Date.now()}`, r)
+    await saveImported(url.trim() || `manual:${Date.now()}`, r)
     onImported()
   }
 
@@ -167,7 +168,7 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
         )}
 
         {!ok && mode === 'manual' ? (
-          <ManualPropertyForm onSubmit={addManual} />
+          <ManualPropertyForm onSubmit={addManual} initial={manualInitial} />
         ) : ok ? (
           <div className="p-5 space-y-3">
             <div className="flex items-center gap-2">
@@ -228,6 +229,13 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
                   className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold text-xs py-2.5 rounded-xl"
                 >
                   {loading ? 'Leyendo…' : pasteText.trim().length < 150 ? `Pegá el aviso (${pasteText.trim().length}/150)` : 'Leer datos del texto'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setManualInitial({ title: 'Aviso de MercadoLibre' }); setMode('manual') }}
+                  className="w-full border border-slate-200 text-slate-700 font-semibold text-xs py-2.5 rounded-xl hover:bg-slate-50"
+                >
+                  Guardar el link y completar a mano
                 </button>
               </div>
             )}
