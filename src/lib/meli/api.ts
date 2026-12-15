@@ -98,7 +98,7 @@ export async function getMeliToken(
 export type MeliFetch =
   | { status: 'ok'; item: MeliItem }
   | { status: 'not_found' }
-  | { status: 'rejected'; httpStatus: number }
+  | { status: 'rejected'; httpStatus: number; withToken: boolean }
   | { status: 'error' }
 
 /** Un aviso por id. Con token si está configurado; si no, sin token. */
@@ -120,7 +120,7 @@ export async function fetchMeliItem(
     }
     if (!res.ok) {
       log.warn('meli.item.rejected', await rejection(res), { httpStatus: res.status, withToken: Boolean(token) })
-      return { status: 'rejected', httpStatus: res.status }
+      return { status: 'rejected', httpStatus: res.status, withToken: Boolean(token) }
     }
     return { status: 'ok', item: (await res.json()) as MeliItem }
   } catch (err) {
