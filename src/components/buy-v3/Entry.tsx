@@ -422,6 +422,7 @@ export function BlockedPaste({
   const [text, setText] = useState('')
   const [manual, setManual] = useState(false)
   const canOpen = !!url && /^https?:\/\//i.test(url)
+  const connectHref = `/api/meli/connect?returnTo=${encodeURIComponent(typeof window === 'undefined' ? '/analizar' : window.location.href)}`
   return (
     <div className="vara-rise pt-6 sm:pt-12">
       <div className="rounded-3xl border border-amber-200 bg-amber-50 p-5">
@@ -435,7 +436,7 @@ export function BlockedPaste({
               La autorización se hace en MercadoLibre. VARA no ve ni guarda tu contraseña.
             </p>
             <a
-              href="/api/meli/connect"
+              href={connectHref}
               className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800"
             >
               Conectar MercadoLibre <ExternalLink size={13} aria-hidden />

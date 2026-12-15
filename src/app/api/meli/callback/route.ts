@@ -31,7 +31,10 @@ export async function GET(req: Request) {
   if (!token.access_token || !token.refresh_token) return NextResponse.json({ error: 'MercadoLibre no devolvió los tokens esperados.' }, { status: 502 })
   await saveMeliOAuth({ accessToken: token.access_token, refreshToken: token.refresh_token, expiresAt: new Date(Date.now() + (token.expires_in ?? 21_600) * 1000).toISOString() })
 
-  const response = new NextResponse('<!doctype html><meta charset="utf-8"><title>VARA conectado</title><h1>MercadoLibre quedó conectado a VARA.</h1><p>Ya podés cerrar esta pestaña y volver a VARA.</p>', { headers: { 'content-type': 'text/html; charset=utf-8' } })
+  const returnTo = req.headers.get('cookie')?.match(/(?:^|;\s*)meli_oauth_return_to=([^;]+)/)?.[1]
+  const destination = returnTo ? decodeURIComponent(returnTo) : '/analizar'
+  const response = NextResponse.redirect(new URL(`${destination}${destination.includes('?') ? '&' : '?'}meli=connected`, req.url))
   response.cookies.delete('meli_oauth_state')
+  response.cookies.delete('meli_oauth_return_to')
   return response
 }
