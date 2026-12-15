@@ -10,6 +10,7 @@ import { useBuyAnalysis } from '@/components/buy-v3/useBuyAnalysis'
 import { BlockedPaste, BrightDataPanel, EntryForm, ProgressPanel, type ManualListing } from '@/components/buy-v3/Entry'
 import { isMexicanUrl } from '@/lib/analysis/country'
 import { ResultView } from '@/components/buy-v3/ResultView'
+import { listingSourceUrl } from '@/lib/scrape/listingSource'
 
 /**
  * VARA Buy WOW V3 — pegás una propiedad y entendés qué hacer.
@@ -36,6 +37,7 @@ function Analizar() {
   const search = params.toString()
   const testMode = params.get('test') === '1'
   const meliConnected = params.get('meli') === 'connected'
+  const sharedLink = params.get('compartido') === '1'
   const example = exampleById(params.get('ejemplo'))
   const isExample = example !== null
   const initialUrl = isExample ? '' : (params.get('url') ?? '')
@@ -48,26 +50,41 @@ function Analizar() {
 
   // ?url=... analiza el aviso apenas se abre la página, una sola vez. ?ejemplo=1 analiza el aviso real de ejemplo.
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled || sharedLink) return
     const key = example ? `ejemplo:${example.id}` : initialUrl ? `url:${initialUrl}:${meliConnected ? 'meli-connected' : 'initial'}` : null
     if (!key || autoRan.current === key) return
     autoRan.current = key
     if (example) void submit(example.url, example.text, { example: true, comparables: example.comparables })
     else void submit(initialUrl)
-  }, [enabled, initialUrl, example, meliConnected, submit])
+  }, [enabled, initialUrl, example, meliConnected, sharedLink, submit])
+
+  // Mantiene el aviso activo al recargar, incluso si se ingresó desde el formulario.
+  const submitLink = (link: string) => {
+    const url = listingSourceUrl(link)
+    if (!url) return
+    const next = new URL(window.location.href)
+    next.searchParams.delete('compartido')
+    next.searchParams.delete('ejemplo')
+    next.searchParams.delete('meli')
+    next.searchParams.set('url', url)
+    autoRan.current = `url:${url}:initial`
+    window.history.replaceState(null, '', next)
+    void submit(url)
+  }
+  const analyzeAnother = () => {
+    const next = new URL(window.location.href)
+    for (const key of ['url', 'ejemplo', 'meli', 'compartido']) next.searchParams.delete(key)
+    window.history.replaceState(null, '', next)
+    autoRan.current = null
+    a.reset()
+  }
 
   const { state } = a
   const busy = state.phase === 'reading' || state.phase === 'analyzing'
   // Un aviso pegado como texto o cargado a mano no tiene link: se le da uno único para que no se pisen entre sí.
   const pastedUrl = () => `https://aviso.pegado/${Date.now()}`
   const submitCapture = (listing: ManualListing, enteredUrl?: string) => {
-    let source = pastedUrl()
-    try {
-      const candidate = new URL((enteredUrl ?? state.url ?? initialUrl).trim())
-      if (['http:', 'https:'].includes(candidate.protocol) && !candidate.username && !candidate.password) {
-        source = candidate.href
-      }
-    } catch { /* una captura también se puede analizar sin enlace */ }
+    const source = listingSourceUrl(enteredUrl ?? (state.url || initialUrl)) ?? pastedUrl()
     void a.submitManual(source, listing, 'ocr')
   }
 
@@ -82,7 +99,7 @@ function Analizar() {
       </div>
     )
   } else if (state.phase === 'done') {
-    body = <ResultView state={state} actions={a} onAnother={a.reset} />
+    body = <ResultView state={state} actions={a} onAnother={analyzeAnother} />
   } else if (state.phase === 'reading' || state.phase === 'analyzing') {
     body = (
       <ProgressPanel
@@ -118,11 +135,12 @@ function Analizar() {
           </p>
         )}
         <EntryForm
-          onSubmit={a.submit}
+          key={initialUrl}
+          onSubmit={submitLink}
           busy={busy}
           initialUrl={initialUrl}
-          onPasteText={text => a.submit(pastedUrl(), text)}
-          onManual={m => a.submitManual(pastedUrl(), m)}
+          onPasteText={(text, url) => a.submit(listingSourceUrl(url ?? '') ?? pastedUrl(), text)}
+          onManual={(m, url) => a.submitManual(listingSourceUrl(url ?? '') ?? pastedUrl(), m)}
           onImageCapture={submitCapture}
         />
       </>
@@ -139,6 +157,11 @@ function Analizar() {
       {testMode && enabled && state.phase === 'idle' && (
         <p className="mb-2 rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-700">
           Estás evaluando esta propiedad. Usá VARA para decidir qué harías.
+        </p>
+      )}
+      {sharedLink && enabled && state.phase === 'idle' && (
+        <p role="status" className="mb-2 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-900">
+          {initialUrl ? 'Enlace recibido. Selecciona Analizar para abrir el aviso.' : 'No encontramos un enlace al compartir. Puedes pegarlo o subir una captura.'}
         </p>
       )}
       {body}

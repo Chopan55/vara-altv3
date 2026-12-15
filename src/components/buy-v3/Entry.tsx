@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import type { MustHave, ProfileAnswers } from '@/lib/analysis/prefs'
 import type { UserOverrides } from '@/lib/analysis/normalize'
 import { canAnalyzePastedText, parseAmount, parseListingText } from '@/lib/scrape/parseText'
-import { readListingImage } from '@/lib/scrape/listingOcr'
+import { readListingImages } from '@/lib/scrape/listingOcr'
 import { listingCaptureFacts } from '@/lib/scrape/listingCaptureFacts'
 import { reviewSurfaces, uniqueWarnings, type SurfaceWarning } from '@/lib/scrape/surfaces'
 import type { BuyState } from './useBuyAnalysis'
@@ -29,8 +29,8 @@ const SECONDARY_BTN = 'inline-flex min-h-11 items-center justify-center gap-2 ro
 
 type OnCapture = (listing: ManualListing, url?: string) => void
 
-function ImageCapture({ onCapture, onStart, mx = false }: {
-  onCapture: OnCapture; onStart?: () => void; mx?: boolean
+export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disabled = false }: {
+  onCapture: OnCapture; onStart?: () => void; mx?: boolean; actionLabel?: string; disabled?: boolean
 }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -40,7 +40,7 @@ function ImageCapture({ onCapture, onStart, mx = false }: {
   const current = useRef<AbortController | null>(null)
   useEffect(() => () => current.current?.abort(), [])
 
-  async function read(file: File) {
+  async function read(files: File[]) {
     current.current?.abort()
     const controller = new AbortController()
     current.current = controller
@@ -49,7 +49,7 @@ function ImageCapture({ onCapture, onStart, mx = false }: {
     setProgress(0)
     setError('')
     try {
-      const extracted = await readListingImage(file, controller.signal, setProgress)
+      const extracted = await readListingImages(files, controller.signal, setProgress)
       if (!extracted) throw new Error('La captura no tiene texto legible. Prueba con un recorte del precio y la ficha.')
       setText(extracted)
       setRevision(n => n + 1)
@@ -67,12 +67,28 @@ function ImageCapture({ onCapture, onStart, mx = false }: {
     <section className="min-w-0 space-y-2" aria-label="Leer captura del aviso">
       <label className={`${SECONDARY_BTN} cursor-pointer focus-within:ring-2 focus-within:ring-brand-600`}>
         <Camera size={16} aria-hidden="true" /> {text ? 'Cambiar captura' : 'Subir captura'}
-        <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={e => {
-          const file = e.currentTarget.files?.[0]
+        <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={busy || disabled} onChange={e => {
+          const files = Array.from(e.currentTarget.files ?? [])
           e.currentTarget.value = ''
-          if (file) void read(file)
+          if (files.length) void read(files)
         }} />
       </label>
+      <textarea
+        rows={1}
+        aria-label="Pegar una captura del aviso"
+        placeholder="O pega aquí una captura"
+        className="block min-h-11 w-full resize-none rounded-xl border border-slate-300 px-3 py-2 text-sm"
+        disabled={busy || disabled}
+        value=""
+        onChange={() => undefined}
+        onPaste={e => {
+          const files = Array.from(e.clipboardData.files).filter(item => item.type.startsWith('image/'))
+          if (files.length) {
+            e.preventDefault()
+            void read(files)
+          }
+        }}
+      />
       {busy && (
         <div className="flex flex-wrap items-center gap-3">
           <p role="status" className="text-sm text-slate-700">{progress ? `Leyendo captura… ${Math.round(progress * 100)} %` : 'Preparando la lectura…'}</p>
@@ -87,7 +103,11 @@ function ImageCapture({ onCapture, onStart, mx = false }: {
         <div className="rounded-2xl border border-brand-200 bg-white p-4">
           <h2 className="text-base font-semibold text-slate-900">Revisa los datos de la captura</h2>
           <p className="mt-1 text-sm text-slate-600">Confirma el precio y la moneda. Puedes corregir cualquier campo.</p>
-          <ManualForm key={revision} mx={mx} onSubmit={onCapture} capture={listingCaptureFacts(text, mx)} disabled={busy} />
+          <ManualForm key={revision} mx={mx} onSubmit={onCapture} capture={listingCaptureFacts(text, mx)} disabled={busy || disabled} actionLabel={actionLabel} />
+          <details className="mt-3 text-xs text-slate-600">
+            <summary className="cursor-pointer font-medium">Ver texto detectado</summary>
+            <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3">{text}</pre>
+          </details>
         </div>
       )}
     </section>
@@ -101,9 +121,9 @@ export function EntryForm({
   busy: boolean
   initialUrl?: string
   /** Pegar el texto del aviso sin link (el acceso sin cuenta y sin depender de que el portal deje leer). */
-  onPasteText?: (text: string) => void
+  onPasteText?: (text: string, url?: string) => void
   /** Cargar precio y datos a mano. */
-  onManual?: (m: ManualListing) => void
+  onManual?: (m: ManualListing, url?: string) => void
   onImageCapture?: OnCapture
   mx?: boolean
 }) {
@@ -178,7 +198,7 @@ export function EntryForm({
                 placeholder="Pegá acá todo el texto de la publicación…"
                 className="mt-3 w-full rounded-xl border border-slate-500 bg-white p-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-200" />
               <PastePreview text={text} mx={mx} />
-              <button type="button" disabled={!canAnalyzePastedText(text, { mx })} onClick={() => onPasteText(text)}
+              <button type="button" disabled={!canAnalyzePastedText(text, { mx })} onClick={() => onPasteText(text, url)}
                 className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
                 Analizar con este texto
               </button>
@@ -190,7 +210,7 @@ export function EntryForm({
           {manualSeen && onManual && (
             <div className={cn('mt-3 rounded-2xl border border-slate-200 bg-white p-4', mode !== 'manual' && 'hidden')}>
               <p className="text-sm font-medium text-slate-800">Cargá los datos del aviso</p>
-              <ManualForm mx={mx} onSubmit={onManual} />
+              <ManualForm mx={mx} onSubmit={listing => onManual(listing, url)} />
             </div>
           )}
         </div>
@@ -426,8 +446,8 @@ export interface ManualListing {
 }
 
 /** Último recurso: cinco datos a mano. Con eso ya hay costo total y preguntas. */
-function ManualForm({ mx, onSubmit, capture, disabled = false }: {
-  mx: boolean; onSubmit: (m: ManualListing) => void; capture?: ReturnType<typeof parseListingText>; disabled?: boolean
+function ManualForm({ mx, onSubmit, capture, disabled = false, actionLabel = 'Analizar con estos datos' }: {
+  mx: boolean; onSubmit: (m: ManualListing) => void; capture?: ReturnType<typeof parseListingText>; disabled?: boolean; actionLabel?: string
 }) {
   const currencies = capture ? (['USD', 'ARS', 'MXN'] as const) : mx ? (['MXN', 'USD'] as const) : (['USD', 'ARS'] as const)
   const recognizedCurrency = currencies.find(value => value === capture?.currency)
@@ -491,7 +511,7 @@ function ManualForm({ mx, onSubmit, capture, disabled = false }: {
       </label>
       <button type="submit" disabled={!p || !currency || disabled}
         className="rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50 sm:col-span-2 sm:justify-self-start">
-        Analizar con estos datos
+        {actionLabel}
       </button>
     </form>
   )

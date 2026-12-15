@@ -17,6 +17,7 @@ import { trackFunnel } from '@/lib/funnel/track'
 import { flattenSubject, listingFromScrape, type UserOverrides } from '@/lib/analysis/normalize'
 import type { ListingFacts } from '@/lib/analysis/types'
 import { withSubjectLocation } from '@/lib/scrape/locationFromTitle'
+import { detectListingPortal } from '@/lib/scrape/listingSource'
 import { exampleLocation } from '@/data/exampleListing'
 import {
   addUserComparable, candidatesProvider, readUserComparables, removeUserComparable, removeUserComparableRemote, syncUserComparables,
@@ -292,7 +293,7 @@ export function useBuyAnalysis() {
     })
     setState({ ...INITIAL, phase: 'analyzing', url, warnings })
     const scrape: ScrapeResult = {
-      status: 'partial', url, portal: null, method, data, photos: [], missingFields: [], warnings,
+      status: 'partial', url, portal: detectListingPortal(url), method, data, photos: [], missingFields: [], warnings,
     }
     await run(scrape, false, seq)
   }, [ev, run])

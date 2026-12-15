@@ -36,7 +36,7 @@ const EXPENSE_HINT = /(expensas|mantenimiento|cuota|administraci[oó]n|abl|tasas
 function findMoney(text: string, mx: boolean): Money[] {
   const out: Money[] = []
   // Moneda y monto en la misma línea: "[ \t]" y no "\s", para no pegar un número de la línea de arriba.
-  const usd = /(?:USD|U\$S|US\$|u\$d|U\$D|d[oó]lares)[ \t]*([\d][\d.,]*)|([\d][\d.,]*)[ \t]*(?:USD|d[oó]lares)\b|(?:USD|U\$S|US\$)[ \t]*\r?\n[ \t]*([\d][\d.,]*)[ \t]*(?:\r?\n|$)/gi
+  const usd = /(?:USD|U\$S|US\$|u\$d|U\$D|d[oó]lares)[ \t]*([\d][\d.,]*)|([\d][\d.,]*)[ \t]*(?:USD|d[oó]lares)\b(?![ \t]*\d)|(?:USD|U\$S|US\$)[ \t]*\r?\n[ \t]*([\d][\d.,]*)[ \t]*(?:\r?\n|$)/gi
   const local = mx
     ? /(?:MXN|MN|\$)[ \t]*([\d][\d.,]*)[ \t]*(?:MXN|MN|pesos)?|([\d][\d.,]*)[ \t]*(?:MXN|pesos)\b/gi
     : /(?:ARS|\$)[ \t]*([\d][\d.,]*)|([\d][\d.,]*)[ \t]*(?:ARS|pesos)\b/gi
