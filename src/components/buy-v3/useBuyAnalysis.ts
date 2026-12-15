@@ -10,7 +10,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
-import type { SurfaceWarning } from '@/lib/scrape/surfaces'
+import { reviewSurfaces, type SurfaceWarning } from '@/lib/scrape/surfaces'
 import { analyzeProperty } from '@/lib/analysis/run'
 import { track, type EventName } from '@/lib/analysis/events'
 import { trackFunnel } from '@/lib/funnel/track'
@@ -168,7 +168,7 @@ export function useBuyAnalysis() {
   /** Lee el aviso (por link o por texto pegado) y arranca el análisis. */
   const submit = useCallback(async (
     url: string, pastedText?: string,
-    opts?: { example?: boolean; comparables?: ReadonlyArray<{ url: string; text: string }>; captureMethod?: 'ocr' },
+    opts?: { example?: boolean; comparables?: ReadonlyArray<{ url: string; text: string }> },
   ) => {
     const clean = url.trim()
     if (!clean) return
@@ -194,7 +194,7 @@ export function useBuyAnalysis() {
       const res = await fetch('/api/scrape-property', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: clean, text: pastedText, ...(opts?.captureMethod ? { captureMethod: opts.captureMethod } : {}) }),
+        body: JSON.stringify({ url: clean, text: pastedText }),
       })
       const scrape = (await res.json()) as ScrapeResult
       if (seq !== seqRef.current) return // llegó una lectura más nueva (texto pegado): esta ya no vale
@@ -232,6 +232,7 @@ export function useBuyAnalysis() {
             }
           } catch { /* plan B: pegar encabezado o cargar datos */ }
         }
+        if (seq !== seqRef.current) return
         setState(s => ({
           ...s, phase: 'blocked',
           message: scrape.portal === 'Zonaprop' ? (brightDataState === 'disabled' ? ENTRY_COPY.portalBlockedBody : brightDataError ?? scrape.errorMessage ?? ENTRY_COPY.portalBlockedBody) : scrape.errorMessage ?? 'No pudimos leer ese aviso. Probá pegando el texto de la publicación.',
@@ -273,8 +274,9 @@ export function useBuyAnalysis() {
   const holdRead = useCallback(() => { seqRef.current++ }, [])
 
   /** Datos cargados a mano cuando el portal no deja leer el aviso. */
-  const submitManual = useCallback(async (url: string, m: ManualListing) => {
+  const submitManual = useCallback(async (url: string, m: ManualListing, method: 'paste' | 'ocr' = 'paste') => {
     exampleComparablesRef.current = []
+    isExampleRef.current = false
     onlineComparablesRef.current = []
     onlineSearchStartedRef.current = false
     ev('listing_submitted', { listingKey: url, manual: true })
@@ -282,15 +284,15 @@ export function useBuyAnalysis() {
     const seq = ++seqRef.current
     overridesRef.current = {}
     startedAt.current = Date.now()
-    setState({ ...INITIAL, phase: 'analyzing', url })
     const where = m.where?.slice(0, 120)
+    const { data, warnings } = reviewSurfaces({
+      title: m.title ?? (where ? `Propiedad en ${where}` : 'Propiedad'),
+      price: m.price, currency: m.currency, coveredM2: m.coveredM2, bedrooms: m.bedrooms,
+      totalM2: m.totalM2, rooms: m.rooms, bathrooms: m.bathrooms, city: where,
+    })
+    setState({ ...INITIAL, phase: 'analyzing', url, warnings })
     const scrape: ScrapeResult = {
-      status: 'partial', url, portal: null, method: 'paste', photos: [], missingFields: [],
-      data: {
-        title: where ? `Propiedad en ${where}` : 'Propiedad cargada a mano',
-        price: m.price, currency: m.currency, coveredM2: m.coveredM2, bedrooms: m.bedrooms,
-        city: where,
-      },
+      status: 'partial', url, portal: null, method, data, photos: [], missingFields: [], warnings,
     }
     await run(scrape, false, seq)
   }, [ev, run])

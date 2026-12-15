@@ -318,6 +318,9 @@ export function evaluateExtraction(s: SubjectProperty): ExtractionQuality {
   if (method === 'ai' || method === 'paste') {
     warnings.push('Los datos fueron leídos del texto del aviso: conviene verificarlos.')
   }
+  if (method === 'ocr') {
+    warnings.push('Los datos provienen de una captura revisada. Confirma los datos importantes con quien publica.')
+  }
 
   return {
     completeness: Math.round((present.length / KEY_FIELDS.length) * 100) / 100,

@@ -7,7 +7,7 @@ import { AlertCircle } from 'lucide-react'
 import { useBrowserValue } from '@/hooks/useHydrated'
 import { isBuyWowV3Enabled } from '@/lib/analysis/access'
 import { useBuyAnalysis } from '@/components/buy-v3/useBuyAnalysis'
-import { BlockedPaste, BrightDataPanel, EntryForm, ProgressPanel } from '@/components/buy-v3/Entry'
+import { BlockedPaste, BrightDataPanel, EntryForm, ProgressPanel, type ManualListing } from '@/components/buy-v3/Entry'
 import { isMexicanUrl } from '@/lib/analysis/country'
 import { ResultView } from '@/components/buy-v3/ResultView'
 
@@ -60,17 +60,15 @@ function Analizar() {
   const busy = state.phase === 'reading' || state.phase === 'analyzing'
   // Un aviso pegado como texto o cargado a mano no tiene link: se le da uno único para que no se pisen entre sí.
   const pastedUrl = () => `https://aviso.pegado/${Date.now()}`
-  const captureImage = async (file: File) => {
-    const imageBase64 = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '')
-      reader.onerror = reject
-      reader.readAsDataURL(file)
-    })
-    const res = await fetch('/api/listing-capture', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageBase64, mimeType: file.type }) })
-    const data = await res.json() as { text?: string; error?: string }
-    if (!res.ok || !data.text) throw new Error(data.error ?? 'No pude leer la captura.')
-    await submit(initialUrl || pastedUrl(), data.text, { captureMethod: 'ocr' })
+  const submitCapture = (listing: ManualListing, enteredUrl?: string) => {
+    let source = pastedUrl()
+    try {
+      const candidate = new URL((enteredUrl ?? state.url ?? initialUrl).trim())
+      if (['http:', 'https:'].includes(candidate.protocol) && !candidate.username && !candidate.password) {
+        source = candidate.href
+      }
+    } catch { /* una captura también se puede analizar sin enlace */ }
+    void a.submitManual(source, listing, 'ocr')
   }
 
   let body: React.ReactNode
@@ -93,13 +91,13 @@ function Analizar() {
         onConfirm={a.confirmField}
         onPaste={text => a.submit(state.url, text)}
         onManual={m => a.submitManual(state.url, m)}
-        onImageCapture={captureImage}
+        onImageCapture={submitCapture}
         onPause={a.holdRead}
         onRetry={() => a.submit(state.url)}
       />
     )
   } else if (state.phase === 'brightdata') {
-    body = <BrightDataPanel progress={state.brightDataProgress} message={state.message} mx={isMexicanUrl(state.url)} onSubmit={text => a.submit(state.url, text)} onManual={m => a.submitManual(state.url, m)} />
+    body = <BrightDataPanel progress={state.brightDataProgress} message={state.message} mx={isMexicanUrl(state.url)} onSubmit={text => a.submit(state.url, text)} onManual={m => a.submitManual(state.url, m)} onImageCapture={submitCapture} onPause={a.holdRead} />
   } else if (state.phase === 'blocked') {
     body = (
       <BlockedPaste
@@ -108,7 +106,7 @@ function Analizar() {
         url={state.url}
         onSubmit={text => a.submit(state.url, text)}
         onManual={m => a.submitManual(state.url, m)}
-        onImageCapture={captureImage}
+        onImageCapture={submitCapture}
       />
     )
   } else {
@@ -125,7 +123,7 @@ function Analizar() {
           initialUrl={initialUrl}
           onPasteText={text => a.submit(pastedUrl(), text)}
           onManual={m => a.submitManual(pastedUrl(), m)}
-          onImageCapture={captureImage}
+          onImageCapture={submitCapture}
         />
       </>
     )
