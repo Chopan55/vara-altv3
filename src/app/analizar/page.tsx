@@ -35,6 +35,7 @@ function Analizar() {
   const params = useSearchParams()
   const search = params.toString()
   const testMode = params.get('test') === '1'
+  const meliConnected = params.get('meli') === 'connected'
   const example = exampleById(params.get('ejemplo'))
   const isExample = example !== null
   const initialUrl = isExample ? '' : (params.get('url') ?? '')
@@ -48,12 +49,12 @@ function Analizar() {
   // ?url=... analiza el aviso apenas se abre la página, una sola vez. ?ejemplo=1 analiza el aviso real de ejemplo.
   useEffect(() => {
     if (!enabled) return
-    const key = example ? `ejemplo:${example.id}` : initialUrl ? `url:${initialUrl}` : null
+    const key = example ? `ejemplo:${example.id}` : initialUrl ? `url:${initialUrl}:${meliConnected ? 'meli-connected' : 'initial'}` : null
     if (!key || autoRan.current === key) return
     autoRan.current = key
     if (example) void submit(example.url, example.text, { example: true, comparables: example.comparables })
     else void submit(initialUrl)
-  }, [enabled, initialUrl, example, submit])
+  }, [enabled, initialUrl, example, meliConnected, submit])
 
   const { state } = a
   const busy = state.phase === 'reading' || state.phase === 'analyzing'
