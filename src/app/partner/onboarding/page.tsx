@@ -540,7 +540,7 @@ function ReferencesStep({
     <div className="space-y-4">
       <Card
         title={`Referencias (mínimo ${MIN_REFERENCES_REQUIRED})`}
-        hint="Personas que puedan responder por vos. Las contactamos nosotros."
+        hint="Personas que puedan responder por ti. Las contactamos nosotros."
       >
         <ManualNotice>
           <strong>El contacto lo hace VARA.</strong> Aún no enviamos correos electrónicos automáticos:
