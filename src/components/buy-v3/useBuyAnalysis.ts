@@ -168,7 +168,7 @@ export function useBuyAnalysis() {
   /** Lee el aviso (por link o por texto pegado) y arranca el análisis. */
   const submit = useCallback(async (
     url: string, pastedText?: string,
-    opts?: { example?: boolean; comparables?: ReadonlyArray<{ url: string; text: string }> },
+    opts?: { example?: boolean; comparables?: ReadonlyArray<{ url: string; text: string }>; captureMethod?: 'ocr' },
   ) => {
     const clean = url.trim()
     if (!clean) return
@@ -194,7 +194,7 @@ export function useBuyAnalysis() {
       const res = await fetch('/api/scrape-property', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: clean, text: pastedText }),
+        body: JSON.stringify({ url: clean, text: pastedText, ...(opts?.captureMethod ? { captureMethod: opts.captureMethod } : {}) }),
       })
       const scrape = (await res.json()) as ScrapeResult
       if (seq !== seqRef.current) return // llegó una lectura más nueva (texto pegado): esta ya no vale

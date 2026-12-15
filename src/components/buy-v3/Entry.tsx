@@ -25,8 +25,25 @@ const BENEFITS = [
 /** Estilo común de los botones secundarios: cómodos de tocar y con foco visible. */
 const SECONDARY_BTN = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600'
 
+function ImageCaptureButton({ onCapture }: { onCapture: (file: File) => Promise<void> }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  return <>
+    <label className={`${SECONDARY_BTN} cursor-pointer ${busy ? 'pointer-events-none opacity-60' : ''}`}>
+      <ClipboardPaste size={16} aria-hidden="true" /> {busy ? 'Leyendo captura…' : 'Subir captura'}
+      <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={e => {
+        const file = e.target.files?.[0]
+        if (!file) return
+        setError(''); setBusy(true)
+        void onCapture(file).catch(err => setError(err instanceof Error ? err.message : 'No pude leer la captura.')).finally(() => setBusy(false))
+      }} />
+    </label>
+    {error && <p role="alert" className="basis-full text-sm text-rose-700">{error}</p>}
+  </>
+}
+
 export function EntryForm({
-  onSubmit, busy, initialUrl = '', onPasteText, onManual, mx = false,
+  onSubmit, busy, initialUrl = '', onPasteText, onManual, onImageCapture, mx = false,
 }: {
   onSubmit: (url: string) => void
   busy: boolean
@@ -35,6 +52,7 @@ export function EntryForm({
   onPasteText?: (text: string) => void
   /** Cargar precio y datos a mano. */
   onManual?: (m: ManualListing) => void
+  onImageCapture?: (file: File) => Promise<void>
   mx?: boolean
 }) {
   const [url, setUrl] = useState(initialUrl)
@@ -98,6 +116,7 @@ export function EntryForm({
                 <PencilLine size={16} aria-hidden="true" /> Cargar a mano
               </button>
             )}
+            {onImageCapture && <ImageCaptureButton onCapture={onImageCapture} />}
           </div>
           {mode === 'texto' && onPasteText && (
             <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-4">
@@ -196,12 +215,13 @@ function Step({ done, active, children }: { done: boolean; active: boolean; chil
 
 /** Cada paso aparece cuando existe de verdad. Si no hay dato, no hay barra de progreso. */
 export function ProgressPanel({
-  state, onConfirm, onPaste, onManual, onPause, onRetry, mx = false,
+  state, onConfirm, onPaste, onManual, onImageCapture, onPause, onRetry, mx = false,
 }: {
   state: BuyState
   onConfirm?: (p: UserOverrides) => Promise<void> | void
   onPaste?: (text: string) => void
   onManual?: (m: ManualListing) => void
+  onImageCapture?: (file: File) => Promise<void>
   /** Se llama al abrir pegar/manual: la lectura del link deja de contar (no pisa lo que se escribe). */
   onPause?: () => void
   /** Volver a leer el link después de haber dejado de esperar. */
@@ -298,6 +318,7 @@ export function ProgressPanel({
                 <PencilLine size={16} aria-hidden="true" /> Cargar los datos a mano
               </button>
             )}
+            {onImageCapture && <ImageCaptureButton onCapture={onImageCapture} />}
           </div>
           {paused && (
             <div className="mt-3">
@@ -417,8 +438,8 @@ function PastePreview({ text, mx }: { text: string; mx: boolean }) {
 }
 
 export function BlockedPaste({
-  message, onSubmit, mx = false, onManual, url,
-}: { message?: string; onSubmit: (text: string) => void; mx?: boolean; onManual?: (m: ManualListing) => void; url?: string }) {
+  message, onSubmit, mx = false, onManual, onImageCapture, url,
+}: { message?: string; onSubmit: (text: string) => void; mx?: boolean; onManual?: (m: ManualListing) => void; onImageCapture?: (file: File) => Promise<void>; url?: string }) {
   const [text, setText] = useState('')
   const [manual, setManual] = useState(false)
   const canOpen = !!url && /^https?:\/\//i.test(url)
@@ -470,6 +491,7 @@ export function BlockedPaste({
         placeholder="Pegá acá todo el texto de la publicación…"
         className="mt-4 w-full rounded-xl border border-slate-500 bg-white p-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-200"
       />
+      {onImageCapture && <div className="mt-3"><ImageCaptureButton onCapture={onImageCapture} /></div>}
       <PastePreview text={text} mx={mx} />
       <button type="button" disabled={!canAnalyzePastedText(text, { mx })} onClick={() => onSubmit(text)}
         className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">

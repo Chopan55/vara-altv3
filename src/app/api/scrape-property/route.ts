@@ -42,7 +42,7 @@ export interface ScrapeResult {
   status: 'success' | 'partial' | 'expired' | 'blocked' | 'error'
   url: string
   portal: string | null
-  method: 'json-ld' | 'meta' | 'reader' | 'ai' | 'paste' | 'brightdata' | 'meli-api' | 'none'
+  method: 'json-ld' | 'meta' | 'reader' | 'ai' | 'paste' | 'ocr' | 'brightdata' | 'meli-api' | 'none'
   data: ScrapedData
   photos: string[]
   missingFields: string[]
@@ -388,6 +388,7 @@ const SCRAPE_WINDOW_MS = 10 * 60_000
 export async function POST(req: NextRequest) {
   let url = ''
   let pastedText = ''
+  let captureMethod: 'paste' | 'ocr' = 'paste'
   if (!allowRequest(`scrape:${clientKey(req)}`, SCRAPE_LIMIT, SCRAPE_WINDOW_MS)) {
     return NextResponse.json({
       status: 'error', url, portal: null, method: 'none', data: {}, photos: [],
@@ -399,6 +400,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
     url = String(body?.url ?? '')
     pastedText = typeof body?.text === 'string' ? body.text.slice(0, 20000) : ''
+    if (body?.captureMethod === 'ocr') captureMethod = 'ocr'
     assertPublicUrl(url)
   } catch (e) {
     return NextResponse.json({
@@ -438,7 +440,7 @@ export async function POST(req: NextRequest) {
       const got = CORE_FIELDS.length - missingFields.length
       return NextResponse.json({
         status: got === 0 ? 'error' : missingFields.length === 0 ? 'success' : 'partial',
-        url, portal, method: 'paste', data: d, photos: [], missingFields,
+        url, portal, method: captureMethod, data: d, photos: [], missingFields,
         ...(warnings.length ? { warnings } : {}),
         ...(got === 0 ? {
           errorMessage: ENTRY_COPY.incompleteText,

@@ -60,6 +60,18 @@ function Analizar() {
   const busy = state.phase === 'reading' || state.phase === 'analyzing'
   // Un aviso pegado como texto o cargado a mano no tiene link: se le da uno único para que no se pisen entre sí.
   const pastedUrl = () => `https://aviso.pegado/${Date.now()}`
+  const captureImage = async (file: File) => {
+    const imageBase64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '')
+      reader.onerror = reject
+      reader.readAsDataURL(file)
+    })
+    const res = await fetch('/api/listing-capture', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageBase64, mimeType: file.type }) })
+    const data = await res.json() as { text?: string; error?: string }
+    if (!res.ok || !data.text) throw new Error(data.error ?? 'No pude leer la captura.')
+    await submit(initialUrl || pastedUrl(), data.text, { captureMethod: 'ocr' })
+  }
 
   let body: React.ReactNode
   if (enabled === null) {
@@ -81,6 +93,7 @@ function Analizar() {
         onConfirm={a.confirmField}
         onPaste={text => a.submit(state.url, text)}
         onManual={m => a.submitManual(state.url, m)}
+        onImageCapture={captureImage}
         onPause={a.holdRead}
         onRetry={() => a.submit(state.url)}
       />
@@ -95,6 +108,7 @@ function Analizar() {
         url={state.url}
         onSubmit={text => a.submit(state.url, text)}
         onManual={m => a.submitManual(state.url, m)}
+        onImageCapture={captureImage}
       />
     )
   } else {
@@ -111,6 +125,7 @@ function Analizar() {
           initialUrl={initialUrl}
           onPasteText={text => a.submit(pastedUrl(), text)}
           onManual={m => a.submitManual(pastedUrl(), m)}
+          onImageCapture={captureImage}
         />
       </>
     )
