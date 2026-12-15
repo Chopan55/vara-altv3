@@ -424,6 +424,7 @@ export async function POST(req: NextRequest) {
     let expired = false
     let blocked = false
     let meliApiRejected = false
+    let meliApiHasToken = false
     let html = ''
 
     // ── Atajo: el usuario pegó el texto del aviso (evita el muro anti-bot) ──
@@ -464,6 +465,7 @@ export async function POST(req: NextRequest) {
         // La API oficial entrega un token válido pero puede rechazar el recurso
         // por permisos de la app/IP/scope. No equivale a que el link esté mal.
         meliApiRejected = true
+        meliApiHasToken = r.withToken
       }
     }
 
@@ -563,7 +565,9 @@ export async function POST(req: NextRequest) {
         ...(meliApiRejected ? { blockedReason: 'meli-api-permission' as const } : blocked ? { blockedReason: 'portal' as const } : {}),
         errorMessage: blocked || meliApiRejected
           ? meliApiRejected
-            ? 'MercadoLibre rechazó el acceso oficial de VARA a este aviso. No es un problema con tu link. Pegá el encabezado del aviso o cargá los datos principales para continuar.'
+            ? meliApiHasToken
+              ? 'MercadoLibre está conectado, pero no autoriza a VARA a leer avisos de otros vendedores. Pegá el encabezado del aviso o cargá los datos principales para continuar.'
+              : 'MercadoLibre bloquea la lectura automática. Conectá tu cuenta de MercadoLibre o pegá el encabezado del aviso para continuar.'
             : `${portal ?? 'Este portal'} bloquea la lectura automática. ${ENTRY_COPY.pasteRecommendation}`
           : expired
             ? 'Este aviso ya no está publicado en el portal.'
