@@ -1,11 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { AlertTriangle, ArrowRight, BarChart3, Check, ClipboardPaste, ExternalLink, Link2, Loader2, MessageCircleQuestion, PencilLine, Plus, Wallet } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { AlertTriangle, ArrowRight, BarChart3, Camera, Check, ClipboardPaste, ExternalLink, Link2, Loader2, MessageCircleQuestion, PencilLine, Plus, Wallet } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { MustHave, ProfileAnswers } from '@/lib/analysis/prefs'
 import type { UserOverrides } from '@/lib/analysis/normalize'
-import { canAnalyzePastedText, parseListingText } from '@/lib/scrape/parseText'
+import { canAnalyzePastedText, parseAmount, parseListingText } from '@/lib/scrape/parseText'
+import { readListingImages } from '@/lib/scrape/listingOcr'
+import { listingCaptureFacts } from '@/lib/scrape/listingCaptureFacts'
 import { reviewSurfaces, uniqueWarnings, type SurfaceWarning } from '@/lib/scrape/surfaces'
 import type { BuyState } from './useBuyAnalysis'
 import { KIND_TEXT, money } from './format'
@@ -25,16 +27,104 @@ const BENEFITS = [
 /** Estilo común de los botones secundarios: cómodos de tocar y con foco visible. */
 const SECONDARY_BTN = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600'
 
+type OnCapture = (listing: ManualListing, url?: string) => void
+
+export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disabled = false }: {
+  onCapture: OnCapture; onStart?: () => void; mx?: boolean; actionLabel?: string; disabled?: boolean
+}) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [progress, setProgress] = useState(0)
+  const [text, setText] = useState('')
+  const [revision, setRevision] = useState(0)
+  const current = useRef<AbortController | null>(null)
+  useEffect(() => () => current.current?.abort(), [])
+
+  async function read(files: File[]) {
+    current.current?.abort()
+    const controller = new AbortController()
+    current.current = controller
+    onStart?.()
+    setBusy(true)
+    setProgress(0)
+    setError('')
+    try {
+      const extracted = await readListingImages(files, controller.signal, setProgress)
+      if (!extracted) throw new Error('La captura no tiene texto legible. Prueba con un recorte del precio y la ficha.')
+      setText(extracted)
+      setRevision(n => n + 1)
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        setError(err instanceof Error && /^(Elige |La captura )/.test(err.message)
+          ? err.message : 'No pudimos leer la captura. Prueba con otra imagen o pega el texto del aviso.')
+      }
+    } finally {
+      if (!controller.signal.aborted) setBusy(false)
+    }
+  }
+
+  return (
+    <section className="min-w-0 space-y-2" aria-label="Leer captura del aviso">
+      <label className={`${SECONDARY_BTN} cursor-pointer focus-within:ring-2 focus-within:ring-brand-600`}>
+        <Camera size={16} aria-hidden="true" /> {text ? 'Cambiar captura' : 'Subir captura'}
+        <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={busy || disabled} onChange={e => {
+          const files = Array.from(e.currentTarget.files ?? [])
+          e.currentTarget.value = ''
+          if (files.length) void read(files)
+        }} />
+      </label>
+      <textarea
+        rows={1}
+        aria-label="Pegar una captura del aviso"
+        placeholder="O pega aquí una captura"
+        className="block min-h-11 w-full resize-none rounded-xl border border-slate-300 px-3 py-2 text-sm"
+        disabled={busy || disabled}
+        value=""
+        onChange={() => undefined}
+        onPaste={e => {
+          const files = Array.from(e.clipboardData.files).filter(item => item.type.startsWith('image/'))
+          if (files.length) {
+            e.preventDefault()
+            void read(files)
+          }
+        }}
+      />
+      {busy && (
+        <div className="flex flex-wrap items-center gap-3">
+          <p role="status" className="text-sm text-slate-700">{progress ? `Leyendo captura… ${Math.round(progress * 100)} %` : 'Preparando la lectura…'}</p>
+          <button type="button" className="min-h-11 text-sm font-medium text-brand-700 underline" onClick={() => {
+            current.current?.abort()
+            setBusy(false)
+          }}>Cancelar</button>
+        </div>
+      )}
+      {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+      {text && (
+        <div className="rounded-2xl border border-brand-200 bg-white p-4">
+          <h2 className="text-base font-semibold text-slate-900">Revisa los datos de la captura</h2>
+          <p className="mt-1 text-sm text-slate-600">Confirma el precio y la moneda. Puedes corregir cualquier campo.</p>
+          <ManualForm key={revision} mx={mx} onSubmit={onCapture} capture={listingCaptureFacts(text, mx)} disabled={busy || disabled} actionLabel={actionLabel} />
+          <details className="mt-3 text-xs text-slate-600">
+            <summary className="cursor-pointer font-medium">Ver texto detectado</summary>
+            <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3">{text}</pre>
+          </details>
+        </div>
+      )}
+    </section>
+  )
+}
+
 export function EntryForm({
-  onSubmit, busy, initialUrl = '', onPasteText, onManual, mx = false,
+  onSubmit, busy, initialUrl = '', onPasteText, onManual, onImageCapture, mx = false,
 }: {
   onSubmit: (url: string) => void
   busy: boolean
   initialUrl?: string
   /** Pegar el texto del aviso sin link (el acceso sin cuenta y sin depender de que el portal deje leer). */
-  onPasteText?: (text: string) => void
+  onPasteText?: (text: string, url?: string) => void
   /** Cargar precio y datos a mano. */
-  onManual?: (m: ManualListing) => void
+  onManual?: (m: ManualListing, url?: string) => void
+  onImageCapture?: OnCapture
   mx?: boolean
 }) {
   const [url, setUrl] = useState(initialUrl)
@@ -99,6 +189,7 @@ export function EntryForm({
               </button>
             )}
           </div>
+          {onImageCapture && <div className="mt-2"><ImageCapture mx={mx} onCapture={listing => onImageCapture(listing, url)} /></div>}
           {mode === 'texto' && onPasteText && (
             <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-4">
               <p className="text-sm text-slate-700">{ENTRY_COPY.pasteRecommendation}</p>
@@ -107,7 +198,7 @@ export function EntryForm({
                 placeholder="Pegá acá todo el texto de la publicación…"
                 className="mt-3 w-full rounded-xl border border-slate-500 bg-white p-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-200" />
               <PastePreview text={text} mx={mx} />
-              <button type="button" disabled={!canAnalyzePastedText(text, { mx })} onClick={() => onPasteText(text)}
+              <button type="button" disabled={!canAnalyzePastedText(text, { mx })} onClick={() => onPasteText(text, url)}
                 className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
                 Analizar con este texto
               </button>
@@ -119,7 +210,7 @@ export function EntryForm({
           {manualSeen && onManual && (
             <div className={cn('mt-3 rounded-2xl border border-slate-200 bg-white p-4', mode !== 'manual' && 'hidden')}>
               <p className="text-sm font-medium text-slate-800">Cargá los datos del aviso</p>
-              <ManualForm mx={mx} onSubmit={onManual} />
+              <ManualForm mx={mx} onSubmit={listing => onManual(listing, url)} />
             </div>
           )}
         </div>
@@ -196,12 +287,13 @@ function Step({ done, active, children }: { done: boolean; active: boolean; chil
 
 /** Cada paso aparece cuando existe de verdad. Si no hay dato, no hay barra de progreso. */
 export function ProgressPanel({
-  state, onConfirm, onPaste, onManual, onPause, onRetry, mx = false,
+  state, onConfirm, onPaste, onManual, onImageCapture, onPause, onRetry, mx = false,
 }: {
   state: BuyState
   onConfirm?: (p: UserOverrides) => Promise<void> | void
   onPaste?: (text: string) => void
   onManual?: (m: ManualListing) => void
+  onImageCapture?: OnCapture
   /** Se llama al abrir pegar/manual: la lectura del link deja de contar (no pisa lo que se escribe). */
   onPause?: () => void
   /** Volver a leer el link después de haber dejado de esperar. */
@@ -210,7 +302,7 @@ export function ProgressPanel({
 }) {
   const [pasted, setPasted] = useState('')
   const [slow, setSlow] = useState(false)
-  const [mode, setMode] = useState<null | 'texto' | 'manual'>(null)
+  const [mode, setMode] = useState<null | 'texto' | 'manual' | 'captura'>(null)
   const [paused, setPaused] = useState(false)
   const [manualSeen, setManualSeen] = useState(false)
   const open = (m: 'texto' | 'manual') => {
@@ -299,6 +391,10 @@ export function ProgressPanel({
               </button>
             )}
           </div>
+          {onImageCapture && <div className="mt-2"><ImageCapture mx={mx} onCapture={onImageCapture} onStart={() => {
+            if (!paused) { onPause?.(); setPaused(true) }
+            setMode('captura')
+          }} /></div>}
           {paused && (
             <div className="mt-3">
               <p className="text-sm text-amber-900/90">Dejé de esperar el link para que cargues tus datos tranquilo.</p>
@@ -340,34 +436,67 @@ export function ProgressPanel({
 export interface ManualListing {
   price: number
   currency: 'USD' | 'ARS' | 'MXN'
+  title?: string
+  totalM2?: number
+  rooms?: number
+  bathrooms?: number
   coveredM2?: number
   bedrooms?: number
   where?: string
 }
 
 /** Último recurso: cinco datos a mano. Con eso ya hay costo total y preguntas. */
-function ManualForm({ mx, onSubmit }: { mx: boolean; onSubmit: (m: ManualListing) => void }) {
-  const currencies = mx ? (['MXN', 'USD'] as const) : (['USD', 'ARS'] as const)
-  const [price, setPrice] = useState('')
-  const [currency, setCurrency] = useState<ManualListing['currency']>(currencies[0])
-  const [m2, setM2] = useState('')
-  const [beds, setBeds] = useState('')
+function ManualForm({ mx, onSubmit, capture, disabled = false, actionLabel = 'Analizar con estos datos' }: {
+  mx: boolean; onSubmit: (m: ManualListing) => void; capture?: ReturnType<typeof parseListingText>; disabled?: boolean; actionLabel?: string
+}) {
+  const currencies = capture ? (['USD', 'ARS', 'MXN'] as const) : mx ? (['MXN', 'USD'] as const) : (['USD', 'ARS'] as const)
+  const recognizedCurrency = currencies.find(value => value === capture?.currency)
+  const [price, setPrice] = useState(String(capture?.price ?? ''))
+  const [currency, setCurrency] = useState<ManualListing['currency'] | ''>(capture ? recognizedCurrency ?? '' : currencies[0])
+  const [title, setTitle] = useState(capture?.title ?? '')
+  const [total, setTotal] = useState(String(capture?.totalM2 ?? ''))
+  const [rooms, setRooms] = useState(String(capture?.rooms ?? ''))
+  const [baths, setBaths] = useState(String(capture?.bathrooms ?? ''))
+  const [m2, setM2] = useState(String(capture?.coveredM2 ?? ''))
+  const [beds, setBeds] = useState(String(capture?.bedrooms ?? ''))
   const [where, setWhere] = useState('')
-  const toNum = (s: string) => { const n = Number(s.replace(/[^\d]/g, '')); return Number.isFinite(n) && n > 0 ? n : undefined }
+  const toNum = (s: string) => /^[\d.,]+$/.test(s.trim()) ? parseAmount(s) : undefined
   const p = toNum(price)
   return (
     <form className="mt-3 grid gap-3 sm:grid-cols-2"
-      onSubmit={e => { e.preventDefault(); if (p) onSubmit({ price: p, currency, coveredM2: toNum(m2), bedrooms: toNum(beds), where: where.trim() || undefined }) }}>
+      onSubmit={e => {
+        e.preventDefault()
+        if (p && currency && !disabled) onSubmit({
+          price: p, currency, coveredM2: toNum(m2), bedrooms: toNum(beds), where: where.trim() || undefined,
+          title: title.trim() || undefined, totalM2: toNum(total), rooms: toNum(rooms), bathrooms: toNum(baths),
+        })
+      }}>
+      {capture && <label className="text-sm text-slate-600 sm:col-span-2">Título
+        <input value={title} maxLength={140} onChange={e => setTitle(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-500 px-3 py-2 text-sm min-h-11" />
+      </label>}
       <label className="text-sm text-slate-600">Precio publicado
         <div className="mt-1 flex gap-2">
           <select value={currency} onChange={e => setCurrency(e.target.value as ManualListing['currency'])} aria-label="Moneda"
-            className="rounded-lg border border-slate-500 bg-white px-2 py-2 text-sm min-h-11">
+            required className="rounded-lg border border-slate-500 bg-white px-2 py-2 text-sm min-h-11">
+            {capture && <option value="">Moneda</option>}
             {currencies.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
-          <input value={price} onChange={e => setPrice(e.target.value)} inputMode="numeric" required placeholder={mx ? '4500000' : '185000'}
+          <input aria-label="Precio publicado" value={price} onChange={e => setPrice(e.target.value)} inputMode="decimal" required placeholder={mx ? '4500000' : '185000'}
             className="min-w-0 flex-1 rounded-lg border border-slate-500 px-3 py-2 text-sm min-h-11" />
         </div>
       </label>
+      {capture && (
+        <div className="grid grid-cols-3 gap-2 sm:col-span-2">
+          {([
+            ['m² totales', total, setTotal], ['Ambientes', rooms, setRooms], ['Baños', baths, setBaths],
+          ] as const).map(([label, value, set]) => (
+            <label key={label} className="min-w-0 text-sm text-slate-600">{label}
+              <input value={value} onChange={e => set(e.target.value)} inputMode="decimal"
+                className="mt-1 min-h-11 w-full rounded-lg border border-slate-500 px-3 py-2 text-sm" />
+            </label>
+          ))}
+        </div>
+      )}
       <label className="text-sm text-slate-600">{mx ? 'Colonia o ciudad' : 'Barrio o ciudad'}
         <input value={where} onChange={e => setWhere(e.target.value)} placeholder={mx ? 'Polanco, CDMX' : 'Palermo, CABA'}
           className="mt-1 w-full rounded-lg border border-slate-500 px-3 py-2 text-sm min-h-11" />
@@ -380,9 +509,9 @@ function ManualForm({ mx, onSubmit }: { mx: boolean; onSubmit: (m: ManualListing
         <input value={beds} onChange={e => setBeds(e.target.value)} inputMode="numeric"
           className="mt-1 w-full rounded-lg border border-slate-500 px-3 py-2 text-sm min-h-11" />
       </label>
-      <button type="submit" disabled={!p}
+      <button type="submit" disabled={!p || !currency || disabled}
         className="rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50 sm:col-span-2 sm:justify-self-start">
-        Analizar con estos datos
+        {actionLabel}
       </button>
     </form>
   )
@@ -417,57 +546,31 @@ function PastePreview({ text, mx }: { text: string; mx: boolean }) {
 }
 
 export function BlockedPaste({
-  message, onSubmit, mx = false, onManual, url,
-}: { message?: string; onSubmit: (text: string) => void; mx?: boolean; onManual?: (m: ManualListing) => void; url?: string }) {
+  message, onSubmit, mx = false, onManual, onImageCapture, url,
+}: { message?: string; onSubmit: (text: string) => void; mx?: boolean; onManual?: (m: ManualListing) => void; onImageCapture?: OnCapture; url?: string }) {
   const [text, setText] = useState('')
   const [manual, setManual] = useState(false)
   const canOpen = !!url && /^https?:\/\//i.test(url)
-  const connectHref = `/api/meli/connect?returnTo=${encodeURIComponent(typeof window === 'undefined' ? '/analizar' : window.location.href)}`
   return (
     <div className="vara-rise pt-6 sm:pt-12">
-      <div className="rounded-3xl border border-amber-200 bg-amber-50 p-5">
-        <p className="text-xs font-semibold uppercase tracking-widest text-amber-800">{ENTRY_COPY.portalBlockedTitle}</p>
-        <h1 className="font-display mt-1 text-xl font-extrabold text-slate-900">{message ?? ENTRY_COPY.portalBlockedBody}</h1>
-        <p className="mt-1 text-sm text-slate-700">{ENTRY_COPY.pasteRecommendation}</p>
-        {message?.toLowerCase().includes('conectá mercadolibre') && (
-          <div className="mt-4 rounded-2xl border border-blue-200 bg-blue-50 p-3">
-            <p className="text-sm font-semibold text-blue-950">Conectá MercadoLibre para leer la ficha oficial</p>
-            <p className="mt-1 text-xs leading-relaxed text-blue-900">
-              La autorización se hace en MercadoLibre. VARA no ve ni guarda tu contraseña.
-            </p>
-            <a
-              href={connectHref}
-              className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800"
-            >
-              Conectar MercadoLibre <ExternalLink size={13} aria-hidden />
-            </a>
-          </div>
-        )}
+      <div className="space-y-3 rounded-3xl border border-brand-200 bg-brand-50 p-5">
+        <h1 className="font-display text-xl font-extrabold text-slate-900">
+          {onImageCapture ? 'Analiza el aviso con una captura' : ENTRY_COPY.portalBlockedTitle}
+        </h1>
+        <p className="text-sm text-slate-700">
+          {onImageCapture ? 'No pudimos leer la ficha desde el enlace. Sube una captura donde se vean el precio y la superficie.' : message ?? ENTRY_COPY.portalBlockedBody}
+        </p>
+        {canOpen && <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
+          Abrir aviso original <ExternalLink size={13} aria-hidden />
+        </a>}
       </div>
-      <ol className="mt-5 space-y-3 text-sm text-slate-700">
-        <li className="flex items-center gap-2">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-semibold text-white">1</span>
-          {canOpen ? (
-            <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline">
-              Abrí el aviso <ExternalLink size={13} aria-hidden />
-            </a>
-          ) : 'Abrí el aviso en tu navegador'}
-        </li>
-        <li className="flex items-center gap-2">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-semibold text-white">2</span>
-          En el celular: mantené apretado el encabezado del aviso y elegí “Copiar”.
-        </li>
-        <li className="flex items-center gap-2">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-semibold text-white">3</span>
-          Pegalo acá abajo.
-        </li>
-      </ol>
+      {onImageCapture && <div className="mt-4"><ImageCapture mx={mx} onCapture={onImageCapture} /></div>}
       <textarea
         value={text}
         onChange={e => setText(e.target.value)}
         rows={6}
         aria-label="Texto de la publicación"
-        placeholder="Pegá acá todo el texto de la publicación…"
+        placeholder="O pega el texto de la publicación…"
         className="mt-4 w-full rounded-xl border border-slate-500 bg-white p-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-200"
       />
       <PastePreview text={text} mx={mx} />
@@ -498,13 +601,15 @@ export function BlockedPaste({
 
 /** Espera asíncrona de Bright Data; siempre deja visible el plan B. */
 export function BrightDataPanel({
-  progress, message, mx, onSubmit, onManual,
+  progress, message, mx, onSubmit, onManual, onImageCapture, onPause,
 }: {
   progress?: { status: string; records?: number; errors?: number }
   message?: string
   mx: boolean
   onSubmit: (text: string) => void
   onManual: (m: ManualListing) => void
+  onImageCapture?: OnCapture
+  onPause?: () => void
 }) {
   const [text, setText] = useState('')
   const [manual, setManual] = useState(false)
@@ -520,6 +625,7 @@ export function BrightDataPanel({
       <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4">
         <p className="text-sm font-semibold text-slate-800">¿Preferís no esperar?</p>
         <p className="mt-1 text-sm text-slate-600">Pegá el encabezado donde aparecen el precio y los metros; lo analizamos igual.</p>
+        {onImageCapture && <div className="mt-3"><ImageCapture mx={mx} onCapture={onImageCapture} onStart={onPause} /></div>}
         <textarea value={text} onChange={e => setText(e.target.value)} rows={5} aria-label="Encabezado del aviso" className="mt-3 w-full rounded-xl border border-slate-500 p-3 text-sm" placeholder={mx ? 'Pega aquí el encabezado del anuncio…' : 'Pegá acá el encabezado del aviso…'} />
         <button type="button" disabled={!ready} onClick={() => onSubmit(text)} className="mt-2 min-h-11 rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white disabled:opacity-50">Analizar el texto pegado</button>
         <button type="button" onClick={() => setManual(!manual)} className="ml-3 min-h-11 text-sm font-semibold text-brand-700 underline">Cargar datos a mano</button>

@@ -12,6 +12,7 @@ import { allowRequest, clientKey } from '@/lib/api/rateLimit'
 import { meliItemIdFromUrl } from '@/lib/comparables/model'
 import { fetchMeliExtras, fetchMeliItem, isMeliBlockPage, meliItemToScraped } from '@/lib/meli/api'
 import { ENTRY_COPY } from '@/lib/copy'
+import { detectListingPortal } from '@/lib/scrape/listingSource'
 
 export const maxDuration = 60
 
@@ -42,7 +43,7 @@ export interface ScrapeResult {
   status: 'success' | 'partial' | 'expired' | 'blocked' | 'error'
   url: string
   portal: string | null
-  method: 'json-ld' | 'meta' | 'reader' | 'ai' | 'paste' | 'brightdata' | 'meli-api' | 'none'
+  method: 'json-ld' | 'meta' | 'reader' | 'ai' | 'paste' | 'ocr' | 'brightdata' | 'meli-api' | 'none'
   data: ScrapedData
   photos: string[]
   missingFields: string[]
@@ -81,19 +82,6 @@ const BROWSER_HEADERS: Record<string, string> = {
   'Upgrade-Insecure-Requests': '1',
 }
 
-function detectPortal(url: string): string | null {
-  if (url.includes('zonaprop.com')) return 'Zonaprop'
-  if (url.includes('mercadolibre.com')) return 'MercadoLibre'
-  if (url.includes('argenprop.com')) return 'Argenprop'
-  if (url.includes('properati.com')) return 'Properati'
-  if (url.includes('remax.com')) return 'RE/MAX'
-  if (url.includes('inmobusqueda.com')) return 'Inmobusqueda'
-  if (url.includes('inmuebles24.com')) return 'Inmuebles24'
-  if (url.includes('lamudi.com.mx')) return 'Lamudi'
-  if (url.includes('vivanuncios.com.mx')) return 'Vivanuncios'
-  if (url.includes('propiedades.com')) return 'Propiedades.com'
-  return null
-}
 
 /** Blocks SSRF: only public http(s) hosts. */
 function assertPublicUrl(raw: string): URL {
@@ -413,7 +401,7 @@ export async function POST(req: NextRequest) {
   const mx = isMexicanUrl(url)
   const ai = (text: string, known: ScrapedData) => (canUseAI ? viaAI(text, known, mx) : Promise.resolve(null))
 
-  const portal = detectPortal(url)
+  const portal = detectListingPortal(url)
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 45000)
 
