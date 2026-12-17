@@ -1,6 +1,6 @@
 import { ogCard, OG_SIZE } from '@/lib/og/card'
 
-export const alt = 'VARA: comprá o vendé tu propiedad sin inmobiliaria y sin pagar comisión'
+export const alt = 'VARA: compra o vende tu propiedad sin inmobiliaria y sin pagar comisión'
 export const size = OG_SIZE
 export const contentType = 'image/png'
 

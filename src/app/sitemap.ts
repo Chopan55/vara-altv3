@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { SITEMAP_ENTRIES, absoluteUrl } from '@/lib/site'
+import { COUNTRY_PATHS, SITEMAP_ENTRIES, absoluteUrl } from '@/lib/site'
 
 /**
  * /sitemap.xml: solo páginas públicas, siempre con la dirección oficial.
@@ -7,5 +7,13 @@ import { SITEMAP_ENTRIES, absoluteUrl } from '@/lib/site'
  * inventada (la del build) le enseña a Google a ignorarla.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return SITEMAP_ENTRIES.map(e => ({ url: absoluteUrl(e.path), changeFrequency: e.changeFrequency, priority: e.priority, ...(e.lastModified ? { lastModified: e.lastModified } : {}) }))
+  const languages = Object.fromEntries(Object.entries(COUNTRY_PATHS).map(([k, p]) => [k, absoluteUrl(p)]))
+  return SITEMAP_ENTRIES.map(e => ({
+    url: absoluteUrl(e.path),
+    changeFrequency: e.changeFrequency,
+    priority: e.priority,
+    ...(e.lastModified ? { lastModified: e.lastModified } : {}),
+    // hreflang de la portada y sus versiones por país.
+    ...(e.countryAlternates ? { alternates: { languages } } : {}),
+  }))
 }

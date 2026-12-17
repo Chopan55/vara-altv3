@@ -36,6 +36,7 @@ Sitio oficial: https://itsvara.com · Idioma: español · Países: Argentina y M
 ## Páginas clave
 
 - [Inicio](https://itsvara.com/): qué es VARA y cómo analizar un aviso.
+- Por país: [VARA Argentina](https://itsvara.com/ar) (escribano, sellos, dólares y pesos) y [VARA México](https://itsvara.com/mx) (notario, ISAI, pesos mexicanos).
 - [Analizar un aviso](https://itsvara.com/analizar): costo total, precio frente a avisos parecidos y qué preguntar.
 - [Todo lo que hace VARA](https://itsvara.com/vara-por-dentro): comparar, negociar, VARA Visit, asistente con IA y planes.
 - [Planes](https://itsvara.com/planes): precios de referencia durante la beta privada.
