@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, Plus, X, Check, Loader2, AlertTriangle, Info } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { reportPreview } from '@/lib/propertyJourneyTools'
 import {
   ISSUE_CATEGORY_LABELS, checklistFor,
   type VisitBooking, type VisitSession, type ReportedIssue,
@@ -229,12 +230,13 @@ export default function ReportePage() {
   async function save() {
     if (!booking || !partnerId) return
     setSaving(true); setError(null)
+    const cleaned = reportPreview(rooms, questions, observations, issues)
     const ok = await submitReport(booking.id, partnerId, {
       attendeesCount: Number(attendees) || 0,
-      roomsShown: rooms,
-      questionsAsked: questions,
-      observations,
-      issues,
+      roomsShown: cleaned.rooms,
+      questionsAsked: cleaned.questions,
+      observations: cleaned.observations,
+      issues: cleaned.issues,
       photoPaths,
       checklistResults: session?.checklistState ?? {},
     })
@@ -279,6 +281,7 @@ export default function ReportePage() {
     )
   }
 
+  const preview = reportPreview(rooms, questions, observations, issues)
   const checklistItems = checklistFor(booking.serviceType)
 
   return (
@@ -425,6 +428,16 @@ export default function ReportePage() {
               </ul>
             </div>
           )}
+
+          <details className="rounded-2xl border border-slate-200 bg-white p-4">
+            <summary className="cursor-pointer text-sm font-bold text-slate-900">Revisar reporte antes de enviar</summary>
+            <p className="mt-2 text-xs text-slate-600">Confirmá que los hechos estén escritos correctamente. Podés editarlos arriba.</p>
+            {([['Ambientes', preview.rooms], ['Preguntas', preview.questions], ['Observaciones', preview.observations], ['Problemas', preview.issues.map(i => i.description)]] as const).map(([label, items]) =>
+              <div key={label} className="mt-3 text-sm">
+                <p className="font-semibold">{label}</p>
+                {items.length ? <ul className="list-disc pl-5">{items.map((item, index) => <li key={index}>{item}</li>)}</ul> : <p className="text-slate-500">Sin registros</p>}
+              </div>)}
+          </details>
 
           {error && (
             <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5">

@@ -40,14 +40,14 @@ export function NextVisitCard({ booking, now }: { booking: VisitBooking; now: Da
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Link href={`/visit/${booking.visitCode}`}
           className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-[var(--color-sun)] hover:bg-[var(--color-sun-hover)] px-3 text-sm font-bold text-ink transition-colors">
-          Abrir Visit Mode <ArrowRight size={14} aria-hidden="true" />
+          Abrir modo visita <ArrowRight size={14} aria-hidden="true" />
         </Link>
         <a href={mapsUrl(booking.locationLabel)} target="_blank" rel="noopener noreferrer"
           className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-white/25 px-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors">
           <Navigation size={14} aria-hidden="true" /> Cómo llegar
         </a>
       </div>
-      <p className="mt-3 text-[11px] text-white/50">La dirección exacta y el acceso aparecen en Visit Mode cuando la visita está confirmada.</p>
+      <p className="mt-3 text-[11px] text-white/50">La dirección exacta y el acceso aparecen en el modo visita cuando la visita está confirmada.</p>
     </div>
   )
 }
@@ -86,7 +86,7 @@ export function RequestActions({
   if (rejecting) {
     return (
       <div>
-        <p className="text-xs font-semibold text-ink">¿Por qué no podés tomarla?</p>
+        <p className="text-xs font-semibold text-ink">¿Por qué no puedes aceptar esta visita?</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {REJECT_REASONS.map(r => (
             <button key={r} type="button" disabled={busy} onClick={() => onReject(r)}
@@ -131,7 +131,7 @@ export function Agenda({ bookings, now, empty }: { bookings: VisitBooking[]; now
               <VisitRow key={b.id} booking={b} now={now}>
                 {b.status !== 'ASSIGNED' && (
                   <Link href={`/visit/${b.visitCode}`} className="inline-flex items-center gap-1 text-xs font-bold text-ink hover:underline">
-                    Abrir Visit Mode <ArrowRight size={12} aria-hidden="true" />
+                    Abrir modo visita <ArrowRight size={12} aria-hidden="true" />
                   </Link>
                 )}
               </VisitRow>
@@ -165,9 +165,9 @@ export function TierProgressCard({ partner }: { partner: PartnerPublicProfile })
               {p.gaps.map(g => <li key={g} className="text-xs text-ink">• {g}</li>)}
             </ul>
           ) : (
-            <p className="mt-2.5 text-xs text-ink">Ya cumplís lo medible. El cambio de nivel lo confirma VARA.</p>
+            <p className="mt-2.5 text-xs text-ink">Ya cumples los criterios medibles. VARA confirma el cambio de nivel.</p>
           )}
-          <p className="mt-2 text-[11px] text-ink-soft">Los niveles se calculan con criterios públicos; no los elige nadie a mano.</p>
+          <p className="mt-2 text-[11px] text-ink-soft">Los niveles se calculan con criterios públicos y objetivos.</p>
         </>
       )}
     </div>
@@ -215,12 +215,12 @@ export function WorkControls({
       {canPause && (
         <div className={cn('mt-3 flex items-center justify-between gap-3 rounded-xl px-3 py-2.5', paused ? 'bg-[var(--color-warn-soft)]' : 'bg-cream')}>
           <p className="text-xs text-ink">
-            {paused ? 'Estás en pausa: no te llegan visitas nuevas. Las confirmadas siguen en pie.' : 'Si no podés trabajar unos días, pausá y no te llegan visitas nuevas.'}
+            {paused ? 'Tu disponibilidad está en pausa. No recibirás nuevas visitas y las confirmadas se mantienen.' : 'Puedes pausar tu disponibilidad cuando no puedas trabajar para dejar de recibir nuevas visitas.'}
           </p>
           <button type="button" onClick={onTogglePause} disabled={busy}
             className="flex min-h-10 flex-shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50">
             {busy ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
-            {paused ? 'Volver a recibir' : 'Pausar'}
+            {paused ? 'Reactivar visitas' : 'Pausar'}
           </button>
         </div>
       )}

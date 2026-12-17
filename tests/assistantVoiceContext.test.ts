@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { voiceKnowledge } from '@/lib/assistant/voiceKnowledge'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { voiceContext } from '@/lib/assistant/voiceContext'
 import { VOICE_INSTRUCTIONS, VOICE_INSTRUCTIONS_UNKNOWN, buildRealtimeSession } from '@/lib/assistant/realtimeSession'
@@ -112,12 +113,14 @@ describe('ruta de la voz con contexto', () => {
   })
 
   it('sin operación o con una operación ajena no recibe contexto ni saluda con datos', async () => {
+    // Sin país conocido solo se suma la regla general de riesgos de VARA (sin fichas de un país ni datos de operación).
+    const sinDatos = `${VOICE_INSTRUCTIONS_UNKNOWN}\n\n${voiceKnowledge(null)}`
     expect((await (await call({})).json()).greet).toBe(false)
-    expect(sent()).toBe(VOICE_INSTRUCTIONS_UNKNOWN)
+    expect(sent()).toBe(sinDatos)
     fetchMock.mockClear()
     operationQuery.maybeSingle.mockResolvedValue({ data: null })
     expect((await (await call({ operationId: 'op-ajena' })).json()).greet).toBe(false)
-    expect(sent()).toBe(VOICE_INSTRUCTIONS_UNKNOWN)
+    expect(sent()).toBe(sinDatos)
   })
 
   it('un id absurdo no consulta operaciones (sí el perfil, para resolver el país)', async () => {

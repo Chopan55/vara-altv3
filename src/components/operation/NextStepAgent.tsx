@@ -35,10 +35,10 @@ async function askVara(prompt: string, operationId: string, context: string): Pr
       body: JSON.stringify({ messages: [{ role: 'user', content: prompt }], context, operationId }),
     })
   } catch {
-    throw new Error('No hay conexión. Probá de nuevo en un momento.')
+    throw new Error('No hay conexión. Inténtalo de nuevo en un momento.')
   }
   const data = (await res.json().catch(() => ({}))) as { reply?: unknown; error?: unknown }
-  if (res.status === 401) throw new Error('Iniciá sesión para que VARA lo haga por vos.')
+  if (res.status === 401) throw new Error('Inicia sesión para que VARA pueda ayudarte.')
   if (res.status === 503) throw new Error('VARA AI todavía no está disponible en esta versión.')
   if (!res.ok || typeof data.reply !== 'string') {
     throw new Error(typeof data.error === 'string' ? data.error : 'VARA AI no está disponible ahora.')
@@ -160,12 +160,12 @@ export function NextStepAgent({ action, operationId, kind = 'BUY', province }: P
 
           <button type="button" onClick={runExplain} disabled={loadingExplain} className={GHOST_BTN}>
             {loadingExplain ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Lightbulb size={15} aria-hidden="true" />}
-            {loadingExplain ? 'Pensando…' : 'Explicámelo simple'}
+            {loadingExplain ? 'Pensando…' : 'Explícamelo con claridad'}
           </button>
 
           <button type="button" onClick={runDraft} disabled={loadingDraft} className={GHOST_BTN}>
             {loadingDraft ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <MessageSquareText size={15} aria-hidden="true" />}
-            {loadingDraft ? 'Redactando…' : 'Redactá el mensaje'}
+            {loadingDraft ? 'Redactando…' : 'Redacta el mensaje'}
           </button>
         </div>
 
@@ -203,7 +203,7 @@ export function NextStepAgent({ action, operationId, kind = 'BUY', province }: P
                 </button>
               </div>
               <p className="mt-2.5 text-xs leading-relaxed text-white/85">
-                Es un borrador de VARA AI. Revisalo y completá lo que está entre corchetes: VARA no manda nada por vos.
+                Es un borrador de VARA AI. Revísalo y completa los datos entre corchetes. VARA no envía mensajes en tu nombre.
               </p>
             </div>
           )}

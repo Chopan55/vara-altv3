@@ -12,7 +12,7 @@ Hoy las migraciones **se aplican a mano**, pegando cada archivo en el SQL Editor
 
 ## Registro
 
-Columna **Producción**: lo que se pudo saber al 12/12/2026 sin acceso a la base. *sí (doc)* = el plan de staging del 15/10/2026 las lista como aplicadas en producción; *no* = consta que está pendiente; *desconocido* = no hay evidencia. No se inventó ningún estado: correr la consulta y completar.
+Columna **Producción**: lo que se pudo saber al 17/12/2026 sin acceso a la base. *sí (doc)* = el plan de staging del 15/10/2026 las lista como aplicadas en producción; *no* = consta que está pendiente; *desconocido* = no hay evidencia. No se inventó ningún estado: correr la consulta y completar.
 
 | # | Archivo | Qué hace | Producción |
 |---|---|---|---|
@@ -59,17 +59,16 @@ Columna **Producción**: lo que se pudo saber al 12/12/2026 sin acceso a la base
 | 41 | `20261210000000_market_live_requests` | Comparables en vivo: pedidos y cupo diario (entró con #194 el 12/12) | desconocido (correrla es requisito para que funcione #194) |
 | 42 | `20261211000000_auditoria_moneda_mxn` | Moneda MXN | desconocido |
 | 43 | `20261211000001_auditoria_correcciones` | Correcciones de la auditoría del 11/12 (ofertas, reglas de visitas, permisos) | desconocido |
-| 44 | `20261213000000_visit_coverage_demand` | Demanda por zona para partners | **no** (pendiente al 12/12; la tiene que correr el dueño) |
+| 44 | `20261213000000_meli_oauth` | Tokens OAuth de MercadoLibre | desconocido |
+| 45 | `20261213000000_visit_coverage_demand` | Demanda por zona para partners | desconocido (al 12/12 estaba pendiente; se entregó un SQL consolidado para correr a mano) |
+| 46 | `20261214000000_visit_moneda_por_pais` | Bandas de precio de visitas en ARS/MXN (entró con #229) | desconocido |
+| 47 | `20261215000000_partner_onboarding_notices` | Avisos del alta de partners | desconocido |
 
 ### Migraciones en PRs abiertos (no están en `altv3`)
 
 | Archivo | PR | Estado |
 |---|---|---|
-| `20261212000000_property_visit_checklist` | #216 | Sin aplicar. |
-| `20261214000000_visit_moneda_por_pais` | #229 | Sin aplicar. Obligatoria **antes** de mergear #229. |
-| `20261215000000_partner_onboarding_notices` | #231 | Sin aplicar. Obligatoria antes de mergear #231. |
-
-Cuando entren, hay que sumar su marcador a `verificar_migraciones.sql`.
+| `20261212000000_property_visit_checklist` | #216 | Sin aplicar. Cuando entre, sumar su marcador a `verificar_migraciones.sql`. |
 
 Hay también un SQL consolidado viejo, `docs/historico/PROD_MIGRACION_NEGOCIACIONES_MERCADO.sql`, que repite la 12 y la 17. No usarlo.
 

@@ -95,8 +95,14 @@ with chequeos(orden, migracion, marcador, aplicada) as (
        exists (select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid where t.typname = 'currency_code' and e.enumlabel = 'MXN')),
   (43, '20261211000001_auditoria_correcciones',     'función private.partner_blocked_for_me',
        exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'private' and p.proname = 'partner_blocked_for_me')),
-  (44, '20261213000000_visit_coverage_demand',      'función visit_coverage_demand',
-       exists (select 1 from pg_proc where proname = 'visit_coverage_demand'))
+  (44, '20261213000000_meli_oauth', 'tabla meli_oauth_tokens',
+       to_regclass('public.meli_oauth_tokens') is not null),
+  (45, '20261213000000_visit_coverage_demand',      'función visit_coverage_demand',
+       exists (select 1 from pg_proc where proname = 'visit_coverage_demand')),
+  (46, '20261214000000_visit_moneda_por_pais', 'función private.visit_price_band_cur',
+       exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'private' and p.proname = 'visit_price_band_cur')),
+  (47, '20261215000000_partner_onboarding_notices', 'tabla partner_onboarding_notices',
+       to_regclass('public.partner_onboarding_notices') is not null)
 )
 select orden,
        migracion,

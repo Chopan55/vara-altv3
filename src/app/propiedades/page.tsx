@@ -1,5 +1,5 @@
 'use client'
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useRef } from 'react'
 import { useLoad } from '@/hooks/useLoad'
 import Link from 'next/link'
 import {
@@ -10,7 +10,8 @@ import { Glyph } from '@/components/ui/Glyph'
 import { Badge } from '@/components/ui/Badge'
 import { ManualPropertyForm } from '@/components/properties/ManualPropertyForm'
 import { MissingDataFix } from '@/components/properties/MissingDataFix'
-import { manualToResult, type ManualForm } from '@/lib/manualProperty'
+import { manualToResult, missingManual, type ManualForm } from '@/lib/manualProperty'
+import { ImageCapture, type ManualListing } from '@/components/buy-v3/Entry'
 import { apiErrorMessage, safeJson } from '@/lib/api/client'
 import { DISCARD_REASONS, encodeDiscard, summarizeDiscards, type DiscardReason } from '@/lib/candidates/discard'
 import { formatPrice, formatSurface, getPropertyTypeLabel } from '@/lib/utils'
@@ -24,7 +25,10 @@ import {
   promoteCandidate, removeCandidate,
 } from '@/lib/candidates/store'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
-import { uniqueWarnings } from '@/lib/scrape/surfaces'
+import { reviewSurfaces, uniqueWarnings } from '@/lib/scrape/surfaces'
+import { detectListingPortal, listingSourceUrl } from '@/lib/scrape/listingSource'
+import { canAnalyzePastedText } from '@/lib/scrape/parseText'
+import { isMexicanUrl } from '@/lib/analysis/country'
 
 function PropertyImage({ neighborhood, image }: { neighborhood: string; image?: string }) {
   if (image) {
@@ -50,14 +54,15 @@ function PropertyImage({ neighborhood, image }: { neighborhood: string; image?: 
 }
 
 /** Guarda en la base si hay sesión; si no, en el navegador. */
-async function saveImported(url: string, r: ScrapeResult): Promise<void> {
+async function saveImported(url: string, r: ScrapeResult, id: string): Promise<boolean> {
   const d = r.data ?? {}
   const photos = r.photos?.slice(0, 6) ?? []
 
   try {
     const { hasSession, insertProperty } = await import('@/lib/supabase/properties')
     if (await hasSession()) {
-      await insertProperty({
+      const saved = await insertProperty({
+        id,
         source: 'IMPORTED',
         sourceUrl: url,
         portal: r.portal,
@@ -78,7 +83,7 @@ async function saveImported(url: string, r: ScrapeResult): Promise<void> {
         expenses: d.expenses,
         remoteImages: photos,
       })
-      return
+      if (saved) return true
     }
   } catch {
     // Sin base, cae al navegador.
@@ -91,9 +96,10 @@ async function saveImported(url: string, r: ScrapeResult): Promise<void> {
     const filtered = list.filter((x: unknown) => (x as { url: string }).url !== url)
     filtered.push(item)
     localStorage.setItem('vara_imported_properties', JSON.stringify(filtered))
-    // Clave legacy para compatibilidad con código que aún la lea.
-    localStorage.setItem('vara_imported_property', JSON.stringify(item))
-  } catch {}
+    // La lista es la fuente principal; la compatibilidad con la clave vieja es opcional.
+    try { localStorage.setItem('vara_imported_property', JSON.stringify(item)) } catch {}
+    return true
+  } catch { return false }
 }
 
 function ImportModal({ onClose, onImported }: { onClose: () => void; onImported: () => void }) {
@@ -101,24 +107,60 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
   const [pasteText, setPasteText] = useState('')
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<ScrapeResult | null>(null)
-  const [mode, setMode] = useState<'link' | 'manual'>('link')
+  const [mode, setMode] = useState<'link' | 'capture' | 'manual'>('link')
+  const [manualInitial, setManualInitial] = useState<Partial<ManualForm>>({})
+  const [saveError, setSaveError] = useState('')
+  const pending = useRef(false)
+  const saveId = useRef<string | null>(null)
 
-  const addManual = async (form: ManualForm) => {
-    const r = manualToResult(form)
+  const persist = useCallback(async (source: string, r: ScrapeResult) => {
+    saveId.current ??= crypto.randomUUID()
+    if (!await saveImported(source, r, saveId.current)) {
+      setSaveError('No pudimos guardar la propiedad. Tus datos siguen aquí. Vuelve a intentarlo.')
+      return
+    }
     setResult(r)
-    await saveImported(`manual:${Date.now()}`, r)
     onImported()
+  }, [onImported])
+
+  const addReviewed = async (r: ScrapeResult) => {
+    if (pending.current) return
+    pending.current = true
+    setLoading(true)
+    setSaveError('')
+    try {
+      const source = listingSourceUrl(url) ?? `manual:${Date.now()}`
+      await persist(source, { ...r, url: source, portal: detectListingPortal(source) })
+    } finally {
+      pending.current = false
+      setLoading(false)
+    }
+  }
+
+  const addCapture = (form: ManualListing) => {
+    const { data, warnings } = reviewSurfaces({
+      title: form.title, city: form.where, price: form.price, currency: form.currency,
+      totalM2: form.totalM2, coveredM2: form.coveredM2, rooms: form.rooms,
+      bedrooms: form.bedrooms, bathrooms: form.bathrooms,
+    })
+    void addReviewed({
+      status: 'partial', url: '', portal: null, method: 'ocr', data, photos: [],
+      missingFields: missingManual(data), warnings,
+    })
   }
 
   const run = useCallback(async (text?: string) => {
-    if (!url.trim()) return
-    try { new URL(url) } catch { return }
+    if (pending.current) return
+    const source = listingSourceUrl(url)
+    if (!source) { setSaveError('Ingresa un enlace completo que empiece con https://.'); return }
+    pending.current = true
+    setSaveError('')
     setLoading(true); setResult(null)
     try {
       const res = await fetch('/api/scrape-property', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, ...(text ? { text } : {}) }),
+        body: JSON.stringify({ url: source, ...(text ? { text } : {}) }),
       })
       if (!res.ok) {
         setResult({
@@ -130,21 +172,23 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
       }
       const data = (await safeJson<ScrapeResult>(res)) as ScrapeResult
       if (!data.status) { setResult({ status: 'error', url, portal: null, method: 'none', data: {}, photos: [], missingFields: [], errorMessage: apiErrorMessage(res.status) }); return }
-      setResult(data)
       if (data.status !== 'error' && data.status !== 'blocked') {
-        await saveImported(url, data)
-        onImported()
-      }
+        await persist(source, data)
+      } else setResult(data)
     } catch {
       setResult({
         status: 'error', url, portal: null, method: 'none', data: {}, photos: [],
         missingFields: [], errorMessage: 'Error de conexión. Probá de nuevo.',
       })
-    } finally { setLoading(false) }
-  }, [url, onImported])
+    } finally {
+      pending.current = false
+      setLoading(false)
+    }
+  }, [url, persist])
 
   const ok = result && (result.status === 'success' || result.status === 'partial' || result.status === 'expired')
   const needsPaste = result && (result.status === 'blocked' || result.status === 'error')
+  const pastedReady = canAnalyzePastedText(pasteText, { mx: isMexicanUrl(url) })
 
   return (
     <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-end sm:items-center justify-center p-3" onClick={onClose}>
@@ -152,22 +196,31 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-slate-100 sticky top-0 bg-white">
           <div>
             <p className="font-bold text-slate-900 text-sm">Sumar una propiedad</p>
-            <p className="text-xs text-slate-400 mt-0.5">Con el link de Zonaprop, Argenprop o MeLi, o cargándola a mano</p>
+            <p className="text-xs text-slate-600 mt-0.5">Usa el enlace, una captura o los datos del aviso.</p>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600" aria-label="Cerrar"><X size={18} /></button>
         </div>
 
         {!ok && (
           <div role="tablist" aria-label="Cómo sumar la propiedad" className="mx-5 mt-4 flex rounded-xl bg-slate-100 p-0.5 text-xs font-semibold">
-            {([['link', 'Con un link'], ['manual', 'Cargar a mano']] as const).map(([m, label]) => (
-              <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
+            {([['link', 'Enlace'], ['capture', 'Captura'], ['manual', 'Manual']] as const).map(([m, label]) => (
+              <button key={m} type="button" role="tab" disabled={loading} aria-selected={mode === m} onClick={() => setMode(m)}
                 className={`flex-1 rounded-[10px] px-3 py-2 transition-colors ${mode === m ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>{label}</button>
             ))}
           </div>
         )}
 
-        {!ok && mode === 'manual' ? (
-          <ManualPropertyForm onSubmit={addManual} />
+        {saveError && <p role="alert" className="mx-5 mt-3 text-sm text-rose-700">{saveError}</p>}
+        {!ok && mode === 'capture' ? (
+          <div className="space-y-3 p-5">
+            <label className="block text-sm text-slate-700">Enlace original (opcional)
+              <input type="url" inputMode="url" value={url} disabled={loading} onChange={e => setUrl(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </label>
+            <ImageCapture onCapture={addCapture} mx={isMexicanUrl(url)} actionLabel={loading ? 'Guardando…' : 'Guardar propiedad'} disabled={loading} />
+          </div>
+        ) : !ok && mode === 'manual' ? (
+          <ManualPropertyForm onSubmit={form => void addReviewed(manualToResult(form))} initial={manualInitial} />
         ) : ok ? (
           <div className="p-5 space-y-3">
             <div className="flex items-center gap-2">
@@ -205,7 +258,7 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
               <div className="flex items-center gap-2 border border-slate-200 rounded-xl px-3 py-2.5 focus-within:border-brand-400 transition-colors">
                 <ExternalLink size={13} className="text-slate-300 flex-shrink-0" />
                 <input
-                  id="imp-url" type="url" value={url} onChange={e => { setUrl(e.target.value); setResult(null) }}
+                  id="imp-url" type="url" value={url} disabled={loading} onChange={e => { setUrl(e.target.value); setResult(null); setSaveError('') }}
                   placeholder="https://www.zonaprop.com.ar/..."
                   className="flex-1 text-sm text-slate-800 focus:outline-none bg-transparent" autoFocus
                 />
@@ -224,10 +277,21 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
                   className="w-full border-2 border-slate-100 focus:border-brand-400 rounded-xl px-3 py-2 text-xs text-slate-700 outline-none resize-none placeholder:text-slate-300"
                 />
                 <button
-                  onClick={() => run(pasteText)} disabled={pasteText.trim().length < 150 || loading}
+                  onClick={() => run(pasteText)} disabled={!pastedReady || loading}
                   className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold text-xs py-2.5 rounded-xl"
                 >
-                  {loading ? 'Leyendo…' : pasteText.trim().length < 150 ? `Pegá el aviso (${pasteText.trim().length}/150)` : 'Leer datos del texto'}
+                  {loading ? 'Leyendo…' : 'Leer datos del texto'}
+                </button>
+                <button type="button" disabled={loading} onClick={() => setMode('capture')}
+                  className="w-full rounded-xl border border-brand-200 bg-brand-50 py-2.5 text-xs font-semibold text-brand-800">
+                  Continuar con una captura
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setManualInitial({ title: result.portal ? `Aviso de ${result.portal}` : '' }); setMode('manual') }}
+                  className="w-full border border-slate-200 text-slate-700 font-semibold text-xs py-2.5 rounded-xl hover:bg-slate-50"
+                >
+                  Guardar el link y completar a mano
                 </button>
               </div>
             )}

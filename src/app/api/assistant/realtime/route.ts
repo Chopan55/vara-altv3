@@ -9,6 +9,7 @@ import { allowedUser } from '@/lib/analysis/aiSession'
 import { buildRealtimeSession } from '@/lib/assistant/realtimeSession'
 import { loadOperationContext, loadUserVoiceCountry, validVoiceCountry } from '@/lib/assistant/operationContext'
 import { screenVoiceContext, voiceContext } from '@/lib/assistant/voiceContext'
+import { voiceKnowledge } from '@/lib/assistant/voiceKnowledge'
 import { costFacts } from '@/lib/ai/costFacts'
 import { log } from '@/lib/observability/logger'
 import { logAssistantUse } from '@/lib/assistant/logUse'
@@ -47,7 +48,9 @@ export async function POST(req: Request) {
     operation ? costFacts({ province: operation.province, country: country ?? 'AR', audience: operation.audience, knownPriceUSD: operation.propertyPriceUSD }) : null,
   )
   const screen = screenVoiceContext(body.pageContext)
-  const instructions = [extra, screen].filter(Boolean).join('\n\n') || null
+  // La voz no ve el material del chat turno a turno: arranca con la guía fija de riesgos críticos (ADV-XX-0009).
+  const knowledge = voiceKnowledge(country)
+  const instructions = [knowledge, extra, screen].filter(Boolean).join('\n\n') || null
 
   try {
     const res = await fetch('https://api.openai.com/v1/realtime/client_secrets', {
