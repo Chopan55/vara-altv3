@@ -204,12 +204,13 @@ export async function getPartnerById(id: string): Promise<PartnerPublicProfile |
 }
 
 /** El perfil de partner del usuario actual, si tiene uno. */
-export async function getMyPartner(): Promise<PartnerPublicProfile | null> {
+export async function getMyPartner(strict = false): Promise<PartnerPublicProfile | null> {
   const supabase = tryCreateClient()
   if (!supabase) return null
   const uid = await currentUserId()
   if (!uid) return null
-  const { data } = await supabase.from('visit_partners').select('*').eq('user_id', uid).maybeSingle()
+  const { data, error } = await supabase.from('visit_partners').select('*').eq('user_id', uid).maybeSingle()
+  if (strict && error) throw error
   return data ? rowToPublicProfile(data) : null
 }
 
@@ -314,6 +315,40 @@ export async function updateMyPartner(partnerId: string, d: Partial<PartnerDraft
   if (Object.keys(patch).length === 0) return true
   const { error } = await supabase.from('visit_partners').update(patch).eq('id', partnerId)
   return !error
+}
+
+export interface PartnerNotice {
+  id: string
+  kind: string
+  title: string
+  body: string
+  step: string | null
+  createdAt: string
+  read: boolean
+}
+
+/**
+ * Avisos del alta (identidad verificada, examen aprobado, activación...). Los escriben triggers de la
+ * base; si la migración 20261215000000 todavía no corrió, la consulta falla y se devuelve vacío.
+ */
+export async function listMyPartnerNotices(limit = 5): Promise<PartnerNotice[]> {
+  const supabase = tryCreateClient()
+  if (!supabase) return []
+  const { data, error } = await supabase.from('partner_onboarding_notices')
+    .select('id, kind, title, body, step, created_at, read_at')
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error || !data) return []
+  return data.map(r => ({
+    id: r.id, kind: r.kind, title: r.title, body: r.body, step: r.step,
+    createdAt: r.created_at, read: r.read_at !== null,
+  }))
+}
+
+export async function markMyPartnerNoticesRead(): Promise<void> {
+  const supabase = tryCreateClient()
+  if (!supabase) return
+  await supabase.rpc('mark_partner_notices_read')
 }
 
 /**
@@ -663,12 +698,13 @@ export async function setBookingStatus(
 }
 
 /** Visitas asignadas al partner actual. Es la bandeja de su portal. */
-export async function listPartnerBookings(partnerId: string): Promise<VisitBooking[]> {
+export async function listPartnerBookings(partnerId: string, strict = false): Promise<VisitBooking[]> {
   const supabase = tryCreateClient()
   if (!supabase) return []
-  const { data } = await supabase.from('visit_bookings').select('*')
+  const { data, error } = await supabase.from('visit_bookings').select('*')
     .eq('assigned_partner_id', partnerId)
     .order('requested_date')
+  if (strict && error) throw error
   return withAccess((data ?? []).map(rowToBooking))
 }
 

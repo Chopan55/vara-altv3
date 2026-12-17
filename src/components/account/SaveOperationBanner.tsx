@@ -37,8 +37,8 @@ export function SaveOperationBanner() {
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 lg:px-6">
         <Cloud size={16} className="flex-shrink-0 text-brand-600" aria-hidden="true" />
         <p className="min-w-0 flex-1 text-xs text-slate-600">
-          <span className="font-bold text-slate-800">Guardá tu operación.</span>{' '}
-          Accedé desde cualquier dispositivo.
+          <span className="font-bold text-slate-800">Guarda tu operación.</span>{' '}
+          Accede desde cualquier dispositivo.
         </p>
         <Link href={accountUrl('/dashboard')} className="flex-shrink-0 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-brand-700">
           Crear cuenta
