@@ -41,6 +41,7 @@ Sitio oficial: https://itsvara.com · Idioma: español · Países: Argentina y M
 - [Planes](https://itsvara.com/planes): precios de referencia durante la beta privada.
 - [VARA Visit](https://itsvara.com/vara-visit): acompañamiento en visitas, piloto por zonas.
 - [Cómo usar VARA](https://itsvara.com/como-usar): guía paso a paso.
+- [Preguntas frecuentes](https://itsvara.com/preguntas-frecuentes): qué es VARA, costos, escribano, plata, países y VARA Visit.
 
 ## Políticas
 
