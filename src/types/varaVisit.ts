@@ -33,8 +33,8 @@ export const SERVICE_LABELS: Record<VisitServiceType, string> = {
 }
 
 export const SERVICE_DESCRIPTIONS: Record<VisitServiceType, string> = {
-  SHOW_PROPERTY: 'Un Visit Partner muestra tu propiedad a interesados y te deja un reporte.',
-  ACCOMPANY_VISIT: 'Un Visit Partner te acompaña, sigue un checklist y te deja un reporte.',
+  SHOW_PROPERTY: 'Un Visit Partner muestra tu propiedad a personas interesadas y te entrega un informe.',
+  ACCOMPANY_VISIT: 'Un Visit Partner te acompaña, sigue una lista de verificación y te entrega un informe.',
 }
 
 /** Disponibilidad del servicio en una zona. Se calcula, no se hardcodea. */
@@ -324,8 +324,8 @@ export interface PartnerReference {
 }
 
 export const REFERENCE_QUESTIONS = [
-  { key: 'knownForMonths', question: '¿Hace cuánto conocés a esta persona?', type: 'months' },
-  { key: 'isResponsible', question: '¿La considerás responsable?', type: 'boolean' },
+  { key: 'knownForMonths', question: '¿Desde hace cuánto conoces a esta persona?', type: 'months' },
+  { key: 'isResponsible', question: '¿La consideras responsable?', type: 'boolean' },
   { key: 'isPunctual', question: '¿Es puntual?', type: 'boolean' },
   { key: 'wouldTrustPropertyAccess', question: '¿Le confiarías el acceso a una propiedad?', type: 'boolean' },
   { key: 'wouldWorkAgain', question: '¿Volverías a trabajar con ella?', type: 'boolean' },
@@ -387,10 +387,10 @@ export type VisitStatus =
 export const VISIT_STATUS_LABELS: Record<VisitStatus, string> = {
   REQUESTED: 'Solicitada',
   SEARCHING_PARTNER: 'Esperando cobertura',
-  ASSIGNED: 'Partner asignado · pendiente de confirmar',
+  ASSIGNED: 'Visit Partner asignado · pendiente de confirmación',
   CONFIRMED: 'Confirmada',
-  PARTNER_EN_ROUTE: 'Partner en camino',
-  ARRIVED: 'Partner en la propiedad',
+  PARTNER_EN_ROUTE: 'Visit Partner en camino',
+  ARRIVED: 'Visit Partner en la propiedad',
   IN_PROGRESS: 'Visita en curso',
   COMPLETED: 'Completada',
   CANCELLED: 'Cancelada',
@@ -589,7 +589,7 @@ export const PARTNER_REVIEW_DIMENSIONS = [
   { key: 'professionalism', label: 'Profesionalismo' },
   { key: 'communication', label: 'Comunicación' },
   { key: 'knowledge', label: 'Conocimiento' },
-  { key: 'reportQuality', label: 'Calidad del reporte' },
+  { key: 'reportQuality', label: 'Calidad del informe' },
 ] as const
 
 export const CLIENT_REVIEW_DIMENSIONS = [
@@ -810,14 +810,14 @@ export const PAYMENT_NOTE_CLIENT =
 
 /** El mismo modelo, contado al partner. */
 export const PAYMENT_NOTE_PARTNER =
-  `El cliente le paga la visita a VARA. Cuando se cobra, VARA retiene el ${COMMISSION_PCT} y te transfiere el ${PARTNER_PCT} restante. Nunca cobrás directamente al cliente.`
+  `El cliente le paga la visita a VARA. Cuando se cobra, VARA retiene el ${COMMISSION_PCT} y te transfiere el ${PARTNER_PCT} restante. Nunca recibes pagos directamente del cliente.`
 
 /** Política de cancelación. Se muestra antes de contratar, no en letra chica. */
 export const CANCELLATION_POLICY = {
   freeUntilHoursBefore: 24,
   lateCancellationChargeRate: 0.5,
-  text: 'Cancelás sin costo hasta 24 horas antes. Después, se cobra el 50% de la visita, que va al partner por el horario que te reservó.',
-  partnerText: `Si el cliente cancela con menos de 24 horas, se cobra el 50% de la visita y recibís ese monto menos el ${COMMISSION_PCT} de VARA.`,
+  text: 'Puedes cancelar sin costo hasta 24 horas antes. Después, se cobra el 50% de la visita, que va al partner por el horario que te reservó.',
+  partnerText: `Si el cliente cancela con menos de 24 horas, se cobra el 50% de la visita y recibes ese monto menos el ${COMMISSION_PCT} de VARA.`,
 } as const
 
 /**

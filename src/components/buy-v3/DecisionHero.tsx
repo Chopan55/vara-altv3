@@ -24,13 +24,14 @@ const VERDICT_DOT: Record<Verdict, string> = {
 }
 
 /** Rótulo de procedencia: separa lo que dice el aviso de lo que estima VARA. */
-function Source({ kind }: { kind: 'aviso' | 'estimado' }) {
+function Source({ kind }: { kind: 'aviso' | 'captura' | 'estimado' }) {
+  const label = { aviso: 'Del aviso', captura: 'De la captura', estimado: 'Estimado por VARA' }[kind]
   return (
     <span className={cn(
       'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold',
-      kind === 'aviso' ? 'bg-white/10 text-slate-200' : 'bg-brand-400/25 text-brand-100',
+      kind === 'estimado' ? 'bg-brand-400/25 text-brand-100' : 'bg-white/10 text-slate-200',
     )}>
-      {kind === 'aviso' ? 'Del aviso' : 'Estimado por VARA'}
+      {label}
     </span>
   )
 }
@@ -120,7 +121,7 @@ export function DecisionHero({ analysis, photo, warnings, onAct, onShare, onScro
           <div className="rounded-2xl bg-white/[0.07] p-3 ring-1 ring-white/10">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-brand-100">Precio publicado</p>
-              <Source kind="aviso" />
+              <Source kind={f.price?.provenance?.method === 'ocr' ? 'captura' : 'aviso'} />
             </div>
             <p className="font-display mt-1 text-xl font-extrabold tabular-nums">
               {ask ? money(ask.amount, ask.currency) : 'Sin precio publicado'}

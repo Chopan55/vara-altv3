@@ -137,17 +137,13 @@ export function withProperty(txn: Transaction, property: DashboardProperty | nul
   return property ? { ...txn, property } : txn
 }
 
-/**
- * Qué propiedad corresponde mostrar. La vinculada a la operación manda; si no hay vínculo explícito,
- * en compra se usa la última que el usuario importó ("la que estás mirando") y en venta el borrador propio.
- */
+/** Solo una propiedad vinculada explícitamente corresponde a esta operación. */
 export function pickDashboardProperty<T extends { source: string }>(
-  kind: OperationKind,
+  _kind: OperationKind,
   linked: T | null,
-  all: T[],
+  _all: T[],
 ): T | null {
-  if (linked) return linked
-  return (kind === 'BUY' ? all.find(p => p.source === 'imported') : all.find(p => p.source === 'draft')) ?? null
+  return linked
 }
 
 /** El estado vacío depende SOLO de que no haya operaciones (con o sin cuenta), y solo cuando ya se terminó de cargar. */
@@ -275,6 +271,21 @@ export function buildFirstValue(input: FirstValueInput): FirstValue {
   const { kind, operationId, property } = input
   const txn = input.transaction ? withProperty(input.transaction, property) : null
   const kindLabel = kind === 'BUY' ? 'Compra' : 'Venta'
+  if (!property) {
+    const primary: NextAction = kind === 'BUY' ? SETUP_PROPERTY_BUY : {
+      ...SETUP_PLAN_SELL,
+      title: 'Primero, vincula tu propiedad',
+      why: 'Necesitamos los datos de tu propiedad para preparar un plan de venta personalizado.',
+      evidence: ['No hay una propiedad vinculada'],
+      cta: { label: 'Agregar propiedad', href: '/publicar' },
+    }
+    return {
+      kind, kindLabel, stage: null, progress: 0,
+      health: 'NEW', healthLabel: 'Sin propiedad vinculada', healthReason: 'Aún no hay un cronograma activo',
+      primary, upNext: [], attention: [], uncertainties: [], pendingDocs: 0,
+      stepsDone: 0, stepsTotal: 0, costs: { known: false, reason: 'NO_PROPERTY' },
+    }
+  }
   const attention = attentionItems(txn)
   const blockedCount = txn ? txn.stages.flatMap(s => s.tasks).filter(t => t.status === 'BLOCKED').length : 0
   const highRisks = (txn?.risks ?? []).filter(r => r.severity === 'HIGH').length

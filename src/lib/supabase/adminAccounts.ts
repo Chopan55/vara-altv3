@@ -177,12 +177,12 @@ export async function sendPasswordReset(id: string): Promise<AdminResult<true>> 
   if (acc.error || !acc.data) return { error: acc.error ?? 'FAILED', message: acc.message }
   const email = acc.data.account.email
   if (!email || acc.data.account.status !== 'active') {
-    return { error: 'INVALID', message: 'Solo se puede enviar a una cuenta activa con mail.' }
+    return { error: 'INVALID', message: 'Solo se puede enviar a una cuenta activa con correo electrónico.' }
   }
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/login` })
   if (error) return { error: 'FAILED', message: ERROR_TEXT.FAILED }
   const logged = await call<unknown>('admin_audit_log_add', { p_id: id, p_action: 'reset_password_sent' })
-  if (logged.error) return { error: 'FAILED', message: 'El mail salió, pero no quedó anotado en el historial.' }
+  if (logged.error) return { error: 'FAILED', message: 'El correo se envió, pero no se pudo registrar en el historial.' }
   return { data: true }
 }
 

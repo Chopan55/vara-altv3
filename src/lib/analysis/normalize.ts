@@ -29,7 +29,7 @@ export function norm(s: string): string {
 
 const METHOD_CONFIDENCE: Record<ExtractionMethod, number> = {
   'meli-api': 0.95, user: 1, 'json-ld': 0.85, meta: 0.7,
-  reader: 0.65, brightdata: 0.7, ai: 0.6, paste: 0.6, derived: 0.5,
+  reader: 0.65, brightdata: 0.7, ai: 0.6, paste: 0.6, ocr: 0.55, derived: 0.5,
 }
 
 function statusFor(method: ExtractionMethod, derived = false): FieldStatus {
@@ -317,6 +317,9 @@ export function evaluateExtraction(s: SubjectProperty): ExtractionQuality {
   }
   if (method === 'ai' || method === 'paste') {
     warnings.push('Los datos fueron leídos del texto del aviso: conviene verificarlos.')
+  }
+  if (method === 'ocr') {
+    warnings.push('Los datos provienen de una captura revisada. Confirma los datos importantes con quien publica.')
   }
 
   return {

@@ -5,13 +5,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import OpenAI from 'openai'
 import { requireAiAccess } from '@/lib/api/aiAccess'
 import { isMexicanUrl } from '@/lib/analysis/country'
-import { canAnalyzePastedText, parseListingText } from '@/lib/scrape/parseText'
+import { canAnalyzePastedText, parseListingReader, parseListingText } from '@/lib/scrape/parseText'
 import { withLocationFromTitle } from '@/lib/scrape/locationFromTitle'
 import { reviewSurfaces, type SurfaceWarning } from '@/lib/scrape/surfaces'
 import { allowRequest, clientKey } from '@/lib/api/rateLimit'
 import { meliItemIdFromUrl } from '@/lib/comparables/model'
 import { fetchMeliExtras, fetchMeliItem, isMeliBlockPage, meliItemToScraped } from '@/lib/meli/api'
 import { ENTRY_COPY } from '@/lib/copy'
+import { detectListingPortal } from '@/lib/scrape/listingSource'
 
 export const maxDuration = 60
 
@@ -42,7 +43,7 @@ export interface ScrapeResult {
   status: 'success' | 'partial' | 'expired' | 'blocked' | 'error'
   url: string
   portal: string | null
-  method: 'json-ld' | 'meta' | 'reader' | 'ai' | 'paste' | 'brightdata' | 'none'
+  method: 'json-ld' | 'meta' | 'reader' | 'ai' | 'paste' | 'ocr' | 'brightdata' | 'meli-api' | 'none'
   data: ScrapedData
   photos: string[]
   missingFields: string[]
@@ -51,6 +52,8 @@ export interface ScrapeResult {
   /** Advertencias de calidad de una fuente externa; no se convierten en hechos. */
   brightDataWarnings?: string[]
   errorMessage?: string
+  /** Diagnóstico seguro para distinguir un muro del portal de un permiso API rechazado. */
+  blockedReason?: 'portal' | 'meli-api-permission'
 }
 
 /**
@@ -79,19 +82,6 @@ const BROWSER_HEADERS: Record<string, string> = {
   'Upgrade-Insecure-Requests': '1',
 }
 
-function detectPortal(url: string): string | null {
-  if (url.includes('zonaprop.com')) return 'Zonaprop'
-  if (url.includes('mercadolibre.com')) return 'MercadoLibre'
-  if (url.includes('argenprop.com')) return 'Argenprop'
-  if (url.includes('properati.com')) return 'Properati'
-  if (url.includes('remax.com')) return 'RE/MAX'
-  if (url.includes('inmobusqueda.com')) return 'Inmobusqueda'
-  if (url.includes('inmuebles24.com')) return 'Inmuebles24'
-  if (url.includes('lamudi.com.mx')) return 'Lamudi'
-  if (url.includes('vivanuncios.com.mx')) return 'Vivanuncios'
-  if (url.includes('propiedades.com')) return 'Propiedades.com'
-  return null
-}
 
 /** Blocks SSRF: only public http(s) hosts. */
 function assertPublicUrl(raw: string): URL {
@@ -167,8 +157,13 @@ function stripTags(s: string): string {
   return decodeEntities(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
 }
 
+function isPortalTitle(title: string, portal: string | null): boolean {
+  return title.trim().toLowerCase() === portal?.toLowerCase()
+    || /^Solodueños\s*[-–]\s*Todos los dueños en una misma dirección$/i.test(title)
+}
+
 /* ── Layer 1: JSON-LD (schema.org) ── */
-function fromJsonLd(html: string): { data: ScrapedData; photos: string[] } {
+function fromJsonLd(html: string, portal: string | null): { data: ScrapedData; photos: string[] } {
   const data: ScrapedData = {}
   const photos: string[] = []
   const blocks = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
@@ -179,6 +174,8 @@ function fromJsonLd(html: string): { data: ScrapedData; photos: string[] } {
     const o = node as Record<string, unknown>
 
     if (o['@graph']) visit(o['@graph'])
+    const type = o['@type']
+    if (typeof type === 'string' && /^(?:WebSite|Organization|RealEstateAgent|Person|BreadcrumbList)$/i.test(type)) return
 
     const offer = (o.offers ?? o.offer) as Record<string, unknown> | undefined
     if (offer && typeof offer === 'object') {
@@ -189,7 +186,7 @@ function fromJsonLd(html: string): { data: ScrapedData; photos: string[] } {
     data.price ??= num(o.price)
     if (typeof o.priceCurrency === 'string') data.currency ??= o.priceCurrency
 
-    if (typeof o.name === 'string' && o.name.length > 5) data.title ??= o.name
+    if (typeof o.name === 'string' && o.name.length > 5 && !isPortalTitle(o.name, portal)) data.title ??= o.name
     if (typeof o.description === 'string' && o.description.length > 20) {
       data.description ??= stripTags(o.description).slice(0, 1200)
     }
@@ -222,7 +219,7 @@ function fromJsonLd(html: string): { data: ScrapedData; photos: string[] } {
 }
 
 /* ── Layer 2: OpenGraph + inline JSON blobs ── */
-function fromMeta(html: string, mx = false): { data: ScrapedData; photos: string[] } {
+function fromMeta(html: string, portal: string | null, mx = false): { data: ScrapedData; photos: string[] } {
   const data: ScrapedData = {}
   const photos: string[] = []
 
@@ -233,7 +230,9 @@ function fromMeta(html: string, mx = false): { data: ScrapedData; photos: string
   }
 
   const t = meta('og:title')
-  if (t) data.title = t.replace(/\s*[-|]\s*(Zonaprop|Argenprop|MercadoLibre|Properati).*$/i, '').trim()
+  if (t && !isPortalTitle(t, portal)) {
+    data.title = t.replace(/\s*[-|]\s*(Zonaprop|Argenprop|MercadoLibre|Properati).*$/i, '').trim()
+  }
   const d = meta('og:description') ?? meta('description')
   if (d) data.description = d
   const img = meta('og:image')
@@ -411,7 +410,7 @@ export async function POST(req: NextRequest) {
   const mx = isMexicanUrl(url)
   const ai = (text: string, known: ScrapedData) => (canUseAI ? viaAI(text, known, mx) : Promise.resolve(null))
 
-  const portal = detectPortal(url)
+  const portal = detectListingPortal(url)
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 45000)
 
@@ -421,6 +420,8 @@ export async function POST(req: NextRequest) {
     let method: ScrapeResult['method'] = 'none'
     let expired = false
     let blocked = false
+    let meliApiRejected = false
+    let meliApiHasToken = false
     let html = ''
 
     // ── Atajo: el usuario pegó el texto del aviso (evita el muro anti-bot) ──
@@ -452,11 +453,16 @@ export async function POST(req: NextRequest) {
         data = { ...m.data, ...(extras.description ? { description: extras.description } : {}) }
         if (extras.features.length) data.features = [...(data.features ?? []), ...extras.features]
         photos = m.photos
-        method = 'json-ld'
+        method = 'meli-api'
         // Finalizado o pausado: se muestran los datos, avisando que ya no está publicado.
         if (r.item.status && r.item.status !== 'active') expired = true
       } else if (r.status === 'not_found') {
         expired = true
+      } else if (r.status === 'rejected') {
+        // La API oficial entrega un token válido pero puede rechazar el recurso
+        // por permisos de la app/IP/scope. No equivale a que el link esté mal.
+        meliApiRejected = true
+        meliApiHasToken = r.withToken
       }
     }
 
@@ -487,7 +493,7 @@ export async function POST(req: NextRequest) {
     } catch { /* cae a reader */ }
 
     if (html) {
-      const ld = fromJsonLd(html)
+      const ld = fromJsonLd(html, portal)
       if (Object.keys(ld.data).length) { data = merge(data, ld.data); if (method === 'none') method = 'json-ld' }
       photos = [...photos, ...ld.photos]
 
@@ -503,7 +509,7 @@ export async function POST(req: NextRequest) {
       })
       if (Object.keys(data).length && method === 'none') method = 'meta'
 
-      const meta = fromMeta(html, mx)
+      const meta = fromMeta(html, portal, mx)
       data = merge(data, meta.data)
       photos = [...photos, ...meta.photos]
       if (method === 'none' && Object.keys(meta.data).length) method = 'meta'
@@ -522,7 +528,7 @@ export async function POST(req: NextRequest) {
       }
       if (readerText && method === 'none') method = 'reader'
       // Sin IA también se lee algo: precio, m² y ambientes con reglas.
-      if (readerText) data = merge(data, parseListingText(readerText, { mx }))
+      if (readerText) data = merge(data, parseListingReader(readerText, portal, mx))
     }
 
     // ── Layer 4: LLM extraction over whatever text we obtained ──
@@ -551,10 +557,15 @@ export async function POST(req: NextRequest) {
 
     if (got === 0) {
       return NextResponse.json({
-        status: blocked ? 'blocked' : 'error',
+        status: blocked || meliApiRejected ? 'blocked' : 'error',
         url, portal, method, data, photos, missingFields,
-        errorMessage: blocked
-          ? `${portal ?? 'Este portal'} bloquea la lectura automática. ${ENTRY_COPY.pasteRecommendation}`
+        ...(meliApiRejected ? { blockedReason: 'meli-api-permission' as const } : blocked ? { blockedReason: 'portal' as const } : {}),
+        errorMessage: blocked || meliApiRejected
+          ? meliApiRejected
+            ? meliApiHasToken
+              ? 'MercadoLibre está conectado, pero no autoriza a VARA a leer avisos de otros vendedores. Pegá el encabezado del aviso o cargá los datos principales para continuar.'
+              : 'MercadoLibre bloquea la lectura automática. Conectá tu cuenta de MercadoLibre o pegá el encabezado del aviso para continuar.'
+            : `${portal ?? 'Este portal'} bloquea la lectura automática. ${ENTRY_COPY.pasteRecommendation}`
           : expired
             ? 'Este aviso ya no está publicado en el portal.'
             : 'No pudimos leer los datos de este aviso. Cargalos a mano — toma un minuto.',

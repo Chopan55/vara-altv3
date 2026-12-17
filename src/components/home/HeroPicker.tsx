@@ -1,8 +1,8 @@
 'use client'
 import { useState } from 'react'
-import Image from 'next/image'
 import { Tabs } from '@/components/ui/Tabs'
 import { ButtonLink } from '@/components/ui/Button'
+import { FaroAnimated } from '@/components/home/FaroAnimated'
 
 const COPY = {
   comprar: { line: 'Pegá el link de un aviso y mirá el costo real antes de avanzar.', cta: 'Ver cómo comprar con VARA', href: '#comprar' },
@@ -26,12 +26,12 @@ export function HeroPicker() {
   )
 }
 
-/** Llavecita saluda en la parte alta del hero (imagen completa, nunca recortada). */
+/** Faro acompaña el hero con la mascota vigente del producto. */
 export function HeroLlavecita() {
   return (
     <div className="mx-auto flex items-center justify-center gap-3">
-      <Image src="/vara/llavecita/saludo.jpg" alt="Llavecita, la mascota de VARA, saludando" width={112} height={112} priority className="size-24 rounded-[var(--radius-panel)] sm:size-28" />
-      <p className="rounded-2xl rounded-bl-sm bg-pastel-lilac px-4 py-2 text-left text-sm font-semibold text-brand-900">¡Hola! Soy Llavecita.<br />Te acompaño paso a paso.</p>
+      <div className="size-24 sm:size-28" aria-hidden="true"><FaroAnimated className="rounded-[var(--radius-panel)]" /></div>
+      <p className="rounded-2xl rounded-bl-sm bg-pastel-lilac px-4 py-2 text-left text-sm font-semibold text-brand-900">¡Hola! Soy Faro.<br />Te acompaño paso a paso.</p>
     </div>
   )
 }
