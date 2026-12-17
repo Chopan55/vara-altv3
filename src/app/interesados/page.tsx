@@ -8,6 +8,8 @@ import { useSellOperation } from '@/hooks/useSellOperation'
 import { newOperationHref } from '@/lib/newOperation'
 import { LEAD_SOURCES, LEAD_STATUSES, addLead, leadCounts, loadLeads, removeLead, setLeadStatus, type Lead, type LeadStatus } from '@/lib/sellerLeads'
 import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
+import { SellerActivityReport } from '@/components/properties/SellerActivityReport'
+import { leadNextStep } from '@/lib/propertyJourneyTools'
 
 const field = 'mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-800'
 
@@ -46,6 +48,8 @@ export default function InteresadosPage() {
             </p>
             <p className="mt-1 text-xs text-slate-500">Estos números te sirven para cargar el <Link href="/precio-venta" className="underline">seguimiento de tu publicación</Link>.</p>
 
+            <SellerActivityReport leads={leads} />
+
             <form data-tour="sell-leads" className="mt-5 grid gap-4 rounded-2xl border border-slate-100 bg-white p-5 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); setLeads(addLead(op.id, { name, source, note })); markJourneyStepDone('sell-leads'); setName(''); setNote('') }}>
               <label className="text-sm font-medium text-slate-700">Nombre<input className={field} value={name} maxLength={80} onChange={e => setName(e.target.value)} /></label>
               <label className="text-sm font-medium text-slate-700">Cómo llegó
@@ -73,6 +77,14 @@ export default function InteresadosPage() {
                       </div>
                       <button type="button" aria-label={`Quitar a ${l.name}`} onClick={() => setLeads(removeLead(op.id, l.id))} className="text-slate-300 hover:text-rose-500"><Trash2 size={14} /></button>
                     </div>
+                    {leadNextStep(l.status) && (
+                      <details className="mt-3 rounded-xl bg-slate-50 p-3">
+                        <summary className="cursor-pointer text-xs font-semibold text-slate-700">Siguiente paso sugerido</summary>
+                        <p className="mt-2 text-sm font-semibold">{leadNextStep(l.status)?.action}</p>
+                        <p className="mt-1 text-sm text-slate-600">{leadNextStep(l.status)?.draft}</p>
+                        <p className="mt-2 text-xs text-slate-500">Adaptá el mensaje antes de enviarlo. VARA no lo envía automáticamente.</p>
+                      </details>
+                    )}
                     <div className="mt-3 flex flex-wrap gap-2">
                       {LEAD_STATUSES.map(s => (
                         <button key={s.id} type="button" aria-pressed={l.status === s.id} onClick={() => setLeads(setLeadStatus(op.id, l.id, s.id as LeadStatus))}
