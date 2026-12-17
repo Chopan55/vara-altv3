@@ -115,7 +115,7 @@ describe('fetchMeliItem', () => {
     expect(await fetchMeliItem('MLA1', { env: {}, fetchImpl: async () => new Response('', { status: 404 }) }))
       .toEqual({ status: 'not_found' })
     expect(await fetchMeliItem('MLA1', { env: {}, fetchImpl: async () => new Response('', { status: 403 }) }))
-      .toEqual({ status: 'rejected', httpStatus: 403 })
+      .toEqual({ status: 'rejected', httpStatus: 403, withToken: false })
     expect(await fetchMeliItem('MLA1', { env: {}, fetchImpl: async () => { throw new Error('red') } }))
       .toEqual({ status: 'error' })
   })
@@ -175,7 +175,17 @@ describe('scrape-property con un link de MeLi', () => {
     })
     const body = await (await POST(req as never)).json()
     expect(body.status).toBe('blocked')
+    expect(body.blockedReason).toBe('meli-api-permission')
+    expect(body.errorMessage).toContain('Conectá tu cuenta de MercadoLibre')
     expect(body.data.title).toBeUndefined()
+  })
+})
+
+describe('meliItemIdFromUrl', () => {
+  it('reconoce permalinks y enlaces de producto con item_id', async () => {
+    const { meliItemIdFromUrl } = await import('@/lib/comparables/model')
+    expect(meliItemIdFromUrl('https://departamento.mercadolibre.com.ar/MLA-2385494215-venta-_JM')).toBe('MLA2385494215')
+    expect(meliItemIdFromUrl('https://www.mercadolibre.com.ar/producto?item_id=MLA2385494215')).toBe('MLA2385494215')
   })
 })
 
