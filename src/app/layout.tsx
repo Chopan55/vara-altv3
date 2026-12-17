@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { Inter, Fraunces } from 'next/font/google'
 import { SITE_URL } from '@/lib/site'
+import { siteJsonLd } from '@/lib/seo'
+import { JsonLd } from '@/components/seo/JsonLd'
 import './globals.css'
 import { AppShell } from '@/components/layout/AppShell'
 import { SiteFooter } from '@/components/layout/SiteFooter'
@@ -13,15 +15,16 @@ import { GuidedJourneyDock } from '@/components/guidance/GuidedJourneyDock'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap' })
 
-const description = 'Analizá avisos inmobiliarios, estimá el costo total de compra y entendé los documentos, riesgos y próximos pasos de tu operación con VARA.'
+const defaultTitle = 'VARA: comprá o vendé sin inmobiliaria en Argentina y México'
+const description = 'Analizá un aviso gratis, conocé el costo total de comprar, entendé documentos y riesgos, y avanzá con tu escribano. Sin comisión inmobiliaria.'
 
 export const metadata: Metadata = {
   // Dirección oficial: canonical e imagen para compartir salen absolutas desde acá (ver lib/site.ts).
   metadataBase: new URL(SITE_URL),
-  title: { default: 'VARA — Comprá y vendé con claridad y control', template: '%s · VARA' },
+  title: { default: defaultTitle, template: '%s · VARA' },
   description,
-  openGraph: { siteName: 'VARA', title: 'Comprá o vendé tu propiedad con claridad y control', description, type: 'website', locale: 'es_AR' },
-  twitter: { card: 'summary_large_image', title: 'Comprá o vendé tu propiedad con claridad y control', description },
+  openGraph: { siteName: 'VARA', title: defaultTitle, description, type: 'website', locale: 'es_AR' },
+  twitter: { card: 'summary_large_image', title: defaultTitle, description },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -34,6 +37,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Saltar al contenido principal
         </a>
+        {/* Organization + WebSite para buscadores e IA (una vez por página). */}
+        <JsonLd data={siteJsonLd()} />
         <FunnelBeacon />
         <AppShell>
           {children}

@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { VaraLogo } from '@/components/ui/VaraLogo'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { breadcrumbJsonLd } from '@/lib/seo'
 
 export interface LegalSection { title: string; body: string[]; list?: string[] }
 
@@ -7,9 +9,10 @@ export interface LegalSection { title: string; body: string[]; list?: string[] }
 export const LEGAL_UPDATED = '6 de diciembre de 2026'
 
 /** Página de política: mismo formato en las cinco, texto corrido y fácil de leer. */
-export function LegalPage({ title, intro, sections }: { title: string; intro: string; sections: LegalSection[] }) {
+export function LegalPage({ title, intro, sections, path }: { title: string; intro: string; sections: LegalSection[]; /** Ruta de la página, para las migas de pan de buscadores. */ path?: string }) {
   return (
     <main className="min-h-screen bg-white text-slate-900">
+      {path && <JsonLd data={breadcrumbJsonLd([{ name: title, path }])} />}
       <header className="border-b border-slate-200/80">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5">
           <VaraLogo size={26} />

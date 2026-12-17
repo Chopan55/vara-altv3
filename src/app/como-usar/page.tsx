@@ -1,3 +1,6 @@
+import type { Metadata } from 'next'
+import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
+import { JsonLd } from '@/components/seo/JsonLd'
 import Link from 'next/link'
 import { ArrowRight, Lightbulb, BookOpen, Link2, Download, ShieldAlert, LifeBuoy, Sparkles, LayoutGrid, Smartphone, Laptop } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
@@ -7,11 +10,13 @@ import { GuideImage } from '@/components/manual/GuideImage'
 import { HelpSearch } from '@/components/manual/HelpSearch'
 import { BENEFICIOS, FUNCIONES, PROBLEMAS, REQUISITO_TEXTO, type Requisito } from '@/data/manual'
 
-export const metadata = {
-  title: 'Cómo usar VARA',
+export const metadata: Metadata = pageMetadata({
+  path: '/como-usar',
+  title: 'Cómo usar VARA para comprar o vender sin inmobiliaria',
+  absoluteTitle: true,
   description: 'Guía paso a paso, con fotos, para comprar o vender sin inmobiliaria aunque nunca hayas usado una aplicación así.',
-  alternates: { canonical: '/como-usar' },
-}
+  ownImage: true,
+})
 
 /**
  * Manual de usuario para personas con poca experiencia en tecnología. Cada paso sale
@@ -23,6 +28,7 @@ export const metadata = {
 export default function ComoUsarPage() {
   return (
     <main className="min-h-screen bg-surface text-ink">
+      <JsonLd data={breadcrumbJsonLd([{ name: 'Cómo usar VARA', path: '/como-usar' }])} />
       <header className="border-b border-line bg-white/80 print:hidden">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
           <VaraLogo size={26} />
