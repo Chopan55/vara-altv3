@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { VaraLogo } from '@/components/ui/VaraLogo'
 import { ButtonLink } from '@/components/ui/Button'
 import { Section } from '@/components/ui/Section'
@@ -49,7 +50,8 @@ export default function PreguntasFrecuentesPage() {
         ))}
 
         <div className="mt-12 text-center">
-          <p className="text-ink-soft">¿No encontraste tu pregunta? En la portada podés preguntarle a VARA o escribirnos.</p>
+          <p className="text-ink-soft">¿Querés más detalle? Mirá las <Link href="/guias" className="font-semibold text-brand-700 hover:underline">guías para comprar o vender sin inmobiliaria</Link>.</p>
+          <p className="mt-2 text-ink-soft">¿No encontraste tu pregunta? En la portada podés preguntarle a VARA o escribirnos.</p>
           <div className="mt-4 flex justify-center">
             <ButtonLink href="/#preguntas" variant="secondary">Preguntarle a VARA</ButtonLink>
           </div>

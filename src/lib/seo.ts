@@ -93,6 +93,25 @@ export function serviceJsonLd({ name, description, path, serviceType }: { name: 
   }
 }
 
+/** Article para las guías: autor y editor VARA, fechas reales de revisión y fuentes como citas. */
+export function articleJsonLd({ title, description, path, reviewed, sources, inLanguage }: { title: string; description: string; path: string; reviewed: string; sources: { label: string; url: string }[]; inLanguage: string }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    inLanguage,
+    datePublished: reviewed,
+    dateModified: reviewed,
+    url: absoluteUrl(path),
+    mainEntityOfPage: absoluteUrl(path),
+    author: { '@id': ORGANIZATION_ID },
+    publisher: { '@id': ORGANIZATION_ID },
+    image: `${SITE_URL}/opengraph-image`,
+    citation: sources.map(s => ({ '@type': 'CreativeWork', name: s.label, url: s.url })),
+  }
+}
+
 /** FAQPage: solo en la página donde las preguntas se ven completas, con el mismo texto. */
 export function faqJsonLd(items: { q: string; a: string }[]) {
   return {

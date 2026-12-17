@@ -57,6 +57,10 @@ export const FAQS: Faq[] = [
     a: 'Sí, puedes comprar un departamento sin inmobiliaria en la Ciudad de México: VARA te ayuda a analizar el aviso, conocer el costo total (incluido el ISAI y los gastos notariales) y preparar la consulta para tu notario.' },
   { q: '¿Cuáles son los gastos notariales al comprar en México?', topic: 'paises', keys: ['gastos notariales', 'isai', 'honorarios del notario', 'notario mexico'],
     a: 'Al comprar en México, los gastos notariales incluyen los honorarios del notario, el impuesto sobre adquisición de inmuebles (ISAI, que paga el comprador) y la inscripción en el registro público; cambian según el estado. VARA los estima con su fuente y el notario confirma el monto final.' },
+  { q: '¿VARA tasa propiedades?', topic: 'costos', keys: ['tasar', 'tasacion', 'tasador', 'cuanto vale', 'avaluo'],
+    a: 'No, VARA no hace tasaciones formales: te muestra cómo se ubica un precio frente a avisos parecidos de la zona, con el precio por metro cuadrado. Una tasación formal la hace un martillero, corredor o tasador, y un avalúo en México, un perito valuador.' },
+  { q: '¿Qué diferencia hay entre VARA y una inmobiliaria?', topic: 'que-es', keys: ['diferencia', 'inmobiliaria', 'corredor', 'dueño directo'],
+    a: 'La diferencia es que una inmobiliaria intermedia la operación y cobra comisión, y VARA no: VARA te da las herramientas para comprar o vender por tu cuenta (precio frente a avisos parecidos, costo total, documentos y negociación). La escritura la hace siempre un escribano o notario.' },
 ]
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
