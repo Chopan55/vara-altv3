@@ -22,6 +22,8 @@ import {
 import type { MarketStore } from './store'
 import { listingsFromZonaprop } from './zonaprop'
 import { marketZones, zoneFor, zoneUrls, type MarketZone } from './zones'
+import { createHash } from 'node:crypto'
+import { detectListingPortal } from '../../scrape/listingSource'
 
 export type LiveClaim = 'start' | 'cached' | 'wait' | 'zone_fresh' | 'capped'
 
@@ -65,9 +67,24 @@ export interface LiveDeps {
 
 export interface LiveInput { url: string; neighborhood?: string; city?: string; community?: string }
 
-/** Clave del link normalizado: el id del aviso, sin dominio, query ni mayúsculas. */
+/**
+ * Clave del link normalizado, sin query ni mayúsculas.
+ *  - Zonaprop: el id del aviso (`zp-…`).
+ *  - Otros portales conocidos (MercadoLibre, Argenprop, Properati…): un hash del dominio y la ruta (`u-…`).
+ *    El barrido sigue siendo de la ZONA en Zonaprop; el link solo sirve de llave para la caché y los topes.
+ * Un link de un sitio que no es un portal conocido no tiene clave (→ 'unsupported').
+ */
 export function liveLinkKey(rawUrl: string): string {
-  return `zp-${brightDataListingId(validListingUrl(rawUrl).toString()).toLowerCase()}`.slice(0, 80)
+  try {
+    return `zp-${brightDataListingId(validListingUrl(rawUrl).toString()).toLowerCase()}`.slice(0, 80)
+  } catch { /* no es un aviso de Zonaprop: se prueba con los demás portales */ }
+  const url = new URL(rawUrl)
+  if (url.protocol !== 'https:' || url.username || url.password || url.port || !detectListingPortal(url.toString())) {
+    throw new Error('Portal no soportado.')
+  }
+  const host = url.hostname.toLowerCase().replace(/^www\./, '')
+  const pathname = url.pathname.toLowerCase().replace(/\/+$/, '')
+  return `u-${createHash('sha256').update(`${host}${pathname}`).digest('hex').slice(0, 32)}`
 }
 
 export async function ensureLiveComparables(input: LiveInput, deps: LiveDeps): Promise<{ state: LiveState; zone?: string }> {

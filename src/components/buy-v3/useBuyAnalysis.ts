@@ -373,7 +373,8 @@ export function useBuyAnalysis() {
    * Nunca recibe avisos: solo un estado, así que no sirve para bajar el catálogo.
    */
   const topUpComparables = useCallback(async (scrape: ScrapeResult, seq: number) => {
-    if (!/^https:\/\/(www\.)?zonaprop\.com\.ar\//i.test(scrape.url)) return
+    // Cualquier portal conocido: el servidor completa la ZONA (barrio/ciudad del catálogo), no el aviso.
+    if (!/^https:\/\//i.test(scrape.url) || !detectListingPortal(scrape.url)) return
     const t0 = Date.now()
     try {
       const d = scrape.data ?? {}

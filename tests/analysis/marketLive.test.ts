@@ -140,6 +140,20 @@ describe('comparables en vivo', () => {
     expect(calls).toHaveLength(0)
   })
 
+  it('aviso de otro portal conocido (MercadoLibre) en una zona del catálogo: también completa la zona', async () => {
+    const db = memoryDb(); const { bd, calls } = fakeBrightData(palermoRecords())
+    const ml = 'https://departamento.mercadolibre.com.ar/MLA-1234567890-depto-palermo-_JM?utm=x'
+    expect((await ensureLiveComparables({ ...where, url: ml }, { db, store, bd, env: ON })).state).toBe('started')
+    expect(liveLinkKey(ml)).toMatch(/^u-[0-9a-f]{32}$/)
+    expect(liveLinkKey(ml)).toBe(liveLinkKey(ml.toUpperCase().replace('HTTPS', 'https').replace('_JM?UTM=X', '_JM')))
+    expect(calls.filter(c => String(c).includes('/trigger'))).toHaveLength(1)
+  })
+
+  it('link de otro portal pero sin https, o de un sitio cualquiera: no tiene clave', () => {
+    expect(() => liveLinkKey('http://departamento.mercadolibre.com.ar/MLA-1-x')).toThrow()
+    expect(() => liveLinkKey('https://mercadolibre.com.ar.evil.test/MLA-1-x')).toThrow()
+  })
+
   it('zona fuera del catálogo o link que no es de Zonaprop: no se pide nada', async () => {
     const db = memoryDb(); const { bd, calls } = fakeBrightData(palermoRecords())
     expect((await ensureLiveComparables({ ...where, neighborhood: 'Atlantis', city: 'Mar' }, { db, store, bd, env: ON })).state).toBe('unsupported')
