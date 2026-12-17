@@ -24,7 +24,7 @@ import { ParadigmSection, BenefitsSection, AnalyzeSection, OperationSection, Tru
 
 export const metadata: Metadata = pageMetadata({
   path: '/',
-  title: 'VARA: comprá o vendé sin inmobiliaria en Argentina y México',
+  title: 'VARA: compra o vende sin inmobiliaria en Argentina y México',
   absoluteTitle: true,
   description: 'Analizá un aviso gratis, conocé el costo total de comprar, entendé documentos y riesgos, y avanzá con tu escribano. Sin comisión inmobiliaria.',
   ownImage: true,

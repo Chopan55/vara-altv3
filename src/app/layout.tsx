@@ -15,7 +15,7 @@ import { GuidedJourneyDock } from '@/components/guidance/GuidedJourneyDock'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap' })
 
-const defaultTitle = 'VARA: comprá o vendé sin inmobiliaria en Argentina y México'
+const defaultTitle = 'VARA: compra o vende sin inmobiliaria en Argentina y México'
 const description = 'Analizá un aviso gratis, conocé el costo total de comprar, entendé documentos y riesgos, y avanzá con tu escribano. Sin comisión inmobiliaria.'
 
 export const metadata: Metadata = {

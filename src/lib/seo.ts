@@ -7,7 +7,7 @@ import { COUNTRY_PATHS, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site'
  * Imagen para compartir: las páginas clave tienen su propio opengraph-image.tsx (Next lo prioriza);
  * el resto usa la de la portada. Hay que nombrarla: si no, al definir openGraph en la página se pierde.
  */
-const DEFAULT_IMAGE = { url: '/opengraph-image', width: 1200, height: 630, alt: 'VARA: comprá o vendé tu propiedad sin inmobiliaria y sin pagar comisión' }
+const DEFAULT_IMAGE = { url: '/opengraph-image', width: 1200, height: 630, alt: 'VARA: compra o vende tu propiedad sin inmobiliaria y sin pagar comisión' }
 
 /** Versiones por país de la portada: hreflang en /, /ar y /mx (x-default es la portada general). */
 export const COUNTRY_ALTERNATES = COUNTRY_PATHS
