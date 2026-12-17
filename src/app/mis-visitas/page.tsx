@@ -14,6 +14,7 @@ import {
   type IncidentCategory, type VisitStatus,
 } from '@/types/varaVisit'
 import { VisitInsightsPanel } from '@/components/visit/VisitInsightsPanel'
+import { AfterVisitDecision } from '@/components/visit/AfterVisitDecision'
 import {
   listMyBookings, getBookingPin, getReport, getPartnerById,
   submitPartnerReview, reportIncident,
@@ -406,6 +407,7 @@ function VisitCard({
 
         {report && <ReportView report={report} />}
         {report && <VisitInsightsPanel report={report} serviceType={booking.serviceType} className="mt-3" />}
+        {isDone && booking.serviceType === 'ACCOMPANY_VISIT' && <AfterVisitDecision key={booking.id} />}
         {report && booking.propertyId && (
           <Link href={`/propiedades/${booking.propertyId}#visitas-vara`}
             className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline">
