@@ -186,10 +186,10 @@ export function PropertyCard({ property, label }: { property: DashboardProperty;
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
           <p className="truncate text-sm font-bold leading-tight text-slate-900">{property.title}</p>
           <p className="mt-0.5 truncate text-xs text-slate-500">
-            {[property.neighborhood, property.city].filter(Boolean).join(', ') || 'Ubicación sin cargar'}
+            {[property.neighborhood, property.city].filter(Boolean).join(', ') || 'Ubicación no registrada'}
           </p>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 text-xs text-slate-500">
-            {property.price > 0 ? <span className="text-sm font-extrabold text-slate-900">{formatPrice(property.price, property.currency)}</span> : <span>Precio sin cargar</span>}
+            {property.price > 0 ? <span className="text-sm font-extrabold text-slate-900">{formatPrice(property.price, property.currency)}</span> : <span>Precio no registrado</span>}
             {property.surface > 0 && <span>{property.surface} m²</span>}
             {property.rooms > 0 && <span>{property.rooms} amb.</span>}
           </div>
@@ -211,7 +211,7 @@ export function CostsCard({ costs }: { costs: BuyerCosts }) {
     <section aria-label="Costos estimados" className="rounded-[var(--radius-panel)] border border-cream-line bg-white p-5">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold text-slate-900">Cuánto te sale</h2>
+          <h2 className="text-sm font-bold text-slate-900">Costos estimados</h2>
           <p className="mt-0.5 text-xs text-slate-500">{costs.provinceName} · {CONFIDENCE_LABEL[costs.confidence]}</p>
         </div>
         <Link href="/costos" className="flex-shrink-0 text-xs font-semibold text-brand-600 hover:underline">Calculadora →</Link>
@@ -263,7 +263,7 @@ export function DocsRow({ operationId }: { operationId: string }) {
           : pending > 0
           ? <><strong className="font-bold text-slate-900">{pending}</strong> {pending === 1 ? 'documento pendiente' : 'documentos pendientes'}</>
           : total === 0
-          ? 'Todavía no cargaste documentos'
+          ? 'Aún no has cargado documentos'
           : 'Sin documentos pendientes'}
       </span>
       <span className="text-xs font-semibold text-brand-600">Ver →</span>
@@ -277,9 +277,9 @@ export function EmptyDashboard() {
     <div className="mx-auto min-h-[70vh] max-w-xl px-4 py-12">
       <div className="rounded-[var(--radius-panel)] border-b-[length:var(--stick-width)] border-night bg-pastel-lilac p-7 text-center text-ink">
         <div className="mx-auto mb-4 w-fit"><FaroAvatar size={112} /></div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight">Empezá tu operación</h1>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight">Inicia tu operación</h1>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-soft">
-          Contanos si comprás o vendés y en qué provincia. VARA arma tu plan, tus costos y tus próximos pasos.
+          Cuéntanos si quieres comprar o vender y en qué provincia o estado. VARA prepara tu plan, estima los costos y te orienta sobre los próximos pasos.
         </p>
         <Link
           href="/onboarding"
@@ -288,7 +288,7 @@ export function EmptyDashboard() {
           Crear mi operación <ArrowRight size={16} aria-hidden="true" />
         </Link>
         <p className="mt-4 text-xs text-ink-soft">
-          ¿Tenés un aviso para revisar?{' '}
+          ¿Tienes un anuncio para revisar?{' '}
           <Link href="/analizar" className="font-semibold text-brand-700 underline">Analizar una propiedad</Link>
         </p>
       </div>
@@ -512,7 +512,7 @@ export function SellerReferences({ province }: { province: string }) {
             <p className="mt-2 rounded-xl border border-brand-100 bg-brand-50 p-3 text-sm font-bold text-slate-900">
               <span className="block text-[10px] font-bold uppercase tracking-wide text-brand-600">Estimado · rango de publicación</span>
               USD {estMin.toLocaleString('es-AR')} – {estMax.toLocaleString('es-AR')}
-              <span className="mt-0.5 block text-[11px] font-normal text-slate-400">{m2} m² × referencia. Verificalo con comparables reales.</span>
+              <span className="mt-0.5 block text-[11px] font-normal text-slate-400">{m2} m² × referencia. Verifica el resultado con propiedades similares.</span>
             </p>
           )}
         </div>

@@ -32,20 +32,20 @@ const THEME = {
 } as const
 
 const FIELD_BASE =
-  'w-full pl-11 py-3.5 rounded-2xl border-2 border-slate-100 outline-none text-slate-800 text-sm placeholder:text-slate-300 transition-all duration-200 focus:shadow-[0_0_0_4px_rgba(110,111,237,0.15)]'
+  'w-full pl-11 py-3.5 rounded-2xl border-2 border-slate-100 outline-none text-slate-800 text-sm placeholder:text-slate-600 transition-all duration-200 focus:shadow-[0_0_0_4px_rgba(110,111,237,0.15)]'
 
 function translateError(raw: string): string {
   const m = raw.toLowerCase()
-  if (m.includes('invalid login credentials')) return 'Mail o contraseña incorrectos.'
-  if (m.includes('email not confirmed')) return 'Todavía no confirmaste tu mail. Revisá tu casilla.'
-  if (m.includes('user already registered')) return 'Ese mail ya está registrado. Probá iniciar sesión.'
+  if (m.includes('invalid login credentials')) return 'Correo electrónico o contraseña incorrectos.'
+  if (m.includes('email not confirmed')) return 'Aún no has confirmado tu correo electrónico. Revisa tu bandeja de entrada.'
+  if (m.includes('user already registered')) return 'Ese correo electrónico ya está registrado. Intenta iniciar sesión.'
   if (m.includes('password should be at least')) return 'La contraseña necesita al menos 6 caracteres.'
-  if (m.includes('unable to validate email')) return 'Ese mail no parece válido.'
+  if (m.includes('unable to validate email')) return 'Ingresa un correo electrónico válido.'
   // El límite de mails de Supabase es por hora, no por minuto: decir "esperá un
   // minuto" mandaba a reintentar justo lo que va a volver a fallar.
-  if (m.includes('email rate limit')) return 'Se alcanzó el límite de mails de confirmación por hora. Probá de nuevo más tarde.'
-  if (m.includes('rate limit') || m.includes('too many')) return 'Demasiados intentos. Esperá un minuto.'
-  if (m.includes('error sending') && m.includes('email')) return 'No pudimos enviar el mail de confirmación. Es un problema del servicio de mail, no de tus datos.'
+  if (m.includes('email rate limit')) return 'Se alcanzó el límite de correos de confirmación por hora. Inténtalo más tarde.'
+  if (m.includes('rate limit') || m.includes('too many')) return 'Demasiados intentos. Inténtalo más tarde.'
+  if (m.includes('error sending') && m.includes('email')) return 'No pudimos enviar el correo de confirmación. Inténtalo más tarde.'
   return raw
 }
 
@@ -53,37 +53,37 @@ type Titles = Record<Mode, { heading: string; sub: string; cta: string }>
 
 const PARTNER_TITLES: Titles = {
   login: {
-    heading: 'Entrá a tu portal',
+    heading: 'Accede a tu portal',
     sub: 'Tus visitas, tu disponibilidad y tus reportes en un solo lugar.',
     cta: 'Entrar',
   },
   signup: {
-    heading: 'Sumate como Visit Partner',
-    sub: 'Creá tu cuenta y empezá el alta. Habilitarte lleva varios pasos y los revisa una persona de VARA.',
+    heading: 'Únete como Visit Partner',
+    sub: 'Crea tu cuenta e inicia el proceso de incorporación. El equipo de VARA revisará cada paso.',
     cta: 'Crear mi cuenta',
   },
   reset: {
-    heading: 'Recuperá tu contraseña',
-    sub: 'Poné tu mail y te mandamos un link para elegir una nueva.',
-    cta: 'Mandar link',
+    heading: 'Recupera tu contraseña',
+    sub: 'Ingresa tu correo electrónico para recibir un enlace y crear una nueva contraseña.',
+    cta: 'Enviar enlace',
   },
 }
 
 const TITLES: Titles = {
   login: {
-    heading: 'Entrá a tu operación',
+    heading: 'Accede a tu operación',
     sub: 'Tus operaciones, documentos y propiedades donde las dejaste.',
     cta: 'Entrar',
   },
   signup: {
-    heading: 'Creá tu cuenta',
-    sub: 'Guardá tu operación y accedé desde cualquier dispositivo.',
+    heading: 'Crea tu cuenta',
+    sub: 'Guarda tu operación y accede desde cualquier dispositivo.',
     cta: 'Crear cuenta',
   },
   reset: {
-    heading: 'Recuperá tu contraseña',
-    sub: 'Poné tu mail y te mandamos un link para elegir una nueva.',
-    cta: 'Mandar link',
+    heading: 'Recupera tu contraseña',
+    sub: 'Ingresa tu correo electrónico para recibir un enlace y crear una nueva contraseña.',
+    cta: 'Enviar enlace',
   },
 }
 
@@ -91,7 +91,7 @@ const TITLES: Titles = {
 const MASCOT_SAYS: Record<Mode, string> = {
   login: '¡Hola, soy Faro! Qué bueno verte de nuevo. Tu operación te está esperando.',
   signup: '¡Vamos! Yo te acompaño en cada paso.',
-  reset: 'Pasa seguido. Te ayudo a volver a entrar.',
+  reset: 'Te ayudo a recuperar el acceso a tu cuenta.',
 }
 
 function LoginForm({ audience }: { audience: AuthAudience }) {
@@ -117,7 +117,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
     e.preventDefault()
     const supabase = tryCreateClient()
     if (!supabase) {
-      setError('La base todavía no está configurada.')
+      setError('El servicio de acceso no está disponible en este momento.')
       return
     }
 
@@ -178,26 +178,26 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
           <CheckCircle2 size={28} className="text-emerald-500" aria-hidden="true" />
         </div>
         <div>
-          <h1 className="text-xl font-extrabold text-slate-900 mb-1">Revisá tu mail</h1>
+          <h1 className="text-xl font-extrabold text-slate-900 mb-1">Revisa tu correo electrónico</h1>
           <p className="text-sm text-slate-500 leading-relaxed">
-            Te mandamos {isReset ? 'un link para cambiar la contraseña' : 'un link de confirmación'} a{' '}
+            Te enviamos {isReset ? 'un enlace para cambiar la contraseña' : 'un enlace de confirmación'} a{' '}
             <span className="font-semibold text-slate-700">{sentTo.email}</span>.{' '}
-            {isReset ? 'Tocalo y elegís una nueva.' : 'Tocalo y entrás directo.'}
+            {isReset ? 'Abre el enlace y elige una nueva contraseña.' : 'Abre el enlace para acceder a tu cuenta.'}
           </p>
           {/* Confirmar el mail puede tardar y la operación del invitado vive en este navegador: se lo decimos para que no la dé por perdida. */}
           {!isReset && audience === 'client' && (
             <p className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-xs leading-relaxed text-brand-800" data-testid="guest-kept-note">
-              Tu operación sigue guardada en este dispositivo. Abrí el link desde acá y la sumamos a tu cuenta.
+              Tu operación sigue guardada en este dispositivo. Abre el enlace desde este dispositivo para agregarla a tu cuenta.
             </p>
           )}
         </div>
         <p className="text-xs text-slate-500">
-          ¿No te llegó? Mirá en spam o promociones. Si ya tenés cuenta con ese mail, entrá o recuperá tu contraseña. También podés{' '}
+          ¿No recibiste el correo? Revisa la carpeta de correo no deseado o promociones. Si ya tienes una cuenta con esa dirección, inicia sesión o recupera tu contraseña. También puedes{' '}
           <button
             onClick={() => { setSentTo(null); switchTo(sentTo.mode) }}
             className={`${th.link} font-semibold hover:underline`}
           >
-            probar con otro mail
+            intentar con otro correo electrónico
           </button>.
         </p>
       </div>
@@ -238,11 +238,11 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
         )}
 
         <div className="relative">
-          <label htmlFor="email" className="sr-only">Mail</label>
+          <label htmlFor="email" className="sr-only">Correo electrónico</label>
           <Mail size={16} aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
           <input
             id="email" type="email" value={email} onChange={e => setEmail(e.target.value)}
-            placeholder="tu@mail.com" required autoComplete="email"
+            placeholder="nombre@ejemplo.com" required autoComplete="email"
             autoFocus={mode !== 'signup'}
             className={`${field} pr-4`}
           />
@@ -286,7 +286,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
           {!loading && <span aria-hidden="true" className="vara-shine pointer-events-none absolute inset-0 z-0" />}
           <span className="relative z-10 flex items-center justify-center gap-2">
             {loading
-              ? <><Loader2 size={18} aria-hidden="true" className="animate-spin" /> Un segundo…</>
+              ? <><Loader2 size={18} aria-hidden="true" className="animate-spin" /> Procesando…</>
               : <>{t.cta} <ArrowRight size={18} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1" /></>}
           </span>
         </button>
@@ -295,7 +295,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
       {mode === 'login' && (
         <p className="mt-3 text-center">
           <button onClick={() => switchTo('reset')} className="inline-flex min-h-11 items-center px-3 text-xs text-slate-500 hover:text-slate-600 hover:underline">
-            Me olvidé la contraseña
+            Olvidé mi contraseña
           </button>
         </p>
       )}
@@ -307,12 +307,12 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
           </button>
         ) : (
           <>
-            {mode === 'login' ? '¿Todavía no tenés cuenta?' : '¿Ya tenés cuenta?'}{' '}
+            {mode === 'login' ? '¿Aún no tienes cuenta?' : '¿Ya tienes cuenta?'}{' '}
             <button
               onClick={() => switchTo(mode === 'login' ? 'signup' : 'login')}
               className={`${th.link} inline-flex min-h-11 items-center px-2 font-semibold hover:underline`}
             >
-              {mode === 'login' ? 'Creá una' : 'Entrá'}
+              {mode === 'login' ? 'Crea una' : 'Inicia sesión'}
             </button>
           </>
         )}
@@ -320,9 +320,9 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
 
       {audience === 'partner' ? (
         <div className="mt-6 border-t border-slate-100 pt-5 text-center text-sm text-slate-500">
-          ¿Querés comprar o vender?{' '}
+          ¿Quieres comprar o vender?{' '}
           <Link href="/login" className="font-semibold text-brand-600 hover:underline">
-            Entrá a VARA
+            Accede a VARA
           </Link>
         </div>
       ) : (
@@ -339,7 +339,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-slate-800">Soy Visit Partner</span>
-                <span className="block text-xs text-slate-500">Mostrás propiedades o acompañás visitas con VARA</span>
+                <span className="block text-xs text-slate-500">Muestra propiedades o acompaña visitas con VARA</span>
               </span>
               <ArrowRight size={15} className="flex-shrink-0 text-slate-300 transition-colors group-hover:text-brand-600" aria-hidden="true" />
             </Link>
@@ -359,19 +359,19 @@ const CLIENT_SUB =
   'Encontrar una propiedad ya es digital. Comprar o venderla todavía no. VARA no necesita que compres esa propiedad: necesita ayudarte a tomar una buena decisión.'
 const CLIENT_NOT =
   'VARA no es un portal, ni un chatbot inmobiliario, ni una inmobiliaria digital: es una capa de inteligencia, coordinación y ejecución. Puede convivir con tu inmobiliaria.'
-const PARTNER_HEADING = 'Mostrá propiedades y acompañá visitas, con respaldo.'
-const PARTNER_SUB = 'No sos agente inmobiliario ni participás de la negociación: sos quien hace la visita.'
+const PARTNER_HEADING = 'Muestra propiedades y acompaña visitas con respaldo.'
+const PARTNER_SUB = 'Tu función es acompañar la visita, sin actuar como agente inmobiliario ni participar en la negociación.'
 
 const CLIENT_VALUE_PROPS = [
   {
     icon: Compass,
     title: 'Qué falta, qué riesgo hay y qué hacer ahora',
-    detail: 'Convierte información en acción con Next Best Action. Una buena recomendación puede ser “no avances”.',
+    detail: 'Faro te sugiere el siguiente paso y te avisa si conviene esperar.',
   },
   {
     icon: Scale,
-    title: 'Compará según tus prioridades',
-    detail: 'No existe la mejor propiedad: existe la mejor para vos. Sin un score opaco.',
+    title: 'Compara según tus prioridades',
+    detail: 'No existe la mejor propiedad: existe la mejor para ti. Con criterios transparentes.',
   },
   {
     icon: Calculator,
@@ -386,12 +386,12 @@ const CLIENT_VALUE_PROPS = [
   {
     icon: Layers,
     title: 'Toda la operación en un solo lugar',
-    detail: 'Hoy vive dispersa entre WhatsApp, mails, PDFs y portales. Acá queda ordenada, con qué pasó y qué sigue.',
+    detail: 'Hoy vive dispersa entre WhatsApp, correos electrónicos, PDF y portales. Aquí queda organizada, con el historial y los próximos pasos.',
   },
   {
     icon: Sparkles,
-    title: 'Vos decidís. VARA te da el control.',
-    detail: 'La IA explica y prepara; no inventa hechos ni decide por vos.',
+    title: 'Tú decides. VARA te da el control.',
+    detail: 'La IA explica y prepara; no inventa hechos ni decide por ti.',
   },
 ]
 
@@ -404,12 +404,12 @@ const PARTNER_VALUE_PROPS = [
   {
     icon: ShieldCheck,
     title: 'Un estándar alto, a propósito',
-    detail: 'Entrás a la casa de alguien. Verificamos identidad, referencias y capacitación antes de habilitarte.',
+    detail: 'Ingresas a la vivienda de otra persona. Verificamos identidad, referencias y capacitación antes de habilitarte.',
   },
   {
     icon: ClipboardCheck,
-    title: 'Checklist y reporte en cada visita',
-    detail: 'Registrás lo que pasó con hechos, no opiniones, y VARA lo suma a la operación.',
+    title: 'Lista de verificación e informe de cada visita',
+    detail: 'Registra lo que ocurrió con hechos, no opiniones, y VARA lo suma a la operación.',
   },
   {
     icon: KeyRound,
@@ -419,7 +419,7 @@ const PARTNER_VALUE_PROPS = [
   {
     icon: MapPin,
     title: 'Tu zona y tus horarios',
-    detail: 'Elegís dónde y cuándo podés cubrir visitas.',
+    detail: 'Elige dónde y cuándo puedes atender visitas.',
   },
 ]
 
@@ -491,7 +491,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
 
         <p className={`relative max-w-md text-xs ${partner ? 'text-teal-200' : 'text-brand-300'}`}>
           {partner
-            ? 'El alta tiene 7 pasos y ninguno se saltea: subir documentos no alcanza para quedar habilitado.'
+            ? 'El proceso de incorporación tiene siete pasos obligatorios. Cargar documentos no es suficiente para obtener la habilitación.'
             : 'Software cuando alcanza. Personas cuando agregan valor. Especialistas cuando hacen falta. Tu cuenta guarda operaciones, documentos y fotos; sin cuenta, todo vive solo en este navegador.'}
         </p>
       </aside>
@@ -506,7 +506,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
             <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center">
               <p className="font-bold text-slate-800 text-sm mb-1">Las cuentas todavía no están activas</p>
               <p className="text-xs text-slate-500">
-                Estamos terminando de activarlas. Volvé en unos minutos.
+                Estamos terminando de activarlas. Inténtalo más tarde.
               </p>
             </div>
           ) : (

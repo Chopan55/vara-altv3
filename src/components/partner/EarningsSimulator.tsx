@@ -48,7 +48,7 @@ export function EarningsSimulator() {
     <div className="rounded-3xl border border-white/10 bg-white/[0.06] p-6 text-white shadow-2xl backdrop-blur sm:p-8">
       <div className="grid gap-8 md:grid-cols-2">
         <div className="space-y-7">
-          <div role="radiogroup" aria-label="País donde trabajás" className="flex gap-2">
+          <div role="radiogroup" aria-label="País donde trabajas" className="flex gap-2">
             {VISIT_MARKETS.map(m => (
               <button key={m.country} type="button" role="radio" aria-checked={currency === m.currency}
                 onClick={() => pickMarket(m.currency)}
@@ -64,7 +64,7 @@ export function EarningsSimulator() {
           </div>
           <div>
             <label htmlFor="sim-visits" className="flex items-baseline justify-between text-sm font-semibold text-slate-200">
-              Visitas que aceptás por mes
+              Visitas que aceptas por mes
               <span className="text-2xl font-extrabold text-white tabular-nums">{visits}</span>
             </label>
             <input
@@ -72,7 +72,7 @@ export function EarningsSimulator() {
               onChange={e => setVisits(Number(e.target.value))}
               className="mt-3 w-full accent-amber-300"
             />
-            <p className="mt-1 text-xs text-slate-400">Elegís cuántas aceptar y cuándo. VARA no te asigna un mínimo.</p>
+            <p className="mt-1 text-xs text-slate-400">Eliges cuántas aceptar y cuándo. VARA no te asigna un mínimo.</p>
           </div>
           <div>
             <label htmlFor="sim-rate" className="flex items-baseline justify-between text-sm font-semibold text-slate-200">
@@ -85,7 +85,7 @@ export function EarningsSimulator() {
               className="mt-3 w-full accent-amber-300"
             />
             <p className="mt-1 text-xs text-slate-400">
-              Tu tarifa real la definís dentro de las bandas que publica VARA:{' '}
+              Tu tarifa real la defines dentro de las bandas que publica VARA:{' '}
               {r.bands.map(b => `${b.durationMinutes} min ${formatBandRange(b.minPrice, b.maxPrice, currency)}`).join(' · ')}.
               Los niveles altos pueden cobrar un poco más.
               {PRICES_PENDING_CONFIRMATION && ' Montos de referencia, todavía no definitivos.'}

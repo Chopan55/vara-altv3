@@ -108,7 +108,7 @@ describe('home pública: el único acceso de clientes es Entrar → /login', () 
   it('el gancho de la portada es pegar el link del aviso (análisis gratis, sin cuenta)', () => {
     const html = renderToStaticMarkup(createElement(LandingPage))
     expect(html).toContain('id="hero-url"')
-    expect(html).toContain('Ver cuánto sale')
+    expect(html).toContain('Ver cuánto cuesta')
     expect(read('src/components/home/HeroAnalyze.tsx')).toMatch(/router\.push\(`\/analizar\?url=/)
   })
 

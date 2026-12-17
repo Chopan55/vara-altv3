@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseListingText, findSurfaces } from '@/lib/scrape/parseText'
+import { parseListingReader, parseListingText, findSurfaces } from '@/lib/scrape/parseText'
 import { reviewSurfaces, lotFromDescription } from '@/lib/scrape/surfaces'
 
 // Texto copiado de la página de un aviso real de MercadoLibre (MLA-3917651842), sin datos de contacto.
@@ -110,5 +110,26 @@ describe('abreviaturas de superficie de Argenprop', () => {
     const d = parseListingText('Ruta 8 , Estancias Del Pilar\nUSD\n360.000\n260 m² cubie.\n3 dorm.\n3 baños\n4 ambientes\nCasa en venta con jardín y pileta, living comedor, cocina integrada y galería techada con parrilla.')
     expect(d.coveredM2).toBe(260)
     expect(d.totalM2).toBeUndefined()
+  })
+})
+
+describe('fichas recuperadas por enlace', () => {
+  it('prefiere los metros etiquetados de Zonaprop a la cubierta sin etiqueta del encabezado', () => {
+    const reader = '## Departamento · 83m² · 4 ambientes\nventa USD 247.000\n* 92 m² tot.\n* 83 m² cub.'
+    expect(parseListingReader(reader, 'Zonaprop')).toMatchObject({
+      price: 247000, totalM2: 92, coveredM2: 83, rooms: 4,
+    })
+  })
+
+  it('mantiene solo la superficie cubierta si el encabezado la repite sin etiqueta', () => {
+    expect(parseListingText('Departamento · 83m²\nSuperficie cubierta: 83 m²')).toMatchObject({ coveredM2: 83 })
+    expect(parseListingText('Departamento · 83m²\n* 83 m² cub.').totalM2).toBeUndefined()
+  })
+
+  it('en Solodueños usa el título del aviso y excluye los precios de las recomendaciones', () => {
+    const reader = 'Title: Solodueños\n# PH 2 ambientes con patio y parrilla\n38 m² cubiertos\n54 m² totales\n## Destacadas cerca\n### Oficina en venta\nUSD 210.000'
+    const data = parseListingReader(reader, 'Solodueños')
+    expect(data).toMatchObject({ title: 'PH 2 ambientes con patio y parrilla', totalM2: 54, coveredM2: 38 })
+    expect(data.price).toBeUndefined()
   })
 })

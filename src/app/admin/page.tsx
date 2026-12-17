@@ -23,7 +23,7 @@ export default function AdminHome() {
   }, [days])
   useLoad(load)
 
-  if (loading && !m) return <Page wide title="Resumen" subtitle="Cuentas, actividad y plata de VARA, de un vistazo."><Loading /></Page>
+  if (loading && !m) return <Page wide title="Resumen" subtitle="Resumen de cuentas, actividad e ingresos de VARA."><Loading /></Page>
   if (err) return <ErrorBox {...err} />
   if (!m) return null
 
@@ -36,14 +36,14 @@ export default function AdminHome() {
     { n: a.pending_identity, text: 'verificaciones de identidad para revisar', href: '/admin/identidad' },
     { n: a.open_incidents, text: 'incidentes de seguridad abiertos', href: '/admin/visitas' },
     { n: a.past_due, text: 'cuentas con pago atrasado', href: '/admin/facturacion' },
-    { n: a.unconfirmed_7d, text: 'cuentas sin confirmar el mail hace más de 7 días', href: '/admin/cuentas' },
-    { n: a.never_signed_in_7d, text: 'cuentas que nunca entraron (más de 7 días)', href: '/admin/cuentas' },
+    { n: a.unconfirmed_7d, text: 'cuentas con correo electrónico sin confirmar desde hace más de 7 días', href: '/admin/cuentas' },
+    { n: a.never_signed_in_7d, text: 'cuentas sin inicio de sesión (más de 7 días)', href: '/admin/cuentas' },
   ].filter(x => x.n > 0)
   const activePct = pct(m.totals.active_30d, m.totals.accounts)
   const smooth = days >= 14
 
   return (
-    <Page wide title="Resumen" subtitle="Cuentas, actividad y plata de VARA, de un vistazo." actions={<PeriodPicker value={days} onChange={setDays} options={[7, 30, 90]} />}>
+    <Page wide title="Resumen" subtitle="Resumen de cuentas, actividad e ingresos de VARA." actions={<PeriodPicker value={days} onChange={setDays} options={[7, 30, 90]} />}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="Cuentas" value={fmtNum(m.totals.accounts)} sub={`${fmtNum(m.totals.new_in_period)} nuevas en ${days} días`} trend={delta(signups)} spark={signups} sparkColor={PALETTE.blue} />
         <Kpi label="Activas (30 días)" value={fmtNum(m.totals.active_30d)} sub={activePct === null ? undefined : `${activePct}% del total`} trend={delta(active)} spark={active} sparkColor={PALETTE.aqua} />
@@ -58,7 +58,7 @@ export default function AdminHome() {
             { name: 'Altas', color: PALETTE.blue, values: smooth ? movingAverage(signups) : signups, total: sum(signups) },
           ]} />
         </Card>
-        <Card title="Requiere atención" subtitle={attention.length ? 'Tocá para resolver' : undefined}>
+        <Card title="Requiere atención" subtitle={attention.length ? 'Selecciona un elemento para resolverlo' : undefined}>
           {attention.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-center">
               <CheckCircle2 size={28} className="text-emerald-500" aria-hidden="true" />

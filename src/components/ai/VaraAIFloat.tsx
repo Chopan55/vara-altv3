@@ -11,7 +11,7 @@
  */
 
 import { useState, useRef, useEffect } from 'react'
-import { ChevronDown, ArrowUp, Loader2, Mic, Square, AudioLines, Receipt, FileText, Clock } from 'lucide-react'
+import { ChevronDown, ArrowUp, Loader2, Mic, Square, Receipt, FileText, Clock } from 'lucide-react'
 import { FaroAvatar, type FaroMood } from '@/components/ai/FaroAvatar'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
@@ -279,30 +279,28 @@ export function VaraAIFloat() {
         </div>
       )}
 
-      {/* Botón de voz: siempre visible (no se oculta con el teclado ni con el panel), pensado sólo para hablar. */}
-      <button
-        type="button"
-        onClick={toggleLive}
-        aria-pressed={liveActive}
-        aria-label={liveActive ? 'Terminar conversación con VARA' : 'Hablar con VARA'}
-        className={cn(
-          'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-50 h-12 gap-2.5 rounded-full pl-4 pr-5 shadow-xl ring-1 ring-white/10',
-          voiceOnlyRoute ? 'right-4' : 'right-[4.5rem]',
-          'inline-flex items-center justify-center text-sm font-medium tracking-tight text-white transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500',
-          liveActive ? 'bg-brand-600 hover:bg-brand-700' : 'bg-slate-900 hover:bg-slate-800',
-        )}
-      >
-        {live.status === 'connecting'
-          ? <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" />
-          : liveActive
-            ? <span className="flex h-[18px] items-center gap-[3px]" aria-hidden="true"><i className="vara-eq-bar" /><i className="vara-eq-bar" /><i className="vara-eq-bar" /><i className="vara-eq-bar" /></span>
-            : <AudioLines size={18} aria-hidden="true" />}
-        <span>{live.status === 'connecting' ? 'Conectando…' : liveActive ? 'Terminar' : 'Hablar con VARA'}</span>
-      </button>
+      {/* Faro es el único indicador visual de la conversación. El control de salida queda siempre disponible. */}
+      {liveActive ? (
+        <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 right-4 z-50 flex items-center gap-2">
+          <button type="button" onClick={live.stop} aria-label="Terminar conversación con VARA"
+            className="min-h-11 rounded-full bg-white border border-slate-200 px-3 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-500">
+            Terminar
+          </button>
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-md">
+            <FaroAvatar state={faroMood} size={74} levelRef={live.levelRef} audio={live.status === 'speaking'} />
+          </div>
+        </div>
+      ) : (
+        <button type="button" onClick={toggleLive} aria-pressed={false} aria-label="Hablar con Faro"
+          className={cn('fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-50 min-h-12 gap-2 rounded-full px-4 shadow-xl inline-flex items-center justify-center text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-brand-500', voiceOnlyRoute ? 'right-4' : 'right-[4.5rem]')}>
+          <Mic size={18} aria-hidden="true" />
+          <span>Hablar con Faro</span>
+        </button>
+      )}
       {(liveActive || live.status === 'connecting' || (live.status === 'error' && live.errorCode)) && (
         <p
           role="status"
-          className="fixed bottom-[calc(8.25rem+env(safe-area-inset-bottom))] lg:bottom-[4.75rem] right-4 z-50 max-w-[min(18rem,calc(100vw-2rem))] rounded-xl bg-slate-900 px-3 py-2 text-xs text-white shadow-lg"
+          className="fixed bottom-[calc(11rem+env(safe-area-inset-bottom))] lg:bottom-28 right-4 z-50 max-w-[min(18rem,calc(100vw-2rem))] rounded-xl bg-slate-900 px-3 py-2 text-xs text-white shadow-lg"
         >
           {live.status === 'error' && live.errorCode ? liveErrorMessage(live.errorCode) : liveLabel(live.status)}
         </p>
@@ -314,7 +312,7 @@ export function VaraAIFloat() {
         className={cn(
           'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 right-4 z-50 w-12 h-12 min-w-12 rounded-full shadow-[0_8px_24px_-4px_rgba(99,102,216,0.55)] ring-4 ring-white/70',
           'flex items-center justify-center transition-all duration-200',
-          inputFocused && 'hidden',
+          (inputFocused || liveActive) && 'hidden',
           voiceOnlyRoute && 'hidden',
           open
             ? 'bg-slate-700 hover:bg-slate-800 text-white'
