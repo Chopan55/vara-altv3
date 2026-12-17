@@ -66,11 +66,12 @@ export interface UseGuidanceReturn {
 export function useGuidance(): UseGuidanceReturn {
   const vara = useVaraState()
   const pathname = usePathname()
-  const { activeTransactionData, journey } = useOperations()
+  const { activeTransactionData, activeOperation, journey } = useOperations()
+  const hasProperty = Boolean(activeOperation?.propertyId)
 
   const txnData = useMemo(
-    () => (activeTransactionData ? snapshotOf(activeTransactionData) : undefined),
-    [activeTransactionData],
+    () => (hasProperty && activeTransactionData ? snapshotOf(activeTransactionData) : undefined),
+    [activeTransactionData, hasProperty],
   )
 
   const { propertyUrl, province, onboardingDone, operationId, dismissedGuidanceIds } = vara
@@ -82,8 +83,8 @@ export function useGuidance(): UseGuidanceReturn {
     [journey, propertyUrl, province, onboardingDone, operationId, dismissedGuidanceIds, pathname, txnData],
   )
 
-  const nextStep = useMemo(() => getNextGuidanceStep(ctx), [ctx])
-  const allSteps = useMemo(() => getAllGuidanceSteps(ctx), [ctx])
+  const nextStep = useMemo(() => hasProperty ? getNextGuidanceStep(ctx) : null, [ctx, hasProperty])
+  const allSteps = useMemo(() => hasProperty ? getAllGuidanceSteps(ctx) : [], [ctx, hasProperty])
   const summary = useMemo(() => buildGuidanceSummary(ctx), [ctx])
 
   return {
@@ -93,6 +94,6 @@ export function useGuidance(): UseGuidanceReturn {
     summary,
     dismiss: vara.dismissGuidance,
     resetAll: vara.resetGuidance,
-    hasOperationContext: activeTransactionData !== null,
+    hasOperationContext: hasProperty && activeTransactionData !== null,
   }
 }

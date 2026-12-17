@@ -1,6 +1,7 @@
 'use client'
 import { Bath, Bed, Edit3, Home, MapPin, Send, Square } from 'lucide-react'
 import type { PhotoItem, PublishForm, Tab } from './model'
+import { CommercialKit } from './CommercialKit'
 
 export function PreviewStep({ form, photos, coverPhoto, setActiveTab }: {
   form: PublishForm
@@ -84,6 +85,8 @@ export function PreviewStep({ form, photos, coverPhoto, setActiveTab }: {
           )}
         </div>
       </div>
+
+      <CommercialKit key={JSON.stringify(form)} form={form} />
 
       <div className="flex gap-2">
         <button onClick={() => setActiveTab('datos')}

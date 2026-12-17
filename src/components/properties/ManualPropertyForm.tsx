@@ -6,8 +6,8 @@ import { EMPTY_MANUAL, buildManualData, canSubmitManual, missingManual, type Man
 const input = 'mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm text-slate-800'
 
 /** Formulario corto para sumar una propiedad sin link. Todo es opcional salvo un dato mínimo. */
-export function ManualPropertyForm({ onSubmit }: { onSubmit: (form: ManualForm) => void }) {
-  const [f, setF] = useState<ManualForm>(EMPTY_MANUAL)
+export function ManualPropertyForm({ onSubmit, initial }: { onSubmit: (form: ManualForm) => void; initial?: Partial<ManualForm> }) {
+  const [f, setF] = useState<ManualForm>({ ...EMPTY_MANUAL, ...initial })
   // La ciudad que ya contó llega precargada; puede cambiarla.
   useEffect(() => {
     void loadKnownLocation().then(k => { if (k.city) setF(prev => (prev.city ? prev : { ...prev, city: k.city })) })

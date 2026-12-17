@@ -181,10 +181,15 @@ describe('sesión que arma el servidor', () => {
 
   it('el flotante tiene un botón de voz siempre visible que corta la sesión, y la corta al salir a rutas sin chat', () => {
     const float = read('src/components/ai/VaraAIFloat.tsx')
-    expect(float).toContain("aria-label={liveActive ? 'Terminar conversación con VARA' : 'Hablar con VARA'}")
+    expect(float).toContain('aria-label="Terminar conversación con VARA"')
+    expect(float).toContain('onClick={live.stop}')
+    expect(float).toContain('aria-label="Hablar con Faro"')
     expect(float).toMatch(/if \(noAssistantRoute\) stopLive\(\)/)
     // El botón de voz no se oculta con el teclado (sólo el de chat lo hace).
-    const voiceButton = float.slice(float.indexOf('Botón de voz'), float.indexOf('{(liveActive ||'))
+    const voiceButton = float.slice(float.indexOf('Faro es el único indicador visual'), float.indexOf('{(liveActive ||'))
+    expect(voiceButton).toContain('onClick={live.stop}')
+    expect(voiceButton).toContain('levelRef={live.levelRef}')
+    expect(voiceButton).not.toContain('vara-eq-bar')
     expect(voiceButton).not.toContain('inputFocused')
     expect(float).toContain('voiceOnlyRoute')
     expect(float).toContain('browserCountry()')

@@ -21,8 +21,8 @@ export function SituationCard({ operationId }: { operationId: string }) {
     <section className="flex items-start gap-3 rounded-2xl border border-brand-100 bg-brand-50/60 p-4">
       <MessageCircleHeart size={20} className="mt-0.5 flex-shrink-0 text-brand-600" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <h2 className="text-sm font-bold text-slate-900">Contanos tu situación</h2>
-        <p className="mt-0.5 text-sm text-slate-600">Con 2 minutos, tu asistente te aconseja pensando en tu caso: por qué lo hacés, qué te preocupa y qué te importa. Es opcional.</p>
+        <h2 className="text-sm font-bold text-slate-900">Cuéntanos tu situación</h2>
+        <p className="mt-0.5 text-sm text-slate-600">Si quieres, dedica dos minutos a contarle a Faro qué te preocupa y qué es importante para ti. Así podrá adaptar sus recomendaciones.</p>
         <Link href="/mi-situacion" className="mt-2 inline-block text-sm font-semibold text-brand-700 underline">Completar Mi situación</Link>
       </div>
     </section>

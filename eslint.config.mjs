@@ -36,5 +36,6 @@ export default defineConfig([
     '.vercel.stale-bak/**',
     'next-env.d.ts',
     'coverage/**',
+    'public/ocr-assets/**',
   ]),
 ])

@@ -381,6 +381,15 @@ export default function VisitModePage() {
         {/* ─────────── Antes de entrar ─────────── */}
         {phase === 'pre_checkin' && (
           <>
+            <details className="rounded-xl border border-white/10 bg-white/5 p-4">
+              <summary className="cursor-pointer text-sm font-semibold">Preparar el servicio</summary>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-xs text-slate-300">
+                <li>Revisá el horario y las indicaciones autorizadas de acceso.</li>
+                <li>Confirmá la identidad de quien solicita iniciar con el PIN correspondiente.</li>
+                <li>Durante la visita, registrá hechos observables y preguntas textuales.</li>
+                <li>Si hay un incidente, seguí el protocolo y contactá a soporte.</li>
+              </ul>
+            </details>
             {booking.instructions && (
               <InfoBlock title="Indicaciones del cliente" body={booking.instructions} />
             )}

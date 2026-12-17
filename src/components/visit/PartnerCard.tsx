@@ -23,7 +23,7 @@ export function TierBadge({ tier, className }: { tier: PartnerTier; className?: 
   const criteria = TIER_CRITERIA.find(t => t.tier === tier)
   return (
     <span
-      title={criteria ? criteria.requirements.join(' · ') : undefined}
+      title={criteria ? `Requisitos del nivel: ${criteria.requirements.join(' · ')}` : undefined}
       className={cn(
         'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold',
         tier === 'TRAINEE'
@@ -32,7 +32,7 @@ export function TierBadge({ tier, className }: { tier: PartnerTier; className?: 
         className,
       )}
     >
-      <BadgeCheck size={10} aria-hidden="true" />
+      {tier === 'TRAINEE' ? <Clock size={10} aria-hidden="true" /> : <BadgeCheck size={10} aria-hidden="true" />}
       {tierLabel(tier)}
     </span>
   )
@@ -75,7 +75,7 @@ export function PartnerMetricsRow({ partner }: { partner: PartnerPublicProfile }
   if (m.completedVisits === 0 && m.reviewCount === 0) {
     return (
       <p className="text-[11px] text-slate-500">
-        Todavía no hizo visitas con VARA. Está certificado y verificado.
+        Aún no ha completado visitas con VARA.
       </p>
     )
   }
