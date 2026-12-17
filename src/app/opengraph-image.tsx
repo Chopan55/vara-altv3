@@ -6,8 +6,8 @@ export const contentType = 'image/png'
 
 export default function Image() {
   return ogCard({
-    eyebrow: 'Comprá y vendé a tu manera',
-    title: 'Comprá o vendé tu propiedad sin inmobiliaria y sin pagar comisión',
+    eyebrow: 'Compra y vende a tu manera',
+    title: 'Compra o vende tu propiedad sin inmobiliaria y sin pagar comisión',
     subtitle: 'Pegá el link del aviso: costo total, precio frente a avisos parecidos y qué preguntar antes de avanzar.',
   })
 }
