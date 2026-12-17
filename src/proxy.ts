@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isPublicPath, loginPathFor } from '@/lib/auth/routeAccess'
+import { exampleById } from '@/data/exampleListing'
 import { legacyRedirectTarget } from '@/lib/site'
 
 /**
@@ -16,6 +17,11 @@ export async function proxy(request: NextRequest) {
   // Va antes que todo, también antes de Supabase: no tiene sentido refrescar la sesión en el dominio viejo.
   const legacy = legacyRedirectTarget(request.headers?.get('host'), request.nextUrl?.pathname ?? '/', request.nextUrl?.search ?? '')
   if (legacy) return NextResponse.redirect(legacy, 308)
+
+  // Ejemplos viejos (/analizar?ejemplo=palermo, ?ejemplo=1, …) → página fija del caso, 301 permanente.
+  // No depende de la sesión ni de Supabase.
+  const caseRedirect = legacyExampleRedirect(request)
+  if (caseRedirect) return caseRedirect
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   // Supabase renombró la clave pública a PUBLISHABLE_KEY; aceptamos ambos nombres.
@@ -73,6 +79,17 @@ export async function proxy(request: NextRequest) {
   }
 
   return response
+}
+
+/** /analizar?ejemplo=<caso> → /casos/<caso> (sin parámetros). Un ejemplo que no existe sigue en /analizar. */
+export function legacyExampleRedirect(request: NextRequest): NextResponse | null {
+  if (request.nextUrl?.pathname !== '/analizar') return null
+  const example = exampleById(request.nextUrl.searchParams.get('ejemplo'))
+  if (!example) return null
+  const target = request.nextUrl.clone()
+  target.pathname = `/casos/${example.id}`
+  target.search = ''
+  return NextResponse.redirect(target, 301)
 }
 
 export const config = {

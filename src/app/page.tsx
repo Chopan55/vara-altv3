@@ -145,7 +145,7 @@ export default function LandingPage() {
             ))}
           </div>
           <div className="mt-7 flex flex-wrap items-center gap-4">
-            <ButtonLink href="/analizar?ejemplo=1" variant="secondary">Explora un ejemplo</ButtonLink>
+            <ButtonLink href="/casos/palermo" variant="secondary">Explora un ejemplo</ButtonLink>
             <p className="text-xs text-ink-soft">Información orientativa, no reemplaza la revisión profesional.</p>
           </div>
         </div>

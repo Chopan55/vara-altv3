@@ -18,8 +18,8 @@ describe('ejemplo de la portada', () => {
     }
   })
   it('la portada lo ofrece y la página de análisis lo rotula como ejemplo', () => {
-    expect(readFileSync('src/components/home/HeroAnalyze.tsx', 'utf8')).toContain('/analizar?ejemplo=1')
-    expect(readFileSync('src/app/analizar/page.tsx', 'utf8')).toContain('Ejemplo con avisos reales')
+    expect(readFileSync('src/components/home/HeroAnalyze.tsx', 'utf8')).toContain('/casos/palermo')
+    expect(readFileSync('src/components/buy-v3/AnalizarScreen.tsx', 'utf8')).toContain('Ejemplo con avisos reales')
   })
   it('los tres casos reales: avisos de portales, con fecha y textos que la API usa sin leer el portal', () => {
     expect(EXAMPLES.map(e => e.id)).toEqual(['palermo', 'vicente-lopez', 'cdmx'])
