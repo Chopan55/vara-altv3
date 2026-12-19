@@ -85,16 +85,17 @@ export default function LandingPage() {
 
       {/* 1 · Hero: la promesa y el producto real. */}
       <Section space="md" width="wide" className="pt-4 md:pt-8">
-        <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-cream-line bg-cream-card px-5 pb-10 pt-10 text-center shadow-[0_1px_0_rgba(0,0,0,0.02)] sm:px-10 md:pb-14 md:pt-14">
+        <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-brand-800/40 bg-brand-800 px-5 pb-10 pt-10 text-center shadow-[var(--shadow-product)] sm:px-10 md:pb-14 md:pt-14">
           {/* Fondo: un living real con luz de tarde, muy suave para que el texto se lea siempre. */}
           <Image src="/marketing/video/hero-living.webp" alt="" fill preload sizes="(min-width: 1152px) 1152px, 100vw" className="-z-20 object-cover" />
           <LoopVideo src="/marketing/video/hero-living.mp4" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-cream-card/[0.86]" />
-          <Eyebrow>Argentina · México</Eyebrow>
-          <h1 className="font-display mt-6 text-4xl font-black leading-[1.05] tracking-tight text-brand-900 text-balance sm:text-5xl lg:text-6xl">
-            Compra o vende tu propiedad sin inmobiliaria, <span className="text-brand-gradient">con claridad y control</span>.
+          {/* Velo cobalto sobre el video: mantiene el video de fondo (decisión de Pancho) y da potencia y contraste al texto blanco. */}
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(160deg,rgba(18,55,255,0.90)_0%,rgba(14,40,200,0.88)_55%,rgba(10,28,143,0.94)_100%)]" />
+          <Eyebrow tone="light">Argentina · México</Eyebrow>
+          <h1 className="font-display mt-6 text-4xl font-black leading-[1.05] tracking-tight text-white text-balance sm:text-5xl lg:text-6xl">
+            Compra o vende tu propiedad sin inmobiliaria, <span className="text-brand-200">con claridad y control</span>.
           </h1>
-          <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-ink-soft text-balance md:text-xl">
+          <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-white/85 text-balance md:text-xl">
             VARA analiza el aviso, te muestra el costo total de comprar (con gastos de escrituración e impuestos) y te dice qué documentos pedir antes de avanzar con tu escribano o notario. En Argentina y México.
           </p>
           {/* La acción primero: pegar el link de un aviso y ver cuánto vale. */}

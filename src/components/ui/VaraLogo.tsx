@@ -30,7 +30,7 @@ export function VaraLogo({ size = 32, showText = true, className = '', textColor
         {/* Left arm — wave curve going into V bottom */}
         <path
           d="M5 22 C3 14 7 7 13 5 C17 3 20 6 19 12 L25 40"
-          stroke="#6366d8"
+          stroke="#1237ff"
           strokeWidth="5.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -38,7 +38,7 @@ export function VaraLogo({ size = 32, showText = true, className = '', textColor
         {/* Right arm — rises steeply from V bottom to arrow */}
         <path
           d="M25 40 L40 5"
-          stroke="#6366d8"
+          stroke="#1237ff"
           strokeWidth="5.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -46,13 +46,13 @@ export function VaraLogo({ size = 32, showText = true, className = '', textColor
         {/* Arrow head */}
         <path
           d="M40 5 L47 17"
-          stroke="#6366d8"
+          stroke="#1237ff"
           strokeWidth="4.5"
           strokeLinecap="round"
         />
         <path
           d="M40 5 L30 7"
-          stroke="#6366d8"
+          stroke="#1237ff"
           strokeWidth="4.5"
           strokeLinecap="round"
         />

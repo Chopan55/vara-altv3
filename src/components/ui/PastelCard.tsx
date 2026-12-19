@@ -17,7 +17,7 @@ export function PastelCard({ tone = 'lilac', children, className, as: Tag = 'div
   as?: 'div' | 'article' | 'li'
 }) {
   return (
-    <Tag className={cn('rounded-[var(--radius-panel)] border-b-[length:var(--stick-width)] border-night p-6 text-ink', TONE[tone], className)}>
+    <Tag className={cn('rounded-[var(--radius-panel)] border border-line p-6 text-ink shadow-[var(--shadow-card)]', TONE[tone], className)}>
       {children}
     </Tag>
   )

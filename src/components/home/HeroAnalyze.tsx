@@ -65,16 +65,16 @@ export function HeroAnalyze() {
           <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />{error}
         </p>
       ) : (
-        <p id="hero-url-hint" className="mt-2 px-1 text-sm text-ink-soft">
+        <p id="hero-url-hint" className="mt-2 px-1 text-sm text-white/80">
           Gratis y sin cuenta. Anuncios de Argentina y México. Si un portal impide leer el enlace, pega el texto o ingresa el precio.
         </p>
       )}
       {/* Para seguir una operación (compra o venta) se entra con la cuenta: el único acceso de clientes es Entrar. */}
       <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium">
-        <Link href="/login" className="text-brand-700 hover:underline">Entrar</Link>
-        <Link href="/analizar" className="text-brand-700 hover:underline">No tengo el enlace</Link>
-        <Link href="/casos/palermo" className="text-brand-700 hover:underline">Ver un ejemplo real</Link>
-        <Link href="#como-funciona" className="text-ink-soft hover:text-ink">Ver cómo funciona</Link>
+        <Link href="/login" className="text-white hover:underline">Entrar</Link>
+        <Link href="/analizar" className="text-white hover:underline">No tengo el enlace</Link>
+        <Link href="/casos/palermo" className="text-white hover:underline">Ver un ejemplo real</Link>
+        <Link href="#como-funciona" className="text-white/80 hover:text-white">Ver cómo funciona</Link>
       </div>
     </div>
   )

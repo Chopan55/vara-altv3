@@ -38,7 +38,7 @@ export default function ComoUsarPage() {
 
       {/* Portada */}
       <section id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-5 pt-10">
-        <div className="rounded-3xl bg-gradient-to-br from-brand-900 via-brand-700 to-violet-600 p-8 text-white md:p-12">
+        <div className="rounded-3xl bg-gradient-to-br from-brand-900 via-brand-700 to-brand-500 p-8 text-white md:p-12">
           <p className="text-sm font-semibold uppercase tracking-wide text-brand-100">Guía para empezar</p>
           <h1 className="font-display mt-2 text-4xl font-black leading-tight md:text-6xl">Cómo usar VARA</h1>
           <p className="mt-4 max-w-2xl text-lg text-brand-50 md:text-xl">Paso a paso y con fotos, para comprar o vender tu casa o departamento sin inmobiliaria, aunque nunca hayas usado una aplicación así.</p>

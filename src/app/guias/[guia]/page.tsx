@@ -64,7 +64,7 @@ export default async function GuiaPage({ params }: Props) {
         ))}
 
         <div className="mt-10 flex justify-center">
-          <ButtonLink href={g.cta.href} size="lg" variant="sun">{g.cta.label}</ButtonLink>
+          <ButtonLink href={g.cta.href} size="lg">{g.cta.label}</ButtonLink>
         </div>
 
         <section className="mt-12 border-t border-line pt-6">

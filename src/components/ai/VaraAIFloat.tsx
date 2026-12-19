@@ -144,7 +144,7 @@ export function VaraAIFloat() {
           className={cn(
             'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-20 right-4 z-50',
             'w-[min(380px,calc(100vw-1rem))] max-w-[calc(100vw-1rem)]',
-            'bg-white rounded-3xl border border-cream-line shadow-[0_24px_64px_-16px_rgba(38,42,86,0.30)] flex flex-col overflow-hidden',
+            'bg-white rounded-3xl border border-cream-line shadow-[0_24px_64px_-16px_rgba(18,55,255,0.30)] flex flex-col overflow-hidden',
           )}
           style={{ maxHeight: 'min(620px, calc(100dvh - 7rem))' }}
         >
