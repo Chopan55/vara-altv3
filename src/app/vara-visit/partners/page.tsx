@@ -70,8 +70,8 @@ export default function PartnersLandingPage() {
       <div className="relative isolate overflow-hidden bg-brand-950 text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute -left-32 -top-40 h-[34rem] w-[34rem] rounded-full bg-brand-600/40 blur-3xl" />
-          <div className="absolute -right-24 top-10 h-[30rem] w-[30rem] rounded-full bg-teal-400/25 blur-3xl" />
-          <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-emerald-400/15 blur-3xl" />
+          <div className="absolute -right-24 top-10 h-[30rem] w-[30rem] rounded-full bg-brand-400/25 blur-3xl" />
+          <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
           <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent,rgba(24,26,58,0.9))]" />
         </div>
 
@@ -90,12 +90,12 @@ export default function PartnersLandingPage() {
 
         <section id="main-content" tabIndex={-1} className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-10 md:pb-28 md:pt-16 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 ring-1 ring-white/15">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-brand-200 ring-1 ring-white/15">
               <Sparkles size={13} aria-hidden="true" /> Estamos formando la red · CABA y Gran Buenos Aires
             </p>
             <h1 className="font-display mt-6 text-4xl font-black leading-[1.04] tracking-tight text-balance sm:text-5xl lg:text-6xl">
               Tu conocimiento de la zona,{' '}
-              <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-200 bg-clip-text text-transparent">un servicio profesional</span>.
+              <span className="bg-gradient-to-r from-white via-brand-100 to-brand-300 bg-clip-text text-transparent">un servicio profesional</span>.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300 text-balance">
               Muestra propiedades o acompaña a quienes quieren conocerlas. Elige cuándo y dónde trabajar, define tu tarifa dentro de las bandas de VARA y construye una reputación verificable.
@@ -103,7 +103,7 @@ export default function PartnersLandingPage() {
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
                 href="/vara-visit/postular"
-                className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-amber-300 px-7 text-base font-bold text-brand-950 shadow-[0_10px_40px_-10px_rgba(252,211,77,0.7)] transition hover:-translate-y-0.5 hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
+                className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-7 text-base font-bold text-brand-950 shadow-[0_10px_40px_-10px_rgba(255,255,255,0.35)] transition hover:-translate-y-0.5 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 Quiero ser Visit Partner
                 <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -114,7 +114,7 @@ export default function PartnersLandingPage() {
             </div>
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300" aria-label="Condiciones">
               {['Ingresos variables', 'Sin garantía de cantidad de visitas', 'Sin exclusividad'].map(t => (
-                <li key={t} className="inline-flex items-center gap-2"><BadgeCheck size={15} className="text-emerald-300" aria-hidden="true" />{t}</li>
+                <li key={t} className="inline-flex items-center gap-2"><BadgeCheck size={15} className="text-brand-200" aria-hidden="true" />{t}</li>
               ))}
             </ul>
           </div>
@@ -122,8 +122,8 @@ export default function PartnersLandingPage() {
           {/* Una jornada ilustrativa explica el servicio, sin simular demanda real. */}
           <div className="relative mx-auto w-full max-w-md rounded-[2rem] bg-white p-6 text-slate-900 shadow-2xl sm:p-8">
             <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
-              <div><p className="text-xs font-semibold uppercase tracking-widest text-teal-700">Así funciona tu trabajo</p><h2 className="mt-1 text-xl font-extrabold">Una visita, de principio a fin</h2></div>
-              <span className="rounded-full bg-teal-50 p-3 text-teal-700"><ClipboardCheck size={22} aria-hidden="true" /></span>
+              <div><p className="text-xs font-semibold uppercase tracking-widest text-brand-700">Así funciona tu trabajo</p><h2 className="mt-1 text-xl font-extrabold">Una visita, de principio a fin</h2></div>
+              <span className="rounded-full bg-brand-50 p-3 text-brand-700"><ClipboardCheck size={22} aria-hidden="true" /></span>
             </div>
             <ol className="mt-5 space-y-5">
               {[
@@ -133,7 +133,7 @@ export default function PartnersLandingPage() {
                 { icon: TrendingUp, title: 'Construyes tu trayectoria', body: 'Las visitas completadas suman a tu historial.' },
               ].map(({ icon: Icon, title, body }, i) => (
                 <li key={title} className="flex items-start gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-800"><Icon size={19} aria-hidden="true" /></span>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-800"><Icon size={19} aria-hidden="true" /></span>
                   <div><p className="text-sm font-bold">{i + 1}. {title}</p><p className="mt-1 text-sm leading-relaxed text-slate-600">{body}</p></div>
                 </li>
               ))}
@@ -173,13 +173,13 @@ export default function PartnersLandingPage() {
       <section className="mx-auto max-w-6xl px-5 pb-16 md:pb-24" aria-labelledby="partner-fit">
         <div className="grid gap-8 rounded-3xl border border-cream-line bg-white p-6 md:grid-cols-2 md:p-10">
           <div>
-            <p className="text-sm font-bold text-teal-700">¿Es para ti?</p>
+            <p className="text-sm font-bold text-brand-700">¿Es para ti?</p>
             <h2 id="partner-fit" className="mt-2 font-display text-3xl font-extrabold tracking-tight text-brand-900">Buscamos personas confiables que conozcan su zona.</h2>
             <p className="mt-4 leading-relaxed text-ink-soft">Puedes postularte si tienes experiencia relevante o conocimiento local y disponibilidad para capacitarte. Cada solicitud se evalúa según los requisitos del servicio y la normativa aplicable.</p>
           </div>
           <div className="flex flex-col justify-center">
             <ul className="space-y-3 text-sm text-ink-soft">
-              {['Puntualidad y trato profesional', 'Capacidad para observar y registrar hechos', 'Identidad y referencias verificables', 'Respeto por los límites del rol: sin negociar ni recibir señas'].map(item => <li key={item} className="flex items-start gap-2"><BadgeCheck size={18} className="mt-0.5 shrink-0 text-teal-700" aria-hidden="true" />{item}</li>)}
+              {['Puntualidad y trato profesional', 'Capacidad para observar y registrar hechos', 'Identidad y referencias verificables', 'Respeto por los límites del rol: sin negociar ni recibir señas'].map(item => <li key={item} className="flex items-start gap-2"><BadgeCheck size={18} className="mt-0.5 shrink-0 text-brand-700" aria-hidden="true" />{item}</li>)}
             </ul>
             <Link href="/vara-visit/postular" className="mt-6 inline-flex min-h-12 w-fit items-center gap-2 rounded-full bg-brand-900 px-6 font-bold text-white hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900">Iniciar mi postulación <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
@@ -190,7 +190,7 @@ export default function PartnersLandingPage() {
       <section id="como-funciona" className="scroll-mt-6 bg-white py-16 md:py-24">
         <div className="mx-auto max-w-5xl px-5">
           <div className="text-center">
-            <p className="text-sm font-bold text-teal-700">Cómo funciona</p>
+            <p className="text-sm font-bold text-brand-700">Cómo funciona</p>
             <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-brand-900 text-balance md:text-4xl">
               Prepárate para ser Visit Partner
             </h2>
@@ -208,11 +208,11 @@ export default function PartnersLandingPage() {
                 </div>
               </li>
             ))}
-            <li className="flex gap-4 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-5 text-white md:col-span-2">
+            <li className="flex gap-4 rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 p-5 text-white md:col-span-2">
               <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-white/20"><ClipboardCheck size={20} aria-hidden="true" /></span>
               <div>
                 <h3 className="font-bold">Después: aceptás visitas y entregás tu reporte</h3>
-                <p className="mt-0.5 text-sm leading-relaxed text-emerald-50">Cada visita completada suma a tu historial y te acerca al siguiente nivel. Cómo y cuándo se cobra lo ves completo antes de tu primera visita.</p>
+                <p className="mt-0.5 text-sm leading-relaxed text-brand-50">Cada visita completada suma a tu historial y te acerca al siguiente nivel. Cómo y cuándo se cobra lo ves completo antes de tu primera visita.</p>
               </div>
             </li>
           </ol>
@@ -222,7 +222,7 @@ export default function PartnersLandingPage() {
       {/* ─────────── Niveles ─────────── */}
       <section id="niveles" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-16 md:py-24">
         <div className="text-center">
-          <p className="text-sm font-bold text-teal-700">Crecimiento</p>
+          <p className="text-sm font-bold text-brand-700">Crecimiento</p>
           <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-brand-900 text-balance md:text-4xl">
             Cuanta más trayectoria, más puedes cobrar por tu visita
           </h2>
@@ -259,12 +259,12 @@ export default function PartnersLandingPage() {
       {/* ─────────── Simulador ─────────── */}
       <section id="simulador" className="relative isolate scroll-mt-6 overflow-hidden bg-brand-950 py-16 text-white md:py-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -right-20 top-0 h-96 w-96 rounded-full bg-teal-400/20 blur-3xl" />
+          <div className="absolute -right-20 top-0 h-96 w-96 rounded-full bg-brand-400/20 blur-3xl" />
           <div className="absolute -left-20 bottom-0 h-96 w-96 rounded-full bg-brand-600/30 blur-3xl" />
         </div>
         <div className="mx-auto max-w-5xl px-5">
           <div className="mb-10 text-center">
-            <p className="text-sm font-bold text-emerald-300">Haz la cuenta</p>
+            <p className="text-sm font-bold text-brand-200">Haz la cuenta</p>
             <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-balance md:text-4xl">¿Cuánto podría representar para ti?</h2>
           </div>
           <EarningsSimulator />
@@ -275,7 +275,7 @@ export default function PartnersLandingPage() {
       {/* ─────────── Confianza e independencia ─────────── */}
       <section className="mx-auto max-w-6xl px-5 py-16 md:py-24">
         <div className="text-center">
-          <p className="text-sm font-bold text-teal-700">Seguridad</p>
+          <p className="text-sm font-bold text-brand-700">Seguridad</p>
           <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-brand-900 text-balance md:text-4xl">
             Un sistema pensado para que trabajes tranquilo
           </h2>
@@ -283,7 +283,7 @@ export default function PartnersLandingPage() {
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {TRUST.map(({ icon: Icon, title, body }) => (
             <div key={title} className="rounded-3xl border border-cream-line bg-cream-card p-6 shadow-card">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-700"><Icon size={20} aria-hidden="true" /></span>
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><Icon size={20} aria-hidden="true" /></span>
               <h3 className="mt-4 font-extrabold text-brand-900">{title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{body}</p>
             </div>
@@ -325,14 +325,14 @@ export default function PartnersLandingPage() {
       </section>
 
       {/* ─────────── Cierre ─────────── */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-br from-brand-900 via-brand-800 to-teal-800 py-16 text-center text-white md:py-24">
+      <section className="relative isolate overflow-hidden bg-gradient-to-br from-brand-900 via-brand-800 to-brand-800 py-16 text-center text-white md:py-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_0%,rgba(110,231,183,0.25),transparent_60%)]" />
         <div className="mx-auto max-w-3xl px-5">
           <h2 className="font-display text-3xl font-black tracking-tight text-balance md:text-5xl">Sumate a la primera etapa de VARA Visit.</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-slate-200 text-balance">Ofrece visitas profesionales y sigue siendo independiente.</p>
           <Link
             href="/vara-visit/postular"
-            className="group mt-9 inline-flex min-h-12 items-center gap-2 rounded-full bg-amber-300 px-8 text-base font-bold text-brand-950 shadow-[0_10px_40px_-10px_rgba(252,211,77,0.7)] transition hover:-translate-y-0.5 hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
+            className="group mt-9 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-8 text-base font-bold text-brand-950 shadow-[0_10px_40px_-10px_rgba(255,255,255,0.35)] transition hover:-translate-y-0.5 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             Quiero ser Visit Partner
             <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
