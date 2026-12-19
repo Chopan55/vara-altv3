@@ -103,7 +103,7 @@ export default function PartnersLandingPage() {
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
                 href="/vara-visit/postular"
-                className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-7 text-base font-bold text-brand-950 shadow-[0_10px_40px_-10px_rgba(255,255,255,0.35)] transition hover:-translate-y-0.5 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
+                className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-7 text-base font-bold text-brand-950 shadow-[0_10px_40px_-10px_rgba(255,255,255,0.35)] transition hover:-translate-y-0.5 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 Quiero ser Visit Partner
                 <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -332,7 +332,7 @@ export default function PartnersLandingPage() {
           <p className="mx-auto mt-4 max-w-xl text-lg text-slate-200 text-balance">Ofrece visitas profesionales y sigue siendo independiente.</p>
           <Link
             href="/vara-visit/postular"
-            className="group mt-9 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-8 text-base font-bold text-brand-950 shadow-[0_10px_40px_-10px_rgba(255,255,255,0.35)] transition hover:-translate-y-0.5 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
+            className="group mt-9 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-8 text-base font-bold text-brand-950 shadow-[0_10px_40px_-10px_rgba(255,255,255,0.35)] transition hover:-translate-y-0.5 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             Quiero ser Visit Partner
             <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

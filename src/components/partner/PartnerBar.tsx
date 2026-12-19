@@ -33,7 +33,7 @@ export function PartnerBar() {
       : Promise.resolve(null)
     lookup
       .then(user => { if (alive) setWho(user ? { label: user.email ?? 'Mi cuenta' } : null) })
-      .catch(() => { if (alive) setWho(null) })
+      .catch(() => { /* si no se pudo consultar la sesión, no mostramos ni «Entrar» ni «Salir» */ })
     return () => { alive = false }
   }, [])
 
