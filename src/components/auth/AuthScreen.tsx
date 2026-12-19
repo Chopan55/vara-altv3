@@ -28,7 +28,7 @@ export type AuthAudience = 'client' | 'partner'
  */
 const THEME = {
   client: { btn: 'bg-brand-600 hover:bg-brand-700', link: 'text-brand-600', focus: 'focus:border-brand-400' },
-  partner: { btn: 'bg-teal-700 hover:bg-teal-800', link: 'text-teal-700', focus: 'focus:border-teal-500' },
+  partner: { btn: 'bg-brand-700 hover:bg-brand-800', link: 'text-brand-700', focus: 'focus:border-brand-500' },
 } as const
 
 const FIELD_BASE =
@@ -431,7 +431,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
       {/* Panel de marca. En celular se esconde: ahí lo único que importa es el formulario. */}
       <aside
         className={`relative hidden lg:flex flex-col justify-between text-white p-10 xl:p-14 ${partner ? '' : 'bg-brand-700'}`}
-        style={partner ? { background: 'linear-gradient(160deg,#0b3f3c 0%,#115e59 55%,#0f766e 100%)' } : undefined}
+        style={partner ? { background: 'linear-gradient(160deg,#0b3f3c 0%,#115e59 55%,#1237ff 100%)' } : undefined}
       >
         {/* Fondo vivo: manchas de luz que se mueven despacio y cosas de la operación flotando. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -439,9 +439,9 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
           <Image src={partner ? '/marketing/ia/login-partner.webp' : '/marketing/ia/login-cliente.webp'} alt="" fill sizes="50vw" className="object-cover opacity-[0.18] mix-blend-luminosity" />
           {/* Video en bucle (se descarga recién al verse) + velo para que el texto blanco cumpla contraste AA. */}
           <LoopVideo src={partner ? '/marketing/video/fondo-partner.mp4' : '/marketing/video/fondo-cliente.mp4'} className="absolute inset-0 h-full w-full object-cover opacity-[0.18] mix-blend-luminosity" />
-          <span className={`absolute inset-0 ${partner ? 'bg-teal-950/35' : 'bg-brand-900/35'}`} />
-          <span className={`vara-drift absolute -left-24 -top-24 h-80 w-80 rounded-full blur-3xl ${partner ? 'bg-teal-300/25' : 'bg-brand-400/30'}`} />
-          <span className={`vara-drift absolute -bottom-28 -right-20 h-96 w-96 rounded-full blur-3xl ${partner ? 'bg-emerald-300/20' : 'bg-sky-400/25'}`} style={{ animationDelay: '-6s' }} />
+          <span className={`absolute inset-0 ${partner ? 'bg-brand-950/35' : 'bg-brand-900/35'}`} />
+          <span className={`vara-drift absolute -left-24 -top-24 h-80 w-80 rounded-full blur-3xl ${partner ? 'bg-brand-300/25' : 'bg-brand-400/30'}`} />
+          <span className={`vara-drift absolute -bottom-28 -right-20 h-96 w-96 rounded-full blur-3xl ${partner ? 'bg-brand-300/20' : 'bg-sky-400/25'}`} style={{ animationDelay: '-6s' }} />
           <span className="vara-float absolute right-14 top-24 text-white/20" style={{ ['--r' as string]: '-8deg' }}><Home size={46} /></span>
           <span className="vara-float absolute bottom-40 right-24 text-white/15" style={{ ['--r' as string]: '10deg', animationDelay: '-2s' }}><KeyRound size={38} /></span>
           <span className="vara-float absolute right-1/3 top-1/2 text-white/10" style={{ ['--r' as string]: '4deg', animationDelay: '-4s' }}><FileText size={34} /></span>
@@ -468,7 +468,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-balance">
             {partner ? PARTNER_HEADING : CLIENT_HEADING}
           </h2>
-          <p className={`mt-3 leading-relaxed ${partner ? 'text-teal-100' : 'text-brand-200'}`}>
+          <p className={`mt-3 leading-relaxed ${partner ? 'text-brand-100' : 'text-brand-200'}`}>
             {partner ? PARTNER_SUB : CLIENT_SUB}
           </p>
 
@@ -480,7 +480,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
                 </span>
                 <div>
                   <p className="font-semibold text-sm">{title}</p>
-                  <p className={`text-[13px] leading-relaxed mt-0.5 ${partner ? 'text-teal-100' : 'text-brand-200'}`}>{detail}</p>
+                  <p className={`text-[13px] leading-relaxed mt-0.5 ${partner ? 'text-brand-100' : 'text-brand-200'}`}>{detail}</p>
                 </div>
               </li>
             ))}
@@ -489,7 +489,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
           {!partner && <p className="mt-7 text-[13px] leading-relaxed text-brand-200">{CLIENT_NOT}</p>}
         </div>
 
-        <p className={`relative max-w-md text-xs ${partner ? 'text-teal-200' : 'text-brand-300'}`}>
+        <p className={`relative max-w-md text-xs ${partner ? 'text-brand-200' : 'text-brand-300'}`}>
           {partner
             ? 'El proceso de incorporación tiene siete pasos obligatorios. Cargar documentos no es suficiente para obtener la habilitación.'
             : 'Software cuando alcanza. Personas cuando agregan valor. Especialistas cuando hacen falta. Tu cuenta guarda operaciones, documentos y fotos; sin cuenta, todo vive solo en este navegador.'}
@@ -525,7 +525,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
               {valueProps.map(({ icon: Icon, title, detail }) => (
                 <li key={title} className="flex gap-3">
                   <span
-                    className={`mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl ${partner ? 'bg-teal-50 text-teal-700' : 'bg-brand-50 text-brand-600'}`}
+                    className={`mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl ${partner ? 'bg-brand-50 text-brand-700' : 'bg-brand-50 text-brand-600'}`}
                   >
                     <Icon size={15} aria-hidden="true" />
                   </span>

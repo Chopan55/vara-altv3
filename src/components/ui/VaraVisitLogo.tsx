@@ -21,8 +21,8 @@ interface VaraVisitLogoProps {
 export function VaraVisitLogo({
   size = 32, tone = 'dark', href = '/partner', showText = true, className = '',
 }: VaraVisitLogoProps) {
-  const mark = tone === 'light' ? '#ffffff' : '#0f766e'
-  const text = tone === 'light' ? '#ffffff' : '#134e4a'
+  const mark = tone === 'light' ? '#ffffff' : '#1237ff'
+  const text = tone === 'light' ? '#ffffff' : '#0b1fa8'
 
   return (
     <Link href={href} aria-label="VARA Visit" className={`inline-flex items-center gap-2.5 ${className}`}>
