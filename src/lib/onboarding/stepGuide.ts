@@ -107,7 +107,7 @@ export const CLIENT_FAQ: { q: string; a: string }[] = [
   { q: '¿VARA reemplaza a mi escribano?', a: 'No. VARA te ayuda a ordenar los papeles y a preparar preguntas. La revisión y la firma son de tu escribano o notario.' },
   { q: '¿Elegir VARA Visit lo contrata?', a: 'No. Primero ves cómo funciona y cuánto cuesta; recién cuando lo reservás se cobra.' },
   { q: '¿Mis documentos quedan a la vista de otras personas?', a: 'No. Van a un espacio privado tuyo y se abren con un enlace que vence a los pocos minutos.' },
-  { q: '¿Puedo salirme y seguir después?', a: 'Sí. Tu avance queda guardado en tu cuenta.' },
+  { q: '¿Puedo salirme y seguir después?', a: 'Sí. Tu avance queda guardado en este dispositivo y, si iniciaste sesión, también en tu cuenta.' },
 ]
 
 export interface PartnerStepGuide extends StepGuide {
@@ -124,7 +124,7 @@ export const PARTNER_STEP_GUIDE: Record<PartnerOnboardingStep, PartnerStepGuide>
     ifFails: 'Si un dato no se guarda, revisalo y probá de nuevo. Si sigue, escribile a VARA.',
   },
   WORK_ZONE: {
-    why: 'Los pedidos de visita se asignan por zona: tu zona y tus horarios definen qué te llega.',
+    why: 'Tu zona de trabajo ayuda a VARA a ofrecerte visitas cercanas.',
     what: ['Elegí tu zona de trabajo.', 'Marcá los servicios que ofrecés.', 'Definí tu tarifa dentro de las bandas de VARA.'],
     result: 'Tu zona, tus servicios y tu tarifa quedan guardados.',
     ifFails: 'Si tu zona todavía no aparece en la lista, anotá la más cercana: VARA va sumando zonas.',
@@ -138,7 +138,7 @@ export const PARTNER_STEP_GUIDE: Record<PartnerOnboardingStep, PartnerStepGuide>
   REFERENCES: {
     why: 'Alguien que te conoce y trabajó con vos respalda tu seriedad.',
     what: [`Cargá al menos ${MIN_REFERENCES_REQUIRED} referencias con nombre y forma de contacto.`, 'Avisales que VARA se va a comunicar con ellas.'],
-    result: 'VARA contacta a tus referencias y el paso queda «Aprobado».',
+    result: 'Cuando VARA confirme tus referencias, el paso pasa a «Aprobado».',
     ifFails: 'Si no se pudieron confirmar, cargá otras referencias.',
   },
   INTERVIEW: {
@@ -156,7 +156,7 @@ export const PARTNER_STEP_GUIDE: Record<PartnerOnboardingStep, PartnerStepGuide>
   SUPERVISED_VISITS: {
     why: 'Tus primeras visitas son acompañadas, para que arranques con respaldo.',
     what: ['VARA coordina tus primeras visitas acompañadas cuando el resto esté aprobado.', 'Seguí el checklist y registrá hechos, no opiniones.'],
-    result: 'Visitas supervisadas completadas y alta lista para operar.',
+    result: 'Cuando VARA revise tus visitas supervisadas, tu alta queda lista para operar.',
     ifFails: 'Si una visita se cae, VARA la reprograma con vos.',
   },
 }

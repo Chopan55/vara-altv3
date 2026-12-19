@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Check, ChevronDown, ChevronUp, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useGuidedJourney } from '@/hooks/useGuidedJourney'
+import { useHydrated } from '@/hooks/useHydrated'
 import { stepsFor, progress, isStepDone, type GuidedGoal } from '@/lib/onboarding/guidedJourney'
 import { CLIENT_STEP_GUIDE, CLIENT_GLOSSARY, CLIENT_FAQ } from '@/lib/onboarding/stepGuide'
 import { StepGuideBlock, Glossary } from '@/components/onboarding/StepGuideBlock'
@@ -21,8 +22,11 @@ const GOALS: { id: GuidedGoal; title: string; desc: string }[] = [
  */
 export default function PrimerosPasosPage() {
   const { state, start } = useGuidedJourney()
+  // Hasta leer lo guardado no mostramos la elección inicial: evita que parpadee y se pise un recorrido ya empezado.
+  const hydrated = useHydrated()
   const [open, setOpen] = useState<string | null>(null)
 
+  if (!hydrated) return <div className="min-h-[40vh]" aria-busy="true" />
   if (!state) {
     return (
       <main id="main-content" className="mx-auto w-full max-w-2xl px-4 py-8 pb-16 sm:px-6">
