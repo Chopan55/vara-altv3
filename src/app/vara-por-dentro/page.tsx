@@ -32,7 +32,7 @@ export default function VaraPorDentroPage() {
         <h1 className="font-display text-center text-3xl font-extrabold text-brand-900 text-balance md:text-5xl">Todo lo que hace VARA</h1>
         <p className="mt-4 text-center text-lg text-ink-soft">Cada herramienta para comprar o vender sin inmobiliaria, con su detalle. Si preferís empezar por lo simple, pegá el link de un aviso.</p>
         <div className="mt-6 flex justify-center">
-          <ButtonLink href="/#comprar" size="lg" variant="sun">Pegar el link de un aviso</ButtonLink>
+          <ButtonLink href="/#comprar" size="lg">Pegar el link de un aviso</ButtonLink>
         </div>
       </Section>
 

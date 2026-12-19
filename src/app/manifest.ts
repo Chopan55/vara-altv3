@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     background_color: '#ffffff',
-    theme_color: '#5b5ceb',
+    theme_color: '#2c4bff',
     icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
     share_target: {
       action: '/api/compartir-aviso',

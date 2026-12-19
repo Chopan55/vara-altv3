@@ -35,7 +35,7 @@
 /* Aro de "pensando" */
 .vara-avatar__ring {
   position: absolute; inset: -5%; border-radius: 50%; opacity: 0; pointer-events: none;
-  border: 2px solid transparent; border-top-color: #6366d8; border-right-color: #b0b5f0;
+  border: 2px solid transparent; border-top-color: #1237ff; border-right-color: #a3b8ff;
 }
 
 .vara-avatar[data-state='thinking'] .vara-avatar__float { animation: vara-tilt 1.8s ease-in-out infinite; }

@@ -440,7 +440,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
           {/* Video en bucle (se descarga recién al verse) + velo para que el texto blanco cumpla contraste AA. */}
           <LoopVideo src={partner ? '/marketing/video/fondo-partner.mp4' : '/marketing/video/fondo-cliente.mp4'} className="absolute inset-0 h-full w-full object-cover opacity-[0.18] mix-blend-luminosity" />
           <span className={`absolute inset-0 ${partner ? 'bg-teal-950/35' : 'bg-brand-900/35'}`} />
-          <span className={`vara-drift absolute -left-24 -top-24 h-80 w-80 rounded-full blur-3xl ${partner ? 'bg-teal-300/25' : 'bg-fuchsia-400/30'}`} />
+          <span className={`vara-drift absolute -left-24 -top-24 h-80 w-80 rounded-full blur-3xl ${partner ? 'bg-teal-300/25' : 'bg-brand-400/30'}`} />
           <span className={`vara-drift absolute -bottom-28 -right-20 h-96 w-96 rounded-full blur-3xl ${partner ? 'bg-emerald-300/20' : 'bg-sky-400/25'}`} style={{ animationDelay: '-6s' }} />
           <span className="vara-float absolute right-14 top-24 text-white/20" style={{ ['--r' as string]: '-8deg' }}><Home size={46} /></span>
           <span className="vara-float absolute bottom-40 right-24 text-white/15" style={{ ['--r' as string]: '10deg', animationDelay: '-2s' }}><KeyRound size={38} /></span>

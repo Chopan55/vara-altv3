@@ -17,7 +17,7 @@ export function LoginBarrio({ className = '' }: { className?: string }) {
       <svg viewBox="0 0 280 400" width="280" height="400" fill="none">
         {/* Luna y nubes */}
         <circle cx="224" cy="46" r="20" fill="#fde68a" opacity="0.85" />
-        <circle cx="232" cy="40" r="17" fill="#4748cf" />
+        <circle cx="232" cy="40" r="17" fill="#1237ff" />
         <g className="vara-drift" style={{ transformOrigin: '60px 70px' }} opacity="0.35">
           <rect x="30" y="64" width="62" height="14" rx="7" fill="#fff" />
           <rect x="48" y="55" width="34" height="14" rx="7" fill="#fff" />
@@ -63,7 +63,7 @@ export function LoginBarrio({ className = '' }: { className?: string }) {
         <path d="M236 297 H258 M247 286 V308" stroke="#fb923c" strokeWidth="2" opacity="0.7" />
         {/* Puerta con luz */}
         <rect x="200" y="304" width="30" height="56" rx="15" fill="#fcd34d" opacity="0.95" />
-        <circle cx="222" cy="334" r="2.4" fill="#4748cf" />
+        <circle cx="222" cy="334" r="2.4" fill="#1237ff" />
         <rect x="205" y="288" width="20" height="8" rx="4" fill="#fcd34d" opacity="0.35" />
         {/* Chimenea */}
         <rect x="244" y="224" width="12" height="26" rx="2" fill="#fb923c" opacity="0.8" />

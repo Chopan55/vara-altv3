@@ -1,17 +1,17 @@
 @theme {
   /* Marca. 700 es el relleno de las acciones (texto blanco, 6,8:1); 600 queda para foco, íconos y acentos; 900 el navy de los titulares de marketing.
      El violeta tiene que significar algo (acción, estado activo, un resaltado): no es el color de las superficies. */
-  --color-brand-50: #f3f3fe;
-  --color-brand-100: #e8e8fc;
-  --color-brand-200: #d3d4f9;
-  --color-brand-300: #b2b4f4;
-  --color-brand-400: #8a8cf0;
-  --color-brand-500: #6e6fed;
-  --color-brand-600: #5b5ceb;
-  --color-brand-700: #4748cf;
-  --color-brand-800: #363a8f;
-  --color-brand-900: #262a56;
-  --color-brand-950: #181a3a;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e3e9ff;
+  --color-brand-200: #c9d6ff;
+  --color-brand-300: #a3b8ff;
+  --color-brand-400: #6f8bff;
+  --color-brand-500: #4f6bff;
+  --color-brand-600: #2c4bff;
+  --color-brand-700: #1237ff;
+  --color-brand-800: #0b1fa8;
+  --color-brand-900: #0a1650;
+  --color-brand-950: #070e33;
 
   /* Acentos con función. teal = acompañamiento y VARA AI; ok = completo; warn = atención; danger = bloqueo. */
   --color-accent: #14b8a6;
@@ -24,11 +24,11 @@
   --color-danger-soft: #fceded;
 
   /* Superficies y texto semánticos (usar estos, no hex sueltos). */
-  --color-surface: #fbfbfc;
-  --color-surface-alt: #f5f6f8;
-  --color-ink: #111827;
-  --color-ink-soft: #667085;
-  --color-line: #e6e8f0;
+  --color-surface: #f6f8ff;
+  --color-surface-alt: #ecf0ff;
+  --color-ink: #0b1020;
+  --color-ink-soft: #5b6482;
+  --color-line: #e3e8fa;
 
   --font-family-sans: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
   --font-family-display: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
@@ -36,18 +36,18 @@
 
   /* Una sombra por nivel. */
   --shadow-soft: 0 1px 2px 0 rgba(17,24,39,0.04), 0 1px 3px 0 rgba(17,24,39,0.06);
-  --shadow-card: 0 1px 2px 0 rgba(17,24,39,0.05);
-  --shadow-elevated: 0 8px 24px -4px rgba(17,24,39,0.10);
-  --shadow-product: 0 2px 4px rgba(17,24,39,0.04), 0 24px 64px -16px rgba(38,42,86,0.22);
+  --shadow-card: 0 1px 2px 0 rgba(11,16,32,0.04), 0 16px 36px -24px rgba(18,55,255,0.25);
+  --shadow-elevated: 0 18px 44px -18px rgba(18,55,255,0.35);
+  --shadow-product: 0 2px 4px rgba(11,16,32,0.04), 0 28px 70px -20px rgba(18,55,255,0.35);
 
   /* Un radio para objetos, uno para controles. */
-  --radius-card: 14px;
-  --radius-control: 10px;
+  --radius-card: 20px;
+  --radius-control: 12px;
 
   /* ── Rediseño 2026-12: crema + violeta + sol + pasteles (VARA, propio; no copia de terceros) ── */
-  --color-cream: #fbf7ee;        /* lienzo cálido (igual a la portada actual) */
-  --color-cream-deep: #f4ecdb;
-  --color-cream-line: #eadfc8;
+  --color-cream: #f6f8ff;        /* lienzo claro azulado (antes crema; el nombre del token se mantiene para no romper clases) */
+  --color-cream-deep: #ecf0ff;
+  --color-cream-line: #e3e8fa;
   --color-white: #ffffff;
   --color-line-strong: #cbd5e1;
   /* paleta de gráficos del admin */
@@ -57,18 +57,18 @@
   --color-chart-orange: #f47230;
   --color-chart-magenta: #ee7fac;
   --color-chart-green: #008a17;
-  --color-cream-ink: #6a6354;    /* texto suave sobre crema */
-  --color-cream-card: #fffdf8;   /* tarjeta sobre crema */
+  --color-cream-ink: #5b6482;    /* texto suave sobre crema */
+  --color-cream-card: #ffffff;   /* tarjeta sobre crema */
   --color-sun: #f9b233;          /* ámbar propio de VARA (no amarillo limón); acento de acción secundaria; texto siempre ink (9,7:1) */
   --color-sun-hover: #eda21a;
-  --color-night: #1d1f3f;        /* superficies oscuras: footer, banner de Llavecita */
-  --color-night-soft: #2a2d57;
+  --color-night: #0b1260;        /* superficies oscuras: footer, banner de Llavecita */
+  --color-night-soft: #14208a;
   /* Pasteles de tarjeta por función (texto ink encima: contraste > 12:1) */
-  --color-pastel-lilac: #e9e8ff;
+  --color-pastel-lilac: #e1e8ff;
   --color-pastel-rose: #fde8e3;
   --color-pastel-sky: #dcecf5;
   --color-pastel-mint: #dff6e8;
-  --color-pastel-sand: #f4ecdb;
+  --color-pastel-sand: #eef2ff;
 
   /* Radios del rediseño */
   --radius-btn: 12px;
