@@ -75,6 +75,8 @@ export interface OperationDocument {
   id: string
   operationId: string
   taskId?: string
+  /** Etapa de la operación (id de la plantilla). Ausente = de la operación entera. */
+  stageKey?: string
   name: string
   category: DocumentCategory
   status: DocumentStatus
@@ -174,6 +176,11 @@ export const ALLOWED_DOCUMENT_TRANSITIONS: Record<DocumentStatus, DocumentStatus
 
 export function canTransitionDocument(from: DocumentStatus, to: DocumentStatus): boolean {
   return ALLOWED_DOCUMENT_TRANSITIONS[from].includes(to)
+}
+
+/** Lo que pertenece a una etapa. Sin etapa, la operación entera (lo de todas las etapas incluido). */
+export function documentsForStage(docs: OperationDocument[], stageKey?: string): OperationDocument[] {
+  return stageKey ? docs.filter(d => d.stageKey === stageKey) : docs
 }
 
 /** Ya hay un archivo del otro lado. */

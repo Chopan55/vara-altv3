@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import {
   DOCUMENT_CATEGORY_LABELS, DOCUMENT_STATUS_LABELS, sortDocuments, summarize,
-  isCriticalCategory, hasFile, ACCEPTED_EXTENSIONS, getDocumentCategoryLabels,
+  isCriticalCategory, hasFile, documentsForStage, ACCEPTED_EXTENSIONS, getDocumentCategoryLabels,
   type DocumentCategory, type OperationDocument,
 } from '@/lib/documents/model'
 import {
@@ -46,20 +46,22 @@ function StatusPill({ doc }: { doc: OperationDocument }) {
   )
 }
 
-function AddDocumentForm({ onCreate, busy, categoryLabels }: {
-  onCreate: (name: string, category: DocumentCategory) => void
+function AddDocumentForm({ onCreate, busy, categoryLabels, label = 'Agregar un documento' }: {
+  onCreate: (name: string, category: DocumentCategory, notes: string) => Promise<boolean>
   busy: boolean
   categoryLabels: Record<DocumentCategory, string>
+  label?: string
 }) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
+  const [note, setNote] = useState('')
   const [category, setCategory] = useState<DocumentCategory>('OTROS')
 
   if (!open) {
     return (
       <button onClick={() => setOpen(true)}
         className="w-full flex items-center justify-center gap-1.5 border-2 border-dashed border-slate-200 hover:border-slate-300 text-slate-500 text-xs font-semibold py-2.5 rounded-xl transition-colors">
-        <Plus size={13} /> Agregar un documento
+        <Plus size={13} /> {label}
       </button>
     )
   }
@@ -78,9 +80,14 @@ function AddDocumentForm({ onCreate, busy, categoryLabels }: {
           <option key={c} value={c}>{categoryLabels[c]}</option>
         ))}
       </select>
+      <textarea
+        value={note} onChange={e => setNote(e.target.value)} rows={2} maxLength={500}
+        aria-label="Nota (opcional)" placeholder="Nota o dato que quieras guardar (opcional)"
+        className="w-full resize-none border border-slate-200 focus:border-brand-400 rounded-lg px-3 py-2 text-xs text-slate-700 outline-none placeholder:text-slate-300"
+      />
       <div className="flex items-center gap-3">
         <button
-          onClick={() => { onCreate(name.trim(), category); setName(''); setOpen(false) }}
+          onClick={async () => { if (await onCreate(name.trim(), category, note.trim())) { setName(''); setNote(''); setOpen(false) } }}
           disabled={name.trim().length < 3 || busy}
           className="text-xs font-bold text-brand-600 hover:text-brand-700 disabled:opacity-40">
           Agregar
@@ -93,8 +100,9 @@ function AddDocumentForm({ onCreate, busy, categoryLabels }: {
   )
 }
 
-function DocumentRow({ doc, onUpload, onDelete, uploading, categoryLabels }: {
+function DocumentRow({ doc, onUpload, onDelete, uploading, categoryLabels, stageLabel }: {
   doc: OperationDocument
+  stageLabel?: string
   onUpload: (id: string, file: File) => void
   onDelete: (id: string) => void
   uploading: boolean
@@ -166,7 +174,9 @@ function DocumentRow({ doc, onUpload, onDelete, uploading, categoryLabels }: {
           <p className="text-[11px] text-slate-400 mt-0.5">
             {categoryLabels[doc.category]}
             {doc.version > 1 && ` · versión ${doc.version}`}
+            {stageLabel && ` · ${stageLabel}`}
           </p>
+          {doc.notes && <p className="mt-1 whitespace-pre-line break-words rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs leading-relaxed text-slate-600">{doc.notes}</p>}
 
           <div className="flex flex-wrap items-center gap-3 mt-2">
             <input
@@ -222,7 +232,15 @@ function DocumentRow({ doc, onUpload, onDelete, uploading, categoryLabels }: {
   )
 }
 
-export function OperationDocuments({ operationId, country }: { operationId: string; country?: CountryCode }) {
+export function OperationDocuments({ operationId, country, stageKey, stageLabels, title }: {
+  operationId: string
+  country?: CountryCode
+  /** Si viene, muestra solo lo de esa etapa y todo lo que se agregue queda atado a ella. */
+  stageKey?: string
+  /** Para rotular de qué etapa es cada documento cuando se ve la operación entera. */
+  stageLabels?: Record<string, string>
+  title?: string
+}) {
   const categoryLabels = getDocumentCategoryLabels(country)
   const [docs, setDocs] = useState<OperationDocument[]>([])
   const [session, setSession] = useState<boolean | null>(null)
@@ -246,12 +264,13 @@ export function OperationDocuments({ operationId, country }: { operationId: stri
     return () => { alive = false }
   }, [refresh])
 
-  const create = async (name: string, category: DocumentCategory) => {
+  const create = async (name: string, category: DocumentCategory, notes: string) => {
     setBusy(true); setError(null)
-    const d = await createDocumentRequest({ operationId, name, category })
-    if (!d) setError('No pudimos agregar el documento. Probá de nuevo.')
+    const d = await createDocumentRequest({ operationId, name, category, stageKey, notes: notes || undefined })
+    if (!d) setError('No pudimos agregar el documento. Lo que escribiste sigue ahí: probá de nuevo.')
     await refresh()
     setBusy(false)
+    return Boolean(d)
   }
 
   const addSituation = async (situation: Situation) => {
@@ -303,15 +322,17 @@ export function OperationDocuments({ operationId, country }: { operationId: stri
     )
   }
 
-  const s = summarize(docs)
+  // En una etapa se ve solo lo de esa etapa; en la solapa Documentos, todo.
+  const shown = documentsForStage(docs, stageKey)
+  const s = summarize(shown)
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card p-4 space-y-3">
       <div>
-        <p className="text-sm font-semibold text-slate-800">Tus archivos</p>
+        <p className="text-sm font-semibold text-slate-800">{title ?? 'Tus archivos'}</p>
         <p className="text-[11px] text-slate-400 mt-0.5">
           {s.total === 0
-            ? 'Todavía no subiste ninguno.'
+            ? (stageKey ? 'Todavía no agregaste nada en esta etapa.' : 'Todavía no subiste ninguno.')
             : `${s.uploaded} de ${s.total} con archivo${s.blocking > 0 ? ` · ${s.blocking} sin resolver frena la operación` : ''}`}
         </p>
       </div>
@@ -323,14 +344,15 @@ export function OperationDocuments({ operationId, country }: { operationId: stri
         </div>
       )}
 
-      {docs.map(d => (
+      {shown.map(d => (
         <DocumentRow
           key={d.id} doc={d} uploading={busyId === d.id}
+          stageLabel={!stageKey && d.stageKey ? stageLabels?.[d.stageKey] : undefined}
           onUpload={upload} onDelete={remove} categoryLabels={categoryLabels}
         />
       ))}
 
-      {(Object.keys(SITUATION_LABELS) as Situation[]).some(k => missingSituationDocs(k, docs.map(d => d.name), country).length > 0) && (
+      {!stageKey && (Object.keys(SITUATION_LABELS) as Situation[]).some(k => missingSituationDocs(k, docs.map(d => d.name), country).length > 0) && (
         <div className="rounded-xl bg-slate-50 p-3">
           <p className="text-xs font-semibold text-slate-700">¿Hay algo de esto en tu caso?</p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -345,7 +367,7 @@ export function OperationDocuments({ operationId, country }: { operationId: stri
         </div>
       )}
 
-      <AddDocumentForm onCreate={create} busy={busy} categoryLabels={categoryLabels} />
+      <AddDocumentForm onCreate={create} busy={busy} categoryLabels={categoryLabels} label={stageKey ? 'Agregar un papel o una nota a esta etapa' : undefined} />
 
       <p className="text-[10px] text-slate-400 leading-relaxed">
         PDF o foto del documento, hasta 15 MB. Se guardan en privado y se abren con un

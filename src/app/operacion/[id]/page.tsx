@@ -233,6 +233,9 @@ export default function OperacionPage() {
   // Documentos y riesgos van juntos: casi todo riesgo existe porque falta un papel.
   // Separados, el usuario leía el riesgo en una pestaña y tenía que ir a buscar
   // el documento a otra.
+  // Nombre de cada etapa, para rotular de cuál es cada papel cuando se ve la operación entera.
+  const stageLabels: Record<string, string> = Object.fromEntries(txn.stages.map(st => [st.id, st.label]))
+
   const tabs: { id: Tab; label: string; icon: React.ElementType; badge?: number }[] = [
     { id: 'tareas', label: 'Tareas', icon: CheckCircle2 },
     { id: 'riesgos', label: 'Riesgos', icon: ShieldAlert, badge: highRisks > 0 ? highRisks : undefined },
@@ -440,6 +443,9 @@ export default function OperacionPage() {
                 {openStage === stage.id && (
                   <div className="px-4 pb-4 space-y-2 border-t border-slate-50">
                     {stage.tasks.map(task => <TaskCard key={task.id} task={task} onToggle={toggleTask} />)}
+                    <div className="pt-2">
+                      <OperationDocuments operationId={operationId} country={country} stageKey={stage.id} stageLabels={stageLabels} title="Papeles y notas de esta etapa" />
+                    </div>
                   </div>
                 )}
               </div>
@@ -514,7 +520,7 @@ export default function OperacionPage() {
               </div>
 
               {/* Dónde se entregan de verdad los papeles que el checklist pide. */}
-              <OperationDocuments operationId={operationId} country={country} />
+              <OperationDocuments operationId={operationId} country={country} stageLabels={stageLabels} />
 
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide px-1 pt-1">
                 Lo que hace falta

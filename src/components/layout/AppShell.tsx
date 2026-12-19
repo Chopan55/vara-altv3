@@ -244,6 +244,8 @@ function SidebarContent({
   pathname,
   userName,
   operationId,
+  operations,
+  onSelectOperation,
   onChangeJourney,
   showInvites,
 }: {
@@ -253,6 +255,9 @@ function SidebarContent({
   pathname: string
   userName: string
   operationId: string
+  /** Operaciones del recorrido actual, para saltar de una a otra. Con una sola no se muestra el selector. */
+  operations?: { id: string; title: string }[]
+  onSelectOperation?: (id: string) => void
   onChangeJourney: (j: JourneyType) => void
   /** Solo quien es parte de la beta ve «Mis invitaciones». */
   showInvites?: boolean
@@ -266,6 +271,7 @@ function SidebarContent({
   // para no suspender el contenido de la página entera.
   const searchParams = useSearchParams()
   const search = searchParams.toString()
+  const router = useRouter()
   // Un grupo plegado se abre solo si estás en una de sus pantallas. Con el menú agrupado
   // apagado (rollback), las herramientas quedan siempre a la vista.
   const inTools = tools.some(t => isActive(pathname, search, t.href))
@@ -303,6 +309,29 @@ function SidebarContent({
               {j === 'SELL' ? 'Vendiendo' : 'Comprando'}
             </button>
           ))}
+        </div>
+      )}
+
+      {!collapsed && operations && operations.length > 1 && onSelectOperation && (
+        <div className="mx-4 mb-3">
+          <label htmlFor="sidebar-operation" className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+            {journey === 'SELL' ? 'Venta activa' : 'Compra activa'}
+          </label>
+          <select
+            id="sidebar-operation"
+            value={operationId}
+            onChange={e => {
+              const next = e.target.value
+              onSelectOperation(next)
+              // Si estás dentro de una operación, te quedás en la misma solapa pero de la nueva.
+              const m = pathname.match(/^\/operacion\/([^/?]+)/)
+              if (m && m[1] !== next) router.push(`/operacion/${next}${search ? `?${search}` : ''}`)
+              onClose?.()
+            }}
+            className="w-full truncate rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-brand-400"
+          >
+            {operations.map(o => <option key={o.id} value={o.id}>{o.title}</option>)}
+          </select>
         </div>
       )}
 
@@ -559,6 +588,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [pathname])
   const signedIn = session && session.path === pathname ? session.signedIn : null
   const changeJourney = (j: JourneyType) => vara.setJourneyType(journeyToStored(j))
+  // Las operaciones del recorrido actual, para el selector del menú.
+  const journeyOps = allOps.filter(o => o.type === journey).map(o => ({ id: o.id, title: o.title }))
+  const selectOperation = (id: string) => vara.setOperationId(id)
 
   // Una pantalla de compra o de venta ajusta el modo a sí misma: menú, guía y contenido nunca se contradicen.
   const { loaded: varaLoaded, setJourneyType } = vara
@@ -618,6 +650,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             pathname={pathname}
             userName={vara.userName}
             operationId={activeOperationId ?? ''}
+            operations={journeyOps}
+            onSelectOperation={selectOperation}
             onChangeJourney={changeJourney}
             showInvites={Boolean(beta?.enabled && beta.member)}
           />
@@ -655,6 +689,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             pathname={pathname}
             userName={vara.userName}
             operationId={activeOperationId ?? ''}
+            operations={journeyOps}
+            onSelectOperation={selectOperation}
             onChangeJourney={changeJourney}
             showInvites={Boolean(beta?.enabled && beta.member)}
           />
