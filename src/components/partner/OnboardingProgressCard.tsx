@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { ArrowRight, Check, Clock, Loader, X, Circle } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { PARTNER_STEP_GUIDE, PARTNER_GLOSSARY } from '@/lib/onboarding/stepGuide'
+import { StepGuideBlock, Glossary } from '@/components/onboarding/StepGuideBlock'
 import {
   STEP_STATE_LABELS, type OnboardingProgress, type StepState,
 } from '@/lib/varaVisit/onboardingProgress'
@@ -30,7 +32,7 @@ export function OnboardingProgressCard({ progress }: { progress: OnboardingProgr
   const pct = Math.round((progress.doneCount / progress.total) * 100)
   const next = progress.nextForYou
   return (
-    <div className="mt-4 rounded-[var(--radius-panel)] border border-cream-line bg-[var(--color-cream-card)] p-4">
+    <div className="mt-4 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-card">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-bold text-ink">
           {progress.ready ? 'Alta completa' : 'Tu alta de Visit Partner'}
@@ -58,6 +60,10 @@ export function OnboardingProgressCard({ progress }: { progress: OnboardingProgr
                   {s.detail}
                   {s.owner === 'VARA' && s.state !== 'DONE' && <span className="font-semibold"> Lo mueve VARA.</span>}
                 </p>
+                <details className="group mt-1.5">
+                  <summary className="cursor-pointer text-xs font-semibold text-brand-700 hover:underline">Cómo se hace este paso</summary>
+                  <StepGuideBlock guide={PARTNER_STEP_GUIDE[s.step]} what={PARTNER_STEP_GUIDE[s.step].what} />
+                </details>
               </div>
             </li>
           )
@@ -66,13 +72,14 @@ export function OnboardingProgressCard({ progress }: { progress: OnboardingProgr
 
       {next && (
         <Link href={`/partner/onboarding?paso=${next.step}`}
-          className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--color-sun)] px-4 text-sm font-bold text-ink transition-colors hover:bg-[var(--color-sun-hover)]">
+          className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-700 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-800">
           Seguir: {next.label} <ArrowRight size={14} aria-hidden="true" />
         </Link>
       )}
       {!next && !progress.ready && (
         <p className="mt-4 text-xs text-ink-soft">Por ahora no te toca nada: lo que falta lo mueve VARA y te avisamos por acá.</p>
       )}
+      <div className="mt-5"><Glossary items={PARTNER_GLOSSARY} title="Palabras que vas a ver" /></div>
     </div>
   )
 }

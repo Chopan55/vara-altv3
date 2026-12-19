@@ -100,6 +100,9 @@ export default function GuiaPage() {
           <Link href="/como-usar" className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-800 hover:bg-brand-100">
             <BookOpen size={15} aria-hidden="true" /> ¿Primera vez? Mirá cómo usar VARA, paso a paso
           </Link>
+          <Link href="/primeros-pasos" className="mt-2 ml-0 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 sm:ml-2">
+            Tus primeros pasos, con el detalle de cada uno
+          </Link>
         </div>
       </header>
 
