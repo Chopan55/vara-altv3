@@ -1,6 +1,7 @@
 'use client'
-import { useState, useEffect, useRef } from 'react'
-import { useBrowserState } from '@/hooks/useHydrated'
+import { Suspense, useState, useEffect, useRef } from 'react'
+import { useSearchParams, useRouter } from 'next/navigation'
+import { useBrowserState, useBrowserValue } from '@/hooks/useHydrated'
 import Link from 'next/link'
 import {
   ArrowLeft, CheckCircle2, Circle, ChevronDown, ChevronUp,
@@ -9,11 +10,17 @@ import { Glyph } from '@/components/ui/Glyph'
 import { mockVisitChecklist } from '@/data/mock'
 import { cn } from '@/lib/utils'
 import { useOperations } from '@/hooks/useOperations'
-import { fetchVisitChecklist, saveVisitChecklist, pickNewer, type SavedVisitChecklist } from '@/lib/supabase/visitChecklist'
+import {
+  fetchVisitChecklist, saveVisitChecklist, fetchPropertyVisitChecklist, savePropertyVisitChecklist,
+  pickNewer, type SavedVisitChecklist,
+} from '@/lib/supabase/visitChecklist'
+import { loadUserProperties, type UserProperty } from '@/lib/userProperties'
 import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
 import { NoteEditor, RatingCard } from '@/components/visit/VisitNotes'
 import {
-  normalizeReview, setNoteText, countComments, clampRating, visitReviewKey, visitUpdatedKey, type VisitReview,
+  normalizeReview, setNoteText, countComments, clampRating, visitReviewKey, visitUpdatedKey, ratingLabel,
+  scopeStorageId, pickVisitProperty, readLocalVisitReview, LAST_VISIT_PROPERTY_KEY,
+  type VisitReview, type VisitScope,
 } from '@/lib/visitReview'
 
 type ChecklistItem = { id: string; section: string; label: string; checked: boolean; note?: string }
@@ -75,11 +82,142 @@ function varaRecommendation(progress: number, docsOk: boolean, interiorPct: numb
   }
 }
 
+/** Lo guardado en el navegador para un checklist (por casa o por operación), o null si nunca se tocó. */
+function readLocal(storageId: string, country?: string): SavedVisitChecklist | null {
+  try {
+    const updated = localStorage.getItem(visitUpdatedKey(storageId))
+    if (!updated) return null
+    const savedItems = localStorage.getItem(`vara_visit_checklist_${storageId}`)
+    const savedNotes = localStorage.getItem(`vara_visit_notes_${storageId}`)
+    const savedReview = localStorage.getItem(visitReviewKey(storageId))
+    return toSaved(
+      savedItems ? (JSON.parse(savedItems) as ChecklistItem[]) : freshItems(country),
+      savedNotes ? (JSON.parse(savedNotes) as UserNotes) : {},
+      updated,
+      normalizeReview(savedReview ? JSON.parse(savedReview) : null),
+    )
+  } catch { return null }
+}
+
+const fetchScope = (scope: VisitScope) =>
+  scope.kind === 'property' ? fetchPropertyVisitChecklist(scope.id) : fetchVisitChecklist(scope.id)
+const saveScope = (scope: VisitScope, v: SavedVisitChecklist) =>
+  scope.kind === 'property' ? savePropertyVisitChecklist(scope.id, v) : saveVisitChecklist(scope.id, v)
+
+function shortName(p: UserProperty): string {
+  return p.neighborhood || p.city || p.title.split(/\s+/).slice(0, 3).join(' ')
+}
+
 export default function VisitasPage() {
-  const { operations, activeOperationId, usingDemo } = useOperations()
-  const scopeId = activeOperationId ?? operations[0]?.id ?? 'default'
-  const scopeOp = operations.find(o => o.id === scopeId)
-  const country = scopeOp?.country
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[var(--background)]" role="status" aria-label="Cargando checklist" />}>
+      <VisitasRoute />
+    </Suspense>
+  )
+}
+
+/**
+ * Un checklist por casa. Arriba se elige qué casa estás mirando; cada una guarda
+ * sus tildes, comentarios y valoración. Sin casas cargadas, se usa el checklist
+ * de la operación, como antes.
+ */
+function VisitasRoute() {
+  const { operations, activeOperationId, usingDemo, loaded: opsLoaded } = useOperations()
+  const requested = useSearchParams().get('propiedad')
+  const router = useRouter()
+  const [properties, setProperties] = useState<UserProperty[] | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    loadUserProperties().then(ps => { if (alive) setProperties(ps) }).catch(() => { if (alive) setProperties([]) })
+    return () => { alive = false }
+  }, [])
+
+  const opId = activeOperationId ?? operations[0]?.id ?? 'default'
+  const op = operations.find(o => o.id === opId)
+  const lastVisited = useBrowserValue<string | null>(() => localStorage.getItem(LAST_VISIT_PROPERTY_KEY), null)
+
+  if (properties === null || !opsLoaded) {
+    return (
+      <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full border-2 border-slate-200 border-t-slate-400 animate-spin" role="status" aria-label="Cargando checklist" />
+      </div>
+    )
+  }
+
+  const propertyId = pickVisitProperty({
+    requested, propertyIds: properties.map(p => p.id), operationPropertyId: op?.propertyId, lastVisited,
+  })
+  const scope: VisitScope = propertyId ? { kind: 'property', id: propertyId } : { kind: 'operation', id: opId }
+  const current = properties.find(p => p.id === propertyId)
+
+  const choose = (id: string) => {
+    try { localStorage.setItem(LAST_VISIT_PROPERTY_KEY, id) } catch { /* sin storage */ }
+    router.replace(`/visitas?propiedad=${encodeURIComponent(id)}`, { scroll: false })
+  }
+
+  const picker = properties.length > 0 ? (
+    <div className="mt-4">
+      <p className="text-xs font-semibold text-slate-600 mb-1.5">¿Qué casa estás visitando?</p>
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" role="radiogroup" aria-label="Casa que estás visitando">
+        {properties.map(p => {
+          const active = p.id === propertyId
+          const rating = readLocalVisitReview(scopeStorageId({ kind: 'property', id: p.id })).review.rating
+          return (
+            <button
+              key={p.id}
+              role="radio"
+              aria-checked={active}
+              onClick={() => choose(p.id)}
+              className={cn(
+                'flex-shrink-0 text-left rounded-xl border px-3 py-2 max-w-[220px] transition-colors',
+                active ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400',
+              )}
+            >
+              <span className="block text-xs font-bold truncate">{shortName(p)}</span>
+              <span className={cn('block text-[10px] truncate', active ? 'text-slate-300' : 'text-slate-400')}>
+                {rating !== undefined ? `Tu nota: ${rating}/100 · ${ratingLabel(rating)}` : p.title}
+              </span>
+            </button>
+          )
+        })}
+        <Link href="/propiedades"
+          className="flex-shrink-0 rounded-xl border border-dashed border-slate-300 px-3 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center">
+          + Otra casa
+        </Link>
+      </div>
+    </div>
+  ) : (
+    <p className="mt-3 text-xs text-slate-500">
+      <Link href="/propiedades" className="underline hover:text-slate-800">Cargá las casas que vas a ver</Link> y vas a tener un checklist para cada una.
+    </p>
+  )
+
+  return (
+    <VisitChecklist
+      key={scopeStorageId(scope)}
+      scope={scope}
+      country={op?.country}
+      // La primera vez que abrís la casa de tu operación, se trae lo que ya habías cargado ahí.
+      seedFromOperationId={scope.kind === 'property' && op?.propertyId === scope.id && !usingDemo ? opId : null}
+      subtitle={current ? current.title : 'Qué mirar y qué preguntar cuando vas a ver una propiedad'}
+      picker={picker}
+      linkedToCompare={scope.kind === 'property'}
+    />
+  )
+}
+
+function VisitChecklist({
+  scope, country, seedFromOperationId, subtitle, picker, linkedToCompare,
+}: {
+  scope: VisitScope
+  country?: string
+  seedFromOperationId: string | null
+  subtitle: string
+  picker: React.ReactNode
+  linkedToCompare: boolean
+}) {
+  const scopeId = scopeStorageId(scope)
   const checklistKey = `vara_visit_checklist_${scopeId}`
   const notesKey = `vara_visit_notes_${scopeId}`
   const updatedKey = visitUpdatedKey(scopeId)
@@ -89,15 +227,15 @@ export default function VisitasPage() {
   const [items, setItems] = useBrowserState<ChecklistItem[]>(() => {
     const saved = localStorage.getItem(checklistKey)
     return saved ? (JSON.parse(saved) as ChecklistItem[]) : freshItems(country)
-  }, freshItems(country), `${scopeId}|${country ?? ''}`)
+  }, freshItems(country), country ?? '')
   const [notes, setNotes] = useBrowserState<UserNotes>(() => {
     const saved = localStorage.getItem(notesKey)
     return saved ? (JSON.parse(saved) as UserNotes) : {}
-  }, {}, scopeId)
+  }, {})
   const [review, setReview] = useBrowserState<VisitReview>(() => {
     const saved = localStorage.getItem(reviewKey)
     return normalizeReview(saved ? JSON.parse(saved) : null)
-  }, {}, scopeId)
+  }, {})
   const [openSections, setOpenSections] = useState<Set<string>>(new Set(SECTION_ORDER))
   // Sincronizado con la cuenta, para esta operación.
   const [syncedFor, setSyncedFor] = useState<string | null>(null)
@@ -106,37 +244,50 @@ export default function VisitasPage() {
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // La cuenta pisa a lo local solo si es más nueva y la persona todavía no tocó nada.
+  const scopeKind = scope.kind
+  const scopeRef = scope.id
   useEffect(() => {
     let alive = true
     touched.current = false
-    let local: ReturnType<typeof toSaved> | null = null
-    try {
-      const updated = localStorage.getItem(updatedKey)
-      const savedItems = localStorage.getItem(checklistKey)
-      const savedNotes = localStorage.getItem(notesKey)
-      const savedReview = localStorage.getItem(reviewKey)
-      if (updated) {
-        local = toSaved(
-          savedItems ? (JSON.parse(savedItems) as ChecklistItem[]) : freshItems(country),
-          savedNotes ? (JSON.parse(savedNotes) as UserNotes) : {},
-          updated,
-          normalizeReview(savedReview ? JSON.parse(savedReview) : null),
-        )
-      }
-    } catch { /* storage bloqueado: manda la cuenta */ }
+    const target: VisitScope = scopeKind === 'property' ? { kind: 'property', id: scopeRef } : { kind: 'operation', id: scopeRef }
+    const local = readLocal(scopeId, country)
 
-    void fetchVisitChecklist(scopeId).then(remote => {
-      if (!alive || !remote || touched.current) return
-      if (pickNewer(local, remote) === remote) {
-        setItems(fromChecked(remote.checked, country))
-        setNotes(remote.notes)
-        setReview(normalizeReview(remote.review))
-        try { localStorage.setItem(reviewKey, JSON.stringify(normalizeReview(remote.review))) } catch { /* sin storage */ }
+    /** Pone en pantalla y en el navegador una versión que vino de otro lado. */
+    const apply = (v: SavedVisitChecklist) => {
+      const nextItems = fromChecked(v.checked, country)
+      const nextReview = normalizeReview(v.review)
+      setItems(nextItems)
+      setNotes(v.notes)
+      setReview(nextReview)
+      try {
+        localStorage.setItem(checklistKey, JSON.stringify(nextItems))
+        localStorage.setItem(notesKey, JSON.stringify(v.notes))
+        localStorage.setItem(reviewKey, JSON.stringify(nextReview))
+        localStorage.setItem(updatedKey, v.updatedAt)
+      } catch { /* sin storage */ }
+    }
+
+    void (async () => {
+      const remote = await fetchScope(target).catch(() => null)
+      if (!alive || touched.current) return
+      if (remote && pickNewer(local, remote) === remote) apply(remote)
+
+      // Casa nueva, sin nada guardado: si es la casa de tu operación, se trae lo
+      // que ya habías cargado en el checklist de la operación (una sola vez).
+      if (!remote && !local && seedFromOperationId) {
+        const opLocal = readLocal(seedFromOperationId, country)
+        const opRemote = await fetchVisitChecklist(seedFromOperationId).catch(() => null)
+        if (!alive || touched.current) return
+        const seed = pickNewer(opLocal, opRemote)
+        if (seed && (seed.checked.length > 0 || Object.keys(seed.notes).length > 0 || seed.review?.rating !== undefined)) {
+          apply(seed)
+          void saveScope(target, seed)
+        }
       }
-      setSyncedFor(scopeId)
-    })
+      if (alive && remote) setSyncedFor(scopeId)
+    })()
     return () => { alive = false }
-  }, [scopeId, country, checklistKey, notesKey, updatedKey, reviewKey, setItems, setNotes, setReview])
+  }, [scopeId, scopeKind, scopeRef, country, seedFromOperationId, checklistKey, notesKey, updatedKey, reviewKey, setItems, setNotes, setReview])
 
   /** Única vía de escritura: navegador al instante, cuenta con un pequeño retraso. */
   const commit = (nextItems: ChecklistItem[], nextNotes: UserNotes, nextReview: VisitReview = review) => {
@@ -153,7 +304,7 @@ export default function VisitasPage() {
     } catch { /* sin storage: queda en memoria */ }
     if (saveTimer.current) clearTimeout(saveTimer.current)
     saveTimer.current = setTimeout(() => {
-      void saveVisitChecklist(scopeId, toSaved(nextItems, nextNotes, updatedAt, nextReview)).then(ok => { if (ok) setSyncedFor(scopeId) })
+      void saveScope(scope, toSaved(nextItems, nextNotes, updatedAt, nextReview)).then(ok => { if (ok) setSyncedFor(scopeId) })
     }, 800)
   }
 
@@ -189,7 +340,7 @@ export default function VisitasPage() {
   /** Reiniciar borra también comentarios y valoración: avisamos antes si hay algo escrito. */
   const resetAll = () => {
     const written = countComments(notes, review) > 0 || review.rating !== undefined
-    if (written && !window.confirm('Se borran los tildes, los comentarios y tu valoración de esta visita. ¿Seguimos?')) return
+    if (written && !window.confirm('Se borran los tildes, los comentarios y tu valoración de esta casa. ¿Seguimos?')) return
     commit(freshItems(country), {}, {})
   }
 
@@ -224,11 +375,10 @@ export default function VisitasPage() {
             <div>
               <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Checklist de visita</h1>
               {/*
-                Acá había una dirección escrita a mano — "Av. Los Robles 432" —
-                que no salía de ningún dato. El checklist sirve para cualquier
-                propiedad, así que decimos eso en vez de inventar cuál.
+                Antes acá había una dirección escrita a mano que no salía de ningún
+                dato. Ahora, si elegiste una casa, mostramos su título real.
               */}
-              <p className="text-sm text-slate-500 mt-1">Qué mirar y qué preguntar cuando vas a ver una propiedad</p>
+              <p className="text-sm text-slate-500 mt-1">{subtitle}</p>
               <p className="text-[11px] text-slate-400 mt-1">
                 {synced ? 'Guardado en tu cuenta: lo ves desde cualquier dispositivo.' : 'Guardado en este dispositivo.'}
               </p>
@@ -238,6 +388,7 @@ export default function VisitasPage() {
               <RotateCcw size={11} /> Reiniciar
             </button>
           </div>
+          {picker}
         </div>
       </header>
 
@@ -283,7 +434,7 @@ export default function VisitasPage() {
           general={review.general}
           onSaveGeneral={saveGeneral}
           comments={countComments(notes, review)}
-          linkedToCompare={!usingDemo && !!scopeOp?.propertyId}
+          linkedToCompare={linkedToCompare}
         />
 
         {/* Recomendación VARA */}
