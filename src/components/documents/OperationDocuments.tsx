@@ -47,7 +47,7 @@ function StatusPill({ doc }: { doc: OperationDocument }) {
 }
 
 function AddDocumentForm({ onCreate, busy, categoryLabels, label = 'Agregar un documento' }: {
-  onCreate: (name: string, category: DocumentCategory, notes: string) => void
+  onCreate: (name: string, category: DocumentCategory, notes: string) => Promise<boolean>
   busy: boolean
   categoryLabels: Record<DocumentCategory, string>
   label?: string
@@ -87,7 +87,7 @@ function AddDocumentForm({ onCreate, busy, categoryLabels, label = 'Agregar un d
       />
       <div className="flex items-center gap-3">
         <button
-          onClick={() => { onCreate(name.trim(), category, note.trim()); setName(''); setNote(''); setOpen(false) }}
+          onClick={async () => { if (await onCreate(name.trim(), category, note.trim())) { setName(''); setNote(''); setOpen(false) } }}
           disabled={name.trim().length < 3 || busy}
           className="text-xs font-bold text-brand-600 hover:text-brand-700 disabled:opacity-40">
           Agregar
@@ -267,9 +267,10 @@ export function OperationDocuments({ operationId, country, stageKey, stageLabels
   const create = async (name: string, category: DocumentCategory, notes: string) => {
     setBusy(true); setError(null)
     const d = await createDocumentRequest({ operationId, name, category, stageKey, notes: notes || undefined })
-    if (!d) setError('No pudimos agregar el documento. Probá de nuevo.')
+    if (!d) setError('No pudimos agregar el documento. Lo que escribiste sigue ahí: probá de nuevo.')
     await refresh()
     setBusy(false)
+    return Boolean(d)
   }
 
   const addSituation = async (situation: Situation) => {
