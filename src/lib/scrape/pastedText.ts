@@ -27,13 +27,13 @@ const PLACES: [string, string][] = [
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 const toNumber = (raw: string): number | undefined => {
-  // En los avisos argentinos el punto separa miles y la coma, decimales.
-  const n = Number(raw.replace(/\./g, '').replace(',', '.'))
+  // El punto seguido de tres dígitos separa miles ("1.200"); si no, es decimal ("56.5"), igual que la coma.
+  const n = Number(raw.replace(/\.(?=\d{3}(?!\d))/g, '').replace(',', '.'))
   return Number.isFinite(n) && n > 0 ? n : undefined
 }
 
 const AMOUNT = String.raw`(\d{1,3}(?:\.\d{3})+|\d+)`
-const M2 = String.raw`(\d{1,5}(?:[.,]\d{1,2})?)\s*(?:m2|m²|mts2|mts²|metros(?: cuadrados)?)`
+const M2 = String.raw`(?<![\d.,])(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[.,]\d{1,2})?)\s*(?:m2|m²|mts2|mts²|metros(?: cuadrados)?)`
 
 function first(text: string, ...patterns: string[]): number | undefined {
   for (const p of patterns) {

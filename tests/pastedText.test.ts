@@ -46,6 +46,12 @@ describe('lectura del texto pegado sin IA', () => {
     expect(parsePastedText('Casa en Pilar $ 250.000.000 180 m2')).toMatchObject({ price: 250000000, currency: 'ARS', totalM2: 180 })
   })
 
+  it('lee superficies con miles y con decimales', () => {
+    expect(parsePastedText('Lote en Pilar USD 90.000, 1.200 m2').totalM2).toBe(1200)
+    expect(parsePastedText('Depto en Almagro USD 90.000, 56.5 m² cubiertos').coveredM2).toBe(56.5)
+    expect(parsePastedText('Depto en Almagro USD 90.000, 56,5 m² cubiertos').coveredM2).toBe(56.5)
+  })
+
   it('no confunde una calle con el barrio', () => {
     expect(parsePastedText('Depto en Avenida Belgrano, Almagro. USD 90.000').neighborhood).toBe('Almagro')
   })
