@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { fromPortalSpecs } from '@/lib/scrape/portalSpecs'
+import { parsePastedText } from '@/lib/scrape/pastedText'
 import { NextRequest, NextResponse } from 'next/server'
 import OpenAI from 'openai'
 import { requireAiAccess } from '@/lib/api/aiAccess'
@@ -387,18 +388,15 @@ export async function POST(req: NextRequest) {
     if (pastedText.trim().length > 150) {
       const aiData = await ai(pastedText, {})
       clearTimeout(timer)
-      const d = aiData ?? {}
+      // Sin acceso a la IA (o si falla) el texto se lee igual, con reglas.
+      const d = merge(aiData ?? {}, parsePastedText(pastedText))
       const missingFields = missingOf(d)
       const got = CORE_FIELDS.length - missingFields.length
       return NextResponse.json({
         status: got === 0 ? 'error' : missingFields.length === 0 ? 'success' : 'partial',
         url, portal, method: 'paste', data: d, photos: [], missingFields,
         ...(got === 0 ? {
-          errorMessage: aiData === null
-            ? (canUseAI
-                ? 'La lectura automática no está disponible en este momento. Cargá los datos a mano.'
-                : 'La lectura automática del texto está en prueba y todavía no está habilitada para tu cuenta. Podés cargar los datos a mano.')
-            : 'No encontramos datos de la propiedad en ese texto. Revisá que hayas copiado la publicación completa.',
+          errorMessage: 'No encontramos datos de la propiedad en ese texto. Revisá que hayas copiado la publicación completa, o cargalos a mano.',
         } : {}),
       } satisfies ScrapeResult)
     }

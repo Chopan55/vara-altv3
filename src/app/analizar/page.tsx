@@ -53,7 +53,7 @@ export default function AnalizarPage() {
   } else if (state.phase === 'reading' || state.phase === 'analyzing') {
     body = <ProgressPanel state={state} />
   } else if (state.phase === 'blocked') {
-    body = <BlockedPaste message={state.message} onSubmit={text => a.submit(state.url, text)} />
+    body = <BlockedPaste message={state.message} onSubmit={text => a.submit(state.url, text)} url={state.url} onManual={a.submitManual} />
   } else {
     body = (
       <>

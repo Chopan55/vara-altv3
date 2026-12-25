@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest'
+import { parsePastedText } from '@/lib/scrape/pastedText'
+import { EMPTY_QUICK, quickToResult } from '@/lib/manualProperty'
+
+const ARGENPROP = `Venta departamento 2 ambientes en caballito, capital federal
+Avenida Díaz Vélez 5000, Caballito, CABA
+USD 180.000
++ $278.000 expensas
+52 m² Cubierta
+56 m² Total
+1 dormitorio
+12 años
+2 baños
+2 ambientes
+LEPORE VILLA CRESPO`
+
+const ZONAPROP = `Departamento · 53m² · 2 ambientes
+Venta USD 129.000
+Zuviria al 700, Caballito Sur, Caballito
+53 m² tot. 53 m² cub. 2 amb. 1 baño 1 dorm. A estrenar`
+
+describe('lectura del texto pegado sin IA', () => {
+  it('lee un aviso de Argenprop', () => {
+    expect(parsePastedText(ARGENPROP)).toMatchObject({
+      price: 180000, currency: 'USD', expenses: 278000, coveredM2: 52, totalM2: 56, rooms: 2,
+      bedrooms: 1, bathrooms: 2, neighborhood: 'Caballito', city: 'CABA',
+      address: 'Avenida Díaz Vélez 5000', propertyType: 'Departamento', features: ['Antigüedad: 12 años'],
+    })
+  })
+
+  it('lee un aviso de Zonaprop', () => {
+    expect(parsePastedText(ZONAPROP)).toMatchObject({
+      price: 129000, currency: 'USD', coveredM2: 53, totalM2: 53, rooms: 2,
+      neighborhood: 'Caballito', address: 'Zuviria al 700',
+    })
+  })
+
+  it('no toma las expensas como precio', () => {
+    const d = parsePastedText('Departamento en Palermo, 3 ambientes, $ 1.200.000 expensas, consultar precio')
+    expect(d.price).toBeUndefined()
+    expect(d.expenses).toBe(1200000)
+    expect(parsePastedText('Casa en Pilar $ 250.000.000 + expensas $ 300.000, 180 m2').price).toBe(250000000)
+  })
+
+  it('lee un precio en pesos', () => {
+    expect(parsePastedText('Casa en Pilar $ 250.000.000 180 m2')).toMatchObject({ price: 250000000, currency: 'ARS', totalM2: 180 })
+  })
+
+  it('no confunde una calle con el barrio', () => {
+    expect(parsePastedText('Depto en Avenida Belgrano, Almagro. USD 90.000').neighborhood).toBe('Almagro')
+  })
+
+  it('no inventa datos de un texto que no es un aviso', () => {
+    expect(parsePastedText('Hola, quería consultar por el barrio de Caballito y sus plazas.')).toEqual({})
+  })
+})
+
+describe('carga a mano desde /analizar', () => {
+  it('arma el resultado con los m² cubiertos y el link pegado', () => {
+    const r = quickToResult({ ...EMPTY_QUICK, neighborhood: 'Caballito', rooms: '2', m2: '52', price: '180.000' }, 'https://x.com/1')
+    expect(r).toMatchObject({ status: 'success', url: 'https://x.com/1', missingFields: [] })
+    expect(r.data).toMatchObject({ propertyType: 'Departamento', coveredM2: 52, price: 180000, rooms: 2 })
+    expect(r.data.totalM2).toBeUndefined()
+  })
+})
