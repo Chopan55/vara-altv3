@@ -1,3 +1,4 @@
+import { asCurrency } from '@/lib/geo'
 import type { Property, PropertyType } from '@/types'
 import type { ScrapedData } from '@/app/api/scrape-property/route'
 import { applyOverrides } from '@/lib/propertyOverrides'
@@ -82,7 +83,7 @@ function fromImported(imp: ImportedProperty & { id?: string }): UserProperty {
     type: guessType(d.propertyType ?? d.title),
     operationType: 'sale',
     price: n(d.price),
-    currency: d.currency === 'ARS' ? 'ARS' : 'USD',
+    currency: asCurrency(d.currency) ?? 'USD',
     title: s(d.title) || 'Propiedad importada',
     address: s(d.address),
     neighborhood: s(d.neighborhood),
@@ -129,7 +130,7 @@ function fromDraft(draft: DraftShape): UserProperty | null {
     type: guessType(draft.type),
     operationType: 'sale',
     price: num(draft.price),
-    currency: draft.currency === 'ARS' ? 'ARS' : 'USD',
+    currency: asCurrency(draft.currency) ?? 'USD',
     title: s(draft.title) || 'Mi propiedad',
     address: s(draft.address),
     neighborhood: s(draft.neighborhood),
@@ -199,7 +200,7 @@ export function getUserPropertyById(id: string): UserProperty | null {
       type: guessType(String(candidate.propertyType ?? candidate.title ?? '')),
       operationType: 'sale',
       price: n(candidate.price),
-      currency: candidate.currency === 'ARS' ? 'ARS' : 'USD',
+      currency: asCurrency(candidate.currency) ?? 'USD',
       title: s(candidate.title) || 'Candidato',
       address: s(candidate.address),
       neighborhood: s(candidate.neighborhood),

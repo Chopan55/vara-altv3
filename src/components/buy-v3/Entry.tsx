@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ArrowRight, Check, Loader2, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
+import { LOCAL_CURRENCY } from '@/lib/geo'
 import { EMPTY_QUICK, quickToResult, type QuickForm } from '@/lib/manualProperty'
 import type { MustHave, ProfileAnswers } from '@/lib/analysis/prefs'
 import type { BuyState } from './useBuyAnalysis'
@@ -150,15 +151,20 @@ function QuickEntry({ url, onManual }: { url: string; onManual: (r: ScrapeResult
       <h2 className="text-lg font-semibold text-slate-900">O cargá los datos a mano</h2>
       <p className="mt-1 text-sm text-slate-500">Con el barrio y el precio o los m² ya podemos empezar.</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
+        <label className="col-span-2 text-sm text-slate-700">País
+          <select className={FIELD} value={f.country} onChange={e => set({ country: e.target.value as QuickForm['country'], currency: 'USD' })}>
+            <option value="AR">Argentina</option><option value="MX">México</option>
+          </select>
+        </label>
         <label className="text-sm text-slate-700">Tipo
           <select className={FIELD} value={f.kind} onChange={e => set({ kind: e.target.value as QuickForm['kind'] })}>
             <option>Departamento</option><option>Casa</option><option>PH</option><option>Terreno</option>
           </select>
         </label>
-        <label className="text-sm text-slate-700">Barrio o zona
-          <input className={FIELD} value={f.neighborhood} onChange={e => set({ neighborhood: e.target.value })} placeholder="Caballito" />
+        <label className="text-sm text-slate-700">{f.country === 'MX' ? 'Colonia o zona' : 'Barrio o zona'}
+          <input className={FIELD} value={f.neighborhood} onChange={e => set({ neighborhood: e.target.value })} placeholder={f.country === 'MX' ? 'Del Valle' : 'Caballito'} />
         </label>
-        <label className="text-sm text-slate-700">Ambientes
+        <label className="text-sm text-slate-700">{f.country === 'MX' ? 'Recámaras' : 'Ambientes'}
           <input className={FIELD} value={f.rooms} inputMode="numeric" disabled={f.kind === 'Terreno'} onChange={e => set({ rooms: e.target.value })} placeholder="2" />
         </label>
         <label className="text-sm text-slate-700">{f.kind === 'Terreno' ? 'm² del lote' : 'm² cubiertos'}
@@ -166,7 +172,7 @@ function QuickEntry({ url, onManual }: { url: string; onManual: (r: ScrapeResult
         </label>
         <label className="text-sm text-slate-700">Moneda
           <select className={FIELD} value={f.currency} onChange={e => set({ currency: e.target.value as QuickForm['currency'] })}>
-            <option value="USD">USD</option><option value="ARS">Pesos</option>
+            <option value="USD">USD</option><option value={LOCAL_CURRENCY[f.country]}>{f.country === 'MX' ? 'Pesos (MXN)' : 'Pesos'}</option>
           </select>
         </label>
         <label className="text-sm text-slate-700">Precio pedido

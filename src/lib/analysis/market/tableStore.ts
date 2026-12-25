@@ -14,7 +14,7 @@
 import { norm } from '../normalize'
 import type { ListingFacts } from '../types'
 import {
-  matchesZone, mergeListing,
+  matchesZone, mergeListing, stillListed,
   type MarketStore, type StoredListing, type UpsertStats, type ZoneQuery,
 } from './store'
 
@@ -89,9 +89,7 @@ export function createTableStore(table: MarketTable): MarketStore {
       if (!zone.city && !zone.neighborhood && !zone.community) return []
       const limit = q.limit ?? 300
       const rows = await table.queryZone(zone, limit)
-      return rows
-        .map(r => r.facts)
-        .filter(l => matchesZone(l, q))
+      return stillListed(rows.map(r => r.facts).filter(l => matchesZone(l, q)))
         .sort((a, b) => (b.lastUpdatedAt ?? b.observedAt).localeCompare(a.lastUpdatedAt ?? a.observedAt))
         .slice(0, limit)
     },

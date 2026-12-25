@@ -32,7 +32,7 @@ export async function GET(req: Request) {
   }
   const u = new URL(req.url)
   const clip = (k: string) => u.searchParams.get(k)?.slice(0, 120) || undefined
-  const q = { city: clip('city'), neighborhood: clip('neighborhood'), community: clip('community') }
+  const q = { country: clip('country'), city: clip('city'), neighborhood: clip('neighborhood'), community: clip('community') }
 
   if (!q.city && !q.neighborhood && !q.community) {
     return NextResponse.json({ listings: [], updatedAt: null })

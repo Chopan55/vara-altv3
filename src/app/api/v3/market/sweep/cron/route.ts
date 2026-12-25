@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
+import { zoneUrls } from '@/lib/analysis/market/zones'
 import { timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import {
@@ -19,7 +20,6 @@ import { log } from '@/lib/observability/logger'
  * `MARKET_CRON_ENABLED=1` y `CRON_SECRET`. Vercel manda `Authorization: Bearer <CRON_SECRET>`.
  */
 
-const ZONES = ['https://www.zonaprop.com.ar/casas-venta-pilar-q-barrio-cerrado.html']
 const LIMIT_PER_ZONE = 100
 
 function authorized(req: Request): boolean {
@@ -42,7 +42,7 @@ export async function GET(req: Request) {
     const decision = decideCronAction(await listSweeps(cfg), new Date())
 
     if (decision.action === 'start') {
-      const started = await startSweep(cfg, { zoneUrls: ZONES, limitPerZone: LIMIT_PER_ZONE })
+      const started = await startSweep(cfg, { zoneUrls: zoneUrls(), limitPerZone: LIMIT_PER_ZONE })
       log.info('market.cron.started', { zones: started.zones, limit: started.limitPerZone })
       return NextResponse.json({ action: 'start', snapshotId: started.snapshotId })
     }

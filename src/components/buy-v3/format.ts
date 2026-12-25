@@ -1,8 +1,9 @@
+import type { MoneyCurrency } from '@/lib/geo'
 import type { Confidence, FreshnessInfo, PropertyCondition, PropertyKind, SearchScope, Verdict, PricePosition } from '@/lib/analysis/types'
 
-export const money = (n: number, cur: 'USD' | 'ARS'): string => `${cur} ${n.toLocaleString('es-AR')}`
+export const money = (n: number, cur: MoneyCurrency): string => `${cur} ${n.toLocaleString('es-AR')}`
 
-export const moneyK = (n: number, cur: 'USD' | 'ARS'): string =>
+export const moneyK = (n: number, cur: MoneyCurrency): string =>
   n >= 1000 ? `${cur} ${Math.round(n / 1000).toLocaleString('es-AR')}k` : money(n, cur)
 
 export const SCOPE_TEXT: Record<SearchScope, string> = {

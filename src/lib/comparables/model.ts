@@ -21,6 +21,8 @@
  * tu precio dentro de lo publicado, y lo dice con esas palabras.
  */
 
+import { asCurrency, type MoneyCurrency } from '@/lib/geo'
+
 /**
  * De dónde salió el aviso.
  *
@@ -39,7 +41,7 @@ export interface Comparable {
   portal?: string
   title: string
   price: number
-  currency: 'USD' | 'ARS'
+  currency: MoneyCurrency
   /** Superficie total en m². Ausente si el aviso no la declara. */
   surface?: number
   neighborhood?: string
@@ -120,7 +122,7 @@ export function fromMeliItem(item: MeliItem): Comparable | null {
   if (typeof price !== 'number' || !isFinite(price) || price <= 0) return null
   if (!item.id || !item.permalink) return null
 
-  const currency: 'USD' | 'ARS' = item.currency_id === 'ARS' ? 'ARS' : 'USD'
+  const currency: MoneyCurrency = asCurrency(item.currency_id) ?? 'USD'
   const surface = numericAttribute(item, ['TOTAL_AREA', 'COVERED_AREA'])
   const rooms = numericAttribute(item, ['ROOMS'])
   const bedrooms = numericAttribute(item, ['BEDROOMS'])
@@ -184,7 +186,7 @@ export function fromScrapedListing(listing: ScrapedListing): Comparable | null {
     portal: listing.portal ?? undefined,
     title: d.title || 'Aviso sin título',
     price,
-    currency: d.currency === 'ARS' ? 'ARS' : 'USD',
+    currency: asCurrency(d.currency) ?? 'USD',
     surface,
     rooms: d.rooms,
     bedrooms: d.bedrooms,
@@ -238,7 +240,7 @@ export function analyzeMarketPosition(
   yourPrice: number,
   yourSurface: number,
   comparables: Comparable[],
-  currency: 'USD' | 'ARS' = 'USD',
+  currency: MoneyCurrency = 'USD',
 ): MarketPosition {
   // Solo comparan los del mismo signo monetario y con precio por m².
   const usable = comparables

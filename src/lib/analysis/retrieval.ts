@@ -62,6 +62,8 @@ export function classifyScope(
   cand: ListingFacts,
   equivalent: string[] = [],
 ): SearchScope | null {
+  // Dos barrios con el mismo nombre en países distintos no son la misma zona.
+  if (subject.country && cand.country && subject.country !== cand.country) return null
   if (eq(subject.community, cand.community)) return 'SAME_COMMUNITY'
   if (eq(subject.microzone, cand.microzone)) return 'SAME_MICROZONE'
   if (eq(subject.neighborhood, cand.neighborhood)) return 'NEIGHBORHOOD'

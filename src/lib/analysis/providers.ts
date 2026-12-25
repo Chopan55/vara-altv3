@@ -10,6 +10,7 @@
  * `ComparableProvider`, sin tocar el núcleo.
  */
 
+import { asCurrency } from '@/lib/geo'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
 import type { PropertyCandidate } from '@/lib/candidates/model'
 import type { Property, PropertyType } from '@/types'
@@ -26,7 +27,7 @@ export function listingFromCandidate(c: PropertyCandidate, now: Date = new Date(
   if (c.isMock) return null
   const text = [c.title, c.description, ...(c.features ?? [])].filter(Boolean).join(' . ')
   const amenities = detectAmenities(text)
-  const currency = c.currency === 'USD' || c.currency === 'ARS' ? c.currency : undefined
+  const currency = asCurrency(c.currency)
   const hasPrice = c.price > 0 && !!currency
 
   return {
@@ -109,7 +110,7 @@ export function userPropertyFromScrape(scrape: ScrapeResult): UserProperty {
     type,
     operationType: 'sale',
     price: n(d.price),
-    currency: d.currency === 'ARS' ? 'ARS' : 'USD',
+    currency: asCurrency(d.currency) ?? 'USD',
     title: d.title?.trim() || 'Propiedad analizada',
     address: d.address ?? '',
     neighborhood: d.neighborhood ?? '',

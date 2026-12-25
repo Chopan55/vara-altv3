@@ -21,6 +21,7 @@ export function marketProvider(fetchImpl: typeof fetch = fetch): ComparableProvi
         if (subject.neighborhood) q.set('neighborhood', subject.neighborhood)
         if (subject.community) q.set('community', subject.community)
         if ([...q.keys()].length === 0) return []
+        q.set('country', subject.country)
         const res = await fetchImpl(`/api/v3/market?${q}`)
         if (!res.ok) throw new Error(`market ${res.status}`)
         const json = (await res.json()) as { listings?: ListingFacts[] }

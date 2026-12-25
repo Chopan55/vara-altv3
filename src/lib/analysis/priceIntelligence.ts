@@ -15,6 +15,7 @@
  *   5. La banda se redondea: sin falsa precisión.
  */
 
+import type { MoneyCurrency } from '@/lib/geo'
 import type { PriceBand, PricePosition, ScoredComparable } from './types'
 
 export const PRICE_METHOD =
@@ -26,9 +27,9 @@ export const PRICE_METHOD =
  * Precio mínimo creíble de una venta. Por debajo suele ser un marcador
  * ("consultar", USD 1) y no un precio: tomarlo arruinaría el rango entero.
  */
-export const MIN_PLAUSIBLE_PRICE = { USD: 5_000, ARS: 1_000_000 } as const
+export const MIN_PLAUSIBLE_PRICE = { USD: 5_000, ARS: 1_000_000, MXN: 100_000 } as const
 
-export function isPlausiblePrice(price: number, currency: 'USD' | 'ARS' | undefined): boolean {
+export function isPlausiblePrice(price: number, currency: MoneyCurrency | undefined): boolean {
   if (!currency) return false
   return price >= MIN_PLAUSIBLE_PRICE[currency]
 }
@@ -38,7 +39,7 @@ export const OUTLIER_MIN_RELATIVE_DISTANCE = 0.25
 
 export interface PriceInput {
   subjectPrice?: number
-  subjectCurrency?: 'USD' | 'ARS'
+  subjectCurrency?: MoneyCurrency
   subjectCoveredArea?: number
   comparables: ScoredComparable[]
 }
@@ -168,7 +169,7 @@ const shortK = (n: number, cur: string) =>
 export function interpretPrice(
   calc: PriceCalc,
   subjectPrice: number | undefined,
-  currency: 'USD' | 'ARS',
+  currency: MoneyCurrency,
   confidenceInsufficient: boolean,
 ): string {
   if (confidenceInsufficient || !calc.band) {

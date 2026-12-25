@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
+import { zoneUrls } from '@/lib/analysis/market/zones'
 import { timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import {
@@ -17,11 +18,9 @@ import { log } from '@/lib/observability/logger'
  *   POST {action:"start", zones?:[url], limit?:number}   → {snapshotId}
  *   POST {action:"ingest", snapshotId}                   → {status} o estadísticas
  *
- * Gasta créditos de Bright Data, por eso exige `x-sweep-secret`. Zonas por
- * defecto: barrios cerrados de Pilar.
+ * Gasta créditos de Bright Data, por eso exige `x-sweep-secret`. Las zonas
+ * por defecto están en `lib/analysis/market/zones.ts`.
  */
-
-const DEFAULT_ZONES = ['https://www.zonaprop.com.ar/casas-venta-pilar-q-barrio-cerrado.html']
 
 function authorized(req: Request): boolean {
   const secret = process.env.MARKET_SWEEP_SECRET
@@ -44,7 +43,7 @@ export async function POST(req: Request) {
   const cfg = { apiKey }
   try {
     if (body.action === 'start') {
-      const zones = Array.isArray(body.zones) && body.zones.length ? body.zones : DEFAULT_ZONES
+      const zones = Array.isArray(body.zones) && body.zones.length ? body.zones : zoneUrls()
       const started = await startSweep(cfg, { zoneUrls: zones, limitPerZone: body.limit ?? SWEEP_LIMITS.defaultPerZone })
       log.info('market.sweep.started', { zones: started.zones, limit: started.limitPerZone })
       return NextResponse.json(started)

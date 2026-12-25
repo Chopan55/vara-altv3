@@ -46,6 +46,10 @@ describe('lectura del texto pegado sin IA', () => {
     expect(parsePastedText('Casa en Pilar $ 250.000.000 180 m2')).toMatchObject({ price: 250000000, currency: 'ARS', totalM2: 180 })
   })
 
+  it('no descarta el precio porque el renglón siguiente sean las expensas', () => {
+    expect(parsePastedText('Casa en Pilar\n$ 250.000.000\nExpensas $ 300.000\n180 m2').price).toBe(250000000)
+  })
+
   it('lee superficies con miles y con decimales', () => {
     expect(parsePastedText('Lote en Pilar USD 90.000, 1.200 m2').totalM2).toBe(1200)
     expect(parsePastedText('Depto en Almagro USD 90.000, 56.5 m² cubiertos').coveredM2).toBe(56.5)

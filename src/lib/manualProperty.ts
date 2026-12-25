@@ -1,3 +1,4 @@
+import type { MarketCountry, MoneyCurrency } from '@/lib/geo'
 import type { ScrapedData, ScrapeResult } from '@/app/api/scrape-property/route'
 
 /**
@@ -8,7 +9,7 @@ import type { ScrapedData, ScrapeResult } from '@/app/api/scrape-property/route'
 export interface ManualForm {
   title: string
   price: string
-  currency: 'USD' | 'ARS'
+  currency: MoneyCurrency
   address: string
   neighborhood: string
   city: string
@@ -65,11 +66,12 @@ export interface QuickForm {
   rooms: string
   m2: string
   price: string
-  currency: 'USD' | 'ARS'
+  currency: MoneyCurrency
+  country: MarketCountry
 }
 
 export const EMPTY_QUICK: QuickForm = {
-  kind: 'Departamento', neighborhood: '', rooms: '', m2: '', price: '', currency: 'USD',
+  kind: 'Departamento', neighborhood: '', rooms: '', m2: '', price: '', currency: 'USD', country: 'AR',
 }
 
 export function quickToResult(f: QuickForm, url: string): ScrapeResult {
@@ -77,13 +79,14 @@ export function quickToResult(f: QuickForm, url: string): ScrapeResult {
   const neighborhood = f.neighborhood.trim()
   const base = buildManualData({
     ...EMPTY_MANUAL, neighborhood, price: f.price, currency: f.currency,
-    rooms: land ? '' : f.rooms, totalM2: f.m2,
-    title: [f.kind, !land && f.rooms.trim() ? `${f.rooms.trim()} amb.` : '', neighborhood ? `en ${neighborhood}` : '']
+    // En México se cargan recámaras, que son dormitorios; en Argentina, ambientes.
+    rooms: land || f.country === 'MX' ? '' : f.rooms, bedrooms: !land && f.country === 'MX' ? f.rooms : '', totalM2: f.m2,
+    title: [f.kind, !land && f.rooms.trim() ? `${f.rooms.trim()} ${f.country === 'MX' ? 'rec.' : 'amb.'}` : '', neighborhood ? `en ${neighborhood}` : '']
       .filter(Boolean).join(' '),
   })
   const { totalM2, ...rest } = base
   // En un terreno la superficie es la del lote; en el resto se piden los m² cubiertos.
-  const data: ScrapedData = { ...rest, propertyType: f.kind, ...(totalM2 ? (land ? { totalM2 } : { coveredM2: totalM2 }) : {}) }
+  const data: ScrapedData = { ...rest, country: f.country, propertyType: f.kind, ...(totalM2 ? (land ? { totalM2 } : { coveredM2: totalM2 }) : {}) }
   const missingFields = missingManual({ ...data, totalM2 })
   return { status: missingFields.length ? 'partial' : 'success', url, portal: null, method: 'paste', data, photos: [], missingFields }
 }

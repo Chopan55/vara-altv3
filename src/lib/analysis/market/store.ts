@@ -11,6 +11,7 @@
  * está confirmado cuál Supabase es el de producción.
  */
 
+import type { MoneyCurrency } from '@/lib/geo'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { norm } from '../normalize'
@@ -20,10 +21,11 @@ export interface StoredListing {
   facts: ListingFacts
   firstSeenAt: string
   lastSeenAt: string
-  priceHistory: { at: string; price: number; currency: 'USD' | 'ARS' }[]
+  priceHistory: { at: string; price: number; currency: MoneyCurrency }[]
 }
 
 export interface ZoneQuery {
+  country?: string
   city?: string
   neighborhood?: string
   community?: string
@@ -77,8 +79,22 @@ export function mergeListing(prev: StoredListing | undefined, next: ListingFacts
 
 const eq = (a?: string, b?: string) => !!a && !!b && norm(a) === norm(b)
 
+/**
+ * Deja fuera lo que desapareció de los últimos barridos. Se mide contra el aviso
+ * visto más recientemente, no contra hoy: si el barrido está apagado, no se
+ * vacía todo. 14 días tolera que un barrido semanal falle una vez.
+ */
+export const DELISTED_AFTER_DAYS = 14
+
+export function stillListed(listings: ListingFacts[]): ListingFacts[] {
+  const seen = (l: ListingFacts) => Date.parse(l.observedAt) || 0
+  const newest = Math.max(...listings.map(seen))
+  return listings.filter(l => newest - seen(l) <= DELISTED_AFTER_DAYS * 86_400_000)
+}
+
 export function matchesZone(l: ListingFacts, q: ZoneQuery): boolean {
   if (!q.city && !q.neighborhood && !q.community) return false
+  if (q.country && l.country && q.country !== l.country) return false
   return eq(l.community, q.community) || eq(l.neighborhood, q.neighborhood) || eq(l.city, q.city)
 }
 
@@ -122,9 +138,7 @@ export function createFileStore(dir: string): MarketStore {
 
     async query(q) {
       const data = await read()
-      return Object.values(data.listings)
-        .map(s => s.facts)
-        .filter(l => matchesZone(l, q))
+      return stillListed(Object.values(data.listings).map(s => s.facts).filter(l => matchesZone(l, q)))
         .sort((a, b) => (b.lastUpdatedAt ?? b.observedAt).localeCompare(a.lastUpdatedAt ?? a.observedAt))
         .slice(0, q.limit ?? 300)
     },

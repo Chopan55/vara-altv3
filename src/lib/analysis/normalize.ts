@@ -9,6 +9,7 @@
  * suposición. "No menciona pileta" no es "no tiene pileta".
  */
 
+import { asCurrency, countryFromUrl, type MoneyCurrency } from '@/lib/geo'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
 import type { Comparable } from '@/lib/comparables/model'
 import type {
@@ -155,13 +156,13 @@ export function subjectFromScrape(scrape: ScrapeResult, now: Date = new Date()):
   const hasPool = amenities.includes('pileta')
 
   const price = typeof d.price === 'number' && d.price > 0 ? d.price : undefined
-  const currency = d.currency === 'ARS' ? 'ARS' : d.currency === 'USD' ? 'USD' : undefined
+  const currency = asCurrency(d.currency)
 
   return {
     id: scrape.url,
     url: scrape.url,
     source: scrape.portal ?? 'aviso',
-    country: 'AR',
+    country: d.country ?? countryFromUrl(scrape.url) ?? 'AR',
     priceProvenance: price ? 'ASKING_PRICE' : 'UNKNOWN',
     photos: scrape.photos,
     fields: {
@@ -248,7 +249,7 @@ export function listingFromComparable(c: Comparable, now: Date = new Date()): Li
 
 export interface UserOverrides {
   price?: number
-  currency?: 'USD' | 'ARS'
+  currency?: MoneyCurrency
   bedrooms?: number
   bathrooms?: number
   coveredArea?: number
