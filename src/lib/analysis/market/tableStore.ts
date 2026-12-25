@@ -88,12 +88,19 @@ export function createTableStore(table: MarketTable): MarketStore {
       const zone = { city: col(q.city) ?? undefined, neighborhood: col(q.neighborhood) ?? undefined, community: col(q.community) ?? undefined }
       if (!zone.city && !zone.neighborhood && !zone.community) return []
       const limit = q.limit ?? 300
-      const rows = await table.queryZone(zone, limit)
-      return rows
+      // Primero lo específico (barrio o comunidad) y después el resto de la ciudad: en CABA todos los barrios comparten
+      // ciudad y, en una sola consulta con tope, los avisos de otros barrios dejaban afuera a los del barrio pedido.
+      const { city, ...specific } = zone
+      const groups = await Promise.all([
+        specific.neighborhood || specific.community ? table.queryZone(specific, limit) : [],
+        city ? table.queryZone({ city }, limit) : [],
+      ])
+      const seen = new Set<string>()
+      return groups.flatMap(rows => rows
         .map(r => r.facts)
-        .filter(l => matchesZone(l, q))
-        .sort((a, b) => (b.lastUpdatedAt ?? b.observedAt).localeCompare(a.lastUpdatedAt ?? a.observedAt))
-        .slice(0, limit)
+        .filter(l => matchesZone(l, q) && !seen.has(l.id) && !!seen.add(l.id))
+        .sort((a, b) => (b.lastUpdatedAt ?? b.observedAt).localeCompare(a.lastUpdatedAt ?? a.observedAt)),
+      ).slice(0, limit)
     },
 
     async stats() {

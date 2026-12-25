@@ -17,6 +17,16 @@ const PORTALS: Record<string, string> = {
   'propiedades.com': 'Propiedades.com',
 }
 
+/** Portales que solo publican avisos de México. */
+const MEXICO_ONLY = ['mercadolibre.com.mx', 'inmuebles24.com', 'lamudi.com.mx', 'vivanuncios.com.mx', 'propiedades.com']
+
+export function isMexicoOnlyListing(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.toLowerCase().replace(/\.$/, '')
+    return MEXICO_ONLY.some(domain => host === domain || host.endsWith(`.${domain}`))
+  } catch { return false }
+}
+
 export function listingSourceUrl(value: string): string | undefined {
   try {
     const parsed = new URL(value.trim())
