@@ -123,3 +123,34 @@ export function ratingsByProperty(
   }
   return Object.fromEntries(Object.entries(best).map(([k, v]) => [k, v.rating]))
 }
+
+// ───────────────────────── Un checklist por casa ─────────────────────────
+
+/** De quién es el checklist: de una casa (lo normal) o de la operación (si todavía no hay casas cargadas). */
+export type VisitScope = { kind: 'property'; id: string } | { kind: 'operation'; id: string }
+
+/**
+ * Id con el que se guarda en el navegador. La operación conserva el formato
+ * viejo (`vara_visit_*_<operación>`) para no perder lo que ya estaba cargado.
+ */
+export const scopeStorageId = (s: VisitScope): string => (s.kind === 'property' ? `prop_${s.id}` : s.id)
+
+export const LAST_VISIT_PROPERTY_KEY = 'vara_visit_last_property'
+
+/**
+ * Qué casa mostrar al entrar a /visitas.
+ * Orden: la pedida en el link → la casa de la operación activa → la última que
+ * miraste → la primera de la lista. Sin casas, null (se usa la operación).
+ */
+export function pickVisitProperty(opts: {
+  requested?: string | null
+  propertyIds: string[]
+  operationPropertyId?: string | null
+  lastVisited?: string | null
+}): string | null {
+  const { requested, propertyIds, operationPropertyId, lastVisited } = opts
+  for (const id of [requested, operationPropertyId, lastVisited]) {
+    if (id && propertyIds.includes(id)) return id
+  }
+  return propertyIds[0] ?? null
+}
