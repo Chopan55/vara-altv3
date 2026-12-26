@@ -39,7 +39,8 @@ export type ScheduledDecision =
 
 /**
  * Qué hace la corrida diaria, según el último barrido PROGRAMADO:
- *  - nunca hubo, o el último tiene `everyDays` días o más → iniciar uno;
+ *  - nunca hubo, o el último tiene `everyDays` días o más → iniciar uno (con medio día de tolerancia: el cron no
+ *    corre siempre al mismo segundo y, sin ella, el barrido semanal se corría a cada 8 días);
  *  - el último falló → iniciar otro (el cron corre una vez por día, así que reintenta como mucho a diario);
  *  - el último está en curso → preguntar su avance (y, si terminó, ingresarlo);
  *    si lleva más de `staleDays` sin terminar, se da por caído y se inicia otro;
@@ -48,7 +49,7 @@ export type ScheduledDecision =
 export function decideScheduledSweep(latest: SweepLogEntry | null, now: Date, everyDays = 7, staleDays = 3): ScheduledDecision {
   if (!latest) return { action: 'start' }
   const ageDays = (now.getTime() - Date.parse(latest.createdAt)) / 86_400_000
-  if (!Number.isFinite(ageDays) || ageDays >= everyDays) return { action: 'start' }
+  if (!Number.isFinite(ageDays) || ageDays >= everyDays - 0.5) return { action: 'start' }
   if (latest.status === 'failed') return { action: 'start' }
   if (latest.status === 'started') return ageDays >= staleDays ? { action: 'start' } : { action: 'check', snapshotId: latest.snapshotId }
   return { action: 'idle' }
@@ -124,6 +125,11 @@ export async function runScheduledSweep(d: ScheduledSweepDeps): Promise<Schedule
     }
     if (progress.status !== 'ready') return { action: 'wait', status: progress.status }
     const listings = listingsFromZonaprop(await downloadSweep(d.bd, decision.snapshotId))
+    // Terminó pero sin ningún aviso útil (todo errores o respuesta vacía): no es un barrido hecho, mañana se reintenta.
+    if (listings.length === 0) {
+      await d.log.finish(decision.snapshotId, 'failed')
+      return { action: 'failed' }
+    }
     const stats = await d.store.upsert(listings)
     await d.log.finish(decision.snapshotId, 'ingested')
     return { action: 'ingest', listings: listings.length, ...stats }

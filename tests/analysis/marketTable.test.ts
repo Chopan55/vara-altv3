@@ -76,6 +76,18 @@ describe('store de mercado sobre tabla', () => {
     expect(await store.query({})).toEqual([])
   })
 
+  it('con tope, los avisos del barrio pedido entran antes que los del resto de la ciudad', async () => {
+    const t = memoryTable()
+    const store = createTableStore(t)
+    await store.upsert([
+      ...['1', '2', '3', '4'].map(id => listing(id, { Zona2: 'Capital Federal', Zona3: 'Belgrano' })),
+      ...['5', '6'].map(id => listing(id, { Zona2: 'Capital Federal', Zona3: 'Palermo' })),
+    ], NOW)
+    const ids = (await store.query({ city: 'Capital Federal', neighborhood: 'Palermo', limit: 3 })).map(l => l.id)
+    expect(ids).toHaveLength(3)
+    expect(ids.slice(0, 2).sort()).toEqual(['zp-5', 'zp-6'])
+  })
+
   it('las columnas de zona se guardan normalizadas y el aviso conserva su texto original', async () => {
     const t = memoryTable()
     await createTableStore(t).upsert([listing('1', { Zona2: 'Pilará', Zona3: 'San Sebastián' })], NOW)

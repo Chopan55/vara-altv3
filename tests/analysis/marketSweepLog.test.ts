@@ -24,6 +24,9 @@ describe('barrido programado: decide con SU registro, no con el último snapshot
   it('ingresado hace 7 días o más → inicia otro', () => {
     expect(decideScheduledSweep(entry('ingested', 7), NOW)).toEqual({ action: 'start' })
   })
+  it('ingresado hace 7 días menos unos segundos (el cron no corre al mismo segundo) → inicia otro', () => {
+    expect(decideScheduledSweep(entry('ingested', 6.9999), NOW)).toEqual({ action: 'start' })
+  })
   it('falló → reintenta', () => {
     expect(decideScheduledSweep(entry('failed', 0.2), NOW)).toEqual({ action: 'start' })
   })
@@ -101,6 +104,13 @@ describe('corrida del cron', () => {
   it('Bright Data dice que falló: queda anotado como fallido (mañana reintenta)', async () => {
     const log = memoryLog(entry('started', 1))
     const { bd } = fakeBd('failed')
+    expect(await runScheduledSweep({ log, bd, store: memoryStore(), zoneUrls: URLS, now: NOW })).toEqual({ action: 'failed' })
+    expect(log.entries[0].status).toBe('failed')
+  })
+
+  it('terminó sin ningún aviso útil: queda como fallido, no como ingresado', async () => {
+    const log = memoryLog(entry('started', 1))
+    const { bd } = fakeBd('ready', [{ input: { url: URLS[0] }, error: 'blocked' }])
     expect(await runScheduledSweep({ log, bd, store: memoryStore(), zoneUrls: URLS, now: NOW })).toEqual({ action: 'failed' })
     expect(log.entries[0].status).toBe('failed')
   })
