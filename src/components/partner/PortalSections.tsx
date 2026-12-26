@@ -39,11 +39,11 @@ export function NextVisitCard({ booking, now }: { booking: VisitBooking; now: Da
       )}
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Link href={`/visit/${booking.visitCode}`}
-          className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-[var(--color-sun)] hover:bg-[var(--color-sun-hover)] px-3 text-sm font-bold text-ink transition-colors">
+          className="flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-[var(--color-sun)] hover:bg-[var(--color-sun-hover)] px-3 text-sm font-bold text-ink transition-colors">
           Abrir modo visita <ArrowRight size={14} aria-hidden="true" />
         </Link>
         <a href={mapsUrl(booking.locationLabel)} target="_blank" rel="noopener noreferrer"
-          className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-white/25 px-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors">
+          className="flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-white/25 px-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors">
           <Navigation size={14} aria-hidden="true" /> Cómo llegar
         </a>
       </div>
@@ -104,7 +104,7 @@ export function RequestActions({
   return (
     <div className="flex gap-2">
       <button type="button" onClick={onAccept} disabled={busy}
-        className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-ink px-3 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50">
+        className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-ink px-3 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50">
         {busy ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Check size={14} aria-hidden="true" />} Aceptar
       </button>
       <button type="button" onClick={() => setRejecting(true)} disabled={busy}
@@ -200,15 +200,15 @@ export function WorkControls({
       <h2 className="flex items-center gap-2 text-sm font-bold text-ink"><SlidersHorizontal size={14} aria-hidden="true" /> Tu trabajo</h2>
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         <Link href={`/visitador/${partner.id}`}
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-cream-line bg-white px-3 text-xs font-semibold text-ink hover:border-[var(--color-line-strong)]">
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-cream-line bg-white px-3 text-xs font-semibold text-ink hover:border-[var(--color-line-strong)]">
           Ver mi perfil público
         </Link>
         <button type="button" onClick={share}
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-cream-line bg-white px-3 text-xs font-semibold text-ink hover:border-[var(--color-line-strong)]">
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-cream-line bg-white px-3 text-xs font-semibold text-ink hover:border-[var(--color-line-strong)]">
           <Share2 size={13} aria-hidden="true" /> {copied ? 'Enlace copiado' : 'Compartir perfil'}
         </button>
         <Link href="/partner/onboarding?paso=WORK_ZONE"
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-cream-line bg-white px-3 text-xs font-semibold text-ink hover:border-[var(--color-line-strong)]">
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-cream-line bg-white px-3 text-xs font-semibold text-ink hover:border-[var(--color-line-strong)]">
           Zona, horarios y tarifa
         </Link>
       </div>
@@ -218,7 +218,7 @@ export function WorkControls({
             {paused ? 'Tu disponibilidad está en pausa. No recibirás nuevas visitas y las confirmadas se mantienen.' : 'Puedes pausar tu disponibilidad cuando no puedas trabajar para dejar de recibir nuevas visitas.'}
           </p>
           <button type="button" onClick={onTogglePause} disabled={busy}
-            className="flex min-h-10 flex-shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50">
+            className="flex min-h-10 flex-shrink-0 items-center gap-1.5 rounded-full bg-ink px-3 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50">
             {busy ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
             {paused ? 'Reactivar visitas' : 'Pausar'}
           </button>

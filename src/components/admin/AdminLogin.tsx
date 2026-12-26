@@ -5,6 +5,7 @@ import { LoopVideo } from '@/components/ui/LoopVideo'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react'
 import { VaraMark } from '@/components/ui/VaraLogo'
+import { NightGlow } from '@/components/ui/NightGlow'
 import { isSupabaseConfigured, tryCreateClient } from '@/lib/supabase/client'
 import { adminNext } from '@/lib/auth/adminAccess'
 import { useLoad } from '@/hooks/useLoad'
@@ -120,7 +121,7 @@ function Form() {
       {error && <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-red-400/20 bg-red-500/10 px-3 py-2.5 text-sm text-red-200"><AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />{error}</p>}
 
       <button type="submit" disabled={busy || !email.trim() || (mode === 'login' && !password)}
-        className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-500 disabled:opacity-50">
+        className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-action px-4 py-3 text-sm font-bold text-brand-950 transition hover:bg-action-hover disabled:opacity-50">
         {busy ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : null}
         {mode === 'login' ? 'Entrar' : 'Mandar link'} {!busy && <ArrowRight size={16} aria-hidden="true" />}
       </button>
@@ -133,19 +134,19 @@ function Form() {
 
 export function AdminLogin() {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-night px-4 py-10">
-      <Image src="/marketing/ia/login-admin.webp" alt="" fill sizes="100vw" preload className="pointer-events-none object-cover opacity-60" />
-      <LoopVideo src="/marketing/video/fondo-admin.mp4" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-60" />
-      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[720px] -translate-x-1/2 rounded-full bg-brand-600/20 blur-3xl" />
+    <div className="relative flex min-h-screen items-center justify-center isolate overflow-hidden bg-night on-night px-4 py-10">
+      <Image src="/marketing/ia/login-admin.webp" alt="" fill sizes="100vw" preload className="pointer-events-none object-cover opacity-20" />
+      <LoopVideo src="/marketing/video/fondo-admin.mp4" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20" />
+      <NightGlow className="z-0" />
       <div className="relative w-full max-w-[400px]">
         <div className="mb-7 flex items-center justify-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600"><VaraMark size={20} /></span>
-          <span className="text-lg font-bold tracking-tight text-white">VARA <span className="font-medium text-slate-500">Admin</span></span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><VaraMark size={20} /></span>
+          <span className="text-lg font-bold tracking-tight text-white">VARA <span className="font-medium text-mint">Admin</span></span>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-night-soft/80 p-7 shadow-2xl backdrop-blur">
+        <div className="rounded-[2rem] border border-white/10 bg-night-soft/80 p-7 shadow-2xl backdrop-blur">
           {isSupabaseConfigured ? <Suspense fallback={null}><Form /></Suspense> : <p className="text-sm text-slate-300">La base todavía no está configurada.</p>}
         </div>
-        <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-slate-500"><ShieldCheck size={13} aria-hidden="true" /> Zona restringida · solo para el equipo de VARA</p>
+        <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-slate-400"><ShieldCheck size={13} aria-hidden="true" /> Zona restringida · solo para el equipo de VARA</p>
       </div>
     </div>
   )

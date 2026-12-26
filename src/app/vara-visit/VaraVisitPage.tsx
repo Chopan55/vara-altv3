@@ -20,6 +20,7 @@ import { accountUrl } from '@/lib/auth/entryJourney'
 import { PartnerCard } from '@/components/visit/PartnerCard'
 import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations } from '@/hooks/useOperations'
+import { NightPanel } from '@/components/ui/NightPanel'
 import { cn } from '@/lib/utils'
 import { PageFaq } from '@/components/home/PageFaq'
 import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
@@ -127,7 +128,7 @@ function CoverageWaitlist({ serviceType }: { serviceType: VisitServiceType }) {
   if (signedIn === false) {
     return (
       <Link href={accountUrl('/vara-visit', 'login')}
-        className="mt-3 block rounded-xl bg-brand-600 hover:bg-brand-700 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors">
+        className="mt-3 block rounded-full bg-brand-600 hover:bg-brand-700 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors">
         Inicia sesión para inscribirte en la lista de espera
       </Link>
     )
@@ -143,7 +144,7 @@ function CoverageWaitlist({ serviceType }: { serviceType: VisitServiceType }) {
             className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2.5 text-sm" />
         </div>
         <button type="submit" disabled={!zone.trim() || state === 'sending'}
-          className="rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 px-4 py-2.5 text-sm font-semibold text-white transition-colors">
+          className="rounded-full bg-brand-600 hover:bg-brand-700 disabled:opacity-50 px-4 py-2.5 text-sm font-semibold text-white transition-colors">
           {state === 'sending' ? <Loader2 size={15} className="animate-spin" aria-label="Enviando" /> : 'Avisame'}
         </button>
       </div>
@@ -169,17 +170,13 @@ export default function VaraVisitPage() {
   return (
     <div className="min-h-screen bg-[var(--background)]">
       <div className="max-w-3xl mx-auto px-4 lg:px-6 py-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-700">
-          VARA Visit
-        </p>
-        <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-1.5">
-          Una persona verificada por VARA, en la visita
-        </h1>
-        <p className="text-sm text-slate-600 mt-2 leading-relaxed max-w-xl">
-          {isSeller
+        <NightPanel
+          eyebrow="VARA Visit"
+          title={<>Una persona verificada por VARA, <span className="text-highlight">en la visita</span></>}
+          lead={isSeller
             ? 'Muestra tu propiedad a los interesados cuando no puedes asistir y te entrega un informe.'
             : 'Te acompaña a conocer una propiedad, revisa lo que le pidas y te entrega un informe.'}
-        </p>
+        />
 
         <div className="mt-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3"><FaroAvatar size={56} /><p className="text-sm text-slate-700"><strong>Soy Faro.</strong> Te ayudo a entender cómo funciona VARA Visit. La visita la realiza una persona verificada, no un asistente virtual.</p></div>
 

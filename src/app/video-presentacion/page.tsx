@@ -110,7 +110,7 @@ export default function VideoPresentacionPage() {
         {loaded && photos.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-6">
             <p className="text-sm text-slate-700">Todavía no subiste fotos. Cargalas en “Mi propiedad” y volvé.</p>
-            <Link href="/publicar" className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Subir fotos</Link>
+            <Link href="/publicar" className="mt-4 inline-block rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Subir fotos</Link>
           </div>
         ) : photos.length > 0 && (
           <>
@@ -165,7 +165,7 @@ export default function VideoPresentacionPage() {
             {error && <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={generate} disabled={!supported || progress !== null} className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"><Clapperboard size={14} /> {progress !== null ? `Armando… ${Math.round(progress * 100)}%` : videoUrl ? 'Armar de nuevo' : 'Armar recorrido'}</button>
+              <button type="button" onClick={generate} disabled={!supported || progress !== null} className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"><Clapperboard size={14} /> {progress !== null ? `Armando… ${Math.round(progress * 100)}%` : videoUrl ? 'Armar de nuevo' : 'Armar recorrido'}</button>
               {videoUrl && <a href={videoUrl} download="recorrido-vara.webm" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700"><Download size={14} /> Descargar</a>}
             </div>
             {progress !== null && <p className="mt-2 text-xs text-slate-500">Dejá esta pestaña abierta mientras se arma (dura lo mismo que el video).</p>}

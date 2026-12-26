@@ -198,7 +198,7 @@ export function MissingSection({
               </div>
               {fieldInput(i.field, country) && (
                 <button type="button" onClick={() => setOpen(open === i.field ? null : i.field)}
-                  className="min-h-11 shrink-0 rounded-lg border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+                  className="min-h-11 shrink-0 rounded-full border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
                   Lo sé
                 </button>
               )}
@@ -215,11 +215,11 @@ export function MissingSection({
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button"
               onClick={async () => { if (await copyText(draftMessage)) { setCopied(true); onAction('copy'); setTimeout(() => setCopied(false), 2000) } }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-2 text-sm font-medium text-white hover:bg-brand-800 min-h-11">
+              className="inline-flex items-center gap-1.5 rounded-full bg-brand-700 px-3 py-2 text-sm font-medium text-white hover:bg-brand-800 min-h-11">
               <Copy size={14} /> {copied ? 'Copiado' : 'Copiar mensaje'}
             </button>
             <button type="button" onClick={async () => { const r = await shareText(draftMessage); setShareNote(SHARE_NOTE[r]); onAction('whatsapp') }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-white min-h-11">
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-white min-h-11">
               <MessageCircle size={14} /> Compartir (WhatsApp u otra app)
             </button>
           </div>
@@ -439,15 +439,15 @@ export function ProfessionalQuerySection({ analysis }: { analysis: PropertyAnaly
   return (
     <Section id="consulta" title={`${isMX ? 'Llega' : 'Llegá'} a tu ${pro} con las preguntas claras`} hint={`El ${pro} es quien revisa los papeles y busca salidas a los problemas. Esta consulta junta lo que VARA ya detectó.`}>
       <div className="rounded-xl bg-slate-50 p-4">
-        <pre className="whitespace-pre-wrap font-sans text-sm text-slate-800">{msg}</pre>
+        <pre className="whitespace-pre-wrap break-words font-sans text-sm text-slate-800">{msg}</pre>
         <div className="mt-3 flex flex-wrap gap-2 print:hidden">
           <button type="button"
             onClick={async () => { if (await copyText(msg)) { setCopied(true); setTimeout(() => setCopied(false), 2000) } }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-2 text-sm font-medium text-white hover:bg-brand-800 min-h-11">
+            className="inline-flex items-center gap-1.5 rounded-full bg-brand-700 px-3 py-2 text-sm font-medium text-white hover:bg-brand-800 min-h-11">
             <Copy size={14} /> {copied ? 'Copiado' : 'Copiar consulta'}
           </button>
           <a href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-white min-h-11">
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-white min-h-11">
             <MessageCircle size={14} /> Compartir (WhatsApp u otra app)
           </a>
         </div>
@@ -461,7 +461,7 @@ export function ProfessionalQuerySection({ analysis }: { analysis: PropertyAnaly
             : 'Podés ir con el que elijas vos o pedirle a VARA que te recomiende uno. Te respondemos por mail.'}
         </p>
         <a href={`/?tema=${isMX ? 'notario' : 'escribano'}#contacto`}
-          className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50">
+          className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50">
           {isMX ? 'Pedirle un notario a VARA' : 'Pedirle un escribano a VARA'}
         </a>
       </div>

@@ -69,7 +69,7 @@ export default function PartnersLandingPage() {
       {/* ─────────── Hero oscuro: fuerza, crecimiento, futuro ─────────── */}
       <div className="relative isolate overflow-hidden bg-brand-950 text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -left-32 -top-40 h-[34rem] w-[34rem] rounded-full bg-brand-600/40 blur-3xl" />
+          <div className="absolute -left-32 -top-40 h-[34rem] w-[34rem] rounded-full bg-glow-blue/40 blur-3xl" />
           <div className="absolute -right-24 top-10 h-[30rem] w-[30rem] rounded-full bg-teal-400/25 blur-3xl" />
           <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-emerald-400/15 blur-3xl" />
           <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent,rgba(24,26,58,0.9))]" />
@@ -260,7 +260,7 @@ export default function PartnersLandingPage() {
       <section id="simulador" className="relative isolate scroll-mt-6 overflow-hidden bg-brand-950 py-16 text-white md:py-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute -right-20 top-0 h-96 w-96 rounded-full bg-teal-400/20 blur-3xl" />
-          <div className="absolute -left-20 bottom-0 h-96 w-96 rounded-full bg-brand-600/30 blur-3xl" />
+          <div className="absolute -left-20 bottom-0 h-96 w-96 rounded-full bg-glow-blue/30 blur-3xl" />
         </div>
         <div className="mx-auto max-w-5xl px-5">
           <div className="mb-10 text-center">

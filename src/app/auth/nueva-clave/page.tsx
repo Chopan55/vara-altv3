@@ -73,7 +73,7 @@ export default function NuevaClavePage() {
               </p>
               <Link
                 href="/login"
-                className="inline-block bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors"
+                className="inline-block bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-4 py-2.5 rounded-full transition-colors"
               >
                 Volver al login
               </Link>

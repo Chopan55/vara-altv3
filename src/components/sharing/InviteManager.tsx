@@ -88,7 +88,7 @@ export function InviteManager({ operationId, country }: { operationId: string; c
           </select>
         </div>
         <button type="submit" disabled={busy || !email.trim() || error === 'NOT_READY'}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
           {busy ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
           Crear invitación y copiar link
         </button>

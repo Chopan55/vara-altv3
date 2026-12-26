@@ -79,7 +79,7 @@ export default function RedeemPage() {
               className="mt-4 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200" />
             {message && <p role="alert" className="mt-2 text-sm text-amber-700">{message}</p>}
             <button type="submit" disabled={busy || !manual.trim()}
-              className="mt-4 w-full rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50">
+              className="mt-4 w-full rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50">
               {busy ? 'Validando…' : 'Usar invitación'}
             </button>
           </form>

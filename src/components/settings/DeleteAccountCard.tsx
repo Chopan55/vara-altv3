@@ -57,7 +57,7 @@ export function DeleteAccountCard() {
           </label>
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           <div className="flex gap-2">
-            <button type="submit" disabled={busy || !sure || !email || !password} className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50">
+            <button type="submit" disabled={busy || !sure || !email || !password} className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50">
               {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />} Eliminar para siempre
             </button>
             <button type="button" onClick={() => { setOpen(false); setError(null) }} className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancelar</button>

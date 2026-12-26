@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { ArrowRight, Check, Sparkles } from 'lucide-react'
-import { VaraLogo } from '@/components/ui/VaraLogo'
+import { PublicHeader } from '@/components/layout/PublicHeader'
+import { PageHero } from '@/components/ui/PageHero'
 import { EXTRA_CREDITS, PLANS, RATE_NOTE, formatARS, formatMXN } from '@/lib/pricing/plans'
 import { cn } from '@/lib/utils'
 import { trackFunnel } from '@/lib/funnel/track'
@@ -16,18 +17,14 @@ export default function PlanesPage() {
 
   return (
     <main className="min-h-screen bg-white text-slate-900">
-      <header className="border-b border-slate-200/80">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
-          <VaraLogo size={26} />
-          <Link href="/analizar" className="text-sm font-bold text-brand-600 hover:underline">Probar el análisis gratis</Link>
-        </div>
-      </header>
-      <div className="mx-auto max-w-5xl px-5 py-14">
+      <PublicHeader action={{ href: '/analizar', label: 'Probar el análisis gratis' }} />
+      <PageHero
+        width="max-w-6xl"
+        title="Planes para comprar o vender sin inmobiliaria"
+        lead="Analizar un aviso es gratis y sin cuenta. Esta es una referencia para seguir tu compra o venta; no hay checkout ni pasarela conectada."
+      />
+      <div className="mx-auto max-w-6xl px-5 py-12">
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">Beta privada: esta pantalla muestra cómo serían los planes. Todavía no se cobra nada.</div>
-        <h1 className="mt-4 text-3xl font-black text-balance md:text-4xl">Planes para comprar o vender sin inmobiliaria</h1>
-        <p className="mt-3 max-w-2xl text-slate-500">
-          Analizar un aviso es gratis y sin cuenta. Esta es una referencia para seguir tu compra o venta; no hay checkout ni pasarela conectada.
-        </p>
         <div className="mt-6 flex items-center gap-3 text-sm">
           <label htmlFor="country" className="font-bold">País</label>
           <select id="country" value={country} onChange={e => setCountry(e.target.value as 'AR' | 'MX')} className="rounded-lg border border-slate-300 px-3 py-2">

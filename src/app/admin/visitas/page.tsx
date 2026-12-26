@@ -142,7 +142,7 @@ function IncidentsTab({
           {(i.status === 'OPEN' || i.status === 'IN_REVIEW') && (
             <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-100">
               <button onClick={() => resolve(i, 'ACTION_TAKEN')} disabled={busyId === i.id}
-                className="rounded-lg bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors">
+                className="rounded-lg bg-brand-900 hover:bg-brand-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors">
                 Registrar acción tomada
               </button>
               <button onClick={() => resolve(i, 'CLOSED')} disabled={busyId === i.id}
@@ -314,7 +314,7 @@ function PartnersTab({
             )}
             {p.status === 'SUSPENDED' && (
               <button onClick={() => setStatus(p, 'ACTIVE')} disabled={busyId === p.id}
-                className="rounded-lg bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors">
+                className="rounded-lg bg-brand-900 hover:bg-brand-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors">
                 Reactivar
               </button>
             )}
