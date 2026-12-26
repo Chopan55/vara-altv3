@@ -20,7 +20,7 @@ import {
  * Antes leía `mockTransaction` — una casa inventada en Pilar de USD 185.000 —
  * y como este hook alimenta al banner y al botón "Guiame" (montados en el
  * AppShell), VARA le daba a cada persona un consejo calculado sobre una
- * operación que no era la suya. Ese era el P0-1 de VARA_ALT_MASTER_AUDIT.md.
+ * operación que no era la suya. Ese era el P0-1 de docs/historico/VARA_ALT_MASTER_AUDIT.md.
  *
  * Ahora lee la operación activa real. Si no hay ninguna, no inventa una:
  * pasa `undefined` y `buildGuidanceContext` degrada a ceros, con lo cual el
