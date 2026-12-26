@@ -22,6 +22,8 @@ import {
 import type { MarketStore } from './store'
 import { listingsFromZonaprop } from './zonaprop'
 import { marketZones, zoneFor, zoneUrls, type MarketZone } from './zones'
+import { createHash } from 'node:crypto'
+import { detectListingPortal, isMexicoOnlyListing } from '../../scrape/listingSource'
 
 export type LiveClaim = 'start' | 'cached' | 'wait' | 'zone_fresh' | 'capped'
 
@@ -65,9 +67,34 @@ export interface LiveDeps {
 
 export interface LiveInput { url: string; neighborhood?: string; city?: string; community?: string }
 
-/** Clave del link normalizado: el id del aviso, sin dominio, query ni mayúsculas. */
+/**
+ * Clave del link normalizado, sin query ni mayúsculas.
+ *  - Zonaprop: el id del aviso (`zp-…`).
+ *  - Otros portales conocidos (MercadoLibre, Argenprop, Properati…): un hash del dominio y la ruta (`u-…`).
+ *    El barrido sigue siendo de la ZONA en Zonaprop; el link solo sirve de llave para la caché y los topes.
+ * Un link de un sitio que no es un portal conocido no tiene clave (→ 'unsupported').
+ */
 export function liveLinkKey(rawUrl: string): string {
-  return `zp-${brightDataListingId(validListingUrl(rawUrl).toString()).toLowerCase()}`.slice(0, 80)
+  try {
+    return `zp-${brightDataListingId(validListingUrl(rawUrl).toString()).toLowerCase()}`.slice(0, 80)
+  } catch { /* no es un aviso de Zonaprop: se prueba con los demás portales */ }
+  const url = new URL(rawUrl)
+  if (url.protocol !== 'https:' || url.username || url.password || url.port || !detectListingPortal(url.toString())) {
+    throw new Error('Portal no soportado.')
+  }
+  const host = url.hostname.toLowerCase().replace(/^www\./, '')
+  const pathname = url.pathname.toLowerCase().replace(/\/+$/, '')
+  return `u-${createHash('sha256').update(`${host}${pathname}`).digest('hex').slice(0, 32)}`
+}
+
+/**
+ * Avisos guardados de ESTA zona, buscados por sus nombres. No se usa la ciudad del aviso: «Capital Federal» es la
+ * misma para Palermo y Belgrano, y con 8 avisos de Belgrano Palermo figuraba como cubierto.
+ */
+async function countInZone(store: MarketStore, zone: MarketZone): Promise<number> {
+  const found = await Promise.all(zone.aliases.map(name =>
+    store.query({ neighborhood: name, city: name, limit: LIVE_LIMITS.minComparables })))
+  return new Set(found.flat().map(l => l.id)).size
 }
 
 export async function ensureLiveComparables(input: LiveInput, deps: LiveDeps): Promise<{ state: LiveState; zone?: string }> {
@@ -76,13 +103,12 @@ export async function ensureLiveComparables(input: LiveInput, deps: LiveDeps): P
 
   let linkKey: string
   try { linkKey = liveLinkKey(input.url) } catch { return { state: 'unsupported' } }
+  // El catálogo es de Argentina: San Isidro o Florida también existen en México y gastarían el tope diario.
+  if (isMexicoOnlyListing(input.url)) return { state: 'unsupported' }
   const zone = zoneFor(input, deps.zones ?? marketZones(env))
   if (!zone) return { state: 'unsupported' }
 
-  const existing = await deps.store.query({
-    neighborhood: input.neighborhood, city: input.city, community: input.community, limit: LIVE_LIMITS.minComparables,
-  })
-  if (existing.length >= LIVE_LIMITS.minComparables) return { state: 'have', zone: zone.slug }
+  if (await countInZone(deps.store, zone) >= LIVE_LIMITS.minComparables) return { state: 'have', zone: zone.slug }
 
   const claim = await deps.db.claim(linkKey, zone.slug, liveDailyCap(env), LIVE_LIMITS.cooldownHours)
   if (claim === 'cached') return { state: 'ready', zone: zone.slug }
@@ -121,6 +147,8 @@ export async function pollLiveComparables(url: string, deps: LiveDeps): Promise<
   if (progress.status !== 'ready') return { state: 'wait' }
   try {
     const listings = listingsFromZonaprop(await downloadSweep(deps.bd, row.snapshotId))
+    // Sin ningún aviso útil no hay comparables: si se marcara como hecho, la zona quedaría 7 días bloqueada y vacía.
+    if (listings.length === 0) throw new Error('barrido vacío')
     await deps.store.upsert(listings)
     await deps.db.finish(linkKey, 'ingested')
     return { state: 'ready' }

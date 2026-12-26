@@ -50,6 +50,7 @@ describe('Bright Data es opcional para /analizar', () => {
       'src/lib/analysis/market/brightdata.ts',
       'src/lib/analysis/market/live.ts',
       'src/lib/analysis/market/onlineSearch.ts',
+      'src/lib/analysis/market/sweepLog.ts',
       'src/lib/analysis/market/zones.ts',
       'src/lib/analysis/normalize.ts',
       'src/lib/analysis/types.ts',
