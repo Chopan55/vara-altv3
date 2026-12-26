@@ -20,7 +20,7 @@ export default function PlanesPage() {
       <PublicHeader action={{ href: '/analizar', label: 'Probar el análisis gratis' }} />
       <PageHero
         width="max-w-6xl"
-        title="Planes para comprar o vender sin inmobiliaria"
+        title="Planes para comprar o vender a tu ritmo"
         lead="Analizar un aviso es gratis y sin cuenta. Esta es una referencia para seguir tu compra o venta; no hay checkout ni pasarela conectada."
       />
       <div className="mx-auto max-w-6xl px-5 py-12">

@@ -8,6 +8,6 @@ export default function Image() {
   return ogCard({
     eyebrow: 'Planes',
     title: 'Analizar un aviso es gratis. Los planes, sin cobro durante la beta.',
-    subtitle: 'Precios de referencia en pesos argentinos o mexicanos. Sin comisión inmobiliaria.',
+    subtitle: 'Precios de referencia en pesos argentinos o mexicanos. VARA no cobra un porcentaje de la propiedad.',
   })
 }
