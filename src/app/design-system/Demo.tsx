@@ -24,7 +24,7 @@ const TONES: PastelTone[] = ['lilac', 'rose', 'sky', 'mint', 'sand']
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-4 border-t border-cream-line pt-8">
-      <h2 className="text-2xl font-bold [font-family:var(--font-family-serif)]">{title}</h2>
+      <h2 className="text-2xl font-bold">{title}</h2>
       {children}
     </section>
   )
@@ -40,7 +40,7 @@ export function DesignSystemDemo() {
       <div className="mx-auto max-w-5xl space-y-10">
         <header className="space-y-2">
           <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">Interno · no se publica</p>
-          <h1 className="text-4xl font-bold [font-family:var(--font-family-serif)] sm:text-5xl">Sistema de diseño VARA</h1>
+          <h1 className="text-4xl font-bold sm:text-5xl">Sistema de diseño VARA</h1>
           <p className="max-w-2xl text-ink-soft">Noche, menta y amarillo, sobre fondo claro. Todo sale de <code>src/styles/tokens.css</code>.</p>
         </header>
 
@@ -56,8 +56,8 @@ export function DesignSystemDemo() {
         </Block>
 
         <Block title="Tipografía">
-          <p className="text-5xl font-bold [font-family:var(--font-family-serif)]">Comprá sin nervios</p>
-          <p className="text-3xl font-bold [font-family:var(--font-family-serif)]">Un asesor en cada paso</p>
+          <p className="text-5xl font-bold">Comprá sin nervios</p>
+          <p className="text-3xl font-bold">Un asesor en cada paso</p>
           <p className="max-w-xl text-base">Cuerpo en Inter 16/24. Llavecita te acompaña y el escribano tiene la última palabra.</p>
         </Block>
 

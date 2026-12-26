@@ -82,7 +82,7 @@ export function DatosWizard({ form, set, toggleFeature, onDone }: {
 
       <p className="sr-only" aria-live="polite">Paso {i + 1} de {STEPS.length}: {step.question}</p>
       <form onSubmit={e => { e.preventDefault(); next() }} noValidate>
-        <h2 id="wizard-q" className="text-2xl font-bold text-slate-900 [font-family:var(--font-family-serif)]">{step.question}</h2>
+        <h2 id="wizard-q" className="text-2xl font-bold text-slate-900">{step.question}</h2>
         <p className="mt-2 flex gap-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
           <Info size={16} aria-hidden="true" className="mt-0.5 flex-shrink-0 text-slate-500" />{step.hint}
         </p>

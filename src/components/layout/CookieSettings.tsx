@@ -10,7 +10,7 @@ export function CookieSettingsButton({ variant = 'link' }: { variant?: 'link' | 
   const [open, setOpen] = useState(false)
   const className = variant === 'primary'
     ? 'rounded-full bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700'
-    : 'text-left hover:text-slate-900 hover:underline'
+    : 'text-left hover:text-white hover:underline'
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={className}>Configurar cookies</button>

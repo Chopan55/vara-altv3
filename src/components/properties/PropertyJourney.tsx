@@ -58,7 +58,7 @@ export function PropertyJourney({ mode = 'buy' }: { mode?: 'buy' | 'sell' }) {
   const STEPS = mode === 'sell' ? SELL_STEPS : BUY_STEPS
   return (
     <section aria-labelledby="camino-llaves" className="rounded-2xl border border-cream-line bg-white p-4">
-      <h2 id="camino-llaves" className="text-xl font-bold text-slate-900 [font-family:var(--font-family-serif)]">{mode === 'sell' ? 'De publicar a entregar las llaves' : 'Del primer vistazo a las llaves'}</h2>
+      <h2 id="camino-llaves" className="text-xl font-bold text-slate-900">{mode === 'sell' ? 'De publicar a entregar las llaves' : 'Del primer vistazo a las llaves'}</h2>
       <p className="mt-1 text-xs text-slate-600">{mode === 'sell' ? 'Los 4 pasos para vender, y qué te ofrece VARA en cada uno.' : 'Los 4 pasos que siguen, y qué te ofrece VARA en cada uno.'}</p>
       <ol className="mt-4 space-y-4">
         {STEPS.map(({ n, title, text, Icon, links }) => (

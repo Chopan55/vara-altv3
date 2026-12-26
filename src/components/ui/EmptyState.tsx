@@ -21,7 +21,7 @@ export function EmptyState({ icon: Icon, title, description, primary, secondary,
       <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand-50">
         <Icon size={26} strokeWidth={1.75} className="text-brand-600" aria-hidden="true" />
       </div>
-      <Heading className="text-xl font-bold text-slate-900 [font-family:var(--font-family-serif)]">{title}</Heading>
+      <Heading className="text-xl font-bold text-slate-900">{title}</Heading>
       <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-slate-600">{description}</p>
       {(primary || secondary) && (
         <div className="mt-5 flex flex-col items-center justify-center gap-2 sm:flex-row">
