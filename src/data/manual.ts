@@ -28,7 +28,7 @@ export interface Funcion {
 export interface GrupoFunciones { id: string; titulo: string; intro: string; funciones: Funcion[] }
 
 export const BENEFICIOS: { titulo: string; texto: string; emoji: string }[] = [
-  { emoji: '💰', titulo: 'Sin comisión inmobiliaria', texto: 'Compras o vendes directo con el dueño o el comprador. VARA no cobra un porcentaje de la propiedad: analizar un aviso es gratis y para seguir tu operación hay planes mensuales.' },
+  { emoji: '💰', titulo: 'Sin porcentaje sobre la propiedad', texto: 'Compras o vendes directo con el dueño o el comprador. VARA no cobra un porcentaje de la propiedad: analizar un aviso es gratis y para seguir tu operación hay planes mensuales.' },
   { emoji: '🧾', titulo: 'Ves cuánto te puede salir', texto: 'No solo el precio: una estimación de impuestos, honorarios del escribano y trámites, cada uno con su fuente, antes de comprometerte. Los montos finales los confirma el escribano.' },
   { emoji: '⚖️', titulo: 'Sabes si el precio está alto o bajo', texto: 'VARA compara la propiedad con avisos parecidos de la zona y te muestra dónde cae el precio. Te sirve para negociar.' },
   { emoji: '❓', titulo: 'Sabes qué preguntar antes de entregar dinero', texto: 'Te arma las preguntas para el vendedor y la consulta para el escribano, listas para mandar por WhatsApp.' },
@@ -57,7 +57,7 @@ export const FUNCIONES: GrupoFunciones[] = [
     intro: 'En el menú de la izquierda, con «Vendiendo» elegido, dentro de «Herramientas de venta».',
     funciones: [
       { nombre: 'Papeles de la venta', beneficio: 'Tener los papeles listos antes de publicar, para que no se caiga la venta cuando aparece el comprador.', uso: 'Toca «Empezar una venta» y marca cada papel que ya tienes.', donde: '«Papeles de la venta» en el menú.', requisito: 'cuenta' },
-      { nombre: 'Mi propiedad (armar el aviso)', beneficio: 'Un aviso completo y prolijo, sin depender de una inmobiliaria.', uso: 'Sigue los pasos «Preparación», «Revisión» y «Publicación». Eliges Zonaprop, Argenprop o MercadoLibre: VARA copia el texto y abre el portal.', donde: '«Mi propiedad» en el menú.', requisito: 'gratis' },
+      { nombre: 'Mi propiedad (armar el aviso)', beneficio: 'Un aviso completo y prolijo, armado por ti.', uso: 'Sigue los pasos «Preparación», «Revisión» y «Publicación». Eliges Zonaprop, Argenprop o MercadoLibre: VARA copia el texto y abre el portal.', donde: '«Mi propiedad» en el menú.', requisito: 'gratis' },
       { nombre: 'Precio', beneficio: 'Un punto de partida para el precio de publicación, y seguir consultas, visitas y ofertas.', uso: 'Carga la superficie, el precio que quieres y los datos de la propiedad; mira la estrategia sugerida.', donde: '«Precio» en el menú.', requisito: 'cuenta' },
       { nombre: 'Ficha para interesados', beneficio: 'Una ficha linda de tu propiedad para mandar o imprimir.', uso: 'Completa los datos que falten y toca «Guardar como PDF».', donde: 'En «Fotos y video», toca «Ficha para interesados».', requisito: 'gratis' },
       { nombre: 'Video con tus fotos', beneficio: 'Un video simple de tu propiedad para compartir, hecho con tus fotos.', uso: 'Sube las fotos, ordénalas, elige la música, toca «Armar recorrido» y después «Descargar».', donde: '«Fotos y video» en el menú.', requisito: 'gratis' },
@@ -90,7 +90,7 @@ export const FUNCIONES: GrupoFunciones[] = [
     intro: 'Funciones nuevas que estamos probando con un grupo de usuarios invitados. Pueden cambiar.',
     funciones: [
       { nombre: 'Asistente VARA', beneficio: 'Preguntar cualquier duda de tu operación (costos, plazos, papeles) y recibir una respuesta clara.', uso: 'Escribe tu pregunta y envíala; también puedes escuchar la respuesta.', donde: '«Asistente» en «Más», o el botón fijo «VARA AI» al pie del menú de la izquierda.', requisito: 'beta' },
-      { nombre: 'Ayuda para negociar', beneficio: 'Preparar tu oferta o contraoferta con una estrategia, sin el conflicto de interés de una inmobiliaria.', uso: 'Carga tu objetivo y la posición de la otra parte, y mira la estrategia y la próxima jugada sugeridas.', donde: '«Negociación» en «Mi operación».', requisito: 'beta' },
+      { nombre: 'Ayuda para negociar', beneficio: 'Preparar tu oferta o contraoferta con una estrategia pensada para tu objetivo.', uso: 'Carga tu objetivo y la posición de la otra parte, y mira la estrategia y la próxima jugada sugeridas.', donde: '«Negociación» en «Mi operación».', requisito: 'beta' },
       { nombre: 'Texto del aviso', beneficio: 'Un título y una descripción que venden mejor tu propiedad.', uso: 'Completa los datos de tu propiedad y pide el texto sugerido.', donde: '«Mi propiedad» en el menú.', requisito: 'beta' },
       { nombre: 'Revisar publicación', beneficio: 'Saber qué le falta a un aviso que ya publicaste para atraer más interesados.', uso: 'Pega el enlace o el texto de tu aviso y toca «Revisar».', donde: '«Publicación» en el menú (vendiendo).', requisito: 'beta' },
       { nombre: 'Fotos que venden', beneficio: 'Ver cómo quedaría un ambiente pintado, renovado o vacío.', uso: 'Elige una foto, cuenta qué quieres cambiar y toca «Pedir».', donde: '«Fotos y video» en el menú.', requisito: 'beta' },
