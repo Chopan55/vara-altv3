@@ -12,8 +12,9 @@ const pos = (v: number) => `${Math.min(100, Math.max(0, ((v - SCALE_MIN) / (SCAL
 /**
  * Tarjeta de la portada: la medición real de un aviso, en código (no una captura).
  * Sigue las piezas de la marca Medida: Veredicto (palabra + cifra + qué hacer), Regla (un punto por
- * aviso parecido, la mediana en tinta y el aviso medido en naranja) y Cifras (etiqueta a la izquierda,
+ * aviso parecido, la mediana en tinta y el aviso medido en menta oscura) y Cifras (etiqueta a la izquierda,
  * número a la derecha). Toda la tarjeta abre el análisis completo.
+ * Color del aviso: diseño Noche. Sobre fondo claro la menta #6ee7b7 no se lee, por eso emerald-600/700.
  */
 export function HomeMeasurement() {
   const copied = formatCopiedAt(M.example.copiedAt)
@@ -43,7 +44,7 @@ export function HomeMeasurement() {
         {/* Regla: dónde cae este aviso entre los parecidos */}
         <div className="mt-8" aria-hidden="true">
           <div className="relative h-10">
-            <span className="absolute bottom-full mb-1 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] font-semibold text-[#c2410c]" style={{ left: pos(M.asking) }}>
+            <span className="absolute bottom-full mb-1 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] font-semibold text-emerald-700" style={{ left: pos(M.asking) }}>
               Este aviso {num(M.asking)}
             </span>
             <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-slate-300" />
@@ -52,7 +53,7 @@ export function HomeMeasurement() {
               <span key={c} className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-slate-500" style={{ left: pos(c) }} />
             ))}
             <span className="absolute top-1 bottom-1 w-0.5 -translate-x-1/2 bg-ink" style={{ left: pos(M.median) }} />
-            <span className="absolute inset-y-0 w-1 -translate-x-1/2 rounded-sm bg-[#ff5b14]" style={{ left: pos(M.asking) }} />
+            <span className="absolute inset-y-0 w-1 -translate-x-1/2 rounded-sm bg-emerald-600" style={{ left: pos(M.asking) }} />
           </div>
           <div className="relative mt-1 h-4 font-mono text-[11px] text-ink-soft">
             <span className="absolute left-0 hidden sm:inline">{num(M.comparables[0])}</span>
