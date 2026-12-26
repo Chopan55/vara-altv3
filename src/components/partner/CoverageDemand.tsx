@@ -11,7 +11,7 @@ import { coverageDemand } from '@/lib/supabase/visits'
  * Solo totales y solo zonas con 3 pedidos o más (lo filtra la base). Sin datos, no se muestra:
  * nada de números de ejemplo.
  */
-export function CoverageDemand({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
+export function CoverageDemand({ tone = 'dark', cta = true }: { tone?: 'dark' | 'light'; cta?: boolean }) {
   const [rows, setRows] = useState<{ zone: string; requests: number }[]>([])
   const load = useCallback(async () => { setRows(await coverageDemand(8)) }, [])
   useLoad(load)
@@ -31,10 +31,10 @@ export function CoverageDemand({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
           </li>
         ))}
       </ul>
-      <Link href="/vara-visit/postular"
+      {cta && <Link href="/vara-visit/postular"
         className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--color-sun)] hover:bg-[var(--color-sun-hover)] px-4 text-sm font-bold text-ink transition-colors">
         Postularme en mi zona <ArrowRight size={14} aria-hidden="true" />
-      </Link>
+      </Link>}
     </div>
   )
 }
