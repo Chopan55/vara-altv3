@@ -42,10 +42,15 @@ export function summaryNotices(summary: CitedSummary): string[] {
     out.push('No pude leer texto de este PDF (parece un escaneo o una foto). Eso no quiere decir que esté todo en orden: revisalo con tu escribano.')
     return out
   }
+  // Primero y bien visible: palabras de riesgo que el lector no pudo citar.
+  const labels: Record<string, string> = { embargo: 'un embargo', inhibition: 'una inhibición', mortgage: 'una hipoteca', usufruct: 'un usufructo o derecho de habitación', litis: 'una anotación de litis', bankruptcy: 'una quiebra o concurso' }
+  for (const r of summary.unconfirmedRisks ?? []) {
+    out.push(`Atención: la página ${r.page} menciona ${labels[r.kind]} y no lo pude citar. Revisá esa página con tu escribano antes de seguir.`)
+  }
   if (summary.coverage === 'partial') {
     out.push(`Leí las primeras ${summary.pagesRead} de ${summary.pageCount} páginas. Lo que está después no se analizó.`)
   }
-  if (summary.findings.length === 0) {
+  if (summary.findings.length === 0 && !(summary.unconfirmedRisks?.length)) {
     out.push('No encontré datos para mostrar en las páginas que pude leer. Eso no prueba que no existan cargas ni restricciones: confirmalo con tu escribano.')
   }
   if (summary.discarded > 0) {
