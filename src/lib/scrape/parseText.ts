@@ -66,6 +66,15 @@ function firstInt(text: string, re: RegExp): number | undefined {
   return Number.isInteger(n) && n > 0 && n < 100 ? n : undefined
 }
 
+const ROOM_LABEL = 'ambientes?|dormitorios?|habitaciones|rec[aá]maras?|baños?|cocheras?|estacionamientos?'
+const SHEET_LINE = new RegExp(`^[ \\t]*(?:${ROOM_LABEL})[ \\t:]+\\d{1,2}\\b.*$`, 'gim')
+
+/** Filas de ficha técnica («Ambientes 3 · Dormitorios 2»): ahí el número va después de su nombre, no antes. */
+function sheetInt(text: string, label: string): number | undefined {
+  const rows = text.match(SHEET_LINE)?.join('\n')
+  return rows ? firstInt(rows, new RegExp(`(?:${label})[ \\t:]+(\\d{1,2})\\b`, 'i')) : undefined
+}
+
 type SurfaceKind = 'total' | 'covered' | 'lot'
 export interface FoundSurface { kind: SurfaceKind; m2: number; raw: string; explicit: boolean }
 
@@ -130,9 +139,9 @@ export function parseListingText(raw: string, opts: { mx?: boolean } = {}): Scra
   data.totalM2 = (surfaces.find(s => s.kind === 'total' && s.explicit)
     ?? surfaces.find(s => s.kind === 'total' && s.m2 !== data.coveredM2 && s.m2 !== data.lotM2))?.m2
 
-  data.rooms = firstInt(text, /(\d{1,2})\s*amb(?:ientes?|\.|\b)/i) ?? firstInt(text, /^[ \t]*ambientes?[ \t]*[:\n][ \t]*(\d{1,2})\b/im)
-  data.bedrooms = firstInt(text, /(\d{1,2})\s*(?:dormitorios?|dorm\.?|habitaciones|rec[aá]maras?)\b/i) ?? firstInt(text, /^[ \t]*(?:dormitorios?|habitaciones|rec[aá]maras?)[ \t]*[:\n][ \t]*(\d{1,2})\b/im)
-  data.bathrooms = firstInt(text, /(\d{1,2})\s*baños?\b/i) ?? firstInt(text, /^[ \t]*baños?[ \t]*[:\n][ \t]*(\d{1,2})\b/im)
+  data.rooms = sheetInt(text, 'ambientes?') ?? firstInt(text, /(\d{1,2})\s*amb(?:ientes?|\.|\b)/i) ?? firstInt(text, /^[ \t]*ambientes?[ \t]*[:\n][ \t]*(\d{1,2})\b/im)
+  data.bedrooms = sheetInt(text, 'dormitorios?|habitaciones|rec[aá]maras?') ?? firstInt(text, /(\d{1,2})\s*(?:dormitorios?|dorm\.?|habitaciones|rec[aá]maras?)\b/i) ?? firstInt(text, /^[ \t]*(?:dormitorios?|habitaciones|rec[aá]maras?)[ \t]*[:\n][ \t]*(\d{1,2})\b/im)
+  data.bathrooms = sheetInt(text, 'baños?') ?? firstInt(text, /(\d{1,2})\s*baños?\b/i) ?? firstInt(text, /^[ \t]*baños?[ \t]*[:\n][ \t]*(\d{1,2})\b/im)
 
   // Título: la primera línea con texto que no sea solo un precio.
   const firstLine = text.split('\n')

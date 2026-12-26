@@ -30,7 +30,7 @@ import type {
   ComparableEvidence, ExtractionQuality, PropertyAnalysis, SubjectProperty,
 } from '@/lib/analysis/types'
 import type { PhotoConditionResult } from '@/lib/analysis/photoCondition'
-import type { ManualListing } from './Entry'
+import type { ManualListing } from './ManualForm'
 import { resolveProvinceCode } from '@/lib/regulations'
 import { ENTRY_COPY } from '@/lib/copy'
 import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
