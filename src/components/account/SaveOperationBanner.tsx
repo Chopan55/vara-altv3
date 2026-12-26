@@ -40,7 +40,7 @@ export function SaveOperationBanner() {
           <span className="font-bold text-slate-800">Guarda tu operación.</span>{' '}
           Accede desde cualquier dispositivo.
         </p>
-        <Link href={accountUrl('/dashboard')} className="flex-shrink-0 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-brand-700">
+        <Link href={accountUrl('/dashboard')} className="flex-shrink-0 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-brand-700">
           Crear cuenta
         </Link>
         <button

@@ -19,7 +19,7 @@ export function BetaGateScreen() {
         <p className="mt-2 text-sm text-slate-600">
           Por ahora se entra con invitación. Si alguien te mandó un enlace o un código, usalo acá. Si no, pedíselo a quien te recomendó VARA.
         </p>
-        <Link href="/beta/canjear" className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
+        <Link href="/beta/canjear" className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
           <KeyRound size={15} aria-hidden="true" /> Tengo una invitación
         </Link>
         <p className="mt-4 text-xs text-slate-500">Mientras tanto, <Link href="/analizar" className="font-semibold text-brand-700 hover:underline">analizar un aviso es gratis y sin cuenta</Link>.</p>

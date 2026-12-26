@@ -71,7 +71,7 @@ function varaRecommendation(progress: number, docsOk: boolean, interiorPct: numb
   return {
     title: 'Buen avance — seguí revisando',
     body: 'Vas bien encaminado. Conviene completar los ítems restantes antes de comprometerse. El score final de la propiedad depende de esta revisión.',
-    color: 'bg-blue-50 border-blue-200',
+    color: 'bg-brand-50 border-brand-200',
   }
 }
 
@@ -414,7 +414,7 @@ export default function VisitasPage() {
         </Link>
 
         <Link href="/asistente"
-          className="flex items-center justify-center gap-2 w-full bg-slate-900 hover:bg-slate-800 rounded-2xl p-4 text-xs font-bold text-white transition-colors">
+          className="flex items-center justify-center gap-2 w-full bg-brand-900 hover:bg-brand-800 rounded-2xl p-4 text-xs font-bold text-white transition-colors">
           <MessageSquare size={14} /> Consultarle a VARA sobre esta propiedad
         </Link>
 

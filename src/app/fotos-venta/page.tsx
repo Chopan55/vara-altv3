@@ -134,7 +134,7 @@ export default function FotosVentaPage() {
             </div>
             <form className="mt-3 flex gap-2" onSubmit={e => { e.preventDefault(); if (current && !loading) void run() }}>
               <input value={instruction} onChange={e => setInstruction(e.target.value)} maxLength={300} placeholder={current ? 'Ej.: agregá una pileta en el fondo' : 'Primero elegí una foto'} disabled={!current || loading} aria-label="Tu pedido" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base sm:text-sm disabled:opacity-50" />
-              <button type="submit" disabled={!current || loading} className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{loading ? 'Generando…' : <><Sparkles size={14} /> Pedir</>}</button>
+              <button type="submit" disabled={!current || loading} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{loading ? 'Generando…' : <><Sparkles size={14} /> Pedir</>}</button>
             </form>
             <p className="mt-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">Función en prueba: usa inteligencia artificial, puede tardar un minuto y tiene un límite diario. Si todavía no está habilitada para tu cuenta, te lo avisamos.</p>
             {error && <p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}

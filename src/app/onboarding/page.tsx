@@ -551,7 +551,7 @@ function OnboardingInner() {
                   {propertyUrl.trim() && scrapeStatus === 'idle' && (
                     <button
                       onClick={() => handleScrape()}
-                      className="px-3 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors flex-shrink-0"
+                      className="px-3 py-3 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors flex-shrink-0"
                     >
                       Importar
                     </button>
@@ -589,7 +589,7 @@ function OnboardingInner() {
                     <button
                       onClick={() => handleScrape(pasteText)}
                       disabled={pasteText.trim().length < 150}
-                      className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-bold py-2.5 rounded-xl transition-colors"
+                      className="w-full bg-brand-900 hover:bg-brand-800 disabled:opacity-40 text-white text-xs font-bold py-2.5 rounded-full transition-colors"
                     >
                       {pasteText.trim().length < 150
                         ? `${country === 'MX' ? 'Pega el anuncio' : 'Pegá el aviso'} (${pasteText.trim().length}/150 caracteres)`

@@ -1,12 +1,14 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { COUNTRY_ALTERNATES, pageMetadata } from '@/lib/seo'
-import { Check } from 'lucide-react'
+import { Check, ClipboardCheck, Eye, FileText, KeyRound, Link2 } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
 import Image from 'next/image'
 import { LoopVideo } from '@/components/ui/LoopVideo'
 import { VaraLogo } from '@/components/ui/VaraLogo'
+import { NightGlow } from '@/components/ui/NightGlow'
+import { PublicHeader } from '@/components/layout/PublicHeader'
 import { Section } from '@/components/ui/Section'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { ButtonLink } from '@/components/ui/Button'
@@ -65,48 +67,73 @@ function HeroFeatures() {
   )
 }
 
+const HERO_STEPS = [
+  { icon: Link2, title: 'Pegas el aviso', body: 'Ves el costo total y cómo está el precio frente a avisos parecidos.' },
+  { icon: Eye, title: 'Preparas la visita', body: 'Llevas la lista de qué mirar. Si quieres, VARA Visit te acompaña.' },
+  { icon: FileText, title: 'Revisas los papeles', body: 'Sabes qué pedir y qué preguntarle a tu escribano o notario.' },
+  { icon: KeyRound, title: 'Ofertas y escrituras', body: 'Armas la oferta con argumentos y sabes cuánto dinero llevar al cierre.' },
+]
+
+/** Tarjeta del hero: qué hace VARA en cada paso de una compra. Sin cifras. */
+function HeroJourney() {
+  return (
+    <div className="mx-auto w-full max-w-md rounded-[2rem] bg-white p-6 text-ink shadow-2xl sm:p-8">
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <p className="text-sm font-semibold text-teal-700">Así te ayuda VARA</p>
+          <h2 className="mt-1 text-xl font-extrabold">Una compra, de principio a fin</h2>
+        </div>
+        <span className="rounded-full bg-teal-50 p-3 text-teal-700"><ClipboardCheck size={22} aria-hidden="true" /></span>
+      </div>
+      <ol className="mt-5 space-y-5">
+        {HERO_STEPS.map(({ icon: Icon, title, body }, i) => (
+          <li key={title} className="flex items-start gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-800"><Icon size={19} aria-hidden="true" /></span>
+            <div><p className="text-sm font-bold">{i + 1}. {title}</p><p className="mt-1 text-sm leading-relaxed text-ink-soft">{body}</p></div>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-6 border-t border-slate-200 pt-4 text-xs leading-relaxed text-ink-soft">También acompaña a quien vende. La revisión legal la hace tu escribano o notario.</p>
+    </div>
+  )
+}
+
 export default function LandingPage() {
   return (
     <main id="main-content" tabIndex={-1} className="home-warm min-h-screen bg-surface text-ink">
-      {/* Navegación: agrupada por familia, un solo CTA. */}
-      <header className="sticky top-0 z-50 border-b border-line/70 bg-surface/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
-          <VaraLogo size={26} />
-          <nav aria-label="Principal" className="hidden items-center gap-8 text-sm font-medium text-ink-soft md:flex">
-            <Link href="/#comprar" className="transition-colors hover:text-ink">Comprar</Link>
-            <Link href="/#vender" className="transition-colors hover:text-ink">Vender</Link>
-            <Link href="/#como-funciona" className="transition-colors hover:text-ink">Cómo funciona</Link>
-            <Link href="/planes" className="transition-colors hover:text-ink">Planes</Link>
-          </nav>
-          <div className="flex items-center gap-2">
-            <ButtonLink href="/login" variant="secondary">Entrar</ButtonLink>
-          </div>
-        </div>
-      </header>
+      <PublicHeader nav={[
+        { href: '/#comprar', label: 'Comprar' },
+        { href: '/#vender', label: 'Vender' },
+        { href: '/#como-funciona', label: 'Cómo funciona' },
+        { href: '/planes', label: 'Planes' },
+      ]} />
 
-      {/* 1 · Hero: la promesa y el producto real. */}
-      <Section space="md" width="wide" className="pt-4 md:pt-8">
-        <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-brand-800/40 bg-brand-800 px-5 pb-10 pt-10 text-center shadow-[var(--shadow-product)] sm:px-10 md:pb-14 md:pt-14">
-          {/* Fondo: un living real con luz de tarde, muy suave para que el texto se lea siempre. */}
-          <Image src="/marketing/video/hero-living.webp" alt="" fill preload sizes="(min-width: 1152px) 1152px, 100vw" className="-z-20 object-cover" />
-          <LoopVideo src="/marketing/video/hero-living.mp4" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-          {/* Velo cobalto sobre el video: mantiene el video de fondo (decisión de Pancho) y da potencia y contraste al texto blanco. */}
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(160deg,rgba(18,55,255,0.90)_0%,rgba(14,40,200,0.88)_55%,rgba(10,28,143,0.94)_100%)]" />
-          <Eyebrow tone="light">Argentina · México</Eyebrow>
-          <h1 className="font-display mt-6 text-4xl font-black leading-[1.05] tracking-tight text-white text-balance sm:text-5xl lg:text-6xl">
-            Compra o vende tu propiedad sin inmobiliaria, <span className="text-brand-200">con claridad y control</span>.
-          </h1>
-          <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-white/85 text-balance md:text-xl">
-            VARA analiza el aviso, te muestra el costo total de comprar (con gastos de escrituración e impuestos) y te dice qué documentos pedir antes de avanzar con tu escribano o notario. En Argentina y México.
-          </p>
-          {/* La acción primero: pegar el link de un aviso y ver cuánto vale. */}
-          <div className="mx-auto max-w-3xl">
+      {/* 1 · Hero noche: la promesa a la izquierda y el recorrido a la derecha (mismo armado que la landing de Visit Partner). */}
+      <div className="on-night relative isolate overflow-hidden bg-brand-950 text-white">
+        {/* Video de fondo (decisión de Pancho), muy tenue: el velo noche garantiza el contraste del texto. */}
+        <Image src="/marketing/video/hero-living.webp" alt="" fill preload sizes="100vw" className="-z-20 object-cover" />
+        <LoopVideo src="/marketing/video/hero-living.mp4" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-brand-950/88" />
+        <NightGlow />
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-10 md:pb-28 md:pt-16 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="min-w-0">
+            <Eyebrow tone="light">Argentina · México</Eyebrow>
+            <h1 className="font-display mt-6 text-4xl font-black leading-[1.04] tracking-tight text-balance sm:text-5xl lg:text-6xl">
+              Compra o vende tu propiedad sin inmobiliaria, <span className="text-highlight">con claridad y control</span>.
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+              VARA analiza el aviso, te muestra el costo total de comprar (con gastos de escrituración e impuestos) y te dice qué documentos pedir antes de avanzar con tu escribano o notario. En Argentina y México.
+            </p>
+            {/* La acción primero: pegar el link de un aviso y ver cuánto vale. */}
             <HeroAnalyze />
           </div>
+          <HeroJourney />
         </div>
+      </div>
 
+      <Section space="md" width="wide">
         {/* La forma de siempre vs. con VARA: se entiende en un segundo (sin cifras inventadas). */}
-        <div className="mx-auto mt-8 grid max-w-4xl gap-4 md:grid-cols-2" aria-label="La forma de siempre y la forma VARA">
+        <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-2" aria-label="La forma de siempre y la forma VARA">
           <PastelCard tone="rose" className="text-left">
             <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">La forma de siempre</p>
             <ul className="mt-3 space-y-2 text-sm text-ink">
@@ -164,9 +191,9 @@ export default function LandingPage() {
       {/* CTA final: el único acceso para clientes es entrar con su cuenta. */}
       <Section id="entrar" tone="brand" width="narrow">
         <h2 className="font-display text-center text-3xl font-extrabold text-white text-balance md:text-5xl">Tu operación, en un solo lugar.</h2>
-        <p className="mb-10 mt-4 text-center text-lg text-brand-200">Entra con tu cuenta y continúa con tu compra o tu venta.</p>
+        <p className="mb-10 mt-4 text-center text-lg text-slate-300">Entra con tu cuenta y continúa con tu compra o tu venta.</p>
         <div className="flex justify-center">
-          <ButtonLink href="/login" size="lg" variant="secondary">Entrar a VARA</ButtonLink>
+          <ButtonLink href="/login" size="lg" variant="sun">Entrar a VARA</ButtonLink>
         </div>
       </Section>
 
@@ -179,9 +206,9 @@ export default function LandingPage() {
       </Section>
 
       <StickyCta />
-      <footer className="relative -mt-8 rounded-t-[2rem] bg-night px-5 py-10 text-brand-200 md:-mt-12 md:rounded-t-[3.5rem] md:px-8">
+      <footer className="relative -mt-8 rounded-t-[2rem] bg-night px-5 py-10 text-slate-300 md:-mt-12 md:rounded-t-[3.5rem] md:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 md:flex-row">
-          <VaraLogo size={22} textColor="#ffffff" />
+          <VaraLogo size={22} tone="light" />
           <p className="text-xs text-brand-200">© 2026 VARA · Plataforma inmobiliaria</p>
           <nav aria-label="Pie" className="flex flex-wrap items-center justify-center gap-5 text-xs text-brand-200">
             <Link href="/como-usar" className="hover:text-white">Cómo usar VARA</Link>

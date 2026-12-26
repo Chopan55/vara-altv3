@@ -211,9 +211,9 @@ export default function OperacionPage() {
           </p>
           <div className="flex flex-col gap-2">
             {hasOps && fallbackOp ? (
-              <Link href={`/operacion/${fallbackOp.id}`} className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white">Abrir mi operación</Link>
+              <Link href={`/operacion/${fallbackOp.id}`} className="rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white">Abrir mi operación</Link>
             ) : (
-              <Link href={loadHref} className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white">Cargar propiedad</Link>
+              <Link href={loadHref} className="rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white">Cargar propiedad</Link>
             )}
             <Link href={checklistHref} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">Ver checklist documental</Link>
             <Link href="/dashboard" className="text-brand-600 text-sm font-semibold hover:underline">← Volver al inicio</Link>
@@ -494,8 +494,8 @@ export default function OperacionPage() {
             ESCRITURA:  { color: 'text-red-700',    bg: 'bg-red-50',    context: 'Confirma quién es el titular legal del inmueble',                    action: 'Solicitar al vendedor o estudio inmobiliario',     resolves: ['r-01', 'r-02'] },
             PLANOS:     { color: 'text-orange-700', bg: 'bg-orange-50', context: 'Verifica que lo construido coincide con lo aprobado municipalmente',  action: 'Solicitar al municipio o al vendedor',            resolves: ['r-03'] },
             IMPUESTOS:  { color: 'text-amber-700',  bg: 'bg-amber-50',  context: 'Certifica que no hay deudas que se transfieran al comprador',         action: 'Tramitar por gestor (5–10 días hábiles)',         resolves: ['r-04'] },
-            CONTRATOS:  { color: 'text-blue-700',   bg: 'bg-blue-50',   context: 'Documentación de identidad de las partes',                           action: 'Subir desde tu dispositivo' },
-            TASACIONES: { color: 'text-purple-700', bg: 'bg-purple-50', context: 'Valora el inmueble de forma objetiva',                               action: 'Contratar tasador (ver Red de Profesionales)' },
+            CONTRATOS:  { color: 'text-brand-700',   bg: 'bg-brand-50',   context: 'Documentación de identidad de las partes',                           action: 'Subir desde tu dispositivo' },
+            TASACIONES: { color: 'text-teal-700', bg: 'bg-teal-50', context: 'Valora el inmueble de forma objetiva',                               action: 'Contratar tasador (ver Red de Profesionales)' },
           }
           const received = txn.documents.filter(d => d.status === 'APPROVED' || d.status === 'RECEIVED').length
           const total = txn.documents.length
@@ -601,7 +601,7 @@ export default function OperacionPage() {
                     <div className={cn('w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0',
                       event.type === 'TASK_COMPLETED' ? 'bg-green-100' : event.type === 'STAGE_CHANGED' ? 'bg-brand-100' : 'bg-slate-100')}>
                       {event.type === 'TASK_COMPLETED' ? <CheckCircle2 size={12} className="text-green-600" /> :
-                       event.type === 'DOCUMENT_ADDED' ? <FileText size={12} className="text-blue-600" /> :
+                       event.type === 'DOCUMENT_ADDED' ? <FileText size={12} className="text-brand-600" /> :
                        <Clock size={12} className="text-slate-400" />}
                     </div>
                     {i < txn.timeline.length - 1 && <div className="w-px flex-1 bg-slate-100 my-1" />}
@@ -640,7 +640,7 @@ export default function OperacionPage() {
             </p>
             <Link
               href={designHref}
-              className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 text-sm font-bold px-5 py-3 rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 text-sm font-bold px-5 py-3 rounded-full transition-colors"
             >
               <Sparkles size={15} /> Abrir diseño
             </Link>

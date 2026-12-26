@@ -256,7 +256,7 @@ function PersonalStep({
 
       {error && <SaveError>{error}</SaveError>}
       <button onClick={save} disabled={busy || !name.trim() || hasProblems}
-        className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
+        className="w-full rounded-full bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
         {busy
           ? <Loader2 size={15} className="animate-spin" aria-hidden="true" />
           : <>Guardar y continuar <ArrowRight size={15} aria-hidden="true" /></>}
@@ -445,7 +445,7 @@ function ZoneStep({ partner, onSaved }: { partner: PartnerPublicProfile; onSaved
 
       {error && <SaveError>{error}</SaveError>}
       <button onClick={save} disabled={busy || !homeZone.trim() || services.length === 0 || !rateOk}
-        className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
+        className="w-full rounded-full bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
         {busy
           ? <Loader2 size={15} className="animate-spin" aria-hidden="true" />
           : <>Guardar y continuar <ArrowRight size={15} aria-hidden="true" /></>}
@@ -500,7 +500,7 @@ function IdentityStep({
       </Card>
 
       <button onClick={onNext}
-        className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
+        className="w-full rounded-full bg-brand-600 hover:bg-brand-700 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
         Continuar <ArrowRight size={15} aria-hidden="true" />
       </button>
     </div>
@@ -585,7 +585,7 @@ function ReferencesStep({
           <Field id="rcon" label="Correo electrónico o teléfono" value={contact}
             onChange={e => setContact(e.target.value)} />
           <button onClick={add} disabled={busy || !name.trim() || !relationship.trim()}
-            className="w-full rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 py-2.5 text-sm font-semibold text-white transition-colors">
+            className="w-full rounded-full bg-brand-900 hover:bg-brand-800 disabled:opacity-40 py-2.5 text-sm font-semibold text-white transition-colors">
             Agregar referencia
           </button>
         </div>
@@ -603,7 +603,7 @@ function ReferencesStep({
       </Card>
 
       <button onClick={onNext} disabled={!enough}
-        className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
+        className="w-full rounded-full bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
         {enough
           ? <>Continuar <ArrowRight size={15} aria-hidden="true" /></>
           : `Ingresa al menos ${MIN_REFERENCES_REQUIRED} referencias`}
@@ -642,7 +642,7 @@ function InterviewStep({
       </Card>
 
       <button onClick={onNext}
-        className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
+        className="w-full rounded-full bg-brand-600 hover:bg-brand-700 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
         Continuar a la capacitación <ArrowRight size={15} aria-hidden="true" />
       </button>
     </div>
@@ -720,7 +720,7 @@ function Quiz({
         )}
 
         <button onClick={onDone}
-          className="mt-5 w-full rounded-xl bg-brand-600 hover:bg-brand-700 py-3 text-sm font-semibold text-white transition-colors">
+          className="mt-5 w-full rounded-full bg-brand-600 hover:bg-brand-700 py-3 text-sm font-semibold text-white transition-colors">
           Volver
         </button>
       </Card>
@@ -760,7 +760,7 @@ function Quiz({
       )}
 
       <button onClick={submit} disabled={!complete || busy}
-        className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors">
+        className="w-full rounded-full bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors">
         {busy ? 'Corrigiendo…' : complete ? 'Entregar examen' : 'Responde todas las preguntas'}
       </button>
     </div>
@@ -833,7 +833,7 @@ function TrainingStep({
                     ))}
                   </ul>
                   <button onClick={async () => { await markModuleCompleted(partnerId, m.id); onChanged() }}
-                    className="mt-3 w-full rounded-lg bg-slate-900 hover:bg-slate-800 py-2 text-xs font-semibold text-white transition-colors">
+                    className="mt-3 w-full rounded-lg bg-brand-900 hover:bg-brand-800 py-2 text-xs font-semibold text-white transition-colors">
                     {done.has(m.id) ? 'Leído' : 'Marcar como leído'}
                   </button>
                 </div>
@@ -855,21 +855,21 @@ function TrainingStep({
 
       {!quizPassed && attemptsLeft > 0 && (
         <button onClick={() => setQuizOpen(true)} disabled={!allDone}
-          className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors">
+          className="w-full rounded-full bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-3 text-sm font-semibold text-white transition-colors">
           {!allDone ? 'Lee todos los módulos antes de presentar el examen'
             : `Rendir el examen (${attemptsLeft} intento${attemptsLeft > 1 ? 's' : ''})`}
         </button>
       )}
 
       {!quizPassed && attemptsLeft <= 0 && !allDone && (
-        <button disabled className="w-full rounded-xl bg-brand-600 disabled:opacity-40 py-3 text-sm font-semibold text-white">
+        <button disabled className="w-full rounded-full bg-brand-600 disabled:opacity-40 py-3 text-sm font-semibold text-white">
           Lee todos los módulos antes de presentar el examen
         </button>
       )}
 
       {quizPassed && (
         <button onClick={onNext}
-          className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
+          className="w-full rounded-full bg-brand-600 hover:bg-brand-700 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
           Continuar <ArrowRight size={15} aria-hidden="true" />
         </button>
       )}
@@ -912,7 +912,7 @@ function SupervisedStep({ verification }: { verification: PartnerVerification | 
       </Card>
 
       <Link href="/partner"
-        className="block w-full rounded-xl bg-brand-600 hover:bg-brand-700 py-3 text-center text-sm font-semibold text-white transition-colors">
+        className="block w-full rounded-full bg-brand-600 hover:bg-brand-700 py-3 text-center text-sm font-semibold text-white transition-colors">
         Volver al portal
       </Link>
     </div>
@@ -979,7 +979,7 @@ export default function PartnerOnboardingPage() {
             El alta de Visit Partner queda asociada a tu cuenta de VARA.
           </p>
           <Link href="/partner/entrar"
-            className="inline-block mt-5 rounded-xl bg-brand-600 hover:bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors">
+            className="inline-block mt-5 rounded-full bg-brand-600 hover:bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors">
             Entrar o crear cuenta
           </Link>
         </div>

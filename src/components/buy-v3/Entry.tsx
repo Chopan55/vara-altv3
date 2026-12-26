@@ -25,7 +25,7 @@ const BENEFITS = [
 ]
 
 /** Estilo común de los botones secundarios: cómodos de tocar y con foco visible. */
-const SECONDARY_BTN = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600'
+const SECONDARY_BTN = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600'
 
 type OnCapture = (listing: ManualListing, url?: string) => void
 
@@ -167,7 +167,7 @@ export function EntryForm({
             />
           </div>
           <button type="submit" disabled={!url.trim() || busy}
-            className="font-display inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-white px-6 text-base font-bold text-brand-800 shadow-sm transition hover:bg-brand-50 active:scale-[0.99] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            className="font-display inline-flex h-14 items-center justify-center gap-2 rounded-full bg-white px-6 text-base font-bold text-brand-800 shadow-sm transition hover:bg-brand-50 active:scale-[0.99] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
             Analizar <ArrowRight size={18} aria-hidden="true" />
           </button>
         </form>
@@ -199,7 +199,7 @@ export function EntryForm({
                 className="mt-3 w-full rounded-xl border border-slate-500 bg-white p-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-200" />
               <PastePreview text={text} mx={mx} />
               <button type="button" disabled={!canAnalyzePastedText(text, { mx })} onClick={() => onPasteText(text, url)}
-                className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+                className="mt-3 inline-flex min-h-11 items-center justify-center rounded-full bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
                 Analizar con este texto
               </button>
               {text.trim().length > 0 && !canAnalyzePastedText(text, { mx }) && (
@@ -414,7 +414,7 @@ export function ProgressPanel({
               <textarea value={pasted} onChange={e => setPasted(e.target.value)} rows={5} aria-label="Texto del aviso"
                 className="mt-2 w-full rounded-xl border border-slate-500 bg-white p-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-200" />
               <button type="button" disabled={!canAnalyzePastedText(pasted, { mx })} onClick={() => onPaste(pasted)}
-                className="mt-2 inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+                className="mt-2 inline-flex min-h-11 items-center justify-center rounded-full bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
                 Analizar este texto
               </button>
               {pasted.trim().length > 0 && !canAnalyzePastedText(pasted, { mx }) && <p className="mt-1 text-xs text-amber-800">{ENTRY_COPY.incompleteText}</p>}
@@ -510,7 +510,7 @@ function ManualForm({ mx, onSubmit, capture, disabled = false, actionLabel = 'An
           className="mt-1 w-full rounded-lg border border-slate-500 px-3 py-2 text-sm min-h-11" />
       </label>
       <button type="submit" disabled={!p || !currency || disabled}
-        className="rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50 sm:col-span-2 sm:justify-self-start">
+        className="rounded-full bg-brand-700 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50 sm:col-span-2 sm:justify-self-start">
         {actionLabel}
       </button>
     </form>
@@ -575,7 +575,7 @@ export function BlockedPaste({
       />
       <PastePreview text={text} mx={mx} />
       <button type="button" disabled={!canAnalyzePastedText(text, { mx })} onClick={() => onSubmit(text)}
-        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+        className="mt-3 inline-flex min-h-11 items-center justify-center rounded-full bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
         Analizar con este texto
       </button>
       {text.trim().length > 0 && !canAnalyzePastedText(text, { mx }) && (
@@ -627,7 +627,7 @@ export function BrightDataPanel({
         <p className="mt-1 text-sm text-slate-600">Pegá el encabezado donde aparecen el precio y los metros; lo analizamos igual.</p>
         {onImageCapture && <div className="mt-3"><ImageCapture mx={mx} onCapture={onImageCapture} onStart={onPause} /></div>}
         <textarea value={text} onChange={e => setText(e.target.value)} rows={5} aria-label="Encabezado del aviso" className="mt-3 w-full rounded-xl border border-slate-500 p-3 text-sm" placeholder={mx ? 'Pega aquí el encabezado del anuncio…' : 'Pegá acá el encabezado del aviso…'} />
-        <button type="button" disabled={!ready} onClick={() => onSubmit(text)} className="mt-2 min-h-11 rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white disabled:opacity-50">Analizar el texto pegado</button>
+        <button type="button" disabled={!ready} onClick={() => onSubmit(text)} className="mt-2 min-h-11 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white disabled:opacity-50">Analizar el texto pegado</button>
         <button type="button" onClick={() => setManual(!manual)} className="ml-3 min-h-11 text-sm font-semibold text-brand-700 underline">Cargar datos a mano</button>
         {manual && <ManualForm mx={mx} onSubmit={onManual} />}
       </div>
@@ -697,7 +697,7 @@ export function ProfilePrompt({
       <div className="mt-5 flex items-center gap-4">
         <button type="button" disabled={empty}
           onClick={() => onSubmit({ budget: num(budget), budgetCurrency: currency, location, bedrooms: num(bedrooms), mustHaves: must })}
-          className="rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-40 min-h-11">
+          className="rounded-full bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-40 min-h-11">
           Ver cómo encaja
         </button>
         <button type="button" onClick={onSkip} className="min-h-11 px-2 text-sm text-slate-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">Ahora no</button>

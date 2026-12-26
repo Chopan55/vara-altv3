@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { VaraLogo } from '@/components/ui/VaraLogo'
+import { PublicHeader } from '@/components/layout/PublicHeader'
+import { PageHero } from '@/components/ui/PageHero'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumbJsonLd } from '@/lib/seo'
 
@@ -13,16 +14,10 @@ export function LegalPage({ title, intro, sections, path }: { title: string; int
   return (
     <main className="min-h-screen bg-white text-slate-900">
       {path && <JsonLd data={breadcrumbJsonLd([{ name: title, path }])} />}
-      <header className="border-b border-slate-200/80">
-        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5">
-          <VaraLogo size={26} />
-          <Link href="/" className="text-sm font-bold text-brand-600 hover:underline">Volver al inicio</Link>
-        </div>
-      </header>
+      <PublicHeader action={{ href: '/', label: 'Volver al inicio' }} />
+      <PageHero title={title}><p className="text-sm text-slate-300">Última actualización: {LEGAL_UPDATED}</p></PageHero>
       <article className="mx-auto max-w-3xl px-5 py-12">
-        <h1 className="text-3xl font-black text-balance md:text-4xl">{title}</h1>
-        <p className="mt-2 text-sm text-slate-500">Última actualización: {LEGAL_UPDATED}</p>
-        <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
           Versión preliminar: VARA está en beta privada y este texto todavía no pasó por una revisión legal final.
         </div>
         <p className="mt-6 text-base leading-relaxed text-slate-700">{intro}</p>

@@ -21,17 +21,17 @@ export function EmptyState({ icon: Icon, title, description, primary, secondary,
       <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand-50">
         <Icon size={26} strokeWidth={1.75} className="text-brand-600" aria-hidden="true" />
       </div>
-      <Heading className="text-xl font-bold text-slate-900 [font-family:var(--font-family-serif)]">{title}</Heading>
+      <Heading className="text-xl font-bold text-slate-900">{title}</Heading>
       <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-slate-600">{description}</p>
       {(primary || secondary) && (
         <div className="mt-5 flex flex-col items-center justify-center gap-2 sm:flex-row">
           {primary && (
-            <Link href={primary.href} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+            <Link href={primary.href} className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
               {primary.label}
             </Link>
           )}
           {secondary && (
-            <Link href={secondary.href} className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+            <Link href={secondary.href} className="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
               {secondary.label}
             </Link>
           )}

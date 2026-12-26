@@ -66,7 +66,7 @@ export function OnboardingProgressCard({ progress }: { progress: OnboardingProgr
 
       {next && (
         <Link href={`/partner/onboarding?paso=${next.step}`}
-          className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--color-sun)] px-4 text-sm font-bold text-ink transition-colors hover:bg-[var(--color-sun-hover)]">
+          className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--color-sun)] px-4 text-sm font-bold text-ink transition-colors hover:bg-[var(--color-sun-hover)]">
           Seguir: {next.label} <ArrowRight size={14} aria-hidden="true" />
         </Link>
       )}

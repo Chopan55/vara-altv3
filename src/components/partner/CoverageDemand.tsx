@@ -32,7 +32,7 @@ export function CoverageDemand({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
         ))}
       </ul>
       <Link href="/vara-visit/postular"
-        className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--color-sun)] hover:bg-[var(--color-sun-hover)] px-4 text-sm font-bold text-ink transition-colors">
+        className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--color-sun)] hover:bg-[var(--color-sun-hover)] px-4 text-sm font-bold text-ink transition-colors">
         Postularme en mi zona <ArrowRight size={14} aria-hidden="true" />
       </Link>
     </div>

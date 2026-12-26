@@ -1,7 +1,8 @@
 import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
 import { JsonLd } from '@/components/seo/JsonLd'
 import type { Metadata } from 'next'
-import { VaraLogo } from '@/components/ui/VaraLogo'
+import { PublicHeader } from '@/components/layout/PublicHeader'
+import { PageHero } from '@/components/ui/PageHero'
 import { ButtonLink } from '@/components/ui/Button'
 import { Section } from '@/components/ui/Section'
 import { PageFaq } from '@/components/home/PageFaq'
@@ -21,20 +22,10 @@ export default function VaraPorDentroPage() {
   return (
     <main id="main-content" tabIndex={-1} className="home-warm min-h-screen bg-surface text-ink">
       <JsonLd data={breadcrumbJsonLd([{ name: 'Todo lo que hace VARA', path: '/vara-por-dentro' }])} />
-      <header className="sticky top-0 z-50 border-b border-line/70 bg-surface/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <VaraLogo size={26} />
-          <ButtonLink href="/login" variant="secondary">Entrar</ButtonLink>
-        </div>
-      </header>
-
-      <Section width="narrow" space="md">
-        <h1 className="font-display text-center text-3xl font-extrabold text-brand-900 text-balance md:text-5xl">Todo lo que hace VARA</h1>
-        <p className="mt-4 text-center text-lg text-ink-soft">Cada herramienta para comprar o vender sin inmobiliaria, con su detalle. Si preferís empezar por lo simple, pegá el link de un aviso.</p>
-        <div className="mt-6 flex justify-center">
-          <ButtonLink href="/#comprar" size="lg">Pegar el link de un aviso</ButtonLink>
-        </div>
-      </Section>
+      <PublicHeader />
+      <PageHero width="max-w-6xl" title="Todo lo que hace VARA" lead="Cada herramienta para comprar o vender sin inmobiliaria, con su detalle. Si preferís empezar por lo simple, pegá el link de un aviso.">
+        <ButtonLink href="/#comprar" variant="sun" size="lg">Pegar el link de un aviso</ButtonLink>
+      </PageHero>
 
       <CompareSection />
       <NegotiateSection />

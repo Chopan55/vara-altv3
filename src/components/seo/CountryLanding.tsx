@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Check } from 'lucide-react'
-import { VaraLogo } from '@/components/ui/VaraLogo'
+import { PublicHeader } from '@/components/layout/PublicHeader'
+import { PageHero } from '@/components/ui/PageHero'
 import { ButtonLink } from '@/components/ui/Button'
 import { Glyph } from '@/components/ui/Glyph'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -22,22 +23,16 @@ export function CountryLanding({ c }: { c: CountryLandingData }) {
     <main id="main-content" tabIndex={-1} lang={mx ? 'es-MX' : 'es-AR'} className="home-warm min-h-screen bg-surface text-ink">
       <JsonLd data={breadcrumbJsonLd([{ name: `VARA ${c.name}`, path: c.path }])} />
       <JsonLd data={serviceJsonLd({ name: `VARA ${c.name}`, description: c.answer, path: c.path, serviceType: 'Acompañamiento para comprar o vender una propiedad sin inmobiliaria', areaServed: c.name })} />
-      <header className="sticky top-0 z-50 border-b border-line/70 bg-surface/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <VaraLogo size={26} />
-          <ButtonLink href="/login" variant="secondary">Entrar</ButtonLink>
+      <PublicHeader />
+      <PageHero eyebrow={`VARA ${c.name}`} title={c.h1} lead={c.lead}>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <ButtonLink href="/analizar" variant="sun" size="lg">{c.cta}</ButtonLink>
+          <span className="text-sm text-slate-300">{c.analyzeHint}</span>
         </div>
-      </header>
+      </PageHero>
 
       <div className="mx-auto max-w-3xl px-5 py-12">
-        <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">VARA {c.name}</p>
-        <h1 className="font-display mt-2 text-3xl font-extrabold text-brand-900 text-balance md:text-4xl">{c.h1}</h1>
-        <p className="mt-3 text-lg text-ink-soft">{c.lead}</p>
-        <p className="mt-6 rounded-2xl border border-line bg-white p-5 text-ink">{c.answer}</p>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <ButtonLink href="/analizar">{c.cta}</ButtonLink>
-          <span className="text-sm text-ink-soft">{c.analyzeHint}</span>
-        </div>
+        <p className="rounded-3xl border border-line bg-white p-6 text-ink shadow-card">{c.answer}</p>
 
         <section className="mt-12">
           <h2 className="font-display text-2xl font-bold text-brand-900">{c.costsTitle}</h2>

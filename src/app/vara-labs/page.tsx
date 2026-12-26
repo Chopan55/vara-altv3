@@ -192,9 +192,9 @@ const FEATURES: LabFeature[] = [
 const ESTADO_CONFIG: Record<Estado, { label: string; color: string; bg: string }> = {
   LISTO:         { label: 'Ya está',        color: 'text-emerald-700', bg: 'bg-emerald-50' },
   BETA:          { label: 'Beta',           color: 'text-amber-700',   bg: 'bg-amber-50'   },
-  EN_DESARROLLO: { label: 'En desarrollo',  color: 'text-blue-700',    bg: 'bg-blue-50' },
+  EN_DESARROLLO: { label: 'En desarrollo',  color: 'text-brand-700',    bg: 'bg-brand-50' },
   PRONTO:        { label: 'Próximamente',   color: 'text-slate-600',   bg: 'bg-slate-100' },
-  EXPERIMENTO:   { label: 'Experimento',    color: 'text-purple-700',  bg: 'bg-purple-50' },
+  EXPERIMENTO:   { label: 'Experimento',    color: 'text-teal-700',  bg: 'bg-teal-50' },
   FUTURO:        { label: 'Futuro',         color: 'text-orange-700',  bg: 'bg-orange-50' },
 }
 
@@ -295,9 +295,9 @@ export default function VaraLabsPage() {
       <div className="max-w-4xl mx-auto px-4 py-5 pb-20 space-y-6">
         <Section label="Ya podés usarlo"       color="bg-emerald-100 text-emerald-700" features={byEstado('LISTO')} />
         <Section label="Beta activo"           color="bg-amber-100 text-amber-700"     features={byEstado('BETA')} />
-        <Section label="En desarrollo"         color="bg-blue-100 text-blue-700"       features={byEstado('EN_DESARROLLO')} />
+        <Section label="En desarrollo"         color="bg-brand-100 text-brand-700"       features={byEstado('EN_DESARROLLO')} />
         <Section label="Próximamente"          color="bg-slate-100 text-slate-600"     features={byEstado('PRONTO')} />
-        <Section label="Experimentos"          color="bg-purple-100 text-purple-700"   features={byEstado('EXPERIMENTO')} />
+        <Section label="Experimentos"          color="bg-teal-100 text-teal-700"   features={byEstado('EXPERIMENTO')} />
         <Section label="Futuro / Experimental" color="bg-orange-100 text-orange-700"   features={byEstado('FUTURO')} />
 
         <div className="bg-slate-900 rounded-2xl p-5">
@@ -312,7 +312,7 @@ export default function VaraLabsPage() {
           </p>
           <Link
             href="/asistente"
-            className="flex items-center justify-center gap-2 w-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold py-3 rounded-xl transition-colors"
+            className="flex items-center justify-center gap-2 w-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold py-3 rounded-full transition-colors"
           >
             <Sparkles size={13} /> Decirle a VARA qué necesito
           </Link>

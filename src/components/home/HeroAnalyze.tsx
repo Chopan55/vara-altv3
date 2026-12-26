@@ -37,8 +37,8 @@ export function HeroAnalyze() {
   }
 
   return (
-    <div className="mx-auto mt-9 max-w-2xl text-left">
-      <form onSubmit={submit} className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-2 shadow-lg transition-shadow focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600 sm:flex-row">
+    <div className="mt-9 max-w-2xl text-left">
+      <form onSubmit={submit} className="flex flex-col gap-2 rounded-[1.75rem] bg-white p-2 shadow-2xl transition-shadow focus-within:ring-2 focus-within:ring-action sm:rounded-full sm:flex-row">
         <label htmlFor="hero-url" className="sr-only">Enlace del anuncio</label>
         <div className="flex min-w-0 flex-1 items-center gap-2 px-3">
           <Link2 size={18} className="flex-shrink-0 text-ink-soft" aria-hidden="true" />
@@ -52,11 +52,11 @@ export function HeroAnalyze() {
             placeholder="Pega el enlace del anuncio"
             aria-invalid={!!error}
             aria-describedby={error ? 'hero-url-error' : 'hero-url-hint'}
-            className="min-w-0 flex-1 bg-transparent py-3 text-base text-ink outline-none placeholder:text-ink-soft"
+            className="min-w-0 flex-1 bg-transparent py-3 text-base text-ink outline-none focus-visible:!outline-none placeholder:text-ink-soft"
           />
         </div>
         <button type="submit"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-6 py-3.5 text-base font-semibold text-white transition-colors hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-action px-6 py-3.5 text-base font-bold text-brand-950 transition-colors hover:bg-action-hover">
           Ver cuánto cuesta <ArrowRight size={18} aria-hidden="true" />
         </button>
       </form>
@@ -65,16 +65,16 @@ export function HeroAnalyze() {
           <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />{error}
         </p>
       ) : (
-        <p id="hero-url-hint" className="mt-2 px-1 text-sm text-white/80">
+        <p id="hero-url-hint" className="mt-2 px-1 text-sm text-slate-300">
           Gratis y sin cuenta. Anuncios de Argentina y México. Si un portal impide leer el enlace, pega el texto o ingresa el precio.
         </p>
       )}
       {/* Para seguir una operación (compra o venta) se entra con la cuenta: el único acceso de clientes es Entrar. */}
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium">
+      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
         <Link href="/login" className="text-white hover:underline">Entrar</Link>
         <Link href="/analizar" className="text-white hover:underline">No tengo el enlace</Link>
         <Link href="/casos/vicente-lopez" className="text-white hover:underline">Ver un ejemplo real</Link>
-        <Link href="#como-funciona" className="text-white/80 hover:text-white">Ver cómo funciona</Link>
+        <Link href="#como-funciona" className="text-slate-300 hover:text-white">Ver cómo funciona</Link>
       </div>
     </div>
   )

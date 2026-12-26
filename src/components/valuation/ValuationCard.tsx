@@ -180,8 +180,8 @@ export function ValuationCard({ property }: { property: Property }) {
       )}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={() => { setMode(mode === 'link' ? null : 'link'); setNotice(null) }} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300"><Link2 size={12} aria-hidden="true" /> Sumar por link</button>
-        <button type="button" onClick={() => { setMode(mode === 'manual' ? null : 'manual'); setNotice(null) }} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300"><Plus size={12} aria-hidden="true" /> Sumar a mano</button>
+        <button type="button" onClick={() => { setMode(mode === 'link' ? null : 'link'); setNotice(null) }} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300"><Link2 size={12} aria-hidden="true" /> Sumar por link</button>
+        <button type="button" onClick={() => { setMode(mode === 'manual' ? null : 'manual'); setNotice(null) }} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300"><Plus size={12} aria-hidden="true" /> Sumar a mano</button>
       </div>
 
       {mode === 'link' && (
@@ -205,7 +205,7 @@ export function ValuationCard({ property }: { property: Property }) {
             {yesNo('garage', 'Cochera')}
             {yesNo('pool', 'Pileta')}
           </div>
-          <button type="submit" className="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-bold text-white hover:bg-slate-800">Sumar comparable</button>
+          <button type="submit" className="w-full rounded-full bg-brand-900 py-2.5 text-sm font-bold text-white hover:bg-brand-800">Sumar comparable</button>
         </form>
       )}
 
