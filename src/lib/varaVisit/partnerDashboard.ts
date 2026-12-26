@@ -118,3 +118,50 @@ export const REJECT_REASONS = [
   'Tengo otra visita',
   'No me siento cómodo con esta visita',
 ] as const
+
+export interface EarningsLine { visits: number; gross: number; vara: number; partner: number }
+export interface EarningsSummary {
+  currency: VisitBooking['currency']
+  /** Visitas completadas en el mes calendario de `now`. */
+  month: EarningsLine
+  /** Visitas confirmadas que todavía no se hicieron (no incluye las pendientes de aceptar). */
+  upcoming: EarningsLine
+  /** Todas las completadas. */
+  total: EarningsLine
+  /** Completadas, de la más reciente a la más vieja, con su reparto. */
+  completed: { booking: VisitBooking; split: { total: number; vara: number; partner: number } }[]
+}
+
+const UPCOMING_STATUSES: VisitBooking['status'][] = ['CONFIRMED', 'PARTNER_EN_ROUTE', 'ARRIVED', 'IN_PROGRESS']
+
+function line(list: VisitBooking[], split: (n: number) => { vara: number; partner: number }): EarningsLine {
+  return list.reduce<EarningsLine>((acc, b) => {
+    const s = split(b.price)
+    return { visits: acc.visits + 1, gross: acc.gross + b.price, vara: acc.vara + s.vara, partner: acc.partner + s.partner }
+  }, { visits: 0, gross: 0, vara: 0, partner: 0 })
+}
+
+/**
+ * Lo que el partner generó y lo que tiene por delante, con el reparto de VARA (payoutSplit).
+ * Solo cuenta visitas en la moneda del partner. Las canceladas no suman: hoy la base no
+ * distingue si una cancelación tardía se cobró, así que no se inventa ese ingreso.
+ */
+export function earningsSummary(
+  bookings: VisitBooking[],
+  currency: VisitBooking['currency'],
+  now: Date,
+  split: (n: number) => { total: number; vara: number; partner: number },
+): EarningsSummary {
+  const mine = bookings.filter(b => b.currency === currency)
+  const completed = mine
+    .filter(b => b.status === 'COMPLETED')
+    .sort((a, b) => `${b.requestedDate} ${b.requestedTime}`.localeCompare(`${a.requestedDate} ${a.requestedTime}`))
+  const monthKey = localDateKey(now).slice(0, 7)
+  return {
+    currency,
+    month: line(completed.filter(b => b.requestedDate.startsWith(monthKey)), split),
+    upcoming: line(mine.filter(b => UPCOMING_STATUSES.includes(b.status)), split),
+    total: line(completed, split),
+    completed: completed.map(b => ({ booking: b, split: split(b.price) })),
+  }
+}

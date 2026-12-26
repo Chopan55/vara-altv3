@@ -22,23 +22,24 @@ import {
 import { onboardingProgress } from '@/lib/varaVisit/onboardingProgress'
 import { OnboardingProgressCard } from '@/components/partner/OnboardingProgressCard'
 import { PartnerNotices } from '@/components/partner/PartnerNotices'
-import { NextVisitCard, VisitRow, RequestActions, Agenda, TierProgressCard, WorkControls } from '@/components/partner/PortalSections'
-import { nextVisit } from '@/lib/varaVisit/partnerDashboard'
+import { NextVisitCard, VisitRow, RequestActions, Agenda, TierProgressCard, WorkControls, EarningsGlance, EarningsPanel, RoleCard } from '@/components/partner/PortalSections'
+import { CoverageDemand } from '@/components/partner/CoverageDemand'
+import { nextVisit, earningsSummary } from '@/lib/varaVisit/partnerDashboard'
 import { formatVisitPrice } from '@/lib/varaVisit/pricing'
 import { TierBadge } from '@/components/visit/PartnerCard'
 
 /**
  * Portal del Visit Partner.
  *
- * Una pantalla, tres preguntas: qué tengo hoy, qué me falta para poder
- * trabajar, y cómo vengo.
+ * Una pantalla, cuatro preguntas: qué tengo hoy, qué me falta para poder
+ * trabajar, cuánto me corresponde y cómo vengo. Español neutro (tú).
  *
  * Decisión central: si el partner NO está activo, lo primero y más grande de
  * la pantalla es qué le falta. Un portal que muestra "0 visitas" sin explicar
  * por qué no llegan es una pantalla que genera bronca.
  */
 
-type Tab = 'hoy' | 'agenda' | 'perfil'
+type Tab = 'hoy' | 'agenda' | 'ingresos' | 'perfil'
 
 function BookingRow({ booking, children }: { booking: VisitBooking; children?: React.ReactNode }) {
   return (
@@ -99,7 +100,7 @@ function MetricsPanel({ partner }: { partner: PartnerPublicProfile }) {
   const m = partner.metrics
   return (
     <div className="bg-white rounded-[var(--radius-panel)] border border-cream-line p-4">
-      <h2 className="text-sm font-bold text-slate-900 mb-3">Cómo venís</h2>
+      <h2 className="text-sm font-bold text-slate-900 mb-3">Cómo vienes</h2>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Metric icon={Star} label="Calificación"
           value={m.averageRating === null ? '—' : m.averageRating.toFixed(2)}
@@ -299,27 +300,27 @@ export default function PartnerPortalPage() {
       <div className="min-h-screen bg-cream">
         <div className="max-w-2xl mx-auto px-4 lg:px-6 py-8">
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            Todavía no sos Visit Partner
+            Todavía no eres Visit Partner
           </h1>
           <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-            Mostrás propiedades o acompañás visitas, con un checklist y un reporte.
-            No sos agente inmobiliario y no participás de la negociación.
+            Muestras propiedades o acompañas visitas, con un checklist y un reporte.
+            No eres agente inmobiliario y no participas de la negociación.
           </p>
 
           <div className="mt-4 grid sm:grid-cols-2 gap-3 text-xs text-slate-600">
             <div className="rounded-[var(--radius-panel)] bg-white border border-cream-line p-4">
               <p className="font-bold text-slate-900 text-sm">Qué haces</p>
               <ul className="mt-1.5 space-y-1">
-                <li>• Llegás a horario y pedís el PIN antes de empezar.</li>
-                <li>• Seguís el checklist y registrás hechos, no opiniones.</li>
-                <li>• Cargás el reporte al terminar.</li>
+                <li>• Llegas a horario y pides el PIN antes de empezar.</li>
+                <li>• Sigues el checklist y registras hechos, no opiniones.</li>
+                <li>• Cargas el reporte al terminar.</li>
               </ul>
             </div>
             <div className="rounded-[var(--radius-panel)] bg-white border border-cream-line p-4">
               <p className="font-bold text-slate-900 text-sm">Qué no haces</p>
               <ul className="mt-1.5 space-y-1">
-                <li>• No negociás ni reemplazás a escribano, arquitecto o inspector.</li>
-                <li>• No cobrás por fuera de VARA.</li>
+                <li>• No negocias ni reemplazas a escribano, arquitecto o inspector.</li>
+                <li>• No cobras por fuera de VARA.</li>
                 <li>• No recibes llaves, salvo un protocolo especial acordado.</li>
               </ul>
             </div>
@@ -348,7 +349,7 @@ export default function PartnerPortalPage() {
               Empezar alta <ArrowRight size={15} aria-hidden="true" />
             </Link>
             <p className="text-[11px] text-slate-500 mt-3 leading-relaxed">
-              La revisión final es manual y la hace el equipo de VARA. Si no cumplís los
+              La revisión final es manual y la hace el equipo de VARA. Si no cumples los
               requisitos de verificación o de referencias, no se habilita el alta.
               {PAYMENT_NOTE_PARTNER} {CANCELLATION_POLICY.partnerText}
             </p>
@@ -364,6 +365,7 @@ export default function PartnerPortalPage() {
   const pendingReports = bookings.filter(b => b.status === 'COMPLETED' && !reported.has(b.id))
   const history = bookings.filter(b => !ACTIVE_VISIT_STATUSES.includes(b.status))
   const next = nextVisit(confirmed, now)
+  const earnings = earningsSummary(bookings, partner.currency, now, payoutSplit)
 
   return (
     <div className="min-h-screen bg-cream">
@@ -398,7 +400,7 @@ export default function PartnerPortalPage() {
           <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
             <p className="flex items-center gap-2 text-sm font-bold text-amber-900">
               <FileText size={14} aria-hidden="true" />
-              Tenés {pendingReports.length} reporte{pendingReports.length > 1 ? 's' : ''} pendiente{pendingReports.length > 1 ? 's' : ''}
+              Tienes {pendingReports.length} reporte{pendingReports.length > 1 ? 's' : ''} pendiente{pendingReports.length > 1 ? 's' : ''}
             </p>
             <p className="text-xs text-amber-800 mt-1">
               Una visita sin reporte queda incompleta y afecta tu completion rate.
@@ -416,13 +418,13 @@ export default function PartnerPortalPage() {
         )}
 
         <div className="flex gap-1 border-b border-cream-line mt-5" role="tablist">
-          {(['hoy', 'agenda', 'perfil'] as Tab[]).map(t => (
+          {(['hoy', 'agenda', 'ingresos', 'perfil'] as Tab[]).map(t => (
             <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
               className={cn(
                 'px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors',
                 tab === t ? 'border-ink text-ink' : 'border-transparent text-ink-soft hover:text-ink',
               )}>
-              {t === 'hoy' ? 'Hoy' : t === 'agenda' ? 'Agenda' : 'Perfil y nivel'}
+              {t === 'hoy' ? 'Hoy' : t === 'agenda' ? 'Agenda' : t === 'ingresos' ? 'Ingresos' : 'Perfil y nivel'}
             </button>
           ))}
         </div>
@@ -455,7 +457,17 @@ export default function PartnerPortalPage() {
               </section>
             )}
 
+            {partner.status === 'ACTIVE' && <EarningsGlance summary={earnings} onOpen={() => setTab('ingresos')} />}
+
             <WorkControls partner={partner} busy={pauseBusy} onTogglePause={togglePause} />
+
+            <CoverageDemand tone="light" cta={false} />
+          </div>
+        )}
+
+        {tab === 'ingresos' && (
+          <div className="mt-5">
+            <EarningsPanel summary={earnings} />
           </div>
         )}
 
@@ -478,6 +490,7 @@ export default function PartnerPortalPage() {
             <TierProgressCard partner={partner} />
             <MetricsPanel partner={partner} />
             <VerificationPanel verification={verification} training={training} />
+            <RoleCard />
           </div>
         )}
       </div>
