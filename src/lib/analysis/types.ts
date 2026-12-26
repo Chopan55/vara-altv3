@@ -96,11 +96,13 @@ export interface ListingFacts {
   /** Cuándo lo vimos. Es lo único de fecha que siempre tenemos. */
   observedAt: string
 
+  /** URLs de búsqueda en las que se observó este aviso, no barrios inferidos. */
+  marketSweepZones?: string[]
   photoHashes?: string[]
   description?: string
 }
 
-type FactKeys = Exclude<keyof ListingFacts, 'id' | 'url' | 'source' | 'country' | 'priceProvenance' | 'status' | 'observedAt'>
+type FactKeys = Exclude<keyof ListingFacts, 'id' | 'url' | 'source' | 'country' | 'priceProvenance' | 'status' | 'observedAt' | 'marketSweepZones'>
 
 export interface SubjectProperty {
   id: string

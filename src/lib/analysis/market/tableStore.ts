@@ -13,6 +13,7 @@
 
 import { norm } from '../normalize'
 import type { ListingFacts } from '../types'
+import type { SweepManifest } from './sweepScope'
 import {
   matchesZone, mergeListing, stillListed,
   type MarketStore, type StoredListing, type UpsertStats, type ZoneQuery,
@@ -33,6 +34,9 @@ export interface MarketRow {
 
 export interface MarketTable {
   getByIds(ids: string[]): Promise<MarketRow[]>
+  getSweep(id: string): Promise<SweepManifest | null>
+  saveSweep(sweep: SweepManifest): Promise<void>
+  latestSuccessful(zones: string[]): Promise<Map<string, string>>
   upsertRows(rows: MarketRow[]): Promise<void>
   /** Avisos de cualquiera de las zonas dadas (valores ya normalizados). */
   queryZone(zone: { country?: string; city?: string; neighborhood?: string; community?: string }, limit: number): Promise<MarketRow[]>
@@ -84,12 +88,16 @@ export function createTableStore(table: MarketTable): MarketStore {
       return stats
     },
 
+    getSweep: id => table.getSweep(id),
+    saveSweep: sweep => table.saveSweep(sweep),
     async query(q: ZoneQuery) {
       const zone = { country: q.country, city: col(q.city) ?? undefined, neighborhood: col(q.neighborhood) ?? undefined, community: col(q.community) ?? undefined }
       if (!zone.city && !zone.neighborhood && !zone.community) return []
       const limit = q.limit ?? 300
       const rows = await table.queryZone(zone, limit)
-      return stillListed(rows.map(r => r.facts).filter(l => matchesZone(l, q)))
+      const listings = rows.map(r => r.facts).filter(l => matchesZone(l, q))
+      const scopes = [...new Set(listings.flatMap(l => l.marketSweepZones ?? []))]
+      return stillListed(listings, await table.latestSuccessful(scopes))
         .sort((a, b) => (b.lastUpdatedAt ?? b.observedAt).localeCompare(a.lastUpdatedAt ?? a.observedAt))
         .slice(0, limit)
     },

@@ -81,8 +81,8 @@ describe('comparables', () => {
   })
 
   it('saca los que desaparecieron de los barridos, pero no vacía todo si el barrido está apagado', () => {
-    const at = (d: string) => listing({ id: d, observedAt: `${d}T00:00:00.000Z` })
-    expect(stillListed([at('2026-10-15'), at('2026-10-08'), at('2026-09-01')]).map(l => l.id))
+    const at = (d: string) => listing({ id: d, marketSweepZones: ['zona-test'], observedAt: `${d}T00:00:00.000Z` })
+    expect(stillListed([at('2026-10-15'), at('2026-10-08'), at('2026-09-01')], new Map([['zona-test', '2026-10-15T00:00:00.000Z']])).map(l => l.id))
       .toEqual(['2026-10-15', '2026-10-08'])
     expect(stillListed([at('2026-09-01')])).toHaveLength(1)
     expect(stillListed([])).toEqual([])
