@@ -70,7 +70,7 @@ export function EarningsSimulator() {
             <input
               id="sim-visits" type="range" min={MIN_VISITS} max={MAX_VISITS} step={1} value={visits}
               onChange={e => setVisits(Number(e.target.value))}
-              className="mt-3 w-full accent-amber-300"
+              className="mt-3 w-full accent-white"
             />
             <p className="mt-1 text-xs text-slate-400">Eliges cuántas aceptar y cuándo. VARA no te asigna un mínimo.</p>
           </div>
@@ -82,7 +82,7 @@ export function EarningsSimulator() {
             <input
               id="sim-rate" type="range" min={r.min} max={r.max} step={r.step} value={rate}
               onChange={e => setRate(Number(e.target.value))}
-              className="mt-3 w-full accent-amber-300"
+              className="mt-3 w-full accent-white"
             />
             <p className="mt-1 text-xs text-slate-400">
               Tu tarifa real la defines dentro de las bandas que publica VARA:{' '}
@@ -93,13 +93,13 @@ export function EarningsSimulator() {
           </div>
         </div>
 
-        <div className="flex flex-col justify-center rounded-2xl bg-gradient-to-br from-emerald-400/20 to-teal-300/10 p-6 ring-1 ring-emerald-300/30">
-          <p className="flex items-center gap-2 text-sm font-semibold text-emerald-200">
+        <div className="flex flex-col justify-center rounded-2xl bg-gradient-to-br from-brand-400/20 to-brand-300/10 p-6 ring-1 ring-white/15">
+          <p className="flex items-center gap-2 text-sm font-semibold text-brand-200">
             <TrendingUp size={16} aria-hidden="true" /> Lo que te queda por mes (estimado)
           </p>
           <p aria-live="polite" className="font-display mt-2 text-4xl font-black tracking-tight text-white tabular-nums sm:text-5xl">
             {money(split.partner)}
-            <span className="ml-1 text-base font-semibold text-emerald-200">/ mes</span>
+            <span className="ml-1 text-base font-semibold text-brand-200">/ mes</span>
           </p>
           <dl className="mt-4 space-y-1.5 text-sm tabular-nums">
             <div className="flex justify-between gap-3 text-slate-200">
