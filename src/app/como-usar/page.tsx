@@ -1,3 +1,6 @@
+import type { Metadata } from 'next'
+import { breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
+import { JsonLd } from '@/components/seo/JsonLd'
 import Link from 'next/link'
 import { ArrowRight, Lightbulb, BookOpen, Link2, Download, ShieldAlert, LifeBuoy, Sparkles, LayoutGrid, Smartphone, Laptop } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
@@ -7,22 +10,25 @@ import { GuideImage } from '@/components/manual/GuideImage'
 import { HelpSearch } from '@/components/manual/HelpSearch'
 import { BENEFICIOS, FUNCIONES, PROBLEMAS, REQUISITO_TEXTO, type Requisito } from '@/data/manual'
 
-export const metadata = {
-  title: 'Cómo usar VARA',
+export const metadata: Metadata = pageMetadata({
+  path: '/como-usar',
+  title: 'Cómo usar VARA para comprar o vender sin inmobiliaria',
+  absoluteTitle: true,
   description: 'Guía paso a paso, con fotos, para comprar o vender sin inmobiliaria aunque nunca hayas usado una aplicación así.',
-  alternates: { canonical: '/como-usar' },
-}
+  ownImage: true,
+})
 
 /**
  * Manual de usuario para personas con poca experiencia en tecnología. Cada paso sale
  * de lo que la app hace hoy (botones verificados en el código el 23-24/11/2026 y
  * auditados por Codex y Gemini). Las capturas son de VARA, sin datos de nadie.
- * Si cambia un botón, se cambia acá y en el PDF (public/manual/Manual_VARA.pdf).
+ * Si cambia un botón, se cambia aquí y en el PDF (public/manual/Manual_VARA.pdf).
  */
 
 export default function ComoUsarPage() {
   return (
     <main className="min-h-screen bg-surface text-ink">
+      <JsonLd data={breadcrumbJsonLd([{ name: 'Cómo usar VARA', path: '/como-usar' }])} />
       <header className="border-b border-line bg-white/80 print:hidden">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
           <VaraLogo size={26} />
@@ -31,12 +37,12 @@ export default function ComoUsarPage() {
       </header>
 
       {/* Portada */}
-      <section className="mx-auto max-w-5xl px-5 pt-10">
-        <div className="rounded-3xl bg-gradient-to-br from-brand-900 via-brand-700 to-violet-600 p-8 text-white md:p-12">
+      <section id="main-content" tabIndex={-1} className="mx-auto max-w-5xl px-5 pt-10">
+        <div className="rounded-3xl bg-gradient-to-br from-brand-900 via-brand-700 to-brand-500 p-8 text-white md:p-12">
           <p className="text-sm font-semibold uppercase tracking-wide text-brand-100">Guía para empezar</p>
           <h1 className="font-display mt-2 text-4xl font-black leading-tight md:text-6xl">Cómo usar VARA</h1>
           <p className="mt-4 max-w-2xl text-lg text-brand-50 md:text-xl">Paso a paso y con fotos, para comprar o vender tu casa o departamento sin inmobiliaria, aunque nunca hayas usado una aplicación así.</p>
-          <p className="mt-3 max-w-2xl text-brand-100">VARA te estima los costos, te muestra si el precio está alto o bajo, te avisa los riesgos y te dice qué sigue. No reemplaza al escribano ni publica por vos.</p>
+          <p className="mt-3 max-w-2xl text-brand-100">VARA te estima los costos, te muestra si el precio está alto o bajo, te avisa los riesgos y te dice qué sigue. No reemplaza al escribano ni publica por ti.</p>
           <a href="/manual/Manual_VARA.pdf" download
             className="mt-6 print:hidden inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-5 font-semibold text-brand-800 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
             <Download size={18} aria-hidden="true" /> Descargar la guía en PDF
@@ -50,11 +56,11 @@ export default function ComoUsarPage() {
           { href: '#glosario', title: 'Palabras que vas a leer', terms: GLOSARIO.map(([term]) => term).join(' ') },
         ]} />
 
-        <nav aria-label="Elegí qué querés hacer" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 print:hidden">
+        <nav aria-label="Elige qué quieres hacer" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 print:hidden">
           {[
-            { href: '#beneficios', icon: Sparkles, t: 'Lo que VARA hace por vos' },
+            { href: '#beneficios', icon: Sparkles, t: 'Lo que VARA hace por ti' },
             { href: '#glosario', icon: BookOpen, t: 'Palabras que vas a leer' },
-            { href: '#link', icon: Link2, t: 'Cómo copiar el link de un aviso' },
+            { href: '#link', icon: Link2, t: 'Cómo copiar el enlace de un aviso' },
             ...GUIDES.map(g => ({ href: `#${g.id}`, icon: g.icon, t: g.title })),
             { href: '#funciones', icon: LayoutGrid, t: 'Todas las funciones' },
             { href: '#problemas', icon: LifeBuoy, t: 'Resolver un problema' },
@@ -71,8 +77,8 @@ export default function ComoUsarPage() {
 
       {/* Beneficios */}
       <section id="beneficios" className="mx-auto max-w-5xl scroll-mt-6 px-5 pt-12 print:break-before-page">
-        <h2 className="font-display text-2xl font-extrabold text-brand-900 md:text-3xl">Lo que VARA hace por vos</h2>
-        <p className="mt-2 text-ink-soft">VARA es una página web que te acompaña para comprar o vender una propiedad por tu cuenta. La usás desde el celular o la computadora.</p>
+        <h2 className="font-display text-2xl font-extrabold text-brand-900 md:text-3xl">Lo que VARA hace por ti</h2>
+        <p className="mt-2 text-ink-soft">VARA es una página web que te acompaña para comprar o vender una propiedad por tu cuenta. La usas desde el celular o la computadora.</p>
         <div className="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {BENEFICIOS.map(b => (
             <div key={b.titulo} className="rounded-2xl border border-line bg-white p-5 break-inside-avoid">
@@ -82,18 +88,18 @@ export default function ComoUsarPage() {
             </div>
           ))}
         </div>
-        <Box tone="info" title="Qué necesitás para empezar">Un celular o computadora con internet y el aviso de la propiedad que te interesa. Para analizar un aviso <strong>no hace falta crear una cuenta</strong>. Para guardar y seguir tu operación, sí (con tu mail y una contraseña).</Box>
+        <Box tone="info" title="Qué necesitas para empezar">Un celular o computadora con internet y el aviso de la propiedad que te interesa. Para analizar un aviso <strong>no hace falta crear una cuenta</strong>. Para guardar y seguir tu operación, sí (con tu correo electrónico y una contraseña).</Box>
       </section>
 
-      {/* Empezá por acá */}
+      {/* Empieza por aquí */}
       <section className="mx-auto max-w-5xl px-5 pt-10">
         <div className="rounded-3xl border-2 border-brand-200 bg-brand-50 p-6">
-          <h2 className="font-display text-2xl font-extrabold text-brand-900">Empezá por acá: tu primer análisis en 3 pasos</h2>
+          <h2 className="font-display text-2xl font-extrabold text-brand-900">Empieza por aquí: tu primer análisis en 3 pasos</h2>
           <ol className="mt-4 grid gap-3 md:grid-cols-3">
             {[
-              ['Copiá el link del aviso', 'El aviso de la propiedad que te interesa, en Zonaprop, Argenprop, MercadoLibre o Inmuebles24.', '#link'],
-              ['Pegalo en VARA', 'En la página de inicio, donde dice «Pegá el link del aviso», y tocá «Ver cuánto sale».', '#analizar'],
-              ['Mirá el resultado', 'Precio, gastos estimados, si está caro o barato y qué preguntar antes de dar plata.', '#analizar'],
+              ['Copia el enlace del aviso', 'El aviso de la propiedad que te interesa, en Zonaprop, Argenprop, MercadoLibre o Inmuebles24.', '#link'],
+              ['Pega el enlace en VARA', 'En la página de inicio, donde dice «Pega el enlace del anuncio», y selecciona «Ver cuánto cuesta».', '#analizar'],
+              ['Mira el resultado', 'Precio, gastos estimados, si está caro o barato y qué preguntar antes de dar plata.', '#analizar'],
             ].map(([t, d, h], i) => (
               <li key={t} className="rounded-2xl bg-white p-4">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-700 font-bold text-white" aria-hidden="true">{i + 1}</span>
@@ -109,7 +115,7 @@ export default function ComoUsarPage() {
       {/* Glosario */}
       <section id="glosario" className="mx-auto max-w-5xl scroll-mt-6 px-5 py-12 print:break-before-page">
         <h2 className="font-display text-2xl font-extrabold text-brand-900 md:text-3xl">Palabras que vas a leer</h2>
-        <p className="mt-2 text-ink-soft">Si alguna palabra no te suena, buscala acá.</p>
+        <p className="mt-2 text-ink-soft">Si alguna palabra no te suena, búscala aquí.</p>
         <dl className="mt-6 grid gap-3 md:grid-cols-2">
           {GLOSARIO.map(([t, d]) => (
             <div key={t} className="rounded-2xl border border-line bg-white p-4">
@@ -124,27 +130,27 @@ export default function ComoUsarPage() {
       {/* Cómo copiar un link */}
       <section id="link" className="scroll-mt-6 bg-white print:break-before-page">
         <div className="mx-auto max-w-5xl px-5 py-12">
-          <h2 className="font-display text-2xl font-extrabold text-brand-900 md:text-3xl">Cómo copiar el link de un aviso</h2>
-          <p className="mt-2 text-ink-soft">Es lo primero que vas a hacer. Elegí cómo lo estás mirando.</p>
+          <h2 className="font-display text-2xl font-extrabold text-brand-900 md:text-3xl">Cómo copiar el enlace de un aviso</h2>
+          <p className="mt-2 text-ink-soft">Es lo primero que vas a hacer. Elige cómo lo estás mirando.</p>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl border border-line p-5">
               <p className="font-bold text-brand-900"><Glyph icon={Smartphone} tone="brand" size={16} className="mr-1.5" />Desde el celular</p>
               <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-ink-soft">
-                <li>Abrí el aviso que te interesa (en la aplicación del portal o en internet).</li>
-                <li>Buscá el botón <B>Compartir</B>. Suele ser un ícono con una flechita o con tres puntitos unidos.</li>
-                <li>Tocá <B>Copiar enlace</B> (o <B>Copiar link</B>). Listo: el link quedó guardado en tu celular.</li>
+                <li>Abre el aviso que te interesa (en la aplicación del portal o en internet).</li>
+                <li>Busca el botón <B>Compartir</B>. Suele ser un ícono con una flechita o con tres puntitos unidos.</li>
+                <li>Toca <B>Copiar enlace</B> (o <B>Copiar link</B>). Listo: el enlace quedó guardado en tu celular.</li>
               </ol>
             </div>
             <div className="rounded-2xl border border-line p-5">
               <p className="font-bold text-brand-900"><Glyph icon={Laptop} tone="brand" size={16} className="mr-1.5" />Desde la computadora</p>
               <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-ink-soft">
-                <li>Abrí el aviso en tu navegador (Chrome, Safari o el que uses).</li>
-                <li>Hacé un clic en la barra de arriba de todo, donde está la dirección que empieza con «https://». Se pinta de azul.</li>
-                <li>Apretá a la vez <strong>Ctrl + C</strong> (en Mac, <strong>Cmd + C</strong>). Listo: quedó copiado.</li>
+                <li>Abre el aviso en tu navegador (Chrome, Safari o el que uses).</li>
+                <li>Haz un clic en la barra de arriba de todo, donde está la dirección que empieza con «https://». Se pinta de azul.</li>
+                <li>Presiona a la vez <strong>Ctrl + C</strong> (en Mac, <strong>Cmd + C</strong>). Listo: quedó copiado.</li>
               </ol>
             </div>
           </div>
-          <Box tone="tip" title="¿No encontrás el link?">No pasa nada. En VARA también podés pegar el texto del aviso o escribir vos el precio y los metros.</Box>
+          <Box tone="tip" title="¿No encuentras el enlace?">No pasa nada. En VARA también puedes pegar el texto del aviso o escribir tú el precio y los metros.</Box>
         </div>
       </section>
 
@@ -159,9 +165,9 @@ export default function ComoUsarPage() {
             <p className="mt-2 max-w-2xl text-ink-soft">{g.intro}</p>
             <dl className="mt-4 grid gap-3 rounded-2xl bg-brand-50 p-4 text-sm sm:grid-cols-3">
               {[
-                ['Qué necesitás', g.meta.necesitas],
+                ['Qué necesitas', g.meta.necesitas],
                 ['Tiempo estimado', g.meta.tarda],
-                ['Qué obtenés', g.meta.resultado],
+                ['Qué obtienes', g.meta.resultado],
               ].map(([title, value]) => (
                 <div key={title}><dt className="font-bold text-brand-900">{title}</dt><dd className="mt-1 text-ink-soft">{value}</dd></div>
               ))}
@@ -190,7 +196,7 @@ export default function ComoUsarPage() {
       <section id="funciones" className="scroll-mt-6 bg-white print:break-before-page">
         <div className="mx-auto max-w-5xl px-5 py-12">
           <h2 className="font-display text-2xl font-extrabold text-brand-900 md:text-3xl">Todas las funciones</h2>
-          <p className="mt-2 text-ink-soft">Qué podés hacer con VARA, para qué te sirve cada cosa y dónde la encontrás.</p>
+          <p className="mt-2 text-ink-soft">Qué puedes hacer con VARA, para qué te sirve cada cosa y dónde la encuentras.</p>
           <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
             {(Object.keys(REQUISITO_TEXTO) as Requisito[]).map(r => <span key={r} className={`rounded-full px-2.5 py-1 ${REQ_COLOR[r]}`}>{REQUISITO_TEXTO[r]}</span>)}
           </div>
@@ -217,7 +223,7 @@ export default function ComoUsarPage() {
       </section>
 
       <section id="problemas" className="mx-auto max-w-5xl scroll-mt-6 px-5 py-12">
-        <h2 className="font-display text-2xl font-extrabold text-brand-900 md:text-3xl">Resolvé un problema</h2>
+        <h2 className="font-display text-2xl font-extrabold text-brand-900 md:text-3xl">Resuelve un problema</h2>
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           {PROBLEMAS.map(problem => (
             <article key={problem.id} id={problem.id} className="scroll-mt-6 break-inside-avoid rounded-2xl border border-line bg-white p-5">
@@ -237,23 +243,23 @@ export default function ComoUsarPage() {
         <h2 className="font-display flex items-center gap-2 text-2xl font-extrabold text-brand-900 md:text-3xl"><Lightbulb size={26} aria-hidden="true" /> Consejos y dónde pedir ayuda</h2>
         <Box tone="tip" title="Buenas prácticas">
           <ol className="list-decimal space-y-1 pl-5">
-            <li>Antes de dar plata, pedí todo lo que aparece en «Lo que falta confirmar».</li>
+            <li>Antes de entregar dinero, pide todo lo que aparece en «Lo que falta confirmar».</li>
             <li>Los precios de los avisos son los que se piden, no los que se pagan: sirven para negociar.</li>
-            <li>Compará al menos 3 propiedades parecidas antes de ofertar.</li>
+            <li>Compara al menos 3 propiedades parecidas antes de ofertar.</li>
             <li>Mandale al escribano la consulta que te arma VARA: vas a llegar con las preguntas claras.</li>
           </ol>
         </Box>
         <Box tone="warn" title="Cuidado con">
           <ol className="list-decimal space-y-1 pl-5">
             <li>Dejar una seña sin papeles revisados.</li>
-            <li>Firmar algo que no entendés: preguntá antes.</li>
+            <li>Firmar algo que no entiendes: pregunta antes.</li>
             <li>Pasar tu contraseña a otra persona: no la compartas con nadie, aunque diga que es de VARA.</li>
           </ol>
         </Box>
-        <Box tone="info" title="Si te trabás">
+        <Box tone="info" title="Si necesitas ayuda">
           <ol className="list-decimal space-y-1 pl-5">
-            <li>En la página de inicio, bajá hasta <Link href="/#preguntas" className="font-semibold underline">¿Todavía tenés dudas?</Link>: ahí están las preguntas frecuentes.</li>
-            <li>Si no encontrás la respuesta, completá <Link href="/#contacto" className="font-semibold underline">Hablá con una persona</Link>. Te respondemos por mail.</li>
+            <li>En la página de inicio, ve a <Link href="/#preguntas" className="font-semibold underline">¿Todavía tienes dudas?</Link>: ahí están las preguntas frecuentes.</li>
+            <li>Si no encuentras la respuesta, completa <Link href="/#contacto" className="font-semibold underline">Habla con una persona</Link>. Te respondemos por correo electrónico.</li>
             <li>Los precios están en <Link href="/planes" className="font-semibold underline">Planes</Link>. Analizar un aviso es gratis.</li>
           </ol>
         </Box>

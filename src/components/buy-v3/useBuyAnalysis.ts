@@ -10,13 +10,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
-import type { SurfaceWarning } from '@/lib/scrape/surfaces'
+import { reviewSurfaces, type SurfaceWarning } from '@/lib/scrape/surfaces'
 import { analyzeProperty } from '@/lib/analysis/run'
 import { track, type EventName } from '@/lib/analysis/events'
 import { trackFunnel } from '@/lib/funnel/track'
-import { listingFromScrape, type UserOverrides } from '@/lib/analysis/normalize'
+import { flattenSubject, listingFromScrape, type UserOverrides } from '@/lib/analysis/normalize'
 import type { ListingFacts } from '@/lib/analysis/types'
 import { withSubjectLocation } from '@/lib/scrape/locationFromTitle'
+import { detectListingPortal } from '@/lib/scrape/listingSource'
 import { exampleLocation } from '@/data/exampleListing'
 import {
   addUserComparable, candidatesProvider, readUserComparables, removeUserComparable, removeUserComparableRemote, syncUserComparables,
@@ -28,6 +29,7 @@ import { buildSharedAnalysis, encodeShared } from '@/lib/analysis/share'
 import type {
   ComparableEvidence, ExtractionQuality, PropertyAnalysis, SubjectProperty,
 } from '@/lib/analysis/types'
+import type { PhotoConditionResult } from '@/lib/analysis/photoCondition'
 import type { ManualListing } from './Entry'
 import { resolveProvinceCode } from '@/lib/regulations'
 import { ENTRY_COPY } from '@/lib/copy'
@@ -41,6 +43,8 @@ export interface BuyState {
   /** Mensaje para mostrar; nunca un error interno. */
   message?: string
   brightDataProgress?: { status: string; records?: number; errors?: number }
+  onlineSearch?: { state: 'idle' | 'starting' | 'running' | 'ready' | 'error'; radiusM: number; found?: number; message?: string }
+  photoCondition?: { state: 'idle' | 'loading' | 'ready' | 'error'; result?: PhotoConditionResult; message?: string }
   subject?: SubjectProperty
   extraction?: ExtractionQuality
   insight?: string
@@ -74,6 +78,8 @@ export function useBuyAnalysis() {
   const submittedRef = useRef<Set<string>>(new Set())
   /** Comparables del ejemplo de la portada: entran al análisis pero no se guardan en «Avisos que sumaste». */
   const exampleComparablesRef = useRef<ListingFacts[]>([])
+  const onlineComparablesRef = useRef<ListingFacts[]>([])
+  const onlineSearchStartedRef = useRef(false)
   const startedAt = useRef(0)
   /** Número de la última lectura pedida: si la persona pega el texto mientras se lee el link, gana la más nueva. */
   const seqRef = useRef(0)
@@ -109,6 +115,7 @@ export function useBuyAnalysis() {
           candidatesProvider(candidates),
           userListingsProvider(readUserComparables()),
           ...(exampleComparablesRef.current.length ? [{ name: 'Avisos del ejemplo', fetch: async () => exampleComparablesRef.current }] : []),
+          ...(onlineComparablesRef.current.length ? [{ name: 'Comparables online (Zonaprop)', fetch: async () => onlineComparablesRef.current }] : []),
           marketProvider(),
         ],
         preferences: readPreferences(),
@@ -168,6 +175,8 @@ export function useBuyAnalysis() {
     if (!clean) return
     exampleComparablesRef.current = []
     isExampleRef.current = !!opts?.example
+    onlineComparablesRef.current = []
+    onlineSearchStartedRef.current = false
     // El ejemplo de la portada no es una propiedad de la persona: no cuenta en las métricas.
     if (!opts?.example) {
       ev('listing_submitted', { listingKey: clean })
@@ -224,6 +233,7 @@ export function useBuyAnalysis() {
             }
           } catch { /* plan B: pegar encabezado o cargar datos */ }
         }
+        if (seq !== seqRef.current) return
         setState(s => ({
           ...s, phase: 'blocked',
           message: scrape.portal === 'Zonaprop' ? (brightDataState === 'disabled' ? ENTRY_COPY.portalBlockedBody : brightDataError ?? scrape.errorMessage ?? ENTRY_COPY.portalBlockedBody) : scrape.errorMessage ?? 'No pudimos leer ese aviso. Probá pegando el texto de la publicación.',
@@ -265,22 +275,25 @@ export function useBuyAnalysis() {
   const holdRead = useCallback(() => { seqRef.current++ }, [])
 
   /** Datos cargados a mano cuando el portal no deja leer el aviso. */
-  const submitManual = useCallback(async (url: string, m: ManualListing) => {
+  const submitManual = useCallback(async (url: string, m: ManualListing, method: 'paste' | 'ocr' = 'paste') => {
     exampleComparablesRef.current = []
+    isExampleRef.current = false
+    onlineComparablesRef.current = []
+    onlineSearchStartedRef.current = false
     ev('listing_submitted', { listingKey: url, manual: true })
     trackFunnel('analyze_start', { manual: true })
     const seq = ++seqRef.current
     overridesRef.current = {}
     startedAt.current = Date.now()
-    setState({ ...INITIAL, phase: 'analyzing', url })
     const where = m.where?.slice(0, 120)
+    const { data, warnings } = reviewSurfaces({
+      title: m.title ?? (where ? `Propiedad en ${where}` : 'Propiedad'),
+      price: m.price, currency: m.currency, coveredM2: m.coveredM2, bedrooms: m.bedrooms,
+      totalM2: m.totalM2, rooms: m.rooms, bathrooms: m.bathrooms, city: where,
+    })
+    setState({ ...INITIAL, phase: 'analyzing', url, warnings })
     const scrape: ScrapeResult = {
-      status: 'partial', url, portal: null, method: 'paste', photos: [], missingFields: [],
-      data: {
-        title: where ? `Propiedad en ${where}` : 'Propiedad cargada a mano',
-        price: m.price, currency: m.currency, coveredM2: m.coveredM2, bedrooms: m.bedrooms,
-        city: where,
-      },
+      status: 'partial', url, portal: detectListingPortal(url), method, data, photos: [], missingFields: [], warnings,
     }
     await run(scrape, false, seq)
   }, [ev, run])
@@ -291,13 +304,77 @@ export function useBuyAnalysis() {
     await run(scrapeRef.current, true, seqRef.current)
   }, [run])
 
+  const searchOnline = useCallback(async (subject: SubjectProperty, radiusM: number, seq: number) => {
+    const facts = flattenSubject(subject, new Date())
+    if (facts.country !== 'AR' || (!facts.neighborhood && !facts.city)) return
+    setState(s => ({ ...s, onlineSearch: { state: 'starting', radiusM, message: `Buscando comparables online en ${Math.round(radiusM / 1000)} km…` } }))
+    try {
+      const started = await fetch('/api/v3/market/online', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ radiusM, subject: facts }),
+      }).then(r => r.json() as Promise<{ state?: string; jobId?: string; message?: string }>)
+      if (seq !== seqRef.current) return
+      if (started.state !== 'starting' || !started.jobId) throw new Error(started.message || 'No se pudo iniciar la búsqueda online.')
+      setState(s => ({ ...s, onlineSearch: { state: 'running', radiusM, message: `Buscando comparables online en ${Math.round(radiusM / 1000)} km…` } }))
+      for (let attempt = 0; attempt < 30; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 5000))
+        const status = await fetch(`/api/v3/market/online?jobId=${encodeURIComponent(started.jobId)}`).then(r => r.json() as Promise<{ state?: string; listings?: ListingFacts[]; radiusM?: number; message?: string }>)
+        if (seq !== seqRef.current) return
+        if (status.state === 'ready') {
+          onlineComparablesRef.current = status.listings ?? []
+          setState(s => ({ ...s, onlineSearch: { state: 'ready', radiusM: status.radiusM ?? radiusM, found: onlineComparablesRef.current.length, message: onlineComparablesRef.current.length ? `Encontré ${onlineComparablesRef.current.length} avisos online dentro del radio.` : 'No encontré suficientes avisos con ubicación verificable dentro de este radio.' } }))
+          if (scrapeRef.current) await run(scrapeRef.current, true, seq)
+          return
+        }
+        if (status.state === 'failed' || status.state === 'expired' || status.state === 'disabled' || status.state === 'unavailable') throw new Error(status.message || 'No se pudo completar la búsqueda online.')
+      }
+      throw new Error('La búsqueda online tardó demasiado. Podés intentarlo de nuevo más tarde.')
+    } catch (error) {
+      if (seq !== seqRef.current) return
+      setState(s => ({ ...s, onlineSearch: { state: 'error', radiusM, message: error instanceof Error ? error.message : 'No se pudo completar la búsqueda online.' } }))
+    }
+  }, [run])
+
+  useEffect(() => {
+    const analysis = state.analysis
+    if (state.phase !== 'done' || !analysis || isExampleRef.current || onlineSearchStartedRef.current) return
+    if (analysis.subjectProperty.country !== 'AR') return
+    if (!analysis.subjectProperty.fields.neighborhood?.value && !analysis.subjectProperty.fields.city?.value) return
+    onlineSearchStartedRef.current = true
+    void searchOnline(analysis.subjectProperty, 5_000, seqRef.current)
+  }, [searchOnline, state.analysis, state.phase])
+
+  const expandOnlineSearch = useCallback(async () => {
+    const subject = state.analysis?.subjectProperty
+    if (!subject) return
+    onlineSearchStartedRef.current = true
+    await searchOnline(subject, 10_000, seqRef.current)
+  }, [searchOnline, state.analysis?.subjectProperty])
+
+  const analyzePhotos = useCallback(async () => {
+    const photos = state.subject?.photos.filter(Boolean).slice(0, 6) ?? []
+    if (!photos.length) return
+    setState(s => ({ ...s, photoCondition: { state: 'loading', message: 'Analizando el estado visible en las fotos…' } }))
+    try {
+      const res = await fetch('/api/analysis/photo-condition', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ photos }),
+      })
+      const body = await res.json() as PhotoConditionResult & { error?: string }
+      if (!res.ok) throw new Error(body.error || 'No pudimos analizar las fotos.')
+      setState(s => ({ ...s, photoCondition: { state: 'ready', result: body } }))
+    } catch (error) {
+      setState(s => ({ ...s, photoCondition: { state: 'error', message: error instanceof Error ? error.message : 'No pudimos analizar las fotos.' } }))
+    }
+  }, [state.subject?.photos])
+
   /**
    * Si la zona del aviso no tiene comparables, el servidor los trae en segundo plano (apagado por defecto en el servidor).
    * El análisis ya se mostró con lo que había; cuando llegan, se recalcula sin borrar lo que se ve.
    * Nunca recibe avisos: solo un estado, así que no sirve para bajar el catálogo.
    */
   const topUpComparables = useCallback(async (scrape: ScrapeResult, seq: number) => {
-    if (!/^https:\/\/(www\.)?zonaprop\.com\.ar\//i.test(scrape.url)) return
+    // Cualquier portal conocido: el servidor completa la ZONA (barrio/ciudad del catálogo), no el aviso.
+    if (!/^https:\/\//i.test(scrape.url) || !detectListingPortal(scrape.url)) return
     const t0 = Date.now()
     try {
       const d = scrape.data ?? {}
@@ -423,11 +500,13 @@ export function useBuyAnalysis() {
 
   const reset = useCallback(() => {
     scrapeRef.current = null
+    onlineComparablesRef.current = []
+    onlineSearchStartedRef.current = false
     setState(INITIAL)
   }, [])
 
   return {
-    state, submit, submitManual, addComparable, removeComparable, confirmField, applyProfile,
+    state, submit, submitManual, addComparable, removeComparable, confirmField, applyProfile, expandOnlineSearch, analyzePhotos,
     save, discard, share, reset, holdRead, track: ev,
   }
 }

@@ -7,6 +7,7 @@ import {
   ensureLiveComparables, LIVE_LIMITS, liveLinkKey, pollLiveComparables,
   type LiveClaim, type LiveDb, type LiveRow,
 } from '@/lib/analysis/market/live'
+import { listingsFromZonaprop } from '@/lib/analysis/market/zonaprop'
 import { analyzeProperty } from '@/lib/analysis/run'
 import { NOW, scrape } from './fixtures'
 
@@ -138,6 +139,41 @@ describe('comparables en vivo', () => {
     expect((await ensureLiveComparables(where, { db, store, bd, env: { MARKET_LIVE_ENABLED: 'true' } })).state).toBe('disabled')
     expect((await pollLiveComparables(SUBJECT_URL, { db, store, bd, env: {} })).state).toBe('disabled')
     expect(calls).toHaveLength(0)
+  })
+
+  it('aviso de otro portal conocido (MercadoLibre) en una zona del catálogo: también completa la zona', async () => {
+    const db = memoryDb(); const { bd, calls } = fakeBrightData(palermoRecords())
+    const ml = 'https://departamento.mercadolibre.com.ar/MLA-1234567890-depto-palermo-_JM?utm=x'
+    expect((await ensureLiveComparables({ ...where, url: ml }, { db, store, bd, env: ON })).state).toBe('started')
+    expect(liveLinkKey(ml)).toMatch(/^u-[0-9a-f]{32}$/)
+    expect(liveLinkKey(ml)).toBe(liveLinkKey(ml.toUpperCase().replace('HTTPS', 'https').replace('_JM?UTM=X', '_JM')))
+    expect(calls.filter(c => String(c).includes('/trigger'))).toHaveLength(1)
+  })
+
+  it('aviso de un portal de México en un barrio homónimo (San Isidro): no gasta', async () => {
+    const db = memoryDb(); const { bd, calls } = fakeBrightData(palermoRecords())
+    const url = 'https://www.inmuebles24.com/propiedades/casa-en-san-isidro-1.html'
+    expect((await ensureLiveComparables({ url, neighborhood: 'San Isidro', city: 'Zapopan' }, { db, store, bd, env: ON })).state).toBe('unsupported')
+    expect(calls).toHaveLength(0)
+  })
+
+  it('avisos de otro barrio de CABA no cuentan como comparables de Palermo', async () => {
+    const belgrano = palermoRecords().map(r => ({ ...r, Zona3: 'Belgrano' }))
+    await store.upsert(listingsFromZonaprop(belgrano))
+    const db = memoryDb(); const { bd } = fakeBrightData(palermoRecords())
+    expect((await ensureLiveComparables(where, { db, store, bd, env: ON })).state).toBe('started')
+  })
+
+  it('el barrido termina sin ningún aviso útil: queda fallido, no listo', async () => {
+    const db = memoryDb(); const { bd } = fakeBrightData([{ input: { url: 'x' }, error: 'blocked' }])
+    await ensureLiveComparables(where, { db, store, bd, env: ON })
+    expect((await pollLiveComparables(SUBJECT_URL, { db, store, bd, env: ON })).state).toBe('failed')
+    expect([...db.rows.values()][0].status).toBe('failed')
+  })
+
+  it('link de otro portal pero sin https, o de un sitio cualquiera: no tiene clave', () => {
+    expect(() => liveLinkKey('http://departamento.mercadolibre.com.ar/MLA-1-x')).toThrow()
+    expect(() => liveLinkKey('https://mercadolibre.com.ar.evil.test/MLA-1-x')).toThrow()
   })
 
   it('zona fuera del catálogo o link que no es de Zonaprop: no se pide nada', async () => {

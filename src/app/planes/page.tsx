@@ -24,7 +24,7 @@ export default function PlanesPage() {
       </header>
       <div className="mx-auto max-w-5xl px-5 py-14">
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">Beta privada: esta pantalla muestra cómo serían los planes. Todavía no se cobra nada.</div>
-        <h1 className="mt-4 text-3xl font-black text-balance md:text-4xl">Planes</h1>
+        <h1 className="mt-4 text-3xl font-black text-balance md:text-4xl">Planes para comprar o vender sin inmobiliaria</h1>
         <p className="mt-3 max-w-2xl text-slate-500">
           Analizar un aviso es gratis y sin cuenta. Esta es una referencia para seguir tu compra o venta; no hay checkout ni pasarela conectada.
         </p>

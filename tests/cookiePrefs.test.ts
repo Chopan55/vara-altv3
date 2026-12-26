@@ -17,8 +17,8 @@ describe('preferencias de cookies', () => {
 })
 
 describe('pie de página', () => {
-  it('las cinco políticas existen como rutas públicas', () => {
-    expect(FOOTER_LINKS).toHaveLength(5)
+  it('las cinco políticas, las preguntas frecuentes y las guías existen como rutas públicas', () => {
+    expect(FOOTER_LINKS).toHaveLength(9)
     for (const l of FOOTER_LINKS) expect(isPublicPath(l.href), l.href).toBe(true)
   })
   it('no aparece en pantallas de pantalla completa', () => {

@@ -10,14 +10,18 @@ import { cn } from '@/lib/utils'
 import {
   SERVICE_LABELS, VISIT_STATUS_LABELS, ACTIVE_VISIT_STATUSES,
   ONBOARDING_STEPS, ONBOARDING_STEP_LABELS, VERIFICATION_STATUS_LABELS,
-  PARTNER_STATUS_LABELS, tierLabel,
+  PARTNER_STATUS_LABELS, PAYMENT_NOTE_PARTNER, CANCELLATION_POLICY, payoutSplit, tierLabel,
   type VisitBooking, type PartnerPublicProfile,
   type PartnerVerification, type PartnerTraining, type VerificationStatus,
 } from '@/types/varaVisit'
 import {
   getMyPartner, listPartnerBookings, acceptAssignment, rejectAssignment,
-  getMyVerification, getMyTraining, getReport, setMyPartnerPaused,
+  getMyVerification, getMyTraining, getReport, setMyPartnerPaused, listMyReferences,
+  listMyPartnerNotices, type PartnerNotice,
 } from '@/lib/supabase/visits'
+import { onboardingProgress } from '@/lib/varaVisit/onboardingProgress'
+import { OnboardingProgressCard } from '@/components/partner/OnboardingProgressCard'
+import { PartnerNotices } from '@/components/partner/PartnerNotices'
 import { NextVisitCard, VisitRow, RequestActions, Agenda, TierProgressCard, WorkControls } from '@/components/partner/PortalSections'
 import { nextVisit } from '@/lib/varaVisit/partnerDashboard'
 import { formatVisitPrice } from '@/lib/varaVisit/pricing'
@@ -58,8 +62,9 @@ function BookingRow({ booking, children }: { booking: VisitBooking; children?: R
             {VISIT_STATUS_LABELS[booking.status]}
           </span>
           <p className="text-sm font-bold text-slate-900 mt-1.5">
-            {formatVisitPrice(booking.price, booking.currency)}
+            Recibís {formatVisitPrice(payoutSplit(booking.price).partner, booking.currency)}
           </p>
+          <p className="text-[10px] text-slate-500">Cliente paga {formatVisitPrice(booking.price, booking.currency)}</p>
         </div>
       </div>
       {booking.instructions && (
@@ -142,7 +147,7 @@ function VerificationPanel({
         <ShieldCheck size={14} className="text-brand-600" aria-hidden="true" /> Verificaciones
       </h2>
       <p className="text-[11px] text-slate-500 mb-3 leading-relaxed">
-        Estos estados los define VARA, no vos. Es lo que hace que un cliente pueda
+        Estos estados los define VARA, no tú. Es lo que hace que un cliente pueda
         confiar en el badge.
       </p>
       <ul className="divide-y divide-slate-100">
@@ -173,56 +178,38 @@ function VerificationPanel({
 }
 
 function BlockedBanner({
-  partner, verification, training,
+  partner, verification, training, referenceCount,
 }: {
   partner: PartnerPublicProfile
   verification: PartnerVerification | null
   training: PartnerTraining | null
+  referenceCount: number
 }) {
-  const missing: string[] = []
-  if (!partner.verifiedIdentity) missing.push('Verificar tu identidad')
-  if (training?.certificationStatus === 'QUIZ_PENDING') missing.push('Que confirmemos tu examen (ya lo aprobaste)')
-  else if (training?.certificationStatus !== 'CERTIFIED') missing.push('Aprobar la capacitación')
-  if (verification?.referenceCheckStatus !== 'VERIFIED') missing.push('Que confirmemos tus referencias')
-  if (verification?.interviewStatus !== 'VERIFIED') missing.push('Hacer la entrevista')
+  // En pausa por decisión propia no hay nada bloqueado: se reactiva desde los controles de trabajo.
+  if (partner.status === 'PAUSED_BY_PARTNER') return null
 
-  const suspended = partner.status === 'SUSPENDED'
-
-  return (
-    <div className={cn(
-      'mt-4 rounded-2xl border p-4',
-      suspended ? 'border-red-200 bg-red-50' : 'border-amber-200 bg-amber-50',
-    )}>
-      <p className={cn(
-        'flex items-center gap-2 text-sm font-bold',
-        suspended ? 'text-red-900' : 'text-amber-900',
-      )}>
-        {suspended
-          ? <><Lock size={14} aria-hidden="true" /> Tu cuenta está suspendida</>
-          : <><AlertTriangle size={14} aria-hidden="true" /> Todavía no podés recibir visitas</>}
-      </p>
-
-      {suspended ? (
+  if (partner.status === 'SUSPENDED') {
+    return (
+      <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4">
+        <p className="flex items-center gap-2 text-sm font-bold text-red-900">
+          <Lock size={14} aria-hidden="true" /> Tu cuenta está suspendida
+        </p>
         <p className="text-xs text-red-800 mt-1.5 leading-relaxed">
           Hay una revisión de seguridad abierta. Soporte de VARA te va a contactar.
           Mientras tanto no se te asignan visitas.
         </p>
-      ) : (
-        <>
-          <p className="text-xs text-amber-800 mt-1.5">Falta:</p>
-          <ul className="mt-1.5 space-y-1">
-            {missing.map(m => (
-              <li key={m} className="flex items-center gap-1.5 text-xs text-amber-900">
-                <span className="w-1 h-1 rounded-full bg-amber-600" aria-hidden="true" />{m}
-              </li>
-            ))}
-          </ul>
-          <Link href="/partner/onboarding"
-            className="inline-flex items-center gap-1.5 mt-3 rounded-lg bg-amber-900 hover:bg-amber-800 px-3 py-2 text-xs font-semibold text-white transition-colors">
-            Continuar el alta <ArrowRight size={12} aria-hidden="true" />
-          </Link>
-        </>
-      )}
+      </div>
+    )
+  }
+
+  const progress = onboardingProgress({ partner, verification, training, referenceCount })
+  return (
+    <div className="mt-4">
+      <p className="flex items-center gap-2 text-sm font-bold text-amber-900">
+        <AlertTriangle size={14} aria-hidden="true" />
+        {progress.ready ? 'Alta completa: falta que VARA te active' : 'Todavía no puedes recibir visitas'}
+      </p>
+      <OnboardingProgressCard progress={progress} />
     </div>
   )
 }
@@ -233,6 +220,8 @@ export default function PartnerPortalPage() {
   const [reported, setReported] = useState<Set<string>>(new Set())
   const [verification, setVerification] = useState<PartnerVerification | null>(null)
   const [training, setTraining] = useState<PartnerTraining | null>(null)
+  const [referenceCount, setReferenceCount] = useState(0)
+  const [notices, setNotices] = useState<PartnerNotice[]>([])
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState<Tab>('hoy')
   const [now, setNow] = useState(() => new Date())
@@ -253,6 +242,8 @@ export default function PartnerPortalPage() {
       setBookings(list)
       setVerification(await getMyVerification(me.id))
       setTraining(await getMyTraining(me.id))
+      if (me.status !== 'ACTIVE') setReferenceCount((await listMyReferences(me.id)).length)
+      setNotices(await listMyPartnerNotices(5))
 
       // Saber qué visitas ya tienen reporte: es lo que el partner adeuda.
       const done = list.filter(b => b.status === 'COMPLETED')
@@ -317,7 +308,7 @@ export default function PartnerPortalPage() {
 
           <div className="mt-4 grid sm:grid-cols-2 gap-3 text-xs text-slate-600">
             <div className="rounded-[var(--radius-panel)] bg-white border border-cream-line p-4">
-              <p className="font-bold text-slate-900 text-sm">Qué hacés</p>
+              <p className="font-bold text-slate-900 text-sm">Qué haces</p>
               <ul className="mt-1.5 space-y-1">
                 <li>• Llegás a horario y pedís el PIN antes de empezar.</li>
                 <li>• Seguís el checklist y registrás hechos, no opiniones.</li>
@@ -325,7 +316,7 @@ export default function PartnerPortalPage() {
               </ul>
             </div>
             <div className="rounded-[var(--radius-panel)] bg-white border border-cream-line p-4">
-              <p className="font-bold text-slate-900 text-sm">Qué no hacés</p>
+              <p className="font-bold text-slate-900 text-sm">Qué no haces</p>
               <ul className="mt-1.5 space-y-1">
                 <li>• No negociás ni reemplazás a escribano, arquitecto o inspector.</li>
                 <li>• No cobrás por fuera de VARA.</li>
@@ -359,7 +350,7 @@ export default function PartnerPortalPage() {
             <p className="text-[11px] text-slate-500 mt-3 leading-relaxed">
               La revisión final es manual y la hace el equipo de VARA. Si no cumplís los
               requisitos de verificación o de referencias, no se habilita el alta.
-              El cobro lo coordina VARA; nunca cobrás directamente al cliente.
+              {PAYMENT_NOTE_PARTNER} {CANCELLATION_POLICY.partnerText}
             </p>
           </div>
         </div>
@@ -398,8 +389,10 @@ export default function PartnerPortalPage() {
 
         {/* Lo primero: por qué no recibís visitas, si es el caso. */}
         {partner.status !== 'ACTIVE' && (
-          <BlockedBanner partner={partner} verification={verification} training={training} />
+          <BlockedBanner partner={partner} verification={verification} training={training} referenceCount={referenceCount} />
         )}
+
+        <PartnerNotices notices={notices} />
 
         {pendingReports.length > 0 && (
           <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
@@ -440,7 +433,7 @@ export default function PartnerPortalPage() {
               ? <NextVisitCard booking={next} now={now} />
               : (
                 <div className="rounded-[var(--radius-panel)] border border-cream-line bg-[var(--color-cream-card)] p-5">
-                  <p className="text-sm font-bold text-ink">No tenés visitas confirmadas por ahora.</p>
+                  <p className="text-sm font-bold text-ink">No tienes visitas confirmadas por ahora.</p>
                   <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                     {partner.status === 'ACTIVE'
                       ? 'Cuando un cliente de tu zona pida una visita y VARA te la asigne, aparece acá. Mientras tanto, compartí tu perfil y revisá que tu zona y tus horarios estén al día.'
@@ -468,7 +461,7 @@ export default function PartnerPortalPage() {
 
         {tab === 'agenda' && (
           <div className="mt-5 space-y-6">
-            <Agenda bookings={active} now={now} empty="No tenés visitas en agenda." />
+            <Agenda bookings={active} now={now} empty="No tienes visitas en agenda." />
             {history.length > 0 && (
               <section>
                 <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-soft">Historial</h3>

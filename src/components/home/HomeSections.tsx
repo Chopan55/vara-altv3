@@ -100,7 +100,7 @@ export function AnalyzeSection() {
       id="comprar"
       tone="alt"
       eyebrow="Analizar"
-      title="Entendé una propiedad antes de avanzar."
+      title="Antes de comprar, conocé el costo total y el precio frente a avisos parecidos."
       body="Pegás el aviso y VARA te muestra el costo real de adquirir esa propiedad y cómo se ubica frente al mercado de la zona."
       points={['Costo real de adquisición, no solo el precio de lista', 'Comparación con la referencia de mercado (estimada)', 'Margen de negociación sugerido']}
       src="/marketing/real/propiedad.jpg"
@@ -129,7 +129,7 @@ export function OperationSection() {
       id="vender"
       tone="alt"
       eyebrow="Toda la operación"
-      title="Documentos, riesgos y costos en un solo lugar."
+      title="Qué documentos pedir, qué riesgos mirar y cuánto cuesta escriturar, en un solo lugar."
       body="Hoy una operación vive entre WhatsApp, mails, PDFs y portales. En VARA queda ordenada por etapas, con lo pendiente a la vista."
       points={['Checklist documental según la provincia', 'Riesgos detectados con qué hacer', 'Compra y venta separadas, sin mezclar datos']}
       src="/marketing/real/documentos.jpg"

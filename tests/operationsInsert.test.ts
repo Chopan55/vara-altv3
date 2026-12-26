@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { insertOperation, isDuplicateKeyError, isMissingColumnError } from '@/lib/supabase/operations'
+import { insertOperation, removeOperationRemote, isDuplicateKeyError, isMissingColumnError } from '@/lib/supabase/operations'
 import { messageOf } from '@/lib/observability/logger'
 import type { StoredOperation } from '@/lib/userOperations'
 
@@ -8,12 +8,14 @@ const fake = vi.hoisted(() => ({
   user: { id: 'u1' } as { id: string } | null,
   inserts: [] as Record<string, unknown>[],
   results: [] as { data: unknown; error: unknown }[],
+  deletion: { data: [] as { id: string }[] | null, error: null as unknown },
   existing: null as { id: string } | null,
 }))
 vi.mock('@/lib/supabase/client', () => ({
   tryCreateClient: () => ({
     auth: { getUser: async () => ({ data: { user: fake.user } }) },
     from: () => ({
+      delete: () => ({ eq: () => ({ select: async () => fake.deletion }) }),
       insert: (payload: Record<string, unknown>) => {
         fake.inserts.push(payload)
         return { select: () => ({ single: async () => fake.results.shift() ?? { data: { id: (payload.id as string) ?? 'id-nuevo-de-la-base' }, error: null } }) }
@@ -48,11 +50,11 @@ describe('subida de una operación a la cuenta (insertOperation)', () => {
     expect(fake.inserts).toHaveLength(0)
   })
 
-  it('una propiedad local (no UUID) no rompe la subida: se sube sin ese vínculo; una real se conserva', async () => {
-    await insertOperation(op({ propertyId: 'imported-1760000000000' }))
-    expect(fake.inserts[0].property_id).toBeNull()
-    await insertOperation(op({ propertyId: PROP_UUID }))
-    expect(fake.inserts[1].property_id).toBe(PROP_UUID)
+  it('una propiedad local impide subir una operación sin vínculo; una real se conserva', async () => {
+    expect(await insertOperation(op({ propertyId: 'imported-1760000000000' }))).toBeNull()
+    expect(fake.inserts).toHaveLength(0)
+    expect(await insertOperation(op({ propertyId: PROP_UUID }))).toBe(UUID)
+    expect(fake.inserts[0].property_id).toBe(PROP_UUID)
   })
 
   it('si ya estaba subida (clave duplicada) no la duplica: devuelve la existente, y solo si es del usuario', async () => {
@@ -97,5 +99,18 @@ describe('inserción de operaciones', () => {
   it('el log muestra la causa real y no "Error desconocido Object"', () => {
     expect(messageOf(pgrst)).toContain('PGRST204')
     expect(messageOf(pgrst)).toContain("'country'")
+  })
+})
+
+ describe('eliminación persistente', () => {
+  it('confirma exclusivamente la fila realmente eliminada', async () => {
+    fake.deletion = { data: [{ id: UUID }], error: null }
+    expect(await removeOperationRemote(UUID)).toBe(true)
+    fake.deletion = { data: [], error: null }
+    expect(await removeOperationRemote(UUID)).toBe(false)
+    fake.deletion = { data: null, error: { code: '42501' } }
+    expect(await removeOperationRemote(UUID)).toBe(false)
+    fake.deletion = { data: [{ id: PROP_UUID }], error: null }
+    expect(await removeOperationRemote(UUID)).toBe(false)
   })
 })

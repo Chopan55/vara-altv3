@@ -13,12 +13,12 @@ export function ogCard({ eyebrow, title, subtitle }: { eyebrow: string; title: s
       <div
         style={{
           width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-          padding: '64px 72px', background: 'linear-gradient(135deg, #14123a 0%, #2b2a7a 60%, #4748cf 100%)', color: 'white',
+          padding: '64px 72px', background: 'linear-gradient(135deg, #070e33 0%, #0b1fa8 60%, #1237ff 100%)', color: 'white',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <div style={{
-            width: 56, height: 56, borderRadius: 16, background: '#8a8cf0', display: 'flex',
+            width: 56, height: 56, borderRadius: 16, background: '#6f8bff', display: 'flex',
             alignItems: 'center', justifyContent: 'center', fontSize: 34, fontWeight: 800, color: '#14123a',
           }}>V</div>
           <div style={{ fontSize: 36, fontWeight: 800, letterSpacing: 2 }}>VARA</div>

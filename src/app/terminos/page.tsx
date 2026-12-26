@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { LegalPage } from '@/components/legal/LegalPage'
 
-export const metadata: Metadata = { title: 'Términos y Condiciones', description: 'Las reglas para usar VARA.', alternates: { canonical: '/terminos' } }
+export const metadata: Metadata = pageMetadata({ path: '/terminos', title: 'Términos y condiciones', description: 'Las reglas para usar VARA: qué es, qué no es (no es inmobiliaria ni reemplaza al escribano) y qué aceptás al usarla.' })
 
 export default function TerminosPage() {
   return (
     <LegalPage
+      path="/terminos"
       title="Términos y Condiciones"
       intro="Estos términos explican cómo se usa VARA. Al crear una cuenta o usar la plataforma aceptás lo que sigue."
       sections={[

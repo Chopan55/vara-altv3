@@ -9,7 +9,13 @@ export const SITE_NAME = 'VARA'
 /** Dirección absoluta de una ruta del sitio ('/' → https://itsvara.com). */
 export const absoluteUrl = (path: string) => (path === '/' ? SITE_URL : `${SITE_URL}${path}`)
 
-type SitemapEntry = { path: string; changeFrequency: 'weekly' | 'monthly' | 'yearly'; priority: number }
+import { EXAMPLES } from '@/data/exampleListing'
+import { GUIDES } from '@/data/guides'
+
+type SitemapEntry = { path: string; changeFrequency: 'weekly' | 'monthly' | 'yearly'; priority: number; lastModified?: string; countryAlternates?: boolean }
+
+/** hreflang de la portada y sus versiones por país (igual que COUNTRY_ALTERNATES en seo.ts). */
+export const COUNTRY_PATHS = { 'es-AR': '/ar', 'es-MX': '/mx', 'x-default': '/' } as const
 
 /**
  * Páginas públicas que tiene sentido que buscadores e IA indexen (todas visibles sin cuenta).
@@ -17,12 +23,15 @@ type SitemapEntry = { path: string; changeFrequency: 'weekly' | 'monthly' | 'yea
  * Al sumar una página pública nueva, agregala acá y en `PUBLIC_EXACT` (lib/auth/routeAccess.ts).
  */
 export const SITEMAP_ENTRIES: SitemapEntry[] = [
-  { path: '/', changeFrequency: 'weekly', priority: 1 },
+  { path: '/', changeFrequency: 'weekly', priority: 1, countryAlternates: true },
+  { path: '/ar', changeFrequency: 'weekly', priority: 0.9, countryAlternates: true },
+  { path: '/mx', changeFrequency: 'weekly', priority: 0.9, countryAlternates: true },
   { path: '/analizar', changeFrequency: 'monthly', priority: 0.9 },
   { path: '/planes', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/vara-por-dentro', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/vara-visit', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/como-usar', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/preguntas-frecuentes', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/guia', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/vara-visit/partners', changeFrequency: 'monthly', priority: 0.5 },
   { path: '/vara-visit/postular', changeFrequency: 'monthly', priority: 0.4 },
@@ -32,6 +41,11 @@ export const SITEMAP_ENTRIES: SitemapEntry[] = [
   { path: '/privacidad', changeFrequency: 'yearly', priority: 0.2 },
   { path: '/terminos', changeFrequency: 'yearly', priority: 0.2 },
   { path: '/cookies', changeFrequency: 'yearly', priority: 0.2 },
+  { path: '/guias', changeFrequency: 'monthly', priority: 0.7 },
+  // Guías: la fecha es la de la última revisión del texto.
+  ...GUIDES.map(g => ({ path: `/guias/${g.slug}`, changeFrequency: 'monthly' as const, priority: 0.7, lastModified: g.reviewed })),
+  // Casos reales: la fecha es la real, la de la copia del aviso.
+  ...EXAMPLES.map(e => ({ path: `/casos/${e.id}`, changeFrequency: 'monthly' as const, priority: 0.6, lastModified: e.copiedAt })),
 ]
 
 /**

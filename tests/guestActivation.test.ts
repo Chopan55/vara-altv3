@@ -295,7 +295,7 @@ describe('invitación a crear cuenta', () => {
 })
 
 describe('entrada pública y protección de la plataforma', () => {
-  const GUEST_PAGES = ['src/app/onboarding/page.tsx', 'src/app/analizar/page.tsx', 'src/app/comparar/page.tsx']
+  const GUEST_PAGES = ['src/app/onboarding/page.tsx', 'src/app/analizar/page.tsx', 'src/components/buy-v3/AnalizarScreen.tsx', 'src/app/casos/[caso]/page.tsx', 'src/app/comparar/page.tsx']
 
   it('el flujo de entrada y análisis puede empezar sin cuenta', () => {
     for (const f of GUEST_PAGES) {

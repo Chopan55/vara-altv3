@@ -161,7 +161,7 @@ describe('premium por nivel del partner', () => {
     const p = await newTierPartner()
     for (const tier of ['TRAINEE', 'VERIFIED', 'PRO', 'EXPERT', 'ELITE'] as PartnerTier[]) {
       for (const minutes of [30, 60, 90]) {
-        const top = maxRateFor(minutes, tier)
+        const top = maxRateFor(minutes, tier, 'USD')
         const u = await newUser(db, 'c')
         await setTier(p, tier, 5000)
         await book(u, p, { price: top, minutes }) // exactamente el tope: entra

@@ -64,7 +64,7 @@ export function DesignSystemDemo() {
         <Block title="Botones">
           <div className="flex flex-wrap gap-3">
             <Button>Primario</Button>
-            <Button variant="sun">Sol</Button>
+            <span className="rounded-xl bg-brand-700 p-1"><Button variant="sun">Blanco (sobre cobalto)</Button></span>
             <Button variant="dark">Oscuro</Button>
             <Button variant="secondary">Secundario</Button>
             <Button variant="ghost">Fantasma</Button>

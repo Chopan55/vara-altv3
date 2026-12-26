@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { LegalPage } from '@/components/legal/LegalPage'
 
-export const metadata: Metadata = { title: 'Políticas de Seguridad', description: 'Cómo protege VARA tus datos y tus documentos.', alternates: { canonical: '/seguridad' } }
+export const metadata: Metadata = pageMetadata({ path: '/seguridad', title: 'Política de seguridad', description: 'Cómo protege VARA tus datos y tus documentos.' })
 
 export default function SeguridadPage() {
   return (
     <LegalPage
+      path="/seguridad"
       title="Políticas de Seguridad"
       intro="Cuidar tus datos es parte del servicio. Esto es lo que hacemos y lo que te pedimos a vos."
       sections={[

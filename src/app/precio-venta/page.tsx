@@ -7,6 +7,7 @@ import { newOperationHref } from '@/lib/newOperation'
 import { planPricing, readListing } from '@/lib/sellPricing'
 import { countryOfProvince } from '@/lib/regulations'
 import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
+import { SaleProposal } from '@/components/properties/SaleProposal'
 
 const KEY = 'vara_sellprice_'
 const usd = (n: number) => `USD ${n.toLocaleString('es-AR')}`
@@ -82,6 +83,8 @@ export default function PrecioVentaPage() {
                 </div>
               </section>
             )}
+
+            {plan && <SaleProposal key={`${op.province}:${plan.start}:${plan.range.min}:${plan.range.max}`} plan={plan} province={op.province} />}
 
             <section className="mt-6">
               <h2 className="text-sm font-bold text-slate-900">Seguimiento de tu publicación</h2>

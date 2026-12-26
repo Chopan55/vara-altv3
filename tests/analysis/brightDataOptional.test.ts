@@ -38,16 +38,19 @@ describe('Bright Data es opcional para /analizar', () => {
       .map(f => path.relative(process.cwd(), f).split(path.sep).join('/'))
       .sort()
     expect(users).toEqual([
-      'src/app/analizar/page.tsx',
       'src/app/api/brightdata/zonaprop/route.ts',
       'src/app/api/scrape-property/route.ts',
       'src/app/api/v3/market/live/route.ts',
+      'src/app/api/v3/market/online/route.ts',
       'src/app/api/v3/market/sweep/cron/route.ts',
       'src/app/api/v3/market/sweep/route.ts',
+      'src/components/buy-v3/AnalizarScreen.tsx',
       'src/components/buy-v3/Entry.tsx',
       'src/components/buy-v3/useBuyAnalysis.ts',
       'src/lib/analysis/market/brightdata.ts',
       'src/lib/analysis/market/live.ts',
+      'src/lib/analysis/market/onlineSearch.ts',
+      'src/lib/analysis/market/sweepLog.ts',
       'src/lib/analysis/market/zones.ts',
       'src/lib/analysis/normalize.ts',
       'src/lib/analysis/types.ts',

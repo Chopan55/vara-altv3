@@ -16,6 +16,7 @@ import { ComparableList, EvidenceSummary } from './Evidence'
 import { CostSection, DetailSection, FitSection, GoodSection, EvidenceLightsSection, LocalRequirementsSection, MissingSection, NextStepsSection, ProfessionalQuerySection, RisksSection, Section } from './Sections'
 import { SellerQuestionsCard, ShareCard, type ShareChannel } from './Highlights'
 import { DecisionHero } from './DecisionHero'
+import { VisitPreparation } from '@/components/visit/VisitPreparation'
 import { parseCommissionPct } from '@/lib/analysis/commission'
 import type { CostRoute } from './Sections'
 import { buildNextSteps } from '@/lib/analysis/nextSteps'
@@ -23,6 +24,8 @@ import { buildNextSteps } from '@/lib/analysis/nextSteps'
 export interface ResultActions {
   confirmField: (p: UserOverrides) => Promise<void>
   addComparable: (url: string, text?: string) => Promise<{ ok: boolean; message: string }>
+  expandOnlineSearch: () => Promise<void>
+  analyzePhotos: () => Promise<void>
   removeComparable: (id: string) => Promise<void>
   applyProfile: (a: ProfileAnswers) => Promise<void>
   save: () => Promise<boolean>
@@ -122,11 +125,49 @@ export function ResultView({
         onQuestionCopied={() => actions.track('missing_data_action', { kind: 'copy_questions' })}
       />
 
+      <VisitPreparation key={analysis.subjectProperty.id} subject={analysis.subjectProperty} />
+
+      {state.subject?.photos.length ? (
+        <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-5 print:hidden" aria-labelledby="photo-condition-title">
+          <h2 id="photo-condition-title" className="text-base font-semibold text-slate-900">Estado visible en las fotos</h2>
+          {!state.photoCondition || state.photoCondition.state === 'idle' ? (
+            <>
+              <p className="mt-1 text-sm text-slate-600">Puedo revisar si se ve actualizado, cuidado o con señales visibles de actualización. No reemplaza una inspección técnica.</p>
+              <button type="button" onClick={() => void actions.analyzePhotos()} className="mt-3 min-h-11 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Analizar fotos</button>
+            </>
+          ) : state.photoCondition.state === 'loading' ? (
+            <p role="status" className="mt-1 text-sm text-slate-600">{state.photoCondition.message}</p>
+          ) : state.photoCondition.state === 'error' ? (
+            <p role="alert" className="mt-1 text-sm text-amber-800">{state.photoCondition.message}</p>
+          ) : state.photoCondition.result ? (
+            <div className="mt-2 space-y-2 text-sm">
+              <p className="font-medium text-slate-900">{state.photoCondition.result.summary}</p>
+              <p className="text-xs text-slate-500">Confianza visual: {state.photoCondition.result.confidence === 'HIGH' ? 'alta' : state.photoCondition.result.confidence === 'MEDIUM' ? 'media' : 'baja'} · {state.photoCondition.result.analyzedPhotos} fotos analizadas.</p>
+              {state.photoCondition.result.observations.length > 0 && <ul className="list-disc space-y-1 pl-5 text-slate-700">{state.photoCondition.result.observations.slice(0, 5).map((o, i) => <li key={`${o.room}-${i}`}><span className="font-medium">{o.room}:</span> {o.signal}</li>)}</ul>}
+              {state.photoCondition.result.missingViews.length > 0 && <p className="text-xs text-amber-800">Para opinar mejor faltaría ver: {state.photoCondition.result.missingViews.join(', ')}.</p>}
+              <p className="text-xs text-slate-500">Las fotos no permiten confirmar humedad estructural, instalaciones ni calidad constructiva.</p>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
       {/* Sin avisos parecidos para comparar: se pide otro link o texto ahí mismo, sin tener que bajar hasta la evidencia. */}
       {lowEvidence && (
         <div id="sumar" className="mt-4 scroll-mt-6 print:hidden">
+          {analysis.subjectProperty.country === 'AR' && state.onlineSearch?.state === 'ready' && state.onlineSearch.radiusM < 10000 && (
+            <div className="mb-3 rounded-xl border border-brand-200 bg-brand-50 p-4">
+              <p className="text-sm font-medium text-slate-900">Todavía hay poca evidencia dentro de 5 km.</p>
+              <p className="mt-1 text-sm text-slate-600">Podés ampliar la búsqueda a 10 km y recalculo el rango. No se amplía sola.</p>
+              <button type="button" onClick={() => void actions.expandOnlineSearch()} className="mt-3 min-h-11 rounded-lg bg-brand-700 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-800">
+                Ampliar búsqueda a 10 km
+              </button>
+            </div>
+          )}
+          {state.onlineSearch && state.onlineSearch.state !== 'ready' && (
+            <p role="status" className="mb-3 rounded-xl bg-slate-100 px-3 py-2.5 text-sm text-slate-700">{state.onlineSearch.message}</p>
+          )}
           <p className="mb-2 text-sm font-medium text-slate-900">
-            {analysis.subjectProperty.country === 'MX' ? 'No tengo con qué comparar todavía. Suma otro link o pega el texto de otro anuncio.' : 'No tengo con qué comparar todavía. Sumá otro link o pegá el texto de otro aviso.'}
+            {analysis.subjectProperty.country === 'MX' ? 'No tengo con qué comparar todavía. Suma otro link o pega el texto de otro anuncio.' : state.onlineSearch?.state === 'error' ? 'No pude completar la búsqueda online. También podés sumar un aviso manualmente.' : 'No tengo con qué comparar todavía. Sumá otro link o pegá el texto de otro aviso.'}
           </p>
           <AddComparables highlight mx={analysis.subjectProperty.country === 'MX'} onAdd={actions.addComparable} />
         </div>
