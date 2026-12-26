@@ -29,10 +29,10 @@ function Heading({ eyebrow, title, body, light }: { eyebrow?: string; title: Rea
 
 /** Bloque producto: texto a un lado, captura real al otro. `reverse` alterna el lado. */
 function Showcase({
-  id, eyebrow, title, body, points, src, alt, reverse, tone = 'base',
+  id, eyebrow, title, body, points, src, alt, width, height, mobile, reverse, tone = 'base',
 }: {
   id?: string; eyebrow: string; title: string; body: string; points: string[]
-  src: string; alt: string; reverse?: boolean; tone?: 'base' | 'alt'
+  src: string; alt: string; width?: number; height?: number; mobile?: React.ComponentProps<typeof ProductFrame>['mobile']; reverse?: boolean; tone?: 'base' | 'alt'
 }) {
   return (
     <Section id={id} tone={tone} width="wide">
@@ -48,7 +48,7 @@ function Showcase({
             ))}
           </ul>
         </div>
-        <ProductFrame src={src} alt={alt} className={reverse ? 'lg:order-1' : ''} />
+        <ProductFrame src={src} alt={alt} width={width} height={height} mobile={mobile} className={reverse ? 'lg:order-1' : ''} />
       </div>
     </Section>
   )
@@ -132,8 +132,11 @@ export function OperationSection() {
       title="Qué documentos pedir, qué riesgos mirar y cuánto cuesta escriturar, en un solo lugar."
       body="Hoy una operación vive entre WhatsApp, mails, PDFs y portales. En VARA queda ordenada por etapas, con lo pendiente a la vista."
       points={['Checklist documental según la provincia', 'Riesgos detectados con qué hacer', 'Compra y venta separadas, sin mezclar datos']}
-      src="/marketing/real/documentos.jpg"
-      alt="Operación de compra en VARA con documentos pendientes y próxima acción"
+      src="/marketing/real/operacion-noche.webp"
+      width={1600}
+      height={1000}
+      mobile={{ src: '/marketing/real/operacion-noche-celular.webp', width: 780, height: 1480 }}
+      alt="Operación de compra en VARA: próximo paso y documentos pendientes"
     />
   )
 }
