@@ -62,7 +62,7 @@ function BookingRow({ booking, children }: { booking: VisitBooking; children?: R
             {VISIT_STATUS_LABELS[booking.status]}
           </span>
           <p className="text-sm font-bold text-slate-900 mt-1.5">
-            Recibís {formatVisitPrice(payoutSplit(booking.price).partner, booking.currency)}
+            Recibes {formatVisitPrice(payoutSplit(booking.price).partner, booking.currency)}
           </p>
           <p className="text-[10px] text-slate-500">Cliente paga {formatVisitPrice(booking.price, booking.currency)}</p>
         </div>
@@ -320,7 +320,7 @@ export default function PartnerPortalPage() {
               <ul className="mt-1.5 space-y-1">
                 <li>• No negociás ni reemplazás a escribano, arquitecto o inspector.</li>
                 <li>• No cobrás por fuera de VARA.</li>
-                <li>• No recibís llaves, salvo un protocolo especial acordado.</li>
+                <li>• No recibes llaves, salvo un protocolo especial acordado.</li>
               </ul>
             </div>
           </div>
@@ -387,7 +387,7 @@ export default function PartnerPortalPage() {
           </div>
         </div>
 
-        {/* Lo primero: por qué no recibís visitas, si es el caso. */}
+        {/* Lo primero: por qué no recibes visitas, si es el caso. */}
         {partner.status !== 'ACTIVE' && (
           <BlockedBanner partner={partner} verification={verification} training={training} referenceCount={referenceCount} />
         )}
@@ -436,7 +436,7 @@ export default function PartnerPortalPage() {
                   <p className="text-sm font-bold text-ink">No tienes visitas confirmadas por ahora.</p>
                   <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                     {partner.status === 'ACTIVE'
-                      ? 'Cuando un cliente de tu zona pida una visita y VARA te la asigne, aparece acá. Mientras tanto, compartí tu perfil y revisá que tu zona y tus horarios estén al día.'
+                      ? 'Cuando un cliente de tu zona pida una visita y VARA te la asigne, aparece acá. Mientras tanto, comparte tu perfil y revisa que tu zona y tus horarios estén al día.'
                       : 'Cuando estés habilitado, tus visitas aparecen acá.'}
                   </p>
                 </div>
