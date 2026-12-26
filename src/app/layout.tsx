@@ -14,8 +14,8 @@ import { GuidedJourneyDock } from '@/components/guidance/GuidedJourneyDock'
 // Antes se pedían con un @import del CSS que se descartaba al empaquetar: nunca se cargaban.
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 
-const defaultTitle = 'VARA: compra o vende sin inmobiliaria en Argentina y México'
-const description = 'Analizá un aviso gratis, conocé el costo total de comprar, entendé documentos y riesgos, y avanzá con tu escribano. Sin comisión inmobiliaria.'
+const defaultTitle = 'VARA: compra o vende tu propiedad en Argentina y México'
+const description = 'Analiza un aviso gratis, conoce el costo total de comprar, entiende documentos y riesgos, y avanza a tu ritmo con tu escribano o notario.'
 
 export const metadata: Metadata = {
   // Dirección oficial: canonical e imagen para compartir salen absolutas desde acá (ver lib/site.ts).
