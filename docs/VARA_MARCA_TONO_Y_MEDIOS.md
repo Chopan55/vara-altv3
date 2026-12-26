@@ -21,6 +21,7 @@
 
 ## 2. Tono (rioplatense, de vos; México sin voseo)
 
+- **Valor propio, nunca contra terceros** (Pancho, 26/12/2026). No nombrar, comparar ni desacreditar a las inmobiliarias; tampoco en tono neutro. Se habla desde la necesidad de quien compra o vende: información, autonomía, transparencia, tranquilidad y menos costos innecesarios. En redes rigen además `docs/VARA_INSTAGRAM_LINEAMIENTOS.md` y su control previo.
 - **Resultado primero.** Titulares de 3 a 8 palabras que prometen algo concreto. Ej.: «Mirá cuánto sale de verdad».
 - **Botones: verbo + objeto.** «Pegar el link», «Ver cuánto sale», «Hablar con una persona». Nunca «Enviar» ni «Aceptar» solos.
 - **Honestidad antes que brillo.** No se promete garantía. «La última palabra la tienen vos y tu escribano.»
