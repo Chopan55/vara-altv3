@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "VARA · Capturar aviso",
+  "version": "0.1.0",
+  "description": "Saca hasta 3 capturas del aviso que estás mirando y las lleva a VARA para que revises los datos.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "action": { "default_title": "Capturar aviso con VARA", "default_popup": "popup.html" },
+  "content_scripts": [
+    { "matches": ["https://itsvara.com/*", "https://www.itsvara.com/*"], "js": ["puente.js"], "run_at": "document_start" }
+  ]
+}
