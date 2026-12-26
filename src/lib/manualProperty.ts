@@ -1,3 +1,4 @@
+import { readListingNumber } from './scrape/pastedNumbers'
 import type { ScrapedData, ScrapeResult } from '@/app/api/scrape-property/route'
 
 /**
@@ -22,11 +23,8 @@ export const EMPTY_MANUAL: ManualForm = {
   title: '', price: '', currency: 'USD', address: '', neighborhood: '', city: '', totalM2: '', rooms: '', bedrooms: '', bathrooms: '',
 }
 
-const num = (v: string): number | undefined => {
-  // Se quitan unidades ("400 m2") antes de leer el número; el punto es separador de miles, no decimal.
-  const n = Number(v.toLowerCase().replace(/m\s*[²2]|mts?|metros?/g, '').replace(/\D/g, ''))
-  return Number.isFinite(n) && n > 0 ? n : undefined
-}
+const num = (v: string): number | undefined =>
+  readListingNumber(v.trim().replace(/\s*(?:m\s*[²2]|mts?|metros?)$/i, '').trim())
 const txt = (v: string): string | undefined => v.trim() || undefined
 
 export function buildManualData(f: ManualForm): ScrapedData {
@@ -56,4 +54,38 @@ export function canSubmitManual(d: ScrapedData): boolean {
 export function manualToResult(f: ManualForm): ScrapeResult {
   const data = buildManualData(f)
   return { status: 'success', url: '', portal: null, method: 'paste', data, photos: [], missingFields: missingManual(data) }
+}
+
+/** Carga mínima de /analizar cuando no se pudo leer el aviso. */
+export interface QuickForm {
+  kind: 'Departamento' | 'Casa' | 'PH' | 'Terreno'
+  neighborhood: string
+  rooms: string
+  m2: string
+  price: string
+  currency: 'USD' | 'ARS'
+}
+
+export const EMPTY_QUICK: QuickForm = {
+  kind: 'Departamento', neighborhood: '', rooms: '', m2: '', price: '', currency: 'USD',
+}
+
+export function canSubmitQuick(f: QuickForm): boolean {
+  return Boolean(f.neighborhood.trim() && (num(f.price) || num(f.m2)))
+}
+
+export function quickToResult(f: QuickForm, url: string): ScrapeResult {
+  const land = f.kind === 'Terreno'
+  const neighborhood = f.neighborhood.trim()
+  const base = buildManualData({
+    ...EMPTY_MANUAL, neighborhood, price: f.price, currency: f.currency,
+    rooms: land ? '' : f.rooms, totalM2: f.m2,
+    title: [f.kind, !land && f.rooms.trim() ? `${f.rooms.trim()} amb.` : '', neighborhood ? `en ${neighborhood}` : '']
+      .filter(Boolean).join(' '),
+  })
+  const { totalM2, ...rest } = base
+  // En un terreno la superficie es la del lote; en el resto se piden los m² cubiertos.
+  const data: ScrapedData = { ...rest, propertyType: f.kind, ...(totalM2 ? (land ? { totalM2 } : { coveredM2: totalM2 }) : {}) }
+  const missingFields = missingManual({ ...data, totalM2 })
+  return { status: missingFields.length ? 'partial' : 'success', url, portal: null, method: 'paste', data, photos: [], missingFields }
 }

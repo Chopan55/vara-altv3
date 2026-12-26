@@ -158,6 +158,14 @@ export function useBuyAnalysis() {
     }
   }, [ev, run])
 
+  /** Carga a mano: no lee nada, analiza lo que la persona escribió. */
+  const submitManual = useCallback(async (scrape: ScrapeResult) => {
+    overridesRef.current = {}
+    startedAt.current = Date.now()
+    setState({ ...INITIAL, phase: 'analyzing', url: scrape.url })
+    await run(scrape, false)
+  }, [run])
+
   const rerun = useCallback(async () => {
     if (!scrapeRef.current) return
     setState(s => ({ ...s, refreshing: true }))
@@ -233,7 +241,7 @@ export function useBuyAnalysis() {
   }, [])
 
   return {
-    state, submit, addComparable, removeComparable, confirmField, applyProfile,
+    state, submit, submitManual, addComparable, removeComparable, confirmField, applyProfile,
     save, discard, share, reset, track: ev,
   }
 }
