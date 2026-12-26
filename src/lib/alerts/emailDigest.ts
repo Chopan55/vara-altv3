@@ -92,7 +92,7 @@ export function buildDigest(
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0">${rows}
       </table>
       ${rest > 0 ? `<p style="font-size:13px;color:#64748b">Y ${rest} más.</p>` : ''}
-      <p style="margin:20px 0 0"><a href="${escapeHtml(alertsUrl)}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 16px;border-radius:8px">Ver todas las alertas</a></p>
+      <p style="margin:20px 0 0"><a href="${escapeHtml(alertsUrl)}" style="display:inline-block;background:#0a1650;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 16px;border-radius:8px">Ver todas las alertas</a></p>
     </div>
     <p style="font-size:12px;color:#94a3b8;margin:16px 0 0;text-align:center">
       Recibís este email porque activaste el resumen diario en VARA.

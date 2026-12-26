@@ -7,10 +7,13 @@
 
 | Tema | Regla |
 |---|---|
-| Tipografía | **Dos familias**: Fraunces (títulos de carácter en portada y pantallas cálidas) e Inter (todo lo demás, incluidos los títulos de producto en negrita). No sumar una tercera. |
-| Violeta de marca | `brand-600` `#5b5ceb`: acción, estado activo, un resaltado. No es el color de las superficies. |
-| Color de acción secundaria | «Sol» = ámbar propio `#f9b233` (hover `#eda21a`), texto siempre `ink` (contraste 9,7:1). No usar amarillo limón. |
-| Superficies | crema (`cream`), blanco para tarjetas, `night` para bloques oscuros. Pasteles por función con texto `ink`. |
+| Sistema | **«Noche»** (26/12/2026): sale de la landing de Visit Partner y rige en toda la web, la app, el panel de administración y VARA Visit. Reemplaza a Medida y a Cobalto. |
+| Tipografía | **Una familia**: Inter. Títulos en negrita fuerte (`font-extrabold`/`font-black`), interlínea corta. Sin serif. |
+| Noche | `brand-950` `#070e33` y `brand-900` `#0a1650`: portadas, menús, pie y botones sobre fondo claro. Las luces difusas van con `NightGlow` (`soft` en espacios chicos). |
+| Menta | `mint` `#6ee7b7` sobre noche y `teal-*` sobre claro: acompaña y marca lo activo. No es color de botón principal. |
+| Amarillo | `action` `#fcd34d` (hover `#fde68a`) con texto `brand-950`: **una** acción principal por pantalla, sobre noche. |
+| Titular destacado | `text-highlight` (degradé menta → amarillo) en una frase del titular, una vez por pantalla y solo sobre noche. Referencia: «Tu conocimiento de la zona, **un servicio profesional**.» |
+| Superficies | Fondo claro y tarjetas blancas de radio 24 o más; botones en píldora. Encabezados con `PageHero` (público) o `NightPanel` (app). |
 | Color | Siempre por token (`tokens.css`); no hex sueltos ni `slate-*` en pantallas nuevas. |
 | Piezas | Usar `Button`/`ButtonLink`, `PastelCard`, `Card`, `Field`, `Chip`, `StatusBadge`, `Tabs`, `Modal`, `Table`, `Toast`, `Skeleton`, `EmptyState` de `src/components/ui`. Un `<button>` armado a mano en una pantalla nueva necesita una razón escrita. |
 | Táctil | Mínimo 44 px de alto (`--size-touch`). |

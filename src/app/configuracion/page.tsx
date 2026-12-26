@@ -163,7 +163,7 @@ export default function ConfiguracionPage() {
           )}
           {canOperate ? (
             <Link href={`/onboarding?country=${country}`}
-              className="mt-3 inline-block rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white">
+              className="mt-3 inline-block rounded-full bg-brand-600 px-4 py-2 text-xs font-bold text-white">
               Nueva operación en {getJurisdiction(country).countryName}
             </Link>
           ) : (

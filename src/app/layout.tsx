@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter, Fraunces } from 'next/font/google'
+import { Inter } from 'next/font/google'
 import { SITE_URL } from '@/lib/site'
 import { siteJsonLd } from '@/lib/seo'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -9,11 +9,10 @@ import { SiteFooter } from '@/components/layout/SiteFooter'
 import { FunnelBeacon } from '@/components/layout/FunnelBeacon'
 import { GuidedJourneyDock } from '@/components/guidance/GuidedJourneyDock'
 
-// Dos tipografías: Fraunces para títulos de carácter e Inter para todo lo demás (los títulos de producto usan Inter en negrita).
-// Tipografías propias del sitio (se sirven desde VARA: sin pedidos a Google y con menos salto de letra).
+// Una sola tipografía: Inter, extra negrita en los titulares.
+// Se sirve desde VARA: sin pedidos a Google y con menos salto de letra.
 // Antes se pedían con un @import del CSS que se descartaba al empaquetar: nunca se cargaban.
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
-const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap' })
 
 const defaultTitle = 'VARA: compra o vende sin inmobiliaria en Argentina y México'
 const description = 'Analizá un aviso gratis, conocé el costo total de comprar, entendé documentos y riesgos, y avanzá con tu escribano. Sin comisión inmobiliaria.'
@@ -29,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${inter.variable} ${fraunces.variable}`}>
+    <html lang="es" className={inter.variable}>
       <body className="bg-[var(--background)] text-slate-900 min-h-screen">
         <a
           href="#main-content"

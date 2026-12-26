@@ -41,7 +41,7 @@ export function DesignSystemDemo() {
         <header className="space-y-2">
           <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">Interno · no se publica</p>
           <h1 className="text-4xl font-bold [font-family:var(--font-family-serif)] sm:text-5xl">Sistema de diseño VARA</h1>
-          <p className="max-w-2xl text-ink-soft">Crema, violeta, sol y pasteles. Todo sale de <code>src/styles/tokens.css</code>.</p>
+          <p className="max-w-2xl text-ink-soft">Noche, menta y amarillo, sobre fondo claro. Todo sale de <code>src/styles/tokens.css</code>.</p>
         </header>
 
         <Block title="Colores">

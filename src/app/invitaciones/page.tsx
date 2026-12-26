@@ -118,7 +118,7 @@ export default function InvitationsPage() {
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button onClick={generate} disabled={busy || paused || remaining === 0}
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50">
+          className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-50">
           {busy ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Plus size={15} aria-hidden="true" />} Generar nueva invitación
         </button>
         {remaining === 0 && !paused && <span className="text-sm text-slate-500">{CREATE_MESSAGES.NO_QUOTA}</span>}
@@ -148,16 +148,16 @@ export default function InvitationsPage() {
                 {live && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button onClick={() => shareWhatsApp(i)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+                      className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
                       <MessageCircle size={15} aria-hidden="true" /> Compartir por WhatsApp
                     </button>
                     <button onClick={() => copy(i)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
                       {copied === i.id ? <Check size={15} className="text-emerald-600" aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
                       {copied === i.id ? 'Copiada' : 'Copiar invitación'}
                     </button>
                     <button onClick={() => cancel(i)} aria-label="Cancelar esta invitación"
-                      className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-red-600">
+                      className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-red-600">
                       <X size={14} aria-hidden="true" /> Cancelar
                     </button>
                   </div>

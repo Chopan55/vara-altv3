@@ -26,12 +26,12 @@ export function EmptyState({ icon: Icon, title, description, primary, secondary,
       {(primary || secondary) && (
         <div className="mt-5 flex flex-col items-center justify-center gap-2 sm:flex-row">
           {primary && (
-            <Link href={primary.href} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+            <Link href={primary.href} className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
               {primary.label}
             </Link>
           )}
           {secondary && (
-            <Link href={secondary.href} className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+            <Link href={secondary.href} className="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
               {secondary.label}
             </Link>
           )}

@@ -56,7 +56,7 @@ export default function InteresadosPage() {
                 <select className={field} value={source} onChange={e => setSource(e.target.value)}>{LEAD_SOURCES.map(s => <option key={s}>{s}</option>)}</select>
               </label>
               <label className="text-sm font-medium text-slate-700 sm:col-span-2">Nota (opcional)<input className={field} value={note} maxLength={300} onChange={e => setNote(e.target.value)} placeholder="Qué preguntó, qué le interesa…" /></label>
-              <button type="submit" disabled={!name.trim()} className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40 sm:col-span-2 sm:w-fit">Agregar</button>
+              <button type="submit" disabled={!name.trim()} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40 sm:col-span-2 sm:w-fit">Agregar</button>
             </form>
 
             {leads.length === 0 ? (

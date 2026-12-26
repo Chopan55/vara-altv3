@@ -278,7 +278,7 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
                 />
                 <button
                   onClick={() => run(pasteText)} disabled={!pastedReady || loading}
-                  className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold text-xs py-2.5 rounded-xl"
+                  className="w-full bg-brand-900 hover:bg-brand-800 disabled:opacity-40 text-white font-bold text-xs py-2.5 rounded-full"
                 >
                   {loading ? 'Leyendo…' : 'Leer datos del texto'}
                 </button>
@@ -309,7 +309,7 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
                 </div>
                 <button
                   onClick={() => run()} disabled={!url.trim() || loading}
-                  className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold text-sm py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
+                  className="w-full bg-brand-900 hover:bg-brand-800 disabled:opacity-40 text-white font-bold text-sm py-3 rounded-full transition-colors flex items-center justify-center gap-2"
                 >
                   {loading ? <><Loader2 size={14} className="animate-spin" />Leyendo el aviso…</> : <><Search size={14} /> Sumar con VARA</>}
                 </button>
@@ -335,11 +335,11 @@ function EmptyState({ onImport }: { onImport: () => void }) {
       </p>
       <div className="flex flex-col sm:flex-row gap-2 justify-center">
         <button onClick={onImport}
-          className="flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors">
+          className="flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-4 py-2.5 rounded-full transition-colors">
           <Plus size={14} /> Sumar desde un link
         </button>
         <button onClick={onImport}
-          className="flex items-center justify-center gap-1.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+          className="flex items-center justify-center gap-1.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-sm font-semibold px-4 py-2.5 rounded-full transition-colors">
           <Pencil size={14} /> Cargar a mano
         </button>
       </div>
@@ -438,7 +438,7 @@ function ComparisonTable({ candidates }: { candidates: PropertyCandidate[] }) {
         </div>
         <button
           onClick={() => setShowWeights(v => !v)}
-          className="flex-shrink-0 text-xs font-semibold text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
+          className="flex-shrink-0 text-xs font-semibold text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-full transition-colors whitespace-nowrap"
         >
           {showWeights ? 'Ocultar criterios' : 'Configurar ponderación'}
         </button>
@@ -691,7 +691,7 @@ export default function PropiedadesPage() {
             </div>
             <button
               onClick={() => setShowModal(true)}
-              className="flex-shrink-0 flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors">
+              className="flex-shrink-0 flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-2 rounded-full transition-colors">
               <Plus size={13} /> Sumar
             </button>
           </div>
@@ -744,7 +744,7 @@ export default function PropiedadesPage() {
                 </div>
                 <button
                   onClick={() => setComparing(c => !c)} disabled={selected.length < 2}
-                  className="flex-shrink-0 flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-30 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors whitespace-nowrap">
+                  className="flex-shrink-0 flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-30 text-white text-xs font-bold px-4 py-2.5 rounded-full transition-colors whitespace-nowrap">
                   <Columns3 size={12} /> {comparing ? 'Ocultar' : 'Comparar'}
                 </button>
               </div>
@@ -778,7 +778,7 @@ export default function PropiedadesPage() {
               <input value={dNote} onChange={e => setDNote(e.target.value)} placeholder="Algo más que quieras recordar (opcional)" className="mt-3 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
               <div className="mt-4 flex justify-end gap-2">
                 <button type="button" onClick={() => setDiscarding(null)} className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-500">Cancelar</button>
-                <button type="button" onClick={confirmDiscard} className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Descartar</button>
+                <button type="button" onClick={confirmDiscard} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Descartar</button>
               </div>
             </div>
           </div>
@@ -873,7 +873,7 @@ export default function PropiedadesPage() {
                 <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-50">
                   {prop.status === 'PROMOTED' && prop.promotedOperationId ? (
                     <Link href={`/operacion/${prop.promotedOperationId}`}
-                      className="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors">
+                      className="flex items-center gap-1.5 bg-brand-900 hover:bg-brand-800 text-white text-xs font-bold px-3 py-2 rounded-full transition-colors">
                       Ir a la operación <ArrowRight size={12} />
                     </Link>
                   ) : prop.status === 'DISCARDED' ? (
@@ -903,7 +903,7 @@ export default function PropiedadesPage() {
                         <Trash2 size={12} /> Descartar
                       </button>
                       <button onClick={() => promote(prop.id)}
-                        className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors ml-auto">
+                        className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-2 rounded-full transition-colors ml-auto">
                         Avanzar con esta <ArrowRight size={12} />
                       </button>
                     </>

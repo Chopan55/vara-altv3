@@ -405,7 +405,7 @@ export default function CompararPage() {
               Sumá hasta {MAX_COMPARE} propiedades (con el link del aviso o a mano) y las ves lado a lado:
               precio, superficie, costo por m², zona, expensas y una recomendación según lo que te importa.
             </p>
-            <Link href="/propiedades" className="inline-block text-xs font-bold bg-brand-600 text-white px-4 py-2 rounded-xl hover:bg-brand-700 transition-colors">
+            <Link href="/propiedades" className="inline-block text-xs font-bold bg-brand-600 text-white px-4 py-2 rounded-full hover:bg-brand-700 transition-colors">
               Agregar propiedad
             </Link>
           </div>
@@ -462,7 +462,7 @@ export default function CompararPage() {
             <p className="text-xs text-slate-500 max-w-sm mx-auto mb-4">
               Con una sola no se ve la diferencia ni qué te importa más. Sumá otra y aparecen el lado a lado y la recomendación.
             </p>
-            <Link href="/propiedades" className="inline-block text-xs font-bold bg-brand-600 text-white px-4 py-2 rounded-xl hover:bg-brand-700 transition-colors">
+            <Link href="/propiedades" className="inline-block text-xs font-bold bg-brand-600 text-white px-4 py-2 rounded-full hover:bg-brand-700 transition-colors">
               Agregar otra propiedad
             </Link>
           </div>
@@ -773,7 +773,7 @@ export default function CompararPage() {
                 <p className="text-sm font-semibold text-slate-800">¿Ya sabés cuál?</p>
                 <p className="text-xs text-slate-500 mt-0.5">Prepará la oferta con VARA. Te ayuda a redactarla. No la envía sola.</p>
               </div>
-              <Link href="/negociacion?modo=oferta" className="inline-flex items-center justify-center text-xs font-bold bg-brand-600 text-white px-4 py-2.5 rounded-xl hover:bg-brand-700 transition-colors flex-shrink-0">
+              <Link href="/negociacion?modo=oferta" className="inline-flex items-center justify-center text-xs font-bold bg-brand-600 text-white px-4 py-2.5 rounded-full hover:bg-brand-700 transition-colors flex-shrink-0">
                 Preparar la oferta
               </Link>
             </div>

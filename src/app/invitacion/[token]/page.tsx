@@ -60,7 +60,7 @@ export default function InvitationPage() {
               el estado de la operación y sus documentos.
             </p>
             <Link href={accountUrl(`/invitacion/${token}`, 'signup')}
-              className="mt-5 inline-block rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+              className="mt-5 inline-block rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
               Entrar o crear cuenta
             </Link>
           </>

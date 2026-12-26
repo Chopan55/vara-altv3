@@ -82,7 +82,7 @@ export function PublishStep({ form, published, copiedPortal, blockedPortal, hand
                 <div>
                 <button
                   onClick={() => handlePublish(portal)}
-                  className="w-full bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-1.5"
+                  className="w-full bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold py-2.5 rounded-full transition-colors flex items-center justify-center gap-1.5"
                 >
                   <ExternalLink size={12} /> Ir a publicar en {portal.name}
                 </button>

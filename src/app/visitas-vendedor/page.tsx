@@ -298,7 +298,7 @@ export default function VisitasVendedorPage() {
                           </button>
                           <button
                             onClick={() => updateEstado(s.id, 'RECHAZADA')}
-                            className="flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-600 text-[11px] font-semibold px-4 py-2.5 rounded-xl transition-colors"
+                            className="flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-600 text-[11px] font-semibold px-4 py-2.5 rounded-full transition-colors"
                           >
                             <XCircle size={13} /> Rechazar
                           </button>
@@ -347,7 +347,7 @@ export default function VisitasVendedorPage() {
                             </div>
                             <button
                               onClick={() => updateEstado(s.id, 'REALIZADA')}
-                              className="w-full flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold py-2.5 rounded-xl transition-colors"
+                              className="w-full flex items-center justify-center gap-1.5 bg-brand-900 hover:bg-brand-800 text-white text-[11px] font-bold py-2.5 rounded-full transition-colors"
                             >
                               <CheckCircle2 size={13} /> Marcar como realizada
                             </button>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { VaraLogo } from '@/components/ui/VaraLogo'
+import { PublicHeader } from '@/components/layout/PublicHeader'
+import { PageHero } from '@/components/ui/PageHero'
 import { ButtonLink } from '@/components/ui/Button'
 import { Section } from '@/components/ui/Section'
 import { FaqList } from '@/components/home/FaqList'
@@ -26,17 +27,11 @@ export default function PreguntasFrecuentesPage() {
     <main id="main-content" tabIndex={-1} className="home-warm min-h-screen bg-surface text-ink">
       <JsonLd data={faqJsonLd(groups.flatMap(g => g.items))} />
       <JsonLd data={breadcrumbJsonLd([{ name: 'Preguntas frecuentes', path: '/preguntas-frecuentes' }])} />
-      <header className="sticky top-0 z-50 border-b border-line/70 bg-surface/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <VaraLogo size={26} />
-          <ButtonLink href="/login" variant="secondary">Entrar</ButtonLink>
-        </div>
-      </header>
+      <PublicHeader />
+      <PageHero title="Preguntas frecuentes" lead="Sobre comprar o vender una propiedad sin inmobiliaria con VARA, en Argentina y México." />
 
       <Section width="narrow" space="md">
-        <h1 className="font-display text-center text-3xl font-extrabold text-brand-900 text-balance md:text-5xl">Preguntas frecuentes</h1>
-        <p className="mt-4 text-center text-lg text-ink-soft">Sobre comprar o vender una propiedad sin inmobiliaria con VARA, en Argentina y México.</p>
-        <nav aria-label="Temas" className="mt-6 flex flex-wrap justify-center gap-2">
+        <nav aria-label="Temas" className="flex flex-wrap gap-2">
           {groups.map(g => (
             <a key={g.id} href={`#${g.id}`} className="rounded-full border border-line bg-white px-3 py-1.5 text-sm font-semibold text-brand-800 hover:border-brand-300">{g.title}</a>
           ))}

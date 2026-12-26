@@ -17,7 +17,7 @@ export const B = ({ children }: { children: React.ReactNode }) => (
 export const REQ_COLOR: Record<Requisito, string> = {
   gratis: 'bg-emerald-100 text-emerald-900',
   cuenta: 'bg-sky-100 text-sky-900',
-  beta: 'bg-violet-100 text-violet-900',
+  beta: 'bg-teal-100 text-teal-900',
 }
 
 export const Box = ({ tone, title, children }: { tone: 'tip' | 'warn' | 'info' | 'mx'; title: string; children: React.ReactNode }) => {

@@ -427,7 +427,7 @@ export default function EscrituraPage() {
                             {canAnalyze && doc.analysisState === 'idle' && (
                               <button
                                 onClick={() => analyze(doc.id)}
-                                className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-lg transition-colors"
+                                className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-full transition-colors"
                               >
                                 <Sparkles size={10} /> Analizar con IA
                               </button>
@@ -437,7 +437,7 @@ export default function EscrituraPage() {
                                 <div className="flex items-center gap-3">
                                   <button
                                     onClick={() => analyze(doc.id)}
-                                    className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-500 bg-slate-50 hover:bg-brand-50 hover:text-brand-600 px-2.5 py-1 rounded-lg border border-slate-200 hover:border-brand-200 transition-colors"
+                                    className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-500 bg-slate-50 hover:bg-brand-50 hover:text-brand-600 px-2.5 py-1 rounded-full border border-slate-200 hover:border-brand-200 transition-colors"
                                   >
                                     <Sparkles size={10} /> Re-analizar
                                   </button>

@@ -1,17 +1,33 @@
 @theme {
-  /* Marca. 700 es el relleno de las acciones (texto blanco, 6,8:1); 600 queda para foco, íconos y acentos; 900 el navy de los titulares de marketing.
-     El violeta tiene que significar algo (acción, estado activo, un resaltado): no es el color de las superficies. */
+  /* ── VARA «Noche» (Pancho, 26/12/2026): el diseño de la landing de Visit Partner, en todo el producto ──
+     Azul noche para lo que manda (portadas, menús, botones sobre claro), menta para acompañar y confirmar,
+     y un solo amarillo por pantalla: la acción principal sobre fondo noche. */
+
+  /* Marca. 900 y 950 son la noche; 600-800 el relleno de acciones y enlaces sobre claro (texto blanco, > 12:1).
+     50-400 son sus tintes: fondos de ícono, bordes y foco. */
   --color-brand-50: #eef2ff;
   --color-brand-100: #e3e9ff;
   --color-brand-200: #c9d6ff;
   --color-brand-300: #a3b8ff;
   --color-brand-400: #6f8bff;
-  --color-brand-500: #4f6bff;
-  --color-brand-600: #2c4bff;
-  --color-brand-700: #1237ff;
-  --color-brand-800: #0b1fa8;
+  --color-brand-500: #3f56c4;
+  --color-brand-600: #1b2a78;
+  --color-brand-700: #121f63;
+  --color-brand-800: #0d1857;
   --color-brand-900: #0a1650;
   --color-brand-950: #070e33;
+
+  /* Luces del fondo noche: solo para manchas difusas, nunca para texto ni botones. */
+  --color-glow-blue: #2c4bff;
+  --color-glow-mint: #2dd4bf;
+
+  /* Acción principal sobre noche. Texto siempre brand-950 (13:1). */
+  --color-action: #fcd34d;
+  --color-action-hover: #fde68a;
+
+  /* Menta sobre noche: etiquetas, íconos y estado activo (13:1 sobre brand-950). */
+  --color-mint: #6ee7b7;
+  --color-mint-soft: #a7f3d0;
 
   /* Acentos con función. teal = acompañamiento y VARA AI; ok = completo; warn = atención; danger = bloqueo. */
   --color-accent: #14b8a6;
@@ -32,19 +48,18 @@
 
   --font-family-sans: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
   --font-family-display: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
-  --font-family-serif: var(--font-fraunces), Georgia, 'Times New Roman', serif;
 
   /* Una sombra por nivel. */
   --shadow-soft: 0 1px 2px 0 rgba(17,24,39,0.04), 0 1px 3px 0 rgba(17,24,39,0.06);
-  --shadow-card: 0 1px 2px 0 rgba(11,16,32,0.04), 0 16px 36px -24px rgba(18,55,255,0.25);
-  --shadow-elevated: 0 18px 44px -18px rgba(18,55,255,0.35);
-  --shadow-product: 0 2px 4px rgba(11,16,32,0.04), 0 28px 70px -20px rgba(18,55,255,0.35);
+  --shadow-card: 0 1px 2px 0 rgba(11,16,32,0.04), 0 16px 36px -24px rgba(10,22,80,0.28);
+  --shadow-elevated: 0 18px 44px -18px rgba(10,22,80,0.38);
+  --shadow-product: 0 2px 4px rgba(11,16,32,0.04), 0 28px 70px -20px rgba(10,22,80,0.38);
 
   /* Un radio para objetos, uno para controles. */
-  --radius-card: 20px;
+  --radius-card: 24px;
   --radius-control: 12px;
 
-  /* ── Rediseño 2026-12: crema + violeta + sol + pasteles (VARA, propio; no copia de terceros) ── */
+  /* ── Superficies claras ── */
   --color-cream: #f6f8ff;        /* lienzo claro azulado (antes crema; el nombre del token se mantiene para no romper clases) */
   --color-cream-deep: #ecf0ff;
   --color-cream-line: #e3e8fa;
@@ -59,19 +74,19 @@
   --color-chart-green: #008a17;
   --color-cream-ink: #5b6482;    /* texto suave sobre crema */
   --color-cream-card: #ffffff;   /* tarjeta sobre crema */
-  --color-sun: #f9b233;          /* ámbar propio de VARA (no amarillo limón); acento de acción secundaria; texto siempre ink (9,7:1) */
-  --color-sun-hover: #eda21a;
-  --color-night: #0b1260;        /* superficies oscuras: footer, banner de Llavecita */
-  --color-night-soft: #14208a;
+  --color-sun: #fcd34d;          /* mismo amarillo que --color-action (el nombre se mantiene para no romper clases) */
+  --color-sun-hover: #fde68a;
+  --color-night: #070e33;        /* superficies oscuras: menús, pie, banners (= brand-950) */
+  --color-night-soft: #111c58;
   /* Pasteles de tarjeta por función (texto ink encima: contraste > 12:1) */
-  --color-pastel-lilac: #e1e8ff;
-  --color-pastel-rose: #fde8e3;
+  --color-pastel-lilac: #e8eeff;
+  --color-pastel-rose: #fdeee9;
   --color-pastel-sky: #dcecf5;
-  --color-pastel-mint: #dff6e8;
+  --color-pastel-mint: #d9f7ec;
   --color-pastel-sand: #eef2ff;
 
   /* Radios del rediseño */
-  --radius-btn: 12px;
+  --radius-btn: 12px;           /* campos; los botones son píldora */
   --radius-pill: 80px;
   --radius-panel: 28px;
 

@@ -99,7 +99,7 @@ export default function AdminBetaPage() {
           <Field label="Días de vigencia"><input type="number" min={1} max={90} value={form.ttl} onChange={num('ttl')} className="w-24 rounded-lg border border-slate-300 px-2 py-1" /></Field>
           <Field label="Fin de la beta (opcional)"><input type="date" value={form.ends} onChange={e => setForm({ ...form, ends: e.target.value })} className="rounded-lg border border-slate-300 px-2 py-1" /></Field>
         </div>
-        <button onClick={save} className="mt-4 rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">Guardar</button>
+        <button onClick={save} className="mt-4 rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">Guardar</button>
         <p className="mt-2 text-xs text-slate-500">Las cuentas que ya existían antes de exigir invitación no se ven afectadas.</p>
       </section>
 

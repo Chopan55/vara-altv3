@@ -18,7 +18,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
       aria-labelledby={tid}
       onClose={onClose}
       onClick={e => { if (e.target === ref.current) onClose() }}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-[var(--radius-panel)] border-b-[length:var(--stick-width)] border-night bg-white p-0 text-ink backdrop:bg-night/60"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-[var(--radius-panel)] bg-white p-0 text-ink backdrop:bg-night/60"
     >
       <div className="flex items-start justify-between gap-4 p-6 pb-2">
         <h2 id={tid} className="text-xl font-bold [font-family:var(--font-family-serif)]">{title}</h2>

@@ -329,7 +329,7 @@ export default function CadenaNegociacionPage() {
         <button
           onClick={analyze}
           disabled={loading}
-          className="w-full flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white text-sm font-bold py-3.5 rounded-xl transition-colors mb-6"
+          className="w-full flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white text-sm font-bold py-3.5 rounded-full transition-colors mb-6"
         >
           {loading ? (
             <>

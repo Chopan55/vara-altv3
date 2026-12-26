@@ -75,7 +75,7 @@ export function DeveloperPanel() {
     return (
       <div className="rounded-2xl border border-slate-200/70 bg-white p-5 text-center shadow-card">
         <p className="text-sm text-slate-600">Entrá a tu cuenta para crear claves de API y webhooks.</p>
-        <Link href={accountUrl('/vara-pro', 'login')} className="mt-3 inline-block rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white">Entrar</Link>
+        <Link href={accountUrl('/vara-pro', 'login')} className="mt-3 inline-block rounded-full bg-brand-600 px-4 py-2 text-xs font-bold text-white">Entrar</Link>
       </div>
     )
   }
@@ -117,7 +117,7 @@ export function DeveloperPanel() {
           <label htmlFor="key-name" className="sr-only">Nombre de la clave</label>
           <input id="key-name" value={keyName} onChange={e => setKeyName(e.target.value)} placeholder="Nombre, ej: CRM"
             className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-          <button type="submit" disabled={busy} className="flex items-center gap-1 rounded-xl bg-brand-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">
+          <button type="submit" disabled={busy} className="flex items-center gap-1 rounded-full bg-brand-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">
             <Plus size={13} aria-hidden="true" /> Crear
           </button>
         </form>
@@ -164,7 +164,7 @@ export function DeveloperPanel() {
             })}
           </fieldset>
           <p className="text-[11px] text-slate-400">Sin eventos marcados recibís todos. Cada envío lleva X-Vara-Signature: sha256=HMAC del cuerpo con tu secreto.</p>
-          <button type="submit" disabled={busy || !hookUrl.trim()} className="flex w-full items-center justify-center gap-1 rounded-xl bg-brand-600 py-2 text-xs font-bold text-white disabled:opacity-50">
+          <button type="submit" disabled={busy || !hookUrl.trim()} className="flex w-full items-center justify-center gap-1 rounded-full bg-brand-600 py-2 text-xs font-bold text-white disabled:opacity-50">
             <Plus size={13} aria-hidden="true" /> Agregar webhook
           </button>
         </form>

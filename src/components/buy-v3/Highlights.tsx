@@ -70,12 +70,12 @@ export function SellerQuestionsCard({
       </ol>
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" onClick={async () => { const r = await shareText(message); setShareNote(SHARE_NOTE[r]); onAction('whatsapp_questions') }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800 min-h-11">
+          className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800 min-h-11">
           <MessageCircle size={14} aria-hidden="true" /> Compartir las preguntas
         </button>
         <button type="button"
           onClick={async () => { if (await copyText(message)) { setCopied(true); onAction('copy_questions'); setTimeout(() => setCopied(false), 2000) } }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 min-h-11">
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 min-h-11">
           {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />} {copied ? 'Copiado' : 'Copiar las preguntas'}
         </button>
       </div>
@@ -131,16 +131,16 @@ export function ShareCard({
       <p className="mt-0.5 text-sm text-slate-300">{analysis.subjectProperty.country === 'MX' ? 'Mándale' : 'Mandale'} este análisis. Ve el precio, los comparables y los costos; no ve tus preferencias.</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" onClick={whatsapp}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 min-h-11">
+          className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 min-h-11">
           <MessageCircle size={15} aria-hidden="true" /> Compartir por WhatsApp
         </button>
         <button type="button" onClick={copy}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-3 py-2.5 text-sm font-medium text-white hover:bg-white/10 min-h-11">
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-2.5 text-sm font-medium text-white hover:bg-white/10 min-h-11">
           <Link2 size={15} aria-hidden="true" /> Copiar link del análisis VARA
         </button>
         {canNative && (
           <button type="button" onClick={native} aria-label="Más formas de compartir"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-3 py-2.5 text-sm font-medium text-white hover:bg-white/10 min-h-11">
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-2.5 text-sm font-medium text-white hover:bg-white/10 min-h-11">
             <Share2 size={15} aria-hidden="true" /> Más
           </button>
         )}

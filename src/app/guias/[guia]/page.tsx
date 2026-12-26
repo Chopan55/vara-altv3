@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { VaraLogo } from '@/components/ui/VaraLogo'
+import { PublicHeader } from '@/components/layout/PublicHeader'
+import { PageHero } from '@/components/ui/PageHero'
 import { ButtonLink } from '@/components/ui/Button'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { GUIDES, guideBySlug, guidePath } from '@/data/guides'
@@ -36,19 +37,11 @@ export default async function GuiaPage({ params }: Props) {
     <main id="main-content" tabIndex={-1} className="home-warm min-h-screen bg-surface text-ink">
       <JsonLd data={articleJsonLd({ title: g.h1, description: g.description, path, reviewed: g.reviewed, sources: g.sources, inLanguage: g.country === 'MX' ? 'es-MX' : g.country === 'AR' ? 'es-AR' : 'es' })} />
       <JsonLd data={breadcrumbJsonLd([{ name: 'Guías', path: '/guias' }, { name: g.h1, path }])} />
-      <header className="sticky top-0 z-50 border-b border-line/70 bg-surface/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <VaraLogo size={26} />
-          <ButtonLink href="/login" variant="secondary">Entrar</ButtonLink>
-        </div>
-      </header>
+      <PublicHeader />
 
-      <article className="mx-auto max-w-3xl px-5 py-12">
-        <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">
-          <Link href="/guias" className="hover:underline">Guías</Link> · {COUNTRY_LABEL[g.country]}
-        </p>
-        <h1 className="font-display mt-2 text-3xl font-extrabold text-brand-900 text-balance md:text-4xl">{g.h1}</h1>
-        <p className="mt-2 text-sm text-ink-soft">Revisada el <time dateTime={g.reviewed}>{formatCopiedAt(g.reviewed)}</time>. Es orientación general: tu escribano o notario confirma cada caso.</p>
+      <PageHero eyebrow={<><Link href="/guias" className="hover:underline">Guías</Link> · {COUNTRY_LABEL[g.country]}</>} title={g.h1} />
+      <article className="mx-auto max-w-3xl px-5 py-10">
+        <p className="text-sm text-ink-soft">Revisada el <time dateTime={g.reviewed}>{formatCopiedAt(g.reviewed)}</time>. Es orientación general: tu escribano o notario confirma cada caso.</p>
         <p className="mt-6 rounded-xl border border-brand-100 bg-white p-5 text-lg leading-relaxed text-ink">{g.answer}</p>
 
         {g.sections.map(s => (

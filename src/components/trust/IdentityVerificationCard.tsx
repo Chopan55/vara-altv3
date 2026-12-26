@@ -81,7 +81,7 @@ export function IdentityVerificationCard({ row, notReady, onSubmitted }: {
       </div>
       {error && <p role="alert" className="mt-2 text-xs text-rose-600">{ERRORS[error]}</p>}
       <button type="submit" disabled={!doc || !selfie || busy || error === 'NOT_READY'}
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
         {busy ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Upload size={14} aria-hidden="true" />}
         Enviar para revisión
       </button>
