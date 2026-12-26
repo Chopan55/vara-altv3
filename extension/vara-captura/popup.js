@@ -35,8 +35,11 @@ async function capturar(destino) {
   } finally {
     await enPagina(tab.id, posicion => moverA(posicion), [plan.inicial]).catch(() => {})
   }
-  await chrome.storage.local.set({ captura: { imagenes, url: tab.url, destino, creada: Date.now() } })
-  const ruta = destino === 'propiedades' ? '/propiedades?captura=1' : '/analizar?captura=1'
+  // Cada captura queda atada a la pestaña que se abre: otra pestaña de VARA no puede llevársela.
+  const id = crypto.randomUUID()
+  await chrome.storage.local.clear()
+  await chrome.storage.local.set({ [`captura:${id}`]: { imagenes, url: tab.url, destino, creada: Date.now() } })
+  const ruta = destino === 'propiedades' ? `/propiedades?captura=${id}` : `/analizar?captura=${id}`
   await chrome.tabs.create({ url: VARA + ruta })
 }
 

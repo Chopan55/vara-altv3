@@ -1,6 +1,7 @@
 'use client'
 import { useState, useCallback, useMemo, useRef } from 'react'
 import { useLoad } from '@/hooks/useLoad'
+import { useBrowserValue } from '@/hooks/useHydrated'
 import Link from 'next/link'
 import {
   ArrowLeft, MapPin, Bed, Bath, Square, Plus, Search, ArrowRight,
@@ -102,8 +103,8 @@ async function saveImported(url: string, r: ScrapeResult, id: string): Promise<b
   } catch { return false }
 }
 
-/** La extensión de captura abre /propiedades?captura=1: se muestra directo la carga por captura. */
-const openedByExtension = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('captura') === '1'
+/** La extensión de captura abre /propiedades?captura=<id>: se muestra directo la carga por captura. */
+const openedByExtension = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('captura')
 
 function ImportModal({ onClose, onImported }: { onClose: () => void; onImported: () => void }) {
   const [url, setUrl] = useState('')
@@ -607,7 +608,10 @@ const FILTERS: { key: 'ACTIVE' | CandidateStatus; label: string }[] = [
 ]
 
 export default function PropiedadesPage() {
-  const [showModal, setShowModal] = useState(openedByExtension)
+  // null = nadie abrió ni cerró todavía: se muestra solo si la pestaña la abrió la extensión (se lee al hidratar).
+  const [modalChoice, setShowModal] = useState<boolean | null>(null)
+  const fromExtension = useBrowserValue(openedByExtension, false)
+  const showModal = modalChoice ?? fromExtension
   const [candidates, setCandidates] = useState<PropertyCandidate[]>([])
   const [loaded, setLoaded] = useState(false)
   const [filter, setFilter] = useState<'ACTIVE' | CandidateStatus>('ACTIVE')
