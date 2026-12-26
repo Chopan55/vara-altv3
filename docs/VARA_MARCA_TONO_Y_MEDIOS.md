@@ -53,7 +53,7 @@
 
 ## 5. Estructura de las páginas de público (plantilla)
 
-Hero (titular + acción única + una línea de confianza) → antes / con VARA → cómo funciona en 3 pasos → casos reales → video explicativo → preguntas frecuentes (5–7) → cierre con la misma acción. Comprar, Vender, VARA Visit y Planes usan la misma plantilla.
+Hero (titular + acción única + una línea de confianza) → lo que la persona necesita y qué aporta VARA (sin comparar con terceros) → cómo funciona en 3 pasos → casos reales → video explicativo → preguntas frecuentes (5–7) → cierre con la misma acción. Comprar, Vender, VARA Visit y Planes usan la misma plantilla.
 
 ## 6. Bucle sin costura (para cualquier video que se repite)
 

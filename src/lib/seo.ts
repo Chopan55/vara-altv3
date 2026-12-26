@@ -7,7 +7,7 @@ import { COUNTRY_PATHS, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site'
  * Imagen para compartir: las páginas clave tienen su propio opengraph-image.tsx (Next lo prioriza);
  * el resto usa la de la portada. Hay que nombrarla: si no, al definir openGraph en la página se pierde.
  */
-const DEFAULT_IMAGE = { url: '/opengraph-image', width: 1200, height: 630, alt: 'VARA: compra o vende tu propiedad sin inmobiliaria y sin pagar comisión' }
+const DEFAULT_IMAGE = { url: '/opengraph-image', width: 1200, height: 630, alt: 'VARA: compra o vende tu propiedad con claridad y control' }
 
 /** Versiones por país de la portada: hreflang en /, /ar y /mx (x-default es la portada general). */
 export const COUNTRY_ALTERNATES = COUNTRY_PATHS
@@ -47,7 +47,7 @@ export const NO_INDEX: Metadata['robots'] = { index: false, follow: false }
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`
 export const WEBSITE_ID = `${SITE_URL}/#website`
 
-const DESCRIPTION = 'Plataforma para comprar o vender una propiedad sin inmobiliaria en Argentina y México: costo total, precio frente a avisos parecidos, documentos, riesgos y consulta para el escribano o notario. Sin comisión inmobiliaria.'
+const DESCRIPTION = 'Plataforma para comprar o vender una propiedad con claridad y control en Argentina y México: costo total, precio frente a avisos parecidos, documentos, riesgos y consulta para el escribano o notario.'
 
 /** Organization + WebSite: van en el layout raíz, una sola vez por página. */
 export function siteJsonLd() {

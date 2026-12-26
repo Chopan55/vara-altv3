@@ -1,13 +1,13 @@
 import { ogCard, OG_SIZE } from '@/lib/og/card'
 
-export const alt = 'VARA: compra o vende tu propiedad sin inmobiliaria y sin pagar comisión'
+export const alt = 'VARA: compra o vende tu propiedad con claridad y control'
 export const size = OG_SIZE
 export const contentType = 'image/png'
 
 export default function Image() {
   return ogCard({
     eyebrow: 'Compra y vende a tu manera',
-    title: 'Compra o vende tu propiedad sin inmobiliaria y sin pagar comisión',
+    title: 'Compra o vende tu propiedad con claridad y control',
     subtitle: 'Pegá el link del aviso: costo total, precio frente a avisos parecidos y qué preguntar antes de avanzar.',
   })
 }

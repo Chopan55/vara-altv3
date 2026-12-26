@@ -20,15 +20,15 @@ import { FAQS, KEY_QUESTIONS } from '@/lib/faq/faq'
 import { StickyCta } from '@/components/home/StickyCta'
 import { RealCases } from '@/components/home/RealCases'
 import { LlavecitaBanner } from '@/components/home/LlavecitaBanner'
-import { PastelCard } from '@/components/ui/PastelCard'
+import { HomeNeeds } from '@/components/home/HomeNeeds'
 import { HomeMoments } from '@/components/home/HomeMoments'
 import { ParadigmSection, BenefitsSection, AnalyzeSection, OperationSection, TrustSection } from '@/components/home/HomeSections'
 
 export const metadata: Metadata = pageMetadata({
   path: '/',
-  title: 'VARA: compra o vende sin inmobiliaria en Argentina y México',
+  title: 'VARA: compra o vende tu propiedad en Argentina y México',
   absoluteTitle: true,
-  description: 'Analizá un aviso gratis, conocé el costo total de comprar, entendé documentos y riesgos, y avanzá con tu escribano. Sin comisión inmobiliaria.',
+  description: 'Analiza un aviso gratis, conoce el costo total de comprar, entiende documentos y riesgos, y avanza a tu ritmo con tu escribano o notario.',
   ownImage: true,
   languages: { ...COUNTRY_ALTERNATES },
 })
@@ -118,7 +118,7 @@ export default function LandingPage() {
           <div className="min-w-0">
             <Eyebrow tone="light">Argentina · México</Eyebrow>
             <h1 className="font-display mt-6 text-4xl font-black leading-[1.04] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              Compra o vende tu propiedad sin inmobiliaria, <span className="text-highlight">con claridad y control</span>.
+              Compra o vende tu propiedad <span className="text-highlight">con claridad y control</span>.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
               VARA analiza el aviso, te muestra el costo total de comprar (con gastos de escrituración e impuestos) y te dice qué documentos pedir antes de avanzar con tu escribano o notario. En Argentina y México.
@@ -131,27 +131,8 @@ export default function LandingPage() {
       </div>
 
       <Section space="md" width="wide">
-        {/* La forma de siempre vs. con VARA: se entiende en un segundo (sin cifras inventadas). */}
-        <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-2" aria-label="La forma de siempre y la forma VARA">
-          <PastelCard tone="rose" className="text-left">
-            <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">La forma de siempre</p>
-            <ul className="mt-3 space-y-2 text-sm text-ink">
-              <li>Muchas veces pagas una comisión por intermediar.</li>
-              <li>Te llegan papeles y a veces nadie te los explica.</li>
-              <li>Visitas sin saber bien qué mirar.</li>
-              <li>Puede que firmes con dudas y prisa.</li>
-            </ul>
-          </PastelCard>
-          <PastelCard tone="mint" className="text-left">
-            <p className="text-xs font-bold uppercase tracking-wide text-brand-800">Con VARA</p>
-            <ul className="mt-3 space-y-2 text-sm text-ink">
-              <li>VARA no cobra comisión inmobiliaria; si contratas un intermediario, sus honorarios pueden corresponder.</li>
-              <li>Cada documento explicado con claridad, con preguntas para tu escribano o notario.</li>
-              <li>Una lista de aspectos que debes revisar y, si lo deseas, VARA Visit: acompañamiento en la visita (servicio pago, según la zona).</li>
-              <li>Tú decides el ritmo; la revisión legal corresponde a tu escribano o notario.</li>
-            </ul>
-          </PastelCard>
-        </div>
+        {/* Lo que la persona necesita y qué aporta VARA, sin comparar con nadie. */}
+        <HomeNeeds />
         {/* Una vista clara de lo que VARA ayuda a entender, sin capturas ni cifras de muestra. */}
         <div className="mx-auto mt-12 max-w-6xl rounded-[2rem] border border-line bg-surface p-6 sm:p-9 md:mt-16">
           <p className="text-xs font-bold uppercase tracking-widest text-ink-soft">Antes de decidir</p>
