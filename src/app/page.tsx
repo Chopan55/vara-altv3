@@ -26,9 +26,9 @@ import { ParadigmSection, BenefitsSection, AnalyzeSection, OperationSection, Tru
 
 export const metadata: Metadata = pageMetadata({
   path: '/',
-  title: 'VARA: compra o vende sin inmobiliaria en Argentina y México',
+  title: 'VARA: compra o vende tu propiedad en Argentina y México',
   absoluteTitle: true,
-  description: 'Analizá un aviso gratis, conocé el costo total de comprar, entendé documentos y riesgos, y avanzá con tu escribano. Sin comisión inmobiliaria.',
+  description: 'Analiza un aviso gratis, conoce el costo total de comprar, entiende documentos y riesgos, y avanza a tu ritmo con tu escribano o notario.',
   ownImage: true,
   languages: { ...COUNTRY_ALTERNATES },
 })
@@ -118,7 +118,7 @@ export default function LandingPage() {
           <div className="min-w-0">
             <Eyebrow tone="light">Argentina · México</Eyebrow>
             <h1 className="font-display mt-6 text-4xl font-black leading-[1.04] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              Compra o vende tu propiedad sin inmobiliaria, <span className="text-highlight">con claridad y control</span>.
+              Compra o vende tu propiedad <span className="text-highlight">con claridad y control</span>.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
               VARA analiza el aviso, te muestra el costo total de comprar (con gastos de escrituración e impuestos) y te dice qué documentos pedir antes de avanzar con tu escribano o notario. En Argentina y México.
