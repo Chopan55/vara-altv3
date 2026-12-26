@@ -88,13 +88,19 @@ export const DELISTED_AFTER_DAYS = 14
 
 export function stillListed(listings: ListingFacts[]): ListingFacts[] {
   const seen = (l: ListingFacts) => Date.parse(l.observedAt) || 0
-  const newest = Math.max(...listings.map(seen))
-  return listings.filter(l => newest - seen(l) <= DELISTED_AFTER_DAYS * 86_400_000)
+  const key = (l: ListingFacts) => JSON.stringify([l.country, l.source, norm(l.city ?? ''), norm(l.neighborhood ?? ''), norm(l.community ?? '')])
+  const newest = new Map<string, number>()
+  for (const l of listings) {
+    const k = key(l)
+    newest.set(k, Math.max(newest.get(k) ?? 0, seen(l)))
+  }
+  return listings.filter(l => l.status !== 'removed' && (newest.get(key(l)) ?? 0) - seen(l) <= DELISTED_AFTER_DAYS * 86_400_000)
+
 }
 
 export function matchesZone(l: ListingFacts, q: ZoneQuery): boolean {
   if (!q.city && !q.neighborhood && !q.community) return false
-  if (q.country && l.country && q.country !== l.country) return false
+  if (q.country && q.country !== l.country) return false
   return eq(l.community, q.community) || eq(l.neighborhood, q.neighborhood) || eq(l.city, q.city)
 }
 

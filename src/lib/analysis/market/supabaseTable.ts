@@ -55,10 +55,9 @@ export function createSupabaseMarketTable(url: string, secretKey: string): Marke
         .filter(k => zone[k])
         .map(k => `${k}.eq."${zone[k]}"`)
       if (filters.length === 0) return []
-      const { data, error } = await db
-        .from(TABLE)
-        .select('*')
-        .or(filters.join(','))
+      let query = db.from(TABLE).select('*').or(filters.join(','))
+      if (zone.country) query = query.eq('country', zone.country)
+      const { data, error } = await query
         .order('last_seen_at', { ascending: false })
         .limit(limit)
       if (error) fail('consultar', error)

@@ -10,7 +10,7 @@
  * `ComparableProvider`, sin tocar el núcleo.
  */
 
-import { asCurrency } from '@/lib/geo'
+import { asCurrency, countryFromUrl, countryFromText } from '@/lib/geo'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
 import type { PropertyCandidate } from '@/lib/candidates/model'
 import type { Property, PropertyType } from '@/types'
@@ -35,7 +35,7 @@ export function listingFromCandidate(c: PropertyCandidate, now: Date = new Date(
     url: c.sourceUrl,
     source: c.portal ?? 'propiedad guardada',
     title: c.title,
-    country: c.country ?? 'AR',
+    country: c.country ?? (c.sourceUrl ? countryFromUrl(c.sourceUrl) : undefined) ?? (currency === 'MXN' ? 'MX' : countryFromText(text)) ?? 'AR',
     city: c.city || undefined,
     neighborhood: c.neighborhood || undefined,
     community: detectCommunity(text),
@@ -109,7 +109,8 @@ export function userPropertyFromScrape(scrape: ScrapeResult): UserProperty {
     id: `v3-${Date.now()}`,
     type,
     operationType: 'sale',
-    price: n(d.price),
+    price: asCurrency(d.currency) ? n(d.price) : 0,
+    country: d.country ?? countryFromUrl(scrape.url) ?? (d.currency === 'MXN' ? 'MX' : undefined),
     currency: asCurrency(d.currency) ?? 'USD',
     title: d.title?.trim() || 'Propiedad analizada',
     address: d.address ?? '',

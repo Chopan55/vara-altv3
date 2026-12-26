@@ -6,6 +6,7 @@
  * portal), vale la primera aparición, que es la del aviso principal.
  */
 
+import { isNonSaleAmount, isRentalListing, mainListingText, readListingNumber } from './pastedNumbers'
 import type { ScrapedData } from '@/app/api/scrape-property/route'
 import { LOCAL_CURRENCY, countryFromText, type MarketCountry, type MoneyCurrency } from '@/lib/geo'
 
@@ -40,18 +41,8 @@ const PLACES_MX: [string, string][] = [
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 /** En México la coma separa miles y el punto, decimales; en Argentina es al revés. */
-const toNumber = (raw: string, country: MarketCountry): number | undefined => {
-  const n = Number(country === 'MX'
-    ? raw.replace(/,(?=\d{3}(?!\d))/g, '')
-    // El punto seguido de tres dígitos separa miles ("1.200"); si no, es decimal ("56.5"), igual que la coma.
-    : raw.replace(/\.(?=\d{3}(?!\d))/g, '').replace(',', '.'))
-  return Number.isFinite(n) && n > 0 ? n : undefined
-}
-
-const AMOUNTS: Record<MarketCountry, string> = {
-  AR: String.raw`(\d{1,3}(?:\.\d{3})+|\d+)`,
-  MX: String.raw`(\d{1,3}(?:,\d{3})+|\d+)`,
-}
+const toNumber = readListingNumber
+const AMOUNT = String.raw`(\d+(?:[.,]\d+)*)(?!\d|[.,]\d)`
 const M2_UNIT = String.raw`\s*(?:m2|m²|mts2|mts²|metros(?: cuadrados)?)`
 const M2S: Record<MarketCountry, string> = {
   AR: String.raw`(?<![\d.,])(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[.,]\d{1,2})?)` + M2_UNIT,
@@ -68,30 +59,27 @@ function first(text: string, country: MarketCountry, ...patterns: string[]): num
 
 /** Cómo se llaman los gastos del edificio y el alquiler en cada país. */
 const FEES: Record<MarketCountry, string> = { AR: 'expensas', MX: '(?:cuota de )?mantenimiento' }
-const RENT: Record<MarketCountry, string> = { AR: 'alquiler', MX: 'renta' }
 const SIGN: Record<MarketCountry, string> = { AR: String.raw`(?:ars|\$)`, MX: String.raw`(?:mxn\s*\$?|mn\s*\$?|\$)` }
 
 function findExpenses(t: string, c: MarketCountry): number | undefined {
   return first(t, c,
-    String.raw`${FEES[c]}\s*(?:mensual)?\s*:?\s*${SIGN[c]}\s*${AMOUNTS[c]}`,
-    String.raw`${SIGN[c]}\s*${AMOUNTS[c]}\s*(?:mxn\s*)?(?:de\s+)?${FEES[c]}`,
+    String.raw`${FEES[c]}\s*(?:mensual)?\s*(?:de\s+)?\s*:?\s*${SIGN[c]}\s*${AMOUNT}`,
+    String.raw`${SIGN[c]}\s*${AMOUNT}\s*(?:mxn\s*)?(?:de\s+)?${FEES[c]}`,
   )
 }
 
 function findPrice(t: string, c: MarketCountry): { price: number; currency: MoneyCurrency } | undefined {
-  const usd = first(t, c, String.raw`(?:usd|us\$|u\$s|u\$d)\s*\$?\s*${AMOUNTS[c]}`)
-  if (usd && usd >= 1000) return { price: usd, currency: 'USD' }
-  // En moneda local solo vale si es un monto de venta y no está junto a los gastos o a un alquiler.
-  const min = c === 'MX' ? 100_000 : 1_000_000
-  const notSale = `${FEES[c]}|${RENT[c]}`
-  const re = new RegExp(String.raw`(?<![a-z])(?<!u)${SIGN[c]}\s*${AMOUNTS[c]}`, 'gi')
-  for (const m of t.matchAll(re)) {
-    const before = t.slice(Math.max(0, m.index - 20), m.index)
-    const after = t.slice(m.index + m[0].length, m.index + m[0].length + 20)
-    const isNotSale = new RegExp(String.raw`(?:${notSale})[ \t]*:?[ \t]*$`, 'i').test(before)
-      || new RegExp(String.raw`^[ \t]*(?:mxn[ \t]*)?(?:de[ \t]+)?(?:${notSale}|por mes|mensual|al mes)`, 'i').test(after)
-    const n = toNumber(m[1], c)
-    if (n && n >= min && !isNotSale) return { price: n, currency: LOCAL_CURRENCY[c] }
+  if (isRentalListing(t)) return undefined
+  const re = new RegExp(String.raw`(?<![\w$])(?:usd[ \t]*\$?|us\$|u\$s|u\$d|ars[ \t]*\$?|mxn[ \t]*\$?|m\.?n\.?[ \t]*\$?|\$)[ \t]*${AMOUNT}(?:[ \t]+(USD|ARS|MXN|MN)\b)?`, 'gi')
+  for (const line of t.split('\n')) {
+    for (const m of line.matchAll(re)) {
+      if (isNonSaleAmount(line.slice(0, m.index), line.slice(m.index + m[0].length))) continue
+      const currency: MoneyCurrency = /^(usd|us\$|u\$[sd])/i.test(m[0]) || m[2]?.toUpperCase() === 'USD' ? 'USD'
+        : /^ars/i.test(m[0]) || m[2]?.toUpperCase() === 'ARS' ? 'ARS'
+        : /^(mxn|m\.?n)/i.test(m[0]) || /^(MXN|MN)$/i.test(m[2] ?? '') ? 'MXN' : LOCAL_CURRENCY[c]
+      const price = toNumber(m[1], c)
+      if (price && price >= (currency === 'USD' ? 1000 : currency === 'MXN' ? 100_000 : 1_000_000)) return { price, currency }
+    }
   }
   return undefined
 }
@@ -103,7 +91,7 @@ function findPlace(t: string, c: MarketCountry): { neighborhood?: string; city?:
     const re = new RegExp(String.raw`\b${plain(name)}\b(?!\s+(?:al\s+)?\d)`, 'g')
     for (const m of hay.matchAll(re)) {
       // "Avenida Belgrano" o "calle Flores" son calles, no el barrio.
-      if (/(?:av\.?|avenida|calle|pasaje)\s+$/.test(hay.slice(Math.max(0, m.index - 10), m.index))) continue
+      if (/(?:\bav\.?|\bavenida|\bcalle|\bpasaje|\bcalzada)\s+[^,;\n]*$/.test(hay.slice(0, m.index))) continue
       found.push({ at: m.index, neighborhood: name, city })
       break
     }
@@ -114,8 +102,13 @@ function findPlace(t: string, c: MarketCountry): { neighborhood?: string; city?:
   const area = found.find(f => f.neighborhood !== f.city)
   const city = area?.city ?? found[0]?.city
   const colonia = t.match(/\b(?:[Cc]ol\.|[Cc]olonia)\s+([A-ZÁÉÍÓÚÑ0-9][\wáéíóúñ]*(?:[ \t]+(?:de[ \t]+|del[ \t]+|la[ \t]+)?[A-ZÁÉÍÓÚÑ0-9][\wáéíóúñ]*){0,3})/)
-  const neighborhood = colonia?.[1] ?? area?.neighborhood
-  return neighborhood || city ? { ...(neighborhood ? { neighborhood } : {}), ...(city ? { city } : {}) } : undefined
+  // Formato de Inmuebles24: calle, colonia, alcaldía.
+  const addressParts = t.split('\n').map(l => l.split(',').map(x => x.trim()))
+    .find(parts => parts.length >= 3 && PLACES_MX.some(([name]) => plain(name) === plain(parts[parts.length - 1])))
+  const neighborhood = colonia?.[1] ?? addressParts?.[addressParts.length - 2] ?? area?.neighborhood
+  const addressCity = addressParts && PLACES_MX.find(([name]) => plain(name) === plain(addressParts[addressParts.length - 1]))?.[1]
+  const resolvedCity = addressCity ?? city
+  return neighborhood || resolvedCity ? { ...(neighborhood ? { neighborhood } : {}), ...(resolvedCity ? { city: resolvedCity } : {}) } : undefined
 }
 
 function findAddress(lines: string[]): string | undefined {
@@ -135,14 +128,14 @@ function findType(t: string): string | undefined {
 }
 
 export function parsePastedText(text: string, hint?: MarketCountry): ScrapedData {
-  const t = text.replace(/\u00a0/g, ' ')
+  const t = mainListingText(text.replace(/\u00a0/g, ' '))
   const lines = t.split('\n').map(l => l.trim()).filter(Boolean)
   const country = hint ?? countryFromText(t) ?? 'AR'
   const M2 = M2S[country]
   const num = (...patterns: string[]) => first(t, country, ...patterns)
   const price = findPrice(t, country)
-  const coveredM2 = num(String.raw`${M2}\s*(?:cub|(?:de\s+)?constru)`, String.raw`(?:sup\.?|superficie)\s*(?:cubierta|construida|de construcci[oó]n)\s*:?\s*${M2}`)
-  const totalM2 = num(String.raw`${M2}\s*(?:tot|(?:de\s+)?terreno)`, String.raw`(?:(?:sup\.?|superficie)\s*(?:total|de terreno)|terreno)\s*:?\s*${M2}`)
+  const coveredM2 = num(String.raw`${M2}\s*(?:cub|(?:de\s+)?constr)`, String.raw`(?:sup\.?|superficie)\s*(?:cubierta|construida|de construcci[oó]n)\s*:?\s*${M2}`)
+  const totalM2 = num(String.raw`${M2}\s*(?:tot|(?:de\s+)?(?:terreno|lote))`, String.raw`(?:(?:sup\.?|superficie)\s*(?:total|de terreno)|terreno)\s*:?\s*${M2}`)
     // Un "53 m²" suelto se toma como superficie total solo si el aviso no aclara ninguna.
     ?? (coveredM2 ? undefined : num(M2))
   const rooms = num(String.raw`\b(\d{1,2})\s*amb(?:iente|\.|\b)`) ?? (/\bmonoambiente\b/i.test(t) ? 1 : undefined)
@@ -159,7 +152,7 @@ export function parsePastedText(text: string, hint?: MarketCountry): ScrapedData
     coveredM2,
     totalM2,
     rooms,
-    bedrooms: num(String.raw`\b(\d{1,2})\s*(?:dorm|habitaci|rec[aá]mara)`),
+    bedrooms: num(String.raw`\b(\d{1,2})\s*(?:dorm|habitaci|rec[aá]mara|rec\.)`),
     bathrooms: num(String.raw`\b(\d{1,2})\s*ba(?:ñ|n)os?\b`),
     expenses: findExpenses(t, country),
   }

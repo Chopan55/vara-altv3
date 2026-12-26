@@ -48,6 +48,7 @@ export async function insertCandidate(p: UserProperty): Promise<PropertyCandidat
     type: p.type,
     price: p.price || undefined,
     currency: p.currency,
+    country: p.country,
     address: p.address || undefined,
     neighborhood: p.neighborhood || undefined,
     city: p.city || undefined,

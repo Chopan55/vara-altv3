@@ -24,6 +24,11 @@ export function countryFromUrl(url: string): MarketCountry | undefined {
 
 /** Señales que solo aparecen en avisos de México. */
 export function countryFromText(text: string): MarketCountry | undefined {
-  return /\bMXN\b|\bM\.?N\.(?![a-z])|pesos mexicanos|rec[aá]maras?\b|\bCDMX\b|ciudad de m[eé]xico|\bguadalajara\b|\bmonterrey\b/i.test(text)
+  return /\bMXN\b|\bM\.?N\.?\s*(?=\$?\s*\d)|pesos mexicanos|rec[aá]maras?\b|\bCDMX\b|ciudad de m[eé]xico|\bguadalajara\b|\bmonterrey\b/i.test(text)
     ? 'MX' : undefined
+}
+
+/** Herramientas anteriores que todavía no admiten otra moneda. */
+export function legacyCurrencySupported(v: unknown): v is 'USD' | 'ARS' {
+  return v === 'USD' || v === 'ARS'
 }

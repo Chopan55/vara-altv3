@@ -1,3 +1,4 @@
+import { legacyCurrencySupported, countryFromUrl } from '@/lib/geo'
 import type { Property } from '@/types'
 import type { ScrapedData } from '@/app/api/scrape-property/route'
 import type { ValuationComp, ValuationSubject } from '@/lib/valuation/model'
@@ -63,10 +64,11 @@ const positive = (n?: number) => (typeof n === 'number' && n > 0 ? n : undefined
 
 /** La propiedad que se está evaluando, con solo los datos que realmente tiene. */
 export function subjectFromProperty(p: Property): ValuationSubject {
+  if (!legacyCurrencySupported(p.currency) || p.country === 'MX') throw new Error('Mercado o moneda no admitidos en tasación')
   const text = [...(p.features ?? []), p.description ?? ''].join(' ')
   return {
     price: p.price,
-    currency: p.currency === 'ARS' ? 'ARS' : 'USD',
+    currency: p.currency,
     type: PROPERTY_TYPE[p.type] ?? undefined,
     neighborhood: p.neighborhood || undefined,
     city: p.city || undefined,
@@ -83,7 +85,7 @@ export function subjectFromProperty(p: Property): ValuationSubject {
 
 /** Un aviso leído por el scraper → comparable. Null si no trae un precio. */
 export function compFromScraped(url: string, data: ScrapedData): ValuationComp | null {
-  if (!positive(data.price)) return null
+  if (!positive(data.price) || !legacyCurrencySupported(data.currency) || data.country === 'MX' || countryFromUrl(url) === 'MX') return null
   const text = [...(data.features ?? []), data.description ?? ''].join(' ')
   const age = (data.features ?? []).map(f => f.match(/antig[uü]edad:?\s*(\d+)/i)).find(Boolean)
   return {
@@ -91,7 +93,7 @@ export function compFromScraped(url: string, data: ScrapedData): ValuationComp |
     url,
     title: data.title || 'Propiedad comparable',
     price: data.price as number,
-    currency: data.currency === 'ARS' ? 'ARS' : 'USD',
+    currency: data.currency,
     type: typeKey(data.propertyType ?? data.title),
     neighborhood: data.neighborhood || undefined,
     city: data.city || undefined,

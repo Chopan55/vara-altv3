@@ -21,7 +21,7 @@
  * tu precio dentro de lo publicado, y lo dice con esas palabras.
  */
 
-import { asCurrency, type MoneyCurrency } from '@/lib/geo'
+import { asCurrency, countryFromUrl, type MarketCountry, type MoneyCurrency } from '@/lib/geo'
 
 /**
  * De dónde salió el aviso.
@@ -42,6 +42,7 @@ export interface Comparable {
   title: string
   price: number
   currency: MoneyCurrency
+  country?: MarketCountry
   /** Superficie total en m². Ausente si el aviso no la declara. */
   surface?: number
   neighborhood?: string
@@ -122,7 +123,8 @@ export function fromMeliItem(item: MeliItem): Comparable | null {
   if (typeof price !== 'number' || !isFinite(price) || price <= 0) return null
   if (!item.id || !item.permalink) return null
 
-  const currency: MoneyCurrency = asCurrency(item.currency_id) ?? 'USD'
+  const currency = asCurrency(item.currency_id)
+  if (!currency) return null
   const surface = numericAttribute(item, ['TOTAL_AREA', 'COVERED_AREA'])
   const rooms = numericAttribute(item, ['ROOMS'])
   const bedrooms = numericAttribute(item, ['BEDROOMS'])
@@ -133,6 +135,7 @@ export function fromMeliItem(item: MeliItem): Comparable | null {
     title: item.title ?? 'Aviso sin título',
     price,
     currency,
+    country: countryFromUrl(item.permalink) ?? (currency === 'MXN' ? 'MX' : undefined),
     surface,
     rooms,
     bedrooms,
@@ -161,6 +164,7 @@ export interface ScrapedListing {
     title?: string
     price?: number
     currency?: string
+    country?: MarketCountry
     totalM2?: number
     coveredM2?: number
     rooms?: number
@@ -174,7 +178,8 @@ export function fromScrapedListing(listing: ScrapedListing): Comparable | null {
   const d = listing.data ?? {}
   const price = d.price
   if (typeof price !== 'number' || !isFinite(price) || price <= 0) return null
-  if (!listing.url) return null
+  const currency = asCurrency(d.currency)
+  if (!listing.url || !currency) return null
 
   const surface = d.totalM2 && d.totalM2 > 0 ? d.totalM2
     : d.coveredM2 && d.coveredM2 > 0 ? d.coveredM2
@@ -186,7 +191,8 @@ export function fromScrapedListing(listing: ScrapedListing): Comparable | null {
     portal: listing.portal ?? undefined,
     title: d.title || 'Aviso sin título',
     price,
-    currency: asCurrency(d.currency) ?? 'USD',
+    currency,
+    country: d.country ?? countryFromUrl(listing.url) ?? (currency === 'MXN' ? 'MX' : undefined),
     surface,
     rooms: d.rooms,
     bedrooms: d.bedrooms,
@@ -241,10 +247,11 @@ export function analyzeMarketPosition(
   yourSurface: number,
   comparables: Comparable[],
   currency: MoneyCurrency = 'USD',
+  country: MarketCountry = 'AR',
 ): MarketPosition {
   // Solo comparan los del mismo signo monetario y con precio por m².
   const usable = comparables
-    .filter(c => c.currency === currency && typeof c.pricePerM2 === 'number')
+    .filter(c => c.currency === currency && (c.country ?? countryFromUrl(c.url) ?? (c.currency === 'MXN' ? 'MX' : 'AR')) === country && typeof c.pricePerM2 === 'number')
     .map(c => c.pricePerM2 as number)
 
   if (usable.length < MIN_COMPARABLES) {

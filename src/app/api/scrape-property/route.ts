@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { fromPortalSpecs } from '@/lib/scrape/portalSpecs'
+import { mainListingText } from '@/lib/scrape/pastedNumbers'
 import { parsePastedText } from '@/lib/scrape/pastedText'
 import { asCurrency, countryFromUrl, type MarketCountry } from '@/lib/geo'
 import { NextRequest, NextResponse } from 'next/server'
@@ -389,11 +390,12 @@ export async function POST(req: NextRequest) {
     let html = ''
 
     // ── Atajo: el usuario pegó el texto del aviso (evita el muro anti-bot) ──
-    if (pastedText.trim().length > 150) {
-      const aiData = await ai(pastedText, {})
+    if (pastedText.trim()) {
+      const mainText = mainListingText(pastedText)
+      const aiData = await ai(mainText, {})
       clearTimeout(timer)
       // Sin acceso a la IA (o si falla) el texto se lee igual, con reglas.
-      const d = merge(aiData ?? {}, parsePastedText(pastedText, countryFromUrl(url)))
+      const d = merge(aiData ?? {}, parsePastedText(mainText, countryFromUrl(url)))
       const missingFields = missingOf(d)
       const got = CORE_FIELDS.length - missingFields.length
       return NextResponse.json({

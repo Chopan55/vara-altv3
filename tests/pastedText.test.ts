@@ -73,3 +73,35 @@ describe('carga a mano desde /analizar', () => {
     expect(r.data.totalM2).toBeUndefined()
   })
 })
+
+describe('regresiones de lectura y carga manual', () => {
+  it('no toma alquiler ni expensas en USD como venta', () => {
+    expect(parsePastedText('Departamento en Palermo, 3 ambientes\nAlquiler USD 2.000 por mes').price).toBeUndefined()
+    expect(parsePastedText('Departamento en Palermo, 3 ambientes\nExpensas USD 2.000').price).toBeUndefined()
+    expect(parsePastedText('Venta USD 180.000\nExpensas $ 300.000\n52 m² cubiertos').price).toBe(180000)
+  })
+  it('no toma datos de la sección de avisos similares', () => {
+    const d = parsePastedText('Departamento en Caballito, 2 ambientes\nConsultar precio\nPropiedades similares\nCasa USD 350.000, 180 m², 4 baños')
+    expect(d.price).toBeUndefined()
+    expect(d.bathrooms).toBeUndefined()
+    expect(d.description).not.toContain('350.000')
+  })
+  it('no toma un barrio incluido en el nombre de una calle', () => {
+    expect(parsePastedText('Departamento en Avenida Juan B. Justo y Palermo esquina, USD 90.000').neighborhood).toBeUndefined()
+    expect(parsePastedText('Departamento en Avenida General Paz, Almagro, USD 90.000').neighborhood).toBe('Almagro')
+    expect(parsePastedText('Departamento en Calle Villa Crespo 123, Almagro, USD 90.000').neighborhood).toBe('Almagro')
+  })
+  it('conserva decimales y rechaza texto inválido al cargar a mano', () => {
+    const d = quickToResult({ ...EMPTY_QUICK, neighborhood: 'Pilar', m2: '52,5', price: '180.000,50', rooms: '2x' }, '').data
+    expect(d).toMatchObject({ coveredM2: 52.5, price: 180000.5 })
+    expect(d.rooms).toBeUndefined()
+  })
+  it('lee pesos aunque las expensas estén en el renglón siguiente', () => {
+    expect(parsePastedText('Casa en Pilar\n$ 250.000.000\nExpensas $ 300.000\n180 m2').price).toBe(250000000)
+  })
+})
+
+it('no transforma un monto mensual ni una cuota en precio pedido', () => {
+  expect(parsePastedText('Departamento en alquiler en Palermo, 3 ambientes\nUSD 2.000').price).toBeUndefined()
+  expect(parsePastedText('Casa en Pilar, 180 m²\nExpensas de USD 2.000').price).toBeUndefined()
+})

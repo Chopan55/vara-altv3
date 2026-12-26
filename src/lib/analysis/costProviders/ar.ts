@@ -35,7 +35,7 @@ export const AR_COST_PROVIDER: CostProvider = {
     if (currency !== 'USD') {
       return {
         jurisdiction: 'AR',
-        lines: [{ id: 'price', label: 'Precio publicado', kind: 'KNOWN', min: price, max: price, currency: currency ?? 'ARS', basis: 'Aviso' }],
+        lines: currency ? [{ id: 'price', label: 'Precio publicado', kind: 'KNOWN', min: price, max: price, currency, basis: 'Aviso' }] : [],
         totalRange: null,
         notIncluded: NOT_INCLUDED,
         assumptions: ['Los costos de escrituración se estiman sobre precios en dólares; este aviso no está en USD o no aclara la moneda.'],

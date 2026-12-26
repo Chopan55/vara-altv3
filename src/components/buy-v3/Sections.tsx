@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { AlertTriangle, Check, Copy, MessageCircle, Minus, X } from 'lucide-react'
+import { asCurrency, type MoneyCurrency } from '@/lib/geo'
+import { readListingNumber } from '@/lib/scrape/pastedNumbers'
 import { cn } from '@/lib/utils'
 import type { UserOverrides } from '@/lib/analysis/normalize'
 import type { PropertyAnalysis, PriorityRisk } from '@/lib/analysis/types'
@@ -121,16 +123,19 @@ function num(v: string, make: (n: number) => UserOverrides, allowZero = false): 
   return make(n)
 }
 
-function ConfirmField({ field, onConfirm }: { field: string; onConfirm: (p: UserOverrides) => void }) {
+function ConfirmField({ field, country, initialCurrency, onConfirm }: { field: string; country: string; initialCurrency?: MoneyCurrency; onConfirm: (p: UserOverrides) => void }) {
   const spec = FIELD_INPUT[field]
   const [value, setValue] = useState('')
+  const [currency, setCurrency] = useState<MoneyCurrency | ''>(initialCurrency ?? '')
   if (!spec) return null
   const submit = () => {
-    const patch = spec.build(value)
+    const n = readListingNumber(value, country === 'MX' ? 'MX' : 'AR')
+    const patch = field === 'price' ? (n && currency ? { price: n, currency } : null)
+      : field === 'expenses' ? (n ? { expenses: n } : null) : spec.build(value)
     if (patch) onConfirm(patch)
   }
   return (
-    <div className="mt-2 flex items-center gap-2">
+    <div className="mt-2 flex flex-wrap items-center gap-2">
       {spec.kind === 'condition' ? (
         <select value={value} onChange={e => setValue(e.target.value)}
           className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" aria-label="Estado de conservación">
@@ -141,8 +146,12 @@ function ConfirmField({ field, onConfirm }: { field: string; onConfirm: (p: User
         <input value={value} onChange={e => setValue(e.target.value)} inputMode="decimal"
           className="w-28 rounded-lg border border-slate-300 px-2 py-1.5 text-sm" aria-label={field} />
       )}
-      {spec.unit && <span className="text-xs text-slate-500">{spec.unit}</span>}
-      <button type="button" onClick={submit} disabled={!value}
+      {field === 'price' ? (
+        <select aria-label="Moneda del precio" value={currency} onChange={e => setCurrency(asCurrency(e.target.value) ?? '')} className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm">
+          <option value="">Moneda</option><option value="USD">USD</option><option value="ARS">ARS</option><option value="MXN">MXN</option>
+        </select>
+      ) : spec.unit && <span className="text-xs text-slate-500">{field === 'expenses' ? (country === 'MX' ? 'MXN / mes' : 'ARS / mes') : spec.unit}</span>}
+      <button type="button" onClick={submit} disabled={!value || (field === 'price' && !currency)}
         className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40">
         Confirmar
       </button>
@@ -182,7 +191,7 @@ export function MissingSection({
                 </button>
               )}
             </div>
-            {open === i.field && <ConfirmField field={i.field} onConfirm={p => { setOpen(null); onConfirm(p) }} />}
+            {open === i.field && <ConfirmField field={i.field} country={analysis.subjectProperty.country} initialCurrency={analysis.subjectProperty.fields.currency?.value ?? undefined} onConfirm={p => { setOpen(null); onConfirm(p) }} />}
           </li>
         ))}
       </ul>

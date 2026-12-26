@@ -35,7 +35,7 @@ export interface MarketTable {
   getByIds(ids: string[]): Promise<MarketRow[]>
   upsertRows(rows: MarketRow[]): Promise<void>
   /** Avisos de cualquiera de las zonas dadas (valores ya normalizados). */
-  queryZone(zone: { city?: string; neighborhood?: string; community?: string }, limit: number): Promise<MarketRow[]>
+  queryZone(zone: { country?: string; city?: string; neighborhood?: string; community?: string }, limit: number): Promise<MarketRow[]>
   summary(): Promise<{ total: number; lastSeenAt: string | null }>
 }
 
@@ -85,7 +85,7 @@ export function createTableStore(table: MarketTable): MarketStore {
     },
 
     async query(q: ZoneQuery) {
-      const zone = { city: col(q.city) ?? undefined, neighborhood: col(q.neighborhood) ?? undefined, community: col(q.community) ?? undefined }
+      const zone = { country: q.country, city: col(q.city) ?? undefined, neighborhood: col(q.neighborhood) ?? undefined, community: col(q.community) ?? undefined }
       if (!zone.city && !zone.neighborhood && !zone.community) return []
       const limit = q.limit ?? 300
       const rows = await table.queryZone(zone, limit)

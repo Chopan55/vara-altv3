@@ -1,3 +1,4 @@
+import { readListingNumber } from './scrape/pastedNumbers'
 import type { MarketCountry, MoneyCurrency } from '@/lib/geo'
 import type { ScrapedData, ScrapeResult } from '@/app/api/scrape-property/route'
 
@@ -7,6 +8,7 @@ import type { ScrapedData, ScrapeResult } from '@/app/api/scrape-property/route'
  * compara igual que cualquier otra. Solo se informa lo que la persona escribió.
  */
 export interface ManualForm {
+  country?: MarketCountry
   title: string
   price: string
   currency: MoneyCurrency
@@ -23,17 +25,15 @@ export const EMPTY_MANUAL: ManualForm = {
   title: '', price: '', currency: 'USD', address: '', neighborhood: '', city: '', totalM2: '', rooms: '', bedrooms: '', bathrooms: '',
 }
 
-const num = (v: string): number | undefined => {
-  // Se quitan unidades ("400 m2") antes de leer el número; el punto es separador de miles, no decimal.
-  const n = Number(v.toLowerCase().replace(/m\s*[²2]|mts?|metros?/g, '').replace(/\D/g, ''))
-  return Number.isFinite(n) && n > 0 ? n : undefined
-}
+const num = (v: string, country: MarketCountry = 'AR'): number | undefined =>
+  readListingNumber(v.trim().replace(/\s*(?:m\s*[²2]|mts?|metros?)$/i, '').trim(), country)
 const txt = (v: string): string | undefined => v.trim() || undefined
 
 export function buildManualData(f: ManualForm): ScrapedData {
+  const country = f.country ?? (f.currency === 'MXN' ? 'MX' : 'AR')
   const d: ScrapedData = {
-    title: txt(f.title), price: num(f.price), currency: f.currency, address: txt(f.address),
-    neighborhood: txt(f.neighborhood), city: txt(f.city), totalM2: num(f.totalM2),
+    title: txt(f.title), price: num(f.price, country), currency: f.currency, address: txt(f.address),
+    neighborhood: txt(f.neighborhood), city: txt(f.city), totalM2: num(f.totalM2, country),
     rooms: num(f.rooms), bedrooms: num(f.bedrooms), bathrooms: num(f.bathrooms),
   }
   return Object.fromEntries(Object.entries(d).filter(([, v]) => v !== undefined)) as ScrapedData
@@ -74,11 +74,15 @@ export const EMPTY_QUICK: QuickForm = {
   kind: 'Departamento', neighborhood: '', rooms: '', m2: '', price: '', currency: 'USD', country: 'AR',
 }
 
+export function canSubmitQuick(f: QuickForm): boolean {
+  return Boolean(f.neighborhood.trim() && (num(f.price, f.country) || num(f.m2, f.country)))
+}
+
 export function quickToResult(f: QuickForm, url: string): ScrapeResult {
   const land = f.kind === 'Terreno'
   const neighborhood = f.neighborhood.trim()
   const base = buildManualData({
-    ...EMPTY_MANUAL, neighborhood, price: f.price, currency: f.currency,
+    ...EMPTY_MANUAL, country: f.country, neighborhood, price: f.price, currency: f.currency,
     // En México se cargan recámaras, que son dormitorios; en Argentina, ambientes.
     rooms: land || f.country === 'MX' ? '' : f.rooms, bedrooms: !land && f.country === 'MX' ? f.rooms : '', totalM2: f.m2,
     title: [f.kind, !land && f.rooms.trim() ? `${f.rooms.trim()} ${f.country === 'MX' ? 'rec.' : 'amb.'}` : '', neighborhood ? `en ${neighborhood}` : '']

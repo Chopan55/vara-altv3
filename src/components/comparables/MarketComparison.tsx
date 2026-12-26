@@ -7,6 +7,7 @@
  *
  */
 
+import { asCurrency, countryFromUrl } from '@/lib/geo'
 import { useState, useCallback, useEffect } from 'react'
 import {
   AlertCircle, ExternalLink, Plus, X, TrendingUp, TrendingDown, Minus,
@@ -172,8 +173,9 @@ export function MarketComparison({ initialCandidates }: { initialCandidates?: Pr
     }
   }, [])
 
-  const currency = selected?.currency === 'ARS' ? 'ARS' : 'USD'
-  const position = analyzeMarketPosition(selected?.price ?? 0, selected?.surface ?? 0, comparables, currency)
+  const currency = asCurrency(selected?.currency) ?? 'USD'
+  const country = selected?.country === 'MX' || (selected?.sourceUrl && countryFromUrl(selected.sourceUrl) === 'MX') || currency === 'MXN' ? 'MX' : 'AR'
+  const position = analyzeMarketPosition(selected?.price ?? 0, selected?.surface ?? 0, comparables, currency, country)
   const withPricePerM2 = comparables.filter(c => typeof c.pricePerM2 === 'number')
   const hasResult = comparables.length > 0
 
@@ -240,7 +242,7 @@ export function MarketComparison({ initialCandidates }: { initialCandidates?: Pr
       )}
 
       {/* Buscador de comparables */}
-      {selected && (selected.neighborhood || selected.city) && (
+      {selected && country === 'AR' && (selected.neighborhood || selected.city) && (
         <div className="bg-slate-50 rounded-xl p-3 space-y-2">
           <div className="flex items-center gap-1.5">
             <Search size={12} className="text-slate-400" />

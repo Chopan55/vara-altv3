@@ -162,7 +162,7 @@ export function subjectFromScrape(scrape: ScrapeResult, now: Date = new Date()):
     id: scrape.url,
     url: scrape.url,
     source: scrape.portal ?? 'aviso',
-    country: d.country ?? countryFromUrl(scrape.url) ?? 'AR',
+    country: d.country ?? countryFromUrl(scrape.url) ?? (currency === 'MXN' ? 'MX' : 'AR'),
     priceProvenance: price ? 'ASKING_PRICE' : 'UNKNOWN',
     photos: scrape.photos,
     fields: {
@@ -229,7 +229,7 @@ export function listingFromComparable(c: Comparable, now: Date = new Date()): Li
     url: c.url,
     source: c.portal ?? (c.source === 'meli' ? 'MercadoLibre' : 'usuario'),
     title: c.title,
-    country: 'AR',
+    country: c.country ?? countryFromUrl(c.url) ?? (c.currency === 'MXN' ? 'MX' : 'AR'),
     city: c.city,
     neighborhood: c.neighborhood,
     community: detectCommunity(c.title),

@@ -192,6 +192,8 @@ export function ResultView({
       {userFit.state === 'NO_PROFILE' && !profileDismissed && (
         <div className="mt-8">
           <ProfilePrompt
+            country={analysis.subjectProperty.country}
+            currency={analysis.subjectProperty.fields.currency?.value ?? (analysis.subjectProperty.country === 'MX' ? 'MXN' : 'USD')}
             onSubmit={a => { setProfileDismissed(true); return actions.applyProfile(a) }}
             onSkip={() => setProfileDismissed(true)}
           />

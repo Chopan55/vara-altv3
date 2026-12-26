@@ -62,3 +62,9 @@ describe('insertProperty', () => {
     expect(await insertProperty(input({ id: UUID }))).toBeNull()
   })
 })
+
+it('persiste el país explícito sin deducirlo de la moneda', async () => {
+  fake.user = { id: 'u1' }; fake.inserts = []; fake.results = []
+  await insertProperty({ source: 'IMPORTED', country: 'MX', currency: 'USD', price: 180000 })
+  expect(fake.inserts[0]).toMatchObject({ country: 'MX', currency: 'USD', price: 180000 })
+})
