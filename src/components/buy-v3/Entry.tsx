@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AlertTriangle, ArrowRight, BarChart3, Camera, Check, ClipboardPaste, ExternalLink, Link2, Loader2, MessageCircleQuestion, PencilLine, Plus, Wallet } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { MustHave, ProfileAnswers } from '@/lib/analysis/prefs'
@@ -8,6 +8,8 @@ import type { UserOverrides } from '@/lib/analysis/normalize'
 import { canAnalyzePastedText, parseAmount, parseListingText } from '@/lib/scrape/parseText'
 import { readListingImages } from '@/lib/scrape/listingOcr'
 import { listingCaptureFacts } from '@/lib/scrape/listingCaptureFacts'
+import { listingSourceUrl } from '@/lib/scrape/listingSource'
+import { canCaptureTab, startTabCapture, type TabCapture } from '@/lib/scrape/tabCapture'
 import { reviewSurfaces, uniqueWarnings, type SurfaceWarning } from '@/lib/scrape/surfaces'
 import type { BuyState } from './useBuyAnalysis'
 import { KIND_TEXT, money } from './format'
@@ -27,20 +29,59 @@ const BENEFITS = [
 /** Estilo común de los botones secundarios: cómodos de tocar y con foco visible. */
 const SECONDARY_BTN = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600'
 
+const noSubscribe = () => () => undefined
+
 type OnCapture = (listing: ManualListing, url?: string) => void
 
-export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disabled = false }: {
+export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disabled = false, url }: {
   onCapture: OnCapture; onStart?: () => void; mx?: boolean; actionLabel?: string; disabled?: boolean
+  /** Enlace del aviso, para abrirlo antes de capturarlo. */
+  url?: string
 }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [progress, setProgress] = useState(0)
   const [text, setText] = useState('')
   const [revision, setRevision] = useState(0)
+  const [shots, setShots] = useState<number | null>(null)
   const current = useRef<AbortController | null>(null)
-  useEffect(() => () => current.current?.abort(), [])
+  const tab = useRef<TabCapture | null>(null)
+  const mounted = useRef(true)
+  const review = useRef<HTMLDivElement | null>(null)
+  // En una ventana chica los datos leídos quedaban fuera de la vista y parecía que no había pasado nada.
+  useEffect(() => { if (revision) review.current?.scrollIntoView({ block: 'start' }) }, [revision])
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false; current.current?.abort(); tab.current?.cancel() }
+  }, [])
+  // Recién en el navegador se sabe si puede capturar pestañas (en el celular no se puede).
+  const automatic = useSyncExternalStore(noSubscribe, canCaptureTab, () => false)
+  const source = listingSourceUrl(url ?? '')
 
-  async function read(files: File[]) {
+  async function captureTab() {
+    setError('')
+    onStart?.()
+    setShots(0)
+    try {
+      const capture = await startTabCapture(setShots)
+      tab.current = capture
+      if (!mounted.current) { capture.cancel(); return }
+      const files = await capture.files
+      if (!mounted.current) return
+      setShots(null)
+      if (files.length) void read(files, true)
+    } catch (err) {
+      setShots(null)
+      // Cerrar el selector sin elegir pestaña no es un error.
+      if (!(err instanceof DOMException && err.name === 'NotAllowedError')) {
+        setError('El navegador no dejó capturar la pestaña. Sube una captura del aviso.')
+      }
+    } finally {
+      tab.current = null
+    }
+  }
+
+  async function read(files: File[], fromTab = false) {
     current.current?.abort()
     const controller = new AbortController()
     current.current = controller
@@ -49,7 +90,7 @@ export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disa
     setProgress(0)
     setError('')
     try {
-      const extracted = await readListingImages(files, controller.signal, setProgress)
+      const extracted = await readListingImages(files, controller.signal, setProgress, fromTab)
       if (!extracted) throw new Error('La captura no tiene texto legible. Prueba con un recorte del precio y la ficha.')
       setText(extracted)
       setRevision(n => n + 1)
@@ -65,9 +106,45 @@ export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disa
 
   return (
     <section className="min-w-0 space-y-2" aria-label="Leer captura del aviso">
+      {automatic && !busy && (shots !== null || !text) && (
+        <div className="space-y-3 rounded-2xl border border-brand-200 bg-brand-50 p-4">
+          {shots === null ? (
+            <>
+              <p className="text-sm font-semibold text-slate-900">VARA saca las capturas y lee los datos</p>
+              <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-700">
+                <li>{source
+                  ? <a href={source} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-700 underline">Abre el aviso<ExternalLink size={12} aria-hidden="true" className="ml-1 inline" /></a>
+                  : 'Abre el aviso en otra pestaña'} y vuelve aquí.</li>
+                <li>Toca el botón y elige la pestaña del aviso.</li>
+                <li>Baja despacio hasta el final de la ficha y vuelve a VARA.</li>
+              </ol>
+              <button type="button" disabled={busy || disabled} onClick={() => void captureTab()}
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+                <Camera size={16} aria-hidden="true" /> Capturar el aviso
+              </button>
+              <p className="text-xs text-slate-600">Solo se captura la pestaña que elijas. Las imágenes no salen de tu navegador.</p>
+            </>
+          ) : (
+            <>
+              <p role="status" className="text-sm font-medium text-slate-900">
+                {shots === 0 ? 'Elige la pestaña del aviso y recórrela.' : `${shots} ${shots === 1 ? 'captura lista' : 'capturas listas'}. Sigue bajando o termina.`}
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="button" disabled={!shots} onClick={() => tab.current?.finish()} className={cn(SECONDARY_BTN, 'disabled:opacity-50')}>Leer las capturas</button>
+                <button type="button" onClick={() => tab.current?.cancel()} className="min-h-11 text-sm font-medium text-brand-700 underline">Cancelar</button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+      {automatic && text && !busy && shots === null && (
+        <button type="button" disabled={disabled} onClick={() => void captureTab()} className={cn(SECONDARY_BTN, 'mr-2')}>
+          <Camera size={16} aria-hidden="true" /> Volver a capturar
+        </button>
+      )}
       <label className={`${SECONDARY_BTN} cursor-pointer focus-within:ring-2 focus-within:ring-brand-600`}>
-        <Camera size={16} aria-hidden="true" /> {text ? 'Cambiar captura' : 'Subir captura'}
-        <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={busy || disabled} onChange={e => {
+        <Camera size={16} aria-hidden="true" /> {text ? 'Cambiar captura' : automatic ? 'Ya tengo una captura' : 'Subir captura'}
+        <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={busy || disabled || shots !== null} onChange={e => {
           const files = Array.from(e.currentTarget.files ?? [])
           e.currentTarget.value = ''
           if (files.length) void read(files)
@@ -100,7 +177,7 @@ export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disa
       )}
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
       {text && (
-        <div className="rounded-2xl border border-brand-200 bg-white p-4">
+        <div ref={review} className="scroll-mt-20 rounded-2xl border border-brand-200 bg-white p-4">
           <h2 className="text-base font-semibold text-slate-900">Revisa los datos de la captura</h2>
           <p className="mt-1 text-sm text-slate-600">Confirma el precio y la moneda. Puedes corregir cualquier campo.</p>
           <ManualForm key={revision} mx={mx} onSubmit={onCapture} capture={listingCaptureFacts(text, mx)} disabled={busy || disabled} actionLabel={actionLabel} />
@@ -189,7 +266,7 @@ export function EntryForm({
               </button>
             )}
           </div>
-          {onImageCapture && <div className="mt-2"><ImageCapture mx={mx} onCapture={listing => onImageCapture(listing, url)} /></div>}
+          {onImageCapture && <div className="mt-2"><ImageCapture mx={mx} url={url} onCapture={listing => onImageCapture(listing, url)} /></div>}
           {mode === 'texto' && onPasteText && (
             <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-4">
               <p className="text-sm text-slate-700">{ENTRY_COPY.pasteRecommendation}</p>
@@ -558,13 +635,13 @@ export function BlockedPaste({
           {onImageCapture ? 'Analiza el aviso con una captura' : ENTRY_COPY.portalBlockedTitle}
         </h1>
         <p className="text-sm text-slate-700">
-          {onImageCapture ? 'No pudimos leer la ficha desde el enlace. Sube una captura donde se vean el precio y la superficie.' : message ?? ENTRY_COPY.portalBlockedBody}
+          {onImageCapture ? 'No pudimos leer la ficha desde el enlace. Con una captura donde se vean el precio y la superficie alcanza.' : message ?? ENTRY_COPY.portalBlockedBody}
         </p>
         {canOpen && <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
           Abrir aviso original <ExternalLink size={13} aria-hidden />
         </a>}
       </div>
-      {onImageCapture && <div className="mt-4"><ImageCapture mx={mx} onCapture={onImageCapture} /></div>}
+      {onImageCapture && <div className="mt-4"><ImageCapture mx={mx} url={url} onCapture={onImageCapture} /></div>}
       <textarea
         value={text}
         onChange={e => setText(e.target.value)}

@@ -1,17 +1,19 @@
 import type { Worker } from 'tesseract.js'
+import { CAPTURE_BREAK, listingCaptureFacts } from '@/lib/scrape/listingCaptureFacts'
+import { MAX_TAB_SHOTS } from '@/lib/scrape/tabCapture'
 
 const ASSETS = '/ocr-assets/v7'
 
-export async function readListingImages(files: File[], signal: AbortSignal, onProgress: (value: number) => void) {
+export async function readListingImages(files: File[], signal: AbortSignal, onProgress: (value: number) => void, automatic = false) {
   if (!files.length || files.some(file => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || !file.size)) {
     throw new Error('Elige capturas JPG, PNG o WebP.')
   }
-  if (files.length > 3 || files.some(file => file.size > 12 * 1024 * 1024)) {
+  if (files.length > (automatic ? MAX_TAB_SHOTS : 3) || files.some(file => file.size > 12 * 1024 * 1024)) {
     throw new Error('Elige hasta tres capturas de hasta 12 MB cada una.')
   }
 
   let worker: Worker | undefined
-  const deadline = AbortSignal.any([signal, AbortSignal.timeout(25_000)])
+  const deadline = AbortSignal.any([signal, AbortSignal.timeout(Math.max(25_000, files.length * 12_000))])
   let onAbort: (() => void) | undefined
   try {
     return await Promise.race([
@@ -21,7 +23,7 @@ export async function readListingImages(files: File[], signal: AbortSignal, onPr
         else deadline.addEventListener('abort', onAbort, { once: true })
       }),
       (async () => {
-        const { createWorker, OEM } = await import('tesseract.js')
+        const { createWorker, OEM, PSM } = await import('tesseract.js')
         deadline.throwIfAborted()
         let failWorker: ((reason: unknown) => void) | undefined
         const failed = new Promise<never>((_, reject) => { failWorker = reject })
@@ -47,9 +49,17 @@ export async function readListingImages(files: File[], signal: AbortSignal, onPr
             deadline.throwIfAborted()
             const { data } = await worker.recognize(file)
             texts.push(data.text.trim())
+            // Con una foto grande al lado, la lectura normal toma el precio por parte de la imagen y lo saltea.
+            // La lectura dispersa sí lo encuentra; se usa solo si todavía falta, en las primeras vistas del aviso.
+            if (imageIndex < 3 && listingCaptureFacts(texts.join(CAPTURE_BREAK)).price === undefined) {
+              await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT })
+              const sparse = (await worker.recognize(file)).data.text.trim()
+              await worker.setParameters({ tessedit_pageseg_mode: PSM.AUTO })
+              if (listingCaptureFacts(sparse).price !== undefined) texts.push(sparse)
+            }
             imageIndex++
           }
-          return texts.filter(Boolean).join('\n\n').slice(0, 20_000)
+          return texts.filter(Boolean).join(CAPTURE_BREAK).slice(0, 20_000)
         }
         return Promise.race([failed, recognize()])
       })(),

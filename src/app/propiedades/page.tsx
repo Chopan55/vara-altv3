@@ -174,7 +174,11 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
       if (!data.status) { setResult({ status: 'error', url, portal: null, method: 'none', data: {}, photos: [], missingFields: [], errorMessage: apiErrorMessage(res.status) }); return }
       if (data.status !== 'error' && data.status !== 'blocked') {
         await persist(source, data)
-      } else setResult(data)
+      } else {
+        setResult(data)
+        // El portal no dejó leer el enlace: se sigue con las capturas, sin que haya que buscar la pestaña.
+        if (data.status === 'blocked') setMode('capture')
+      }
     } catch {
       setResult({
         status: 'error', url, portal: null, method: 'none', data: {}, photos: [],
@@ -213,11 +217,16 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
         {saveError && <p role="alert" className="mx-5 mt-3 text-sm text-rose-700">{saveError}</p>}
         {!ok && mode === 'capture' ? (
           <div className="space-y-3 p-5">
+            {result?.status === 'blocked' && (
+              <p role="status" className="rounded-xl bg-slate-100 px-3 py-2.5 text-sm text-slate-700">
+                {result.portal ?? 'El portal'} no deja leer el enlace. Sigue con una captura del aviso.
+              </p>
+            )}
             <label className="block text-sm text-slate-700">Enlace original (opcional)
               <input type="url" inputMode="url" value={url} disabled={loading} onChange={e => setUrl(e.target.value)}
                 className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             </label>
-            <ImageCapture onCapture={addCapture} mx={isMexicanUrl(url)} actionLabel={loading ? 'Guardando…' : 'Guardar propiedad'} disabled={loading} />
+            <ImageCapture url={url} onCapture={addCapture} mx={isMexicanUrl(url)} actionLabel={loading ? 'Guardando…' : 'Guardar propiedad'} disabled={loading} />
           </div>
         ) : !ok && mode === 'manual' ? (
           <ManualPropertyForm onSubmit={form => void addReviewed(manualToResult(form))} initial={manualInitial} />
@@ -305,7 +314,7 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
                       <CheckCircle2 size={11} className="text-emerald-500 flex-shrink-0" /> {item}
                     </div>
                   ))}
-                  <p className="text-[10px] text-slate-400 pt-1">Si el portal bloquea la lectura, te pedimos pegar el texto.</p>
+                  <p className="text-[10px] text-slate-400 pt-1">Si el portal bloquea la lectura, seguimos con capturas del aviso.</p>
                 </div>
                 <button
                   onClick={() => run()} disabled={!url.trim() || loading}
