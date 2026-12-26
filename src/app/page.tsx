@@ -18,6 +18,7 @@ import { HeroAnalyze } from '@/components/home/HeroAnalyze'
 import { FaqList } from '@/components/home/FaqList'
 import { FAQS, KEY_QUESTIONS } from '@/lib/faq/faq'
 import { StickyCta } from '@/components/home/StickyCta'
+import { HomeMeasurement } from '@/components/home/HomeMeasurement'
 import { RealCases } from '@/components/home/RealCases'
 import { LlavecitaBanner } from '@/components/home/LlavecitaBanner'
 import { HomeNeeds } from '@/components/home/HomeNeeds'
@@ -133,32 +134,8 @@ export default function LandingPage() {
       <Section space="md" width="wide">
         {/* Lo que la persona necesita y qué aporta VARA, sin comparar con nadie. */}
         <HomeNeeds />
-        {/* Una vista clara de lo que VARA ayuda a entender, sin capturas ni cifras de muestra. */}
-        <div className="mx-auto mt-12 max-w-6xl rounded-[2rem] border border-line bg-surface p-6 sm:p-9 md:mt-16">
-          <p className="text-xs font-bold uppercase tracking-widest text-ink-soft">Antes de decidir</p>
-          <h2 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-brand-900 md:text-4xl">Una propiedad. Cuatro preguntas clave.</h2>
-          <p className="mt-3 max-w-2xl text-ink-soft">Comprende qué estás comprando, cuánto necesitas y qué conviene revisar antes de avanzar.</p>
-          <div className="mt-7 grid gap-3 sm:grid-cols-2">
-            {[
-              { n: '01', title: '¿El precio tiene sentido?', description: 'Compara el aviso con propiedades similares.' },
-              { n: '02', title: '¿Cuánto necesito en total?', description: 'Estima el precio y los gastos de la operación.' },
-              { n: '03', title: '¿Qué debería revisar?', description: 'Identifica dudas, riesgos y preguntas para la visita.' },
-              { n: '04', title: '¿Qué documentación falta?', description: 'Prepara los próximos pasos con tu escribano o notario.' },
-            ].map(item => (
-              <div key={item.n} className="flex gap-4 rounded-2xl border border-line bg-cream-card p-5">
-                <span aria-hidden="true" className="text-sm font-bold tabular-nums text-brand-800">{item.n}</span>
-                <div>
-                  <h3 className="font-bold text-brand-900">{item.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-ink-soft">{item.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-7 flex flex-wrap items-center gap-4">
-            <ButtonLink href="/casos/palermo" variant="secondary">Explora un ejemplo</ButtonLink>
-            <p className="text-xs text-ink-soft">Información orientativa, no reemplaza la revisión profesional.</p>
-          </div>
-        </div>
+        {/* El producto real arriba: la medición real de un aviso, en código. Tocarla abre ese análisis completo. */}
+        <HomeMeasurement />
       </Section>
 
       <LlavecitaBanner />

@@ -73,7 +73,7 @@ export function HeroAnalyze() {
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
         <Link href="/login" className="text-white hover:underline">Entrar</Link>
         <Link href="/analizar" className="text-white hover:underline">No tengo el enlace</Link>
-        <Link href="/casos/palermo" className="text-white hover:underline">Ver un ejemplo real</Link>
+        <Link href="/casos/vicente-lopez" className="text-white hover:underline">Ver un ejemplo real</Link>
         <Link href="#como-funciona" className="text-slate-300 hover:text-white">Ver cómo funciona</Link>
       </div>
     </div>
