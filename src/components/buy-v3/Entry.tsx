@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { ArrowRight, Check, Loader2, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
-import { EMPTY_QUICK, quickToResult, type QuickForm } from '@/lib/manualProperty'
+import { EMPTY_QUICK, canSubmitQuick, quickToResult, type QuickForm } from '@/lib/manualProperty'
 import type { MustHave, ProfileAnswers } from '@/lib/analysis/prefs'
 import type { BuyState } from './useBuyAnalysis'
 import { KIND_TEXT, money } from './format'
@@ -122,13 +122,10 @@ export function BlockedPaste({
         placeholder="Copiá todo el texto de la publicación y pegalo acá…"
         className="mt-4 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
       />
-      <button type="button" disabled={text.trim().length < 150} onClick={() => onSubmit(text)}
+      <button type="button" disabled={!text.trim()} onClick={() => onSubmit(text)}
         className="mt-3 rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
         Analizar con este texto
       </button>
-      {text.trim().length > 0 && text.trim().length < 150 && (
-        <p className="mt-2 text-xs text-slate-500">Pegá la publicación completa para que pueda leerla.</p>
-      )}
       <QuickEntry url={url} onManual={onManual} />
     </div>
   )
@@ -141,7 +138,7 @@ const FIELD = 'mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2
 function QuickEntry({ url, onManual }: { url: string; onManual: (r: ScrapeResult) => void }) {
   const [f, setF] = useState<QuickForm>(EMPTY_QUICK)
   const set = (patch: Partial<QuickForm>) => setF(prev => ({ ...prev, ...patch }))
-  const ready = Boolean(f.neighborhood.trim() && (f.price.trim() || f.m2.trim()))
+  const ready = canSubmitQuick(f)
   return (
     <form
       className="mt-8 border-t border-slate-200 pt-6"
@@ -149,7 +146,7 @@ function QuickEntry({ url, onManual }: { url: string; onManual: (r: ScrapeResult
     >
       <h2 className="text-lg font-semibold text-slate-900">O cargá los datos a mano</h2>
       <p className="mt-1 text-sm text-slate-500">Con el barrio y el precio o los m² ya podemos empezar.</p>
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="text-sm text-slate-700">Tipo
           <select className={FIELD} value={f.kind} onChange={e => set({ kind: e.target.value as QuickForm['kind'] })}>
             <option>Departamento</option><option>Casa</option><option>PH</option><option>Terreno</option>
@@ -162,7 +159,7 @@ function QuickEntry({ url, onManual }: { url: string; onManual: (r: ScrapeResult
           <input className={FIELD} value={f.rooms} inputMode="numeric" disabled={f.kind === 'Terreno'} onChange={e => set({ rooms: e.target.value })} placeholder="2" />
         </label>
         <label className="text-sm text-slate-700">{f.kind === 'Terreno' ? 'm² del lote' : 'm² cubiertos'}
-          <input className={FIELD} value={f.m2} inputMode="numeric" onChange={e => set({ m2: e.target.value })} placeholder="52" />
+          <input className={FIELD} value={f.m2} inputMode="decimal" onChange={e => set({ m2: e.target.value })} placeholder="52" />
         </label>
         <label className="text-sm text-slate-700">Moneda
           <select className={FIELD} value={f.currency} onChange={e => set({ currency: e.target.value as QuickForm['currency'] })}>
@@ -170,7 +167,7 @@ function QuickEntry({ url, onManual }: { url: string; onManual: (r: ScrapeResult
           </select>
         </label>
         <label className="text-sm text-slate-700">Precio pedido
-          <input className={FIELD} value={f.price} inputMode="numeric" onChange={e => set({ price: e.target.value })} placeholder="180.000" />
+          <input className={FIELD} value={f.price} inputMode="decimal" onChange={e => set({ price: e.target.value })} placeholder="180.000" />
         </label>
       </div>
       <button type="submit" disabled={!ready}

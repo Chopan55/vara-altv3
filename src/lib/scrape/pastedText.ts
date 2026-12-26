@@ -6,6 +6,7 @@
  * portal), vale la primera aparición, que es la del aviso principal.
  */
 
+import { isNonSaleAmount, isRentalListing, mainListingText, readListingNumber } from './pastedNumbers'
 import type { ScrapedData } from '@/app/api/scrape-property/route'
 
 /** Barrios de CABA y zonas de GBA Norte. El valor es la ciudad. */
@@ -26,13 +27,9 @@ const PLACES: [string, string][] = [
 /** Sin tildes y en minúsculas, conservando el largo para no correr posiciones. */
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-const toNumber = (raw: string): number | undefined => {
-  // El punto seguido de tres dígitos separa miles ("1.200"); si no, es decimal ("56.5"), igual que la coma.
-  const n = Number(raw.replace(/\.(?=\d{3}(?!\d))/g, '').replace(',', '.'))
-  return Number.isFinite(n) && n > 0 ? n : undefined
-}
+const toNumber = readListingNumber
 
-const AMOUNT = String.raw`(\d{1,3}(?:\.\d{3})+|\d+)`
+const AMOUNT = String.raw`(\d+(?:[.,]\d+)*)(?!\d|[.,]\d)`
 const M2 = String.raw`(?<![\d.,])(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[.,]\d{1,2})?)\s*(?:m2|m²|mts2|mts²|metros(?: cuadrados)?)`
 
 function first(text: string, ...patterns: string[]): number | undefined {
@@ -51,16 +48,15 @@ function findExpenses(t: string): number | undefined {
 }
 
 function findPrice(t: string): { price: number; currency: 'USD' | 'ARS' } | undefined {
-  const usd = first(t, String.raw`(?:usd|us\$|u\$s|u\$d)\s*${AMOUNT}`)
-  if (usd && usd >= 1000) return { price: usd, currency: 'USD' }
-  // En pesos solo vale si es un monto de venta y no está junto a "expensas".
-  const re = new RegExp(String.raw`(?<![a-z])(?<!u)(?:ars|\$)\s*${AMOUNT}`, 'gi')
-  for (const m of t.matchAll(re)) {
-    const before = t.slice(Math.max(0, m.index - 20), m.index)
-    const after = t.slice(m.index + m[0].length, m.index + m[0].length + 20)
-    const isNotSale = /(?:expensas|alquiler)\s*:?\s*$/i.test(before) || /^\s*(?:de\s+)?(?:expensas|por mes|mensual)/i.test(after)
-    const n = toNumber(m[1])
-    if (n && n >= 1_000_000 && !isNotSale) return { price: n, currency: 'ARS' }
+  if (isRentalListing(t)) return undefined
+  const re = new RegExp(String.raw`(?<![\w$])(?:usd\s*\$?|us\$|u\$s|u\$d|ars\s*\$?|\$)[ \t]*${AMOUNT}`, 'gi')
+  for (const line of t.split('\n')) {
+    for (const m of line.matchAll(re)) {
+      if (isNonSaleAmount(line.slice(0, m.index), line.slice(m.index + m[0].length))) continue
+      const currency = /^(usd|us\$|u\$[sd])/i.test(m[0]) ? 'USD' : 'ARS'
+      const price = toNumber(m[1])
+      if (price && price >= (currency === 'USD' ? 1000 : 1_000_000)) return { price, currency }
+    }
   }
   return undefined
 }
@@ -72,7 +68,7 @@ function findPlace(t: string): { neighborhood: string; city: string } | undefine
     const re = new RegExp(String.raw`\b${plain(name)}\b(?!\s+(?:al\s+)?\d)`, 'g')
     for (const m of hay.matchAll(re)) {
       // "Avenida Belgrano" o "calle Flores" son calles, no el barrio.
-      if (/(?:av\.?|avenida|calle|pasaje)\s+$/.test(hay.slice(Math.max(0, m.index - 10), m.index))) continue
+      if (/(?:\bav\.?|\bavenida|\bcalle|\bpasaje)\s+[^,;\n]*$/.test(hay.slice(0, m.index))) continue
       if (!best || m.index < best.at) best = { at: m.index, neighborhood: name, city }
       break
     }
@@ -97,7 +93,7 @@ function findType(t: string): string | undefined {
 }
 
 export function parsePastedText(text: string): ScrapedData {
-  const t = text.replace(/\u00a0/g, ' ')
+  const t = mainListingText(text.replace(/\u00a0/g, ' '))
   const lines = t.split('\n').map(l => l.trim()).filter(Boolean)
   const price = findPrice(t)
   const coveredM2 = first(t, String.raw`${M2}\s*cub`, String.raw`(?:sup\.?|superficie)\s*cubierta\s*:?\s*${M2}`)

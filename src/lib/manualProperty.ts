@@ -1,3 +1,4 @@
+import { readListingNumber } from './scrape/pastedNumbers'
 import type { ScrapedData, ScrapeResult } from '@/app/api/scrape-property/route'
 
 /**
@@ -22,11 +23,8 @@ export const EMPTY_MANUAL: ManualForm = {
   title: '', price: '', currency: 'USD', address: '', neighborhood: '', city: '', totalM2: '', rooms: '', bedrooms: '', bathrooms: '',
 }
 
-const num = (v: string): number | undefined => {
-  // Se quitan unidades ("400 m2") antes de leer el número; el punto es separador de miles, no decimal.
-  const n = Number(v.toLowerCase().replace(/m\s*[²2]|mts?|metros?/g, '').replace(/\D/g, ''))
-  return Number.isFinite(n) && n > 0 ? n : undefined
-}
+const num = (v: string): number | undefined =>
+  readListingNumber(v.trim().replace(/\s*(?:m\s*[²2]|mts?|metros?)$/i, '').trim())
 const txt = (v: string): string | undefined => v.trim() || undefined
 
 export function buildManualData(f: ManualForm): ScrapedData {
@@ -70,6 +68,10 @@ export interface QuickForm {
 
 export const EMPTY_QUICK: QuickForm = {
   kind: 'Departamento', neighborhood: '', rooms: '', m2: '', price: '', currency: 'USD',
+}
+
+export function canSubmitQuick(f: QuickForm): boolean {
+  return Boolean(f.neighborhood.trim() && (num(f.price) || num(f.m2)))
 }
 
 export function quickToResult(f: QuickForm, url: string): ScrapeResult {
