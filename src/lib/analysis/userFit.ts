@@ -12,6 +12,7 @@
  *  - Un DEAL_BREAKER incumplido anula un puntaje alto.
  */
 
+import type { MoneyCurrency } from '@/lib/geo'
 import type {
   CriterionKey, FitItem, FitStatus, Importance, ListingFacts, PreferenceRule,
   UserFit, UserPreferences,
@@ -48,7 +49,7 @@ function amenity(l: ListingFacts, name: string, label: string): Eval {
   return unknown(`${label} sin confirmar`)
 }
 
-function evaluate(l: ListingFacts, rule: PreferenceRule, currency?: 'USD' | 'ARS'): Eval {
+function evaluate(l: ListingFacts, rule: PreferenceRule, currency?: MoneyCurrency): Eval {
   switch (rule.key) {
     case 'budget': {
       const max = num(rule.target)

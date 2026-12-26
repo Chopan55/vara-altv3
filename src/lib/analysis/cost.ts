@@ -7,11 +7,12 @@
  * `CostProvider`: el núcleo no conoce impuestos de ningún país.
  */
 
+import type { MoneyCurrency } from '@/lib/geo'
 import type { TransactionCost } from './types'
 
 export interface CostInput {
   price?: number
-  currency?: 'USD' | 'ARS'
+  currency?: MoneyCurrency
   /** Código de provincia/estado del pack regulatorio, si se conoce. */
   provinceCode?: string
 }

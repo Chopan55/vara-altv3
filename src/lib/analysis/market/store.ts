@@ -11,19 +11,22 @@
  * está confirmado cuál Supabase es el de producción.
  */
 
+import type { MoneyCurrency } from '@/lib/geo'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { norm } from '../normalize'
 import type { ListingFacts } from '../types'
+import type { SweepManifest } from './sweepScope'
 
 export interface StoredListing {
   facts: ListingFacts
   firstSeenAt: string
   lastSeenAt: string
-  priceHistory: { at: string; price: number; currency: 'USD' | 'ARS' }[]
+  priceHistory: { at: string; price: number; currency: MoneyCurrency }[]
 }
 
 export interface ZoneQuery {
+  country?: string
   city?: string
   neighborhood?: string
   community?: string
@@ -34,6 +37,8 @@ export interface UpsertStats { added: number; updated: number; priceChanges: num
 
 export interface MarketStore {
   upsert(listings: ListingFacts[], at?: Date): Promise<UpsertStats>
+  getSweep(id: string): Promise<SweepManifest | null>
+  saveSweep(sweep: SweepManifest): Promise<void>
   query(q: ZoneQuery): Promise<ListingFacts[]>
   stats(): Promise<{ total: number; lastSweepAt: string | null }>
 }
@@ -41,6 +46,8 @@ export interface MarketStore {
 /** Pura: combina el aviso nuevo con lo que ya sabíamos. */
 export function mergeListing(prev: StoredListing | undefined, next: ListingFacts, at: Date): { stored: StoredListing; priceChanged: boolean } {
   const iso = at.toISOString()
+  if (prev && Date.parse(prev.lastSeenAt) > at.getTime()) return { stored: prev, priceChanged: false }
+  next = { ...next, observedAt: iso }
   if (!prev) {
     return {
       priceChanged: false,
@@ -65,6 +72,7 @@ export function mergeListing(prev: StoredListing | undefined, next: ListingFacts
     stored: {
       facts: {
         ...next,
+        marketSweepZones: [...new Set([...(prev.facts.marketSweepZones ?? []), ...(next.marketSweepZones ?? [])])],
         // Si el precio cambió entre barridos, esa es la fecha de actividad más confiable que tenemos.
         priceChangedAt: priceChanged ? iso : prev.facts.priceChangedAt,
       },
@@ -77,12 +85,42 @@ export function mergeListing(prev: StoredListing | undefined, next: ListingFacts
 
 const eq = (a?: string, b?: string) => !!a && !!b && norm(a) === norm(b)
 
+/**
+ * Deja fuera del conjunto de comparables los avisos que no reaparecieron
+ * en muestras exitosas de sus propias búsquedas durante más de 14 días.
+ * Si el barrido está apagado o la cobertura es desconocida, no inventa bajas.
+ */
+export const DELISTED_AFTER_DAYS = 14
+
+export function stillListed(listings: ListingFacts[], latest: ReadonlyMap<string, string> = new Map()): ListingFacts[] {
+  return listings.filter(l => {
+    if (l.status === 'removed') return false
+    const seen = Date.parse(l.observedAt)
+    const zones = l.marketSweepZones ?? []
+    // Sin procedencia exacta no hay forma de saber si una búsqueda posterior
+    // cubrió el aviso. Excluir solo de comparables, nunca cambiar su estado.
+    return !zones.length || !Number.isFinite(seen) || !zones.every(z => {
+      const last = Date.parse(latest.get(z) ?? '')
+      return Number.isFinite(last) && last - seen > DELISTED_AFTER_DAYS * 86_400_000
+    })
+  })
+}
+
+export function latestSweeps(sweeps: SweepManifest[]): Map<string, string> {
+  const latest = new Map<string, string>()
+  for (const sweep of sweeps) for (const zone of sweep.successfulZones ?? []) {
+    if (Date.parse(sweep.startedAt) > Date.parse(latest.get(zone) ?? '1970-01-01')) latest.set(zone, sweep.startedAt)
+  }
+  return latest
+}
+
 export function matchesZone(l: ListingFacts, q: ZoneQuery): boolean {
   if (!q.city && !q.neighborhood && !q.community) return false
+  if (q.country && q.country !== l.country) return false
   return eq(l.community, q.community) || eq(l.neighborhood, q.neighborhood) || eq(l.city, q.city)
 }
 
-interface FileShape { lastSweepAt: string | null; listings: Record<string, StoredListing> }
+interface FileShape { lastSweepAt: string | null; listings: Record<string, StoredListing>; sweeps?: Record<string, SweepManifest> }
 
 export function createFileStore(dir: string): MarketStore {
   const file = path.join(dir, 'listings.json')
@@ -115,16 +153,20 @@ export function createFileStore(dir: string): MarketStore {
         else stats.added++
         if (priceChanged) stats.priceChanges++
       }
-      data.lastSweepAt = at.toISOString()
+      if (!data.lastSweepAt || at.getTime() > Date.parse(data.lastSweepAt)) data.lastSweepAt = at.toISOString()
       await write(data)
       return stats
     },
 
+    async getSweep(id) { return (await read()).sweeps?.[id] ?? null },
+    async saveSweep(sweep) {
+      const data = await read()
+      data.sweeps = { ...data.sweeps, [sweep.id]: sweep }
+      await write(data)
+    },
     async query(q) {
       const data = await read()
-      return Object.values(data.listings)
-        .map(s => s.facts)
-        .filter(l => matchesZone(l, q))
+      return stillListed(Object.values(data.listings).map(s => s.facts).filter(l => matchesZone(l, q)), latestSweeps(Object.values(data.sweeps ?? {})))
         .sort((a, b) => (b.lastUpdatedAt ?? b.observedAt).localeCompare(a.lastUpdatedAt ?? a.observedAt))
         .slice(0, q.limit ?? 300)
     },

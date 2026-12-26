@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { fromPortalSpecs } from '@/lib/scrape/portalSpecs'
 import { mainListingText } from '@/lib/scrape/pastedNumbers'
 import { parsePastedText } from '@/lib/scrape/pastedText'
+import { asCurrency, countryFromUrl, type MarketCountry } from '@/lib/geo'
 import { NextRequest, NextResponse } from 'next/server'
 import OpenAI from 'openai'
 import { requireAiAccess } from '@/lib/api/aiAccess'
@@ -16,6 +17,7 @@ export interface ScrapedData {
   neighborhood?: string
   city?: string
   province?: string
+  country?: MarketCountry
   propertyType?: string
   totalM2?: number
   coveredM2?: number
@@ -285,7 +287,7 @@ async function viaAI(text: string, known: ScrapedData): Promise<ScrapedData | nu
           role: 'user',
           content:
             `Extraé del siguiente contenido y devolvé este JSON:\n` +
-            `{"title":str,"price":num,"currency":"USD"|"ARS","address":str,"neighborhood":str,"city":str,` +
+            `{"title":str,"price":num,"currency":"USD"|"ARS"|"MXN","address":str,"neighborhood":str,"city":str,` +
             `"propertyType":str,"totalM2":num,"coveredM2":num,"rooms":num,"bedrooms":num,"bathrooms":num,` +
             `"expenses":num,"description":str,"features":[str]}\n\n` +
             `<contenido_web>\n${text.slice(0, 14000)}\n</contenido_web>`,
@@ -302,7 +304,7 @@ async function viaAI(text: string, known: ScrapedData): Promise<ScrapedData | nu
     const s = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 1500) : undefined)
     out.title ??= s(parsed.title)
     out.price ??= num(parsed.price)
-    out.currency ??= parsed.currency === 'ARS' ? 'ARS' : parsed.currency === 'USD' ? 'USD' : undefined
+    out.currency ??= asCurrency(parsed.currency)
     out.address ??= s(parsed.address)
     out.neighborhood ??= s(parsed.neighborhood)
     out.city ??= s(parsed.city)
@@ -340,7 +342,9 @@ function merge(base: ScrapedData, extra: ScrapedData): ScrapedData {
 
 function missingOf(d: ScrapedData): string[] {
   return CORE_FIELDS
-    .filter(f => d[f] === undefined && !(f === 'address' && (d.neighborhood || d.city)) && !(f === 'totalM2' && d.coveredM2))
+    .filter(f => d[f] === undefined && !(f === 'address' && (d.neighborhood || d.city)) && !(f === 'totalM2' && d.coveredM2)
+      // En México se publican recámaras, no ambientes.
+      && !(f === 'rooms' && d.country === 'MX' && d.bedrooms))
     .map(f => FIELD_LABELS[f] ?? f)
 }
 
@@ -391,7 +395,7 @@ export async function POST(req: NextRequest) {
       const aiData = await ai(mainText, {})
       clearTimeout(timer)
       // Sin acceso a la IA (o si falla) el texto se lee igual, con reglas.
-      const d = merge(aiData ?? {}, parsePastedText(mainText))
+      const d = merge(aiData ?? {}, parsePastedText(mainText, countryFromUrl(url)))
       const missingFields = missingOf(d)
       const got = CORE_FIELDS.length - missingFields.length
       return NextResponse.json({

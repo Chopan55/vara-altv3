@@ -2,13 +2,14 @@ export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
+import { zoneUrls } from '@/lib/analysis/market/zones'
 import { timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import {
-  BrightDataError, downloadSweep, startSweep, sweepProgress, SWEEP_LIMITS,
+  BrightDataError, clampSweep, downloadSweep, startSweep, sweepProgress, SWEEP_LIMITS,
 } from '@/lib/analysis/market/brightdata'
 import { getMarketStore } from '@/lib/analysis/market'
-import { listingsFromZonaprop } from '@/lib/analysis/market/zonaprop'
+import { scopedSnapshot } from '@/lib/analysis/market/sweepScope'
 import { log } from '@/lib/observability/logger'
 
 /**
@@ -17,11 +18,9 @@ import { log } from '@/lib/observability/logger'
  *   POST {action:"start", zones?:[url], limit?:number}   → {snapshotId}
  *   POST {action:"ingest", snapshotId}                   → {status} o estadísticas
  *
- * Gasta créditos de Bright Data, por eso exige `x-sweep-secret`. Zonas por
- * defecto: barrios cerrados de Pilar.
+ * Gasta créditos de Bright Data, por eso exige `x-sweep-secret`. Las zonas
+ * por defecto están en `lib/analysis/market/zones.ts`.
  */
-
-const DEFAULT_ZONES = ['https://www.zonaprop.com.ar/casas-venta-pilar-q-barrio-cerrado.html']
 
 function authorized(req: Request): boolean {
   const secret = process.env.MARKET_SWEEP_SECRET
@@ -44,8 +43,13 @@ export async function POST(req: Request) {
   const cfg = { apiKey }
   try {
     if (body.action === 'start') {
-      const zones = Array.isArray(body.zones) && body.zones.length ? body.zones : DEFAULT_ZONES
-      const started = await startSweep(cfg, { zoneUrls: zones, limitPerZone: body.limit ?? SWEEP_LIMITS.defaultPerZone })
+      const zones = Array.isArray(body.zones) && body.zones.length ? body.zones : zoneUrls()
+      const store = getMarketStore()
+      await store.getSweep('preflight')
+      const input = clampSweep({ zoneUrls: zones, limitPerZone: body.limit ?? SWEEP_LIMITS.defaultPerZone })
+      const startedAt = new Date().toISOString()
+      const started = await startSweep(cfg, input)
+      await store.saveSweep({ id: started.snapshotId, zones: input.zoneUrls, startedAt, limitPerZone: input.limitPerZone, successfulZones: null })
       log.info('market.sweep.started', { zones: started.zones, limit: started.limitPerZone })
       return NextResponse.json(started)
     }
@@ -54,9 +58,14 @@ export async function POST(req: Request) {
       const progress = await sweepProgress(cfg, body.snapshotId)
       if (progress.status !== 'ready') return NextResponse.json({ status: progress.status })
 
+      const store = getMarketStore()
+      const manifest = await store.getSweep(body.snapshotId)
+      if (!manifest) return NextResponse.json({ error: 'El barrido no tiene zonas registradas; no se puede certificar su cobertura.' }, { status: 409 })
+      if (manifest.successfulZones !== null) return NextResponse.json({ status: 'already-ingested' })
       const records = await downloadSweep(cfg, body.snapshotId)
-      const listings = listingsFromZonaprop(records)
-      const stats = await getMarketStore().upsert(listings)
+      const { listings, successfulZones } = scopedSnapshot(records, manifest, progress, new Date())
+      const stats = await store.upsert(listings, new Date(manifest.startedAt))
+      await store.saveSweep({ ...manifest, successfulZones })
       log.info('market.sweep.ingested', { records: records.length, listings: listings.length, ...stats })
       return NextResponse.json({ status: 'ready', records: records.length, listings: listings.length, ...stats })
     }

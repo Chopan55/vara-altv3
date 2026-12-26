@@ -14,6 +14,7 @@
  * conclusión personal (que puede mencionar lo que la persona busca).
  */
 
+import { asCurrency, type MoneyCurrency } from '@/lib/geo'
 import type { PropertyAnalysis } from './types'
 
 export const SHARE_VERSION = 1
@@ -22,7 +23,7 @@ const MAX_STR = 500
 
 export interface SharedMatch {
   price?: number
-  cur?: 'USD' | 'ARS'
+  cur?: MoneyCurrency
   where?: string
   beds?: number
   cov?: number
@@ -40,11 +41,11 @@ export interface SharedAnalysis {
   at: string
   title: string
   where?: string
-  price?: { a: number; c: 'USD' | 'ARS' }
+  price?: { a: number; c: MoneyCurrency }
   headline: string
   priceText: string
   position: 'BELOW' | 'WITHIN' | 'ABOVE' | 'UNKNOWN'
-  range?: { lo: number; hi: number; c: 'USD' | 'ARS' }
+  range?: { lo: number; hi: number; c: MoneyCurrency }
   confidence: 'HIGH' | 'MEDIUM' | 'LOW' | 'INSUFFICIENT'
   matches: SharedMatch[]
   checks: { title: string; reason: string }[]
@@ -148,7 +149,7 @@ export function decodeShared(encoded: string): SharedAnalysis | null {
     const arr = (v: unknown, max: number): unknown[] => (Array.isArray(v) ? v.slice(0, max) : [])
     const strs = (v: unknown, max: number, len = MAX_STR) =>
       arr(v, max).filter(isStr).map(s => s.slice(0, len))
-    const cur = (v: unknown): 'USD' | 'ARS' | undefined => (v === 'USD' || v === 'ARS' ? v : undefined)
+    const cur = (v: unknown): MoneyCurrency | undefined => asCurrency(v)
     const priceObj = o.price as { a?: unknown; c?: unknown } | undefined
     const rangeObj = o.range as { lo?: unknown; hi?: unknown; c?: unknown } | undefined
 

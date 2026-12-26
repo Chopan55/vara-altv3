@@ -1,15 +1,19 @@
 import { describe, it, expect } from 'vitest'
 import { createTableStore, fromRow, toRow, type MarketRow, type MarketTable } from '@/lib/analysis/market/tableStore'
-import { mergeListing } from '@/lib/analysis/market/store'
+import { mergeListing, latestSweeps } from '@/lib/analysis/market/store'
 import { listingFromZonaprop } from '@/lib/analysis/market/zonaprop'
 import { NOW } from './fixtures'
 
 /** Tabla en memoria con el mismo contrato que la de Supabase (filtros sobre columnas normalizadas). */
 function memoryTable(): MarketTable & { rows: Map<string, MarketRow>; calls: { getByIds: number; upsert: number } } {
   const rows = new Map<string, MarketRow>()
+  const sweeps = new Map<string, import('@/lib/analysis/market/sweepScope').SweepManifest>()
   const calls = { getByIds: 0, upsert: 0 }
   return {
     rows, calls,
+    async getSweep(id) { return sweeps.get(id) ?? null },
+    async saveSweep(sweep) { sweeps.set(sweep.id, sweep) },
+    async latestSuccessful() { return latestSweeps([...sweeps.values()]) },
     async getByIds(ids) { calls.getByIds++; return ids.map(i => rows.get(i)).filter((r): r is MarketRow => !!r) },
     async upsertRows(list) { calls.upsert++; list.forEach(r => rows.set(r.id, r)) },
     async queryZone(z, limit) {
@@ -108,4 +112,28 @@ describe('store de mercado sobre tabla', () => {
     const { stored } = mergeListing(undefined, listing('1'), NOW)
     expect(fromRow(toRow(stored))).toEqual(stored)
   })
+})
+
+it('un barrido vacío de una zona no elimina avisos de otra, incluso si comparten barrio', async () => {
+  const t = memoryTable()
+  const store = createTableStore(t)
+  const a = { ...listing('a'), marketSweepZones: ['zona-a'] }
+  const b = { ...listing('b'), marketSweepZones: ['zona-b'] }
+  await store.upsert([a, b], NOW)
+  const later = new Date(NOW.getTime() + 15 * 86400000)
+  await store.saveSweep({ id: 'sd_empty', zones: ['zona-a'], limitPerZone: 100, startedAt: later.toISOString(), successfulZones: ['zona-a'] })
+  expect((await store.query({ country: 'AR', city: 'Pilar' })).map(l => l.id)).toEqual([b.id])
+  expect(t.rows.get(a.id)?.facts.status).toBe('active')
+  await store.upsert([a], later)
+  expect((await store.query({ country: 'AR', city: 'Pilar' })).map(l => l.id)).toContain(a.id)
+})
+
+it('reingresar una corrida vieja no retrocede la fecha ni modifica el precio actual', async () => {
+  const t = memoryTable()
+  const store = createTableStore(t)
+  const a = listing('a')
+  const later = new Date(NOW.getTime() + 86400000)
+  await store.upsert([{ ...a, price: 480000 }], later)
+  await store.upsert([a], NOW)
+  expect(t.rows.get(a.id)?.facts).toMatchObject({ price: 480000, observedAt: later.toISOString() })
 })

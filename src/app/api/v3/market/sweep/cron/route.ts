@@ -2,13 +2,14 @@ export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
+import { zoneUrls } from '@/lib/analysis/market/zones'
 import { timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import {
-  BrightDataError, decideCronAction, downloadSweep, listSweeps, startSweep, sweepProgress,
+  BrightDataError, clampSweep, decideCronAction, downloadSweep, listSweeps, startSweep, sweepProgress,
 } from '@/lib/analysis/market/brightdata'
 import { getMarketStore } from '@/lib/analysis/market'
-import { listingsFromZonaprop } from '@/lib/analysis/market/zonaprop'
+import { scopedSnapshot } from '@/lib/analysis/market/sweepScope'
 import { log } from '@/lib/observability/logger'
 
 /**
@@ -19,7 +20,6 @@ import { log } from '@/lib/observability/logger'
  * `MARKET_CRON_ENABLED=1` y `CRON_SECRET`. Vercel manda `Authorization: Bearer <CRON_SECRET>`.
  */
 
-const ZONES = ['https://www.zonaprop.com.ar/casas-venta-pilar-q-barrio-cerrado.html']
 const LIMIT_PER_ZONE = 100
 
 function authorized(req: Request): boolean {
@@ -42,7 +42,12 @@ export async function GET(req: Request) {
     const decision = decideCronAction(await listSweeps(cfg), new Date())
 
     if (decision.action === 'start') {
-      const started = await startSweep(cfg, { zoneUrls: ZONES, limitPerZone: LIMIT_PER_ZONE })
+      const store = getMarketStore()
+      await store.getSweep('preflight') // no iniciar un barrido pago si no se puede registrar
+      const input = clampSweep({ zoneUrls: zoneUrls(), limitPerZone: LIMIT_PER_ZONE })
+      const startedAt = new Date().toISOString()
+      const started = await startSweep(cfg, input)
+      await store.saveSweep({ id: started.snapshotId, zones: input.zoneUrls, startedAt, limitPerZone: input.limitPerZone, successfulZones: null })
       log.info('market.cron.started', { zones: started.zones, limit: started.limitPerZone })
       return NextResponse.json({ action: 'start', snapshotId: started.snapshotId })
     }
@@ -50,8 +55,13 @@ export async function GET(req: Request) {
     if (decision.action === 'ingest') {
       const progress = await sweepProgress(cfg, decision.snapshotId)
       if (progress.status !== 'ready') return NextResponse.json({ action: 'wait', status: progress.status })
-      const listings = listingsFromZonaprop(await downloadSweep(cfg, decision.snapshotId))
-      const stats = await getMarketStore().upsert(listings)
+      const store = getMarketStore()
+      const manifest = await store.getSweep(decision.snapshotId)
+      if (!manifest) return NextResponse.json({ action: 'untracked', snapshotId: decision.snapshotId })
+      if (manifest.successfulZones !== null) return NextResponse.json({ action: 'already-ingested' })
+      const { listings, successfulZones } = scopedSnapshot(await downloadSweep(cfg, decision.snapshotId), manifest, progress, new Date())
+      const stats = await store.upsert(listings, new Date(manifest.startedAt))
+      await store.saveSweep({ ...manifest, successfulZones })
       log.info('market.cron.ingested', { listings: listings.length, ...stats })
       return NextResponse.json({ action: 'ingest', listings: listings.length, ...stats })
     }

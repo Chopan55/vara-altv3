@@ -1,4 +1,5 @@
 'use client'
+import { legacyCurrencySupported } from '@/lib/geo'
 import { useEffect, useMemo, useState } from 'react'
 import { Link2, Plus, X, Loader2, TrendingUp } from 'lucide-react'
 import type { Property } from '@/types'
@@ -35,6 +36,13 @@ function verdictText(v: Verdict, gap: number): string {
 const num = (n: number, cur: 'USD' | 'ARS') => formatPrice(n, cur)
 
 export function ValuationCard({ property }: { property: Property }) {
+  if (!legacyCurrencySupported(property.currency) || property.country === 'MX') {
+    return <p className="rounded-2xl bg-white p-4 text-sm text-slate-600">La tasación todavía no está disponible para esta moneda o mercado. Podés usar Analizar para revisar el precio pedido.</p>
+  }
+  return <SupportedValuationCard property={property} />
+}
+
+function SupportedValuationCard({ property }: { property: Property }) {
   const [comps, setComps] = useState<ValuationComp[]>([])
   const [mode, setMode] = useState<'link' | 'manual' | null>(null)
   const [url, setUrl] = useState('')

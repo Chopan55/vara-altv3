@@ -105,7 +105,7 @@ describe('proveedores reales', () => {
   })
 
   it('sin moneda declarada no hay precio comparable', () => {
-    const l = listingFromCandidate(cand({ currency: 'MXN' }), NOW)!
+    const l = listingFromCandidate(cand({ currency: 'CLP' }), NOW)!
     expect(l.price).toBeUndefined()
     expect(l.priceProvenance).toBe('UNKNOWN')
   })

@@ -9,8 +9,10 @@
 
 import { createClient } from '@supabase/supabase-js'
 import type { MarketRow, MarketTable } from './tableStore'
+import type { SweepManifest } from './sweepScope'
 
 const TABLE = 'market_listings'
+const SWEEPS = 'market_sweeps'
 const IN_CHUNK = 100
 const UPSERT_CHUNK = 200
 
@@ -55,16 +57,37 @@ export function createSupabaseMarketTable(url: string, secretKey: string): Marke
         .filter(k => zone[k])
         .map(k => `${k}.eq."${zone[k]}"`)
       if (filters.length === 0) return []
-      const { data, error } = await db
-        .from(TABLE)
-        .select('*')
-        .or(filters.join(','))
+      let query = db.from(TABLE).select('*').or(filters.join(','))
+      if (zone.country) query = query.eq('country', zone.country)
+      const { data, error } = await query
         .order('last_seen_at', { ascending: false })
         .limit(limit)
       if (error) fail('consultar', error)
       return (data ?? []) as MarketRow[]
     },
 
+    async getSweep(id) {
+      const { data, error } = await db.from(SWEEPS).select('id,zones,started_at,limit_per_zone,successful_zones').eq('id', id).maybeSingle()
+      if (error) fail('leer barrido', error)
+      return data ? { id: data.id, zones: data.zones, startedAt: data.started_at, limitPerZone: data.limit_per_zone, successfulZones: data.successful_zones } as SweepManifest : null
+    },
+    async saveSweep(sweep) {
+      const { error } = await db.from(SWEEPS).upsert({
+        id: sweep.id, zones: sweep.zones, started_at: sweep.startedAt,
+        limit_per_zone: sweep.limitPerZone, successful_zones: sweep.successfulZones,
+      }, { onConflict: 'id' })
+      if (error) fail('guardar barrido', error)
+    },
+    async latestSuccessful(zones) {
+      const latest = new Map<string, string>()
+      for (const zone of zones) {
+        const { data, error } = await db.from(SWEEPS).select('started_at')
+          .contains('successful_zones', [zone]).order('started_at', { ascending: false }).limit(1)
+        if (error) fail('consultar cobertura', error)
+        if (data?.[0]) latest.set(zone, data[0].started_at)
+      }
+      return latest
+    },
     async summary() {
       const [count, latest] = await Promise.all([
         db.from(TABLE).select('id', { count: 'exact', head: true }),

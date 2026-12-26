@@ -30,6 +30,7 @@ export function rowToUserProperty(r: PropertyRow): UserProperty {
     operationType: 'sale',
     price: n(r.price),
     currency: r.currency,
+    country: r.country ?? undefined,
     title: r.title || 'Propiedad sin título',
     address: s(r.address),
     neighborhood: s(r.neighborhood),
@@ -93,6 +94,7 @@ export interface NewPropertyInput {
   type?: PropertyTypeDb
   price?: number
   currency?: CurrencyDb
+  country?: PropertyRow['country']
   address?: string
   neighborhood?: string
   city?: string
@@ -129,6 +131,7 @@ export async function insertProperty(input: NewPropertyInput): Promise<string | 
       type: input.type ?? 'HOUSE',
       price: input.price ?? null,
       currency: input.currency ?? 'USD',
+      ...(input.country ? { country: input.country } : {}),
       address: input.address ?? null,
       neighborhood: input.neighborhood ?? null,
       city: input.city ?? null,

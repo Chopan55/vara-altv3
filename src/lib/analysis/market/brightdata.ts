@@ -95,14 +95,14 @@ export async function startSweep(cfg: BrightDataConfig, input: StartSweepInput):
 
 export type SweepProgress =
   | { status: 'running' | 'starting' | 'building' }
-  | { status: 'ready'; records: number; errors: number }
+  | { status: 'ready'; records: number | null; errors: number | null }
   | { status: 'failed' }
 
 export async function sweepProgress(cfg: BrightDataConfig, snapshotId: string): Promise<SweepProgress> {
   if (!/^sd_[A-Za-z0-9]+$/.test(snapshotId)) throw new BrightDataError('Id de barrido inválido.')
   const res = await call(cfg, `/progress/${snapshotId}`)
   const j = (await res.json()) as { status?: string; records?: number; errors?: number }
-  if (j.status === 'ready') return { status: 'ready', records: j.records ?? 0, errors: j.errors ?? 0 }
+  if (j.status === 'ready') return { status: 'ready', records: Number.isInteger(j.records) && j.records! >= 0 ? j.records! : null, errors: Number.isInteger(j.errors) && j.errors! >= 0 ? j.errors! : null }
   if (j.status === 'failed') return { status: 'failed' }
   return { status: j.status === 'starting' || j.status === 'building' ? j.status : 'running' }
 }
@@ -152,5 +152,6 @@ export async function downloadSweep(cfg: BrightDataConfig, snapshotId: string): 
   if (!/^sd_[A-Za-z0-9]+$/.test(snapshotId)) throw new BrightDataError('Id de barrido inválido.')
   const res = await call(cfg, `/snapshot/${snapshotId}?format=json`)
   const data = (await res.json()) as unknown
-  return Array.isArray(data) ? (data as ZonapropRecord[]) : []
+  if (!Array.isArray(data)) throw new BrightDataError('La descarga no contiene una lista de avisos.')
+  return data as ZonapropRecord[]
 }

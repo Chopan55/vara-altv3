@@ -562,7 +562,9 @@ export default function OperacionPage() {
         {activeTab === 'actividad' && <ActivityLedger operationId={operationId} />}
 
         {activeTab === 'ofertas' && (
-          <OperationOffers
+          txn.property && txn.property.currency !== 'USD' && txn.property.currency !== 'ARS'
+            ? <p className="rounded-2xl bg-white p-4 text-sm text-slate-600">Las ofertas todavía no están disponibles en {txn.property.currency}. No vamos a convertir el precio a otra moneda.</p>
+            : <OperationOffers
             operationId={operationId}
             propertyId={txn.propertyId}
             askingPrice={txn.property?.price && txn.property.price > 0 ? txn.property.price : undefined}

@@ -1,3 +1,4 @@
+import { asCurrency, countryFromUrl } from '@/lib/geo'
 import type { Property, PropertyType } from '@/types'
 import type { ScrapedData } from '@/app/api/scrape-property/route'
 import { applyOverrides } from '@/lib/propertyOverrides'
@@ -81,8 +82,9 @@ function fromImported(imp: ImportedProperty & { id?: string }): UserProperty {
     id: imp.id ?? `imported-${imp.importedAt ?? Date.now()}`,
     type: guessType(d.propertyType ?? d.title),
     operationType: 'sale',
-    price: n(d.price),
-    currency: d.currency === 'ARS' ? 'ARS' : 'USD',
+    price: asCurrency(d.currency) ? n(d.price) : 0,
+    country: d.country ?? countryFromUrl(imp.url) ?? (d.currency === 'MXN' ? 'MX' : undefined),
+    currency: asCurrency(d.currency) ?? 'USD',
     title: s(d.title) || 'Propiedad importada',
     address: s(d.address),
     neighborhood: s(d.neighborhood),
@@ -129,7 +131,7 @@ function fromDraft(draft: DraftShape): UserProperty | null {
     type: guessType(draft.type),
     operationType: 'sale',
     price: num(draft.price),
-    currency: draft.currency === 'ARS' ? 'ARS' : 'USD',
+    currency: asCurrency(draft.currency) ?? 'USD',
     title: s(draft.title) || 'Mi propiedad',
     address: s(draft.address),
     neighborhood: s(draft.neighborhood),
@@ -198,8 +200,9 @@ export function getUserPropertyById(id: string): UserProperty | null {
       id: String(candidate.id ?? id),
       type: guessType(String(candidate.propertyType ?? candidate.title ?? '')),
       operationType: 'sale',
-      price: n(candidate.price),
-      currency: candidate.currency === 'ARS' ? 'ARS' : 'USD',
+      price: asCurrency(candidate.currency) ? n(candidate.price) : 0,
+      country: candidate.country === 'MX' || candidate.country === 'AR' ? candidate.country : candidate.currency === 'MXN' ? 'MX' : undefined,
+      currency: asCurrency(candidate.currency) ?? 'USD',
       title: s(candidate.title) || 'Candidato',
       address: s(candidate.address),
       neighborhood: s(candidate.neighborhood),
@@ -296,6 +299,7 @@ function propertyToInput(p: UserProperty, id?: string): NewPropertyInput {
     type: p.type,
     price: p.price || undefined,
     currency: p.currency,
+    country: p.country,
     address: p.address || undefined,
     neighborhood: p.neighborhood || undefined,
     city: p.city || undefined,

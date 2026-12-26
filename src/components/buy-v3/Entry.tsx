@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { ArrowRight, Check, Loader2, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
+import { LOCAL_CURRENCY, countryFromUrl, type MoneyCurrency } from '@/lib/geo'
 import { EMPTY_QUICK, canSubmitQuick, quickToResult, type QuickForm } from '@/lib/manualProperty'
+import { readListingNumber } from '@/lib/scrape/pastedNumbers'
 import type { MustHave, ProfileAnswers } from '@/lib/analysis/prefs'
 import type { BuyState } from './useBuyAnalysis'
 import { KIND_TEXT, money } from './format'
@@ -136,7 +138,7 @@ export function BlockedPaste({
 const FIELD = 'mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200'
 
 function QuickEntry({ url, onManual }: { url: string; onManual: (r: ScrapeResult) => void }) {
-  const [f, setF] = useState<QuickForm>(EMPTY_QUICK)
+  const [f, setF] = useState<QuickForm>(() => ({ ...EMPTY_QUICK, country: countryFromUrl(url) ?? 'AR', currency: countryFromUrl(url) === 'MX' ? 'MXN' : 'USD' }))
   const set = (patch: Partial<QuickForm>) => setF(prev => ({ ...prev, ...patch }))
   const ready = canSubmitQuick(f)
   return (
@@ -147,15 +149,20 @@ function QuickEntry({ url, onManual }: { url: string; onManual: (r: ScrapeResult
       <h2 className="text-lg font-semibold text-slate-900">O cargá los datos a mano</h2>
       <p className="mt-1 text-sm text-slate-500">Con el barrio y el precio o los m² ya podemos empezar.</p>
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <label className="sm:col-span-2 text-sm text-slate-700">País
+          <select className={FIELD} value={f.country} onChange={e => set({ country: e.target.value as QuickForm['country'], currency: 'USD' })}>
+            <option value="AR">Argentina</option><option value="MX">México</option>
+          </select>
+        </label>
         <label className="text-sm text-slate-700">Tipo
           <select className={FIELD} value={f.kind} onChange={e => set({ kind: e.target.value as QuickForm['kind'] })}>
             <option>Departamento</option><option>Casa</option><option>PH</option><option>Terreno</option>
           </select>
         </label>
-        <label className="text-sm text-slate-700">Barrio o zona
-          <input className={FIELD} value={f.neighborhood} onChange={e => set({ neighborhood: e.target.value })} placeholder="Caballito" />
+        <label className="text-sm text-slate-700">{f.country === 'MX' ? 'Colonia o zona' : 'Barrio o zona'}
+          <input className={FIELD} value={f.neighborhood} onChange={e => set({ neighborhood: e.target.value })} placeholder={f.country === 'MX' ? 'Del Valle' : 'Caballito'} />
         </label>
-        <label className="text-sm text-slate-700">Ambientes
+        <label className="text-sm text-slate-700">{f.country === 'MX' ? 'Recámaras' : 'Ambientes'}
           <input className={FIELD} value={f.rooms} inputMode="numeric" disabled={f.kind === 'Terreno'} onChange={e => set({ rooms: e.target.value })} placeholder="2" />
         </label>
         <label className="text-sm text-slate-700">{f.kind === 'Terreno' ? 'm² del lote' : 'm² cubiertos'}
@@ -163,11 +170,11 @@ function QuickEntry({ url, onManual }: { url: string; onManual: (r: ScrapeResult
         </label>
         <label className="text-sm text-slate-700">Moneda
           <select className={FIELD} value={f.currency} onChange={e => set({ currency: e.target.value as QuickForm['currency'] })}>
-            <option value="USD">USD</option><option value="ARS">Pesos</option>
+            <option value="USD">USD</option><option value={LOCAL_CURRENCY[f.country]}>{f.country === 'MX' ? 'Pesos (MXN)' : 'Pesos'}</option>
           </select>
         </label>
         <label className="text-sm text-slate-700">Precio pedido
-          <input className={FIELD} value={f.price} inputMode="decimal" onChange={e => set({ price: e.target.value })} placeholder="180.000" />
+          <input className={FIELD} value={f.price} inputMode="decimal" onChange={e => set({ price: e.target.value })} placeholder={f.country === 'MX' ? '3,500,000' : '180.000'} />
         </label>
       </div>
       <button type="submit" disabled={!ready}
@@ -186,15 +193,15 @@ const MUST_HAVES: { key: MustHave; label: string }[] = [
 ]
 
 export function ProfilePrompt({
-  onSubmit, onSkip,
-}: { onSubmit: (a: ProfileAnswers) => void | Promise<void>; onSkip: () => void }) {
+  onSubmit, onSkip, country, currency,
+}: { onSubmit: (a: ProfileAnswers) => void | Promise<void>; onSkip: () => void; country: string; currency: MoneyCurrency }) {
   const [budget, setBudget] = useState('')
   const [location, setLocation] = useState('')
   const [bedrooms, setBedrooms] = useState('')
   const [must, setMust] = useState<MustHave[]>([])
 
   const toggle = (k: MustHave) => setMust(m => (m.includes(k) ? m.filter(x => x !== k) : [...m, k]))
-  const num = (s: string) => { const n = Number(s.replace(/[^\d.]/g, '')); return isFinite(n) && n > 0 ? n : undefined }
+  const num = (s: string) => readListingNumber(s, country === 'MX' ? 'MX' : 'AR')
   const empty = !budget && !location && !bedrooms && must.length === 0
 
   return (
@@ -204,7 +211,7 @@ export function ProfilePrompt({
         Si me contás cuatro cosas sobre lo que buscás, también puedo decirte qué tan bien encaja con vos.
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
-        <label className="text-sm text-slate-600">Presupuesto máximo (USD)
+        <label className="text-sm text-slate-600">Presupuesto máximo ({currency})
           <input value={budget} onChange={e => setBudget(e.target.value)} inputMode="numeric"
             className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
         </label>
@@ -231,7 +238,7 @@ export function ProfilePrompt({
       </fieldset>
       <div className="mt-5 flex items-center gap-4">
         <button type="button" disabled={empty}
-          onClick={() => onSubmit({ budget: num(budget), location, bedrooms: num(bedrooms), mustHaves: must })}
+          onClick={() => onSubmit({ budget: num(budget), budgetCurrency: currency, location, bedrooms: num(bedrooms), mustHaves: must })}
           className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40">
           Ver cómo encaja
         </button>

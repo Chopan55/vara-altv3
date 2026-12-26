@@ -12,6 +12,7 @@
  *    primera vez que vimos el aviso.
  */
 
+import type { MoneyCurrency } from '@/lib/geo'
 import { detectAmenities, detectCommunity } from '../normalize'
 import { isPlausiblePrice } from '../priceIntelligence'
 import type { ListingFacts, PropertyCondition, PropertyKind } from '../types'
@@ -35,9 +36,10 @@ function pos(v: unknown): number | undefined {
   return isFinite(n) && n > 0 ? n : undefined
 }
 
-function currencyOf(v: unknown): 'USD' | 'ARS' | undefined {
+function currencyOf(v: unknown): MoneyCurrency | undefined {
   const s = (str(v) ?? '').toLowerCase()
   if (/^(usd|u\$s|us\$|dolar|dólar)/.test(s)) return 'USD'
+  if (/^(mxn|mn)/.test(s)) return 'MXN'
   if (/^(ars|\$|peso)/.test(s)) return 'ARS'
   return undefined
 }

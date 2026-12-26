@@ -15,6 +15,8 @@
  * puede cambiarlos.
  */
 
+import type { MoneyCurrency } from '@/lib/geo'
+
 export const ANALYSIS_VERSION = '3.0.0'
 
 // ───────────────────────── Hechos con procedencia ─────────────────────────
@@ -71,7 +73,7 @@ export interface ListingFacts {
 
   kind?: PropertyKind
   price?: number
-  currency?: 'USD' | 'ARS'
+  currency?: MoneyCurrency
   priceProvenance: PriceProvenance
 
   bedrooms?: number
@@ -94,11 +96,13 @@ export interface ListingFacts {
   /** Cuándo lo vimos. Es lo único de fecha que siempre tenemos. */
   observedAt: string
 
+  /** URLs de búsqueda en las que se observó este aviso, no barrios inferidos. */
+  marketSweepZones?: string[]
   photoHashes?: string[]
   description?: string
 }
 
-type FactKeys = Exclude<keyof ListingFacts, 'id' | 'url' | 'source' | 'country' | 'priceProvenance' | 'status' | 'observedAt'>
+type FactKeys = Exclude<keyof ListingFacts, 'id' | 'url' | 'source' | 'country' | 'priceProvenance' | 'status' | 'observedAt' | 'marketSweepZones'>
 
 export interface SubjectProperty {
   id: string
@@ -180,7 +184,7 @@ export interface PriceBand {
   low: number
   high: number
   median: number
-  currency: 'USD' | 'ARS'
+  currency: MoneyCurrency
   basis: PriceProvenance
   method: string
   sampleSize: number
@@ -189,7 +193,7 @@ export interface PriceBand {
 export type PricePosition = 'BELOW' | 'WITHIN' | 'ABOVE' | 'UNKNOWN'
 
 export interface PricePositioning {
-  subjectAskingPrice: { amount: number; currency: 'USD' | 'ARS' } | null
+  subjectAskingPrice: { amount: number; currency: MoneyCurrency } | null
   comparableListingRange: PriceBand | null
   position: PricePosition
   /** Diferencia % del precio pedido contra la mediana ponderada. null si no hay base. */
@@ -218,7 +222,7 @@ export interface PreferenceRule {
 
 export interface UserPreferences {
   rules: PreferenceRule[]
-  budgetCurrency?: 'USD' | 'ARS'
+  budgetCurrency?: MoneyCurrency
 }
 
 export type FitStatus = 'MATCH' | 'MISMATCH' | 'UNKNOWN'
@@ -273,7 +277,7 @@ export interface CostLine {
   kind: CostKind
   min: number | null
   max: number | null
-  currency: 'USD' | 'ARS'
+  currency: MoneyCurrency
   basis: string
 }
 
@@ -281,7 +285,7 @@ export interface TransactionCost {
   jurisdiction: string
   lines: CostLine[]
   /** Rango de plata total necesaria (precio + costos incluidos). null si falta el precio. */
-  totalRange: { min: number; max: number; currency: 'USD' | 'ARS' } | null
+  totalRange: { min: number; max: number; currency: MoneyCurrency } | null
   notIncluded: string[]
   assumptions: string[]
 }
