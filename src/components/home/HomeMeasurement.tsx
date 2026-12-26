@@ -37,7 +37,7 @@ export function HomeMeasurement() {
           {priceHeadline({ differencePct: M.differencePct, sampleSize: M.comparables.length })}
         </p>
         <p className="mt-2 text-sm text-ink-soft">
-          Antes de ofertar, preguntá por qué: el aviso no dice {M.missing}, y eso puede explicar la diferencia.
+          Antes de ofertar, pregunta por qué: el aviso no dice {M.missing}, y eso puede explicar la diferencia.
         </p>
 
         {/* Regla: dónde cae este aviso entre los parecidos */}
