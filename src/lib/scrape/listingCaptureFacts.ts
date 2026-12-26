@@ -1,4 +1,5 @@
 import type { ScrapedData } from '@/app/api/scrape-property/route'
+import { locationFromTitle, placeFromAddressLine } from '@/lib/scrape/locationFromTitle'
 import { parseListingText } from '@/lib/scrape/parseText'
 
 /** Separa el texto de una captura del de la siguiente. */
@@ -6,6 +7,9 @@ export const CAPTURE_BREAK = '\n\f\n'
 
 /** Título del bloque de avisos ajenos que los portales ponen debajo de la ficha. */
 const OTHER_LISTINGS = /^[^\p{L}\n]*(?:(?:publicaciones|propiedades|avisos|inmuebles|anuncios)\s+(?:similares|relacionad[oa]s|promocionad[oa]s|recomendad[oa]s|destacad[oa]s)|tambi[eé]n te puede interesar|te puede interesar|quienes vieron est)/imu
+
+/** «Departamento en venta» encabeza cualquier aviso: sirve más la línea siguiente. */
+const GENERIC_TITLE = /^(?:casa|departamento|depto|ph|terreno|lote|local|oficina|quinta)s?\s+en\s+(?:venta|alquiler)[ \t]*$/im
 
 const hasFacts = (data: ScrapedData) => data.price !== undefined || data.totalM2 !== undefined || data.coveredM2 !== undefined
 
@@ -47,5 +51,8 @@ export function listingCaptureFacts(text: string, mx = false) {
   // A bare $ is ambiguous when the capture does not identify the country.
   if (data.currency === 'ARS' && !/\bARS\b/i.test(own)) delete data.currency
   if (data.currency === 'MXN' && !/\b(?:MXN|MN)\b/i.test(own)) delete data.currency
-  return data
+  if (data.title && GENERIC_TITLE.test(data.title)) data.title = parseListingText(own.replace(GENERIC_TITLE, ''), { mx: isMx }).title ?? data.title
+  const inTitle = locationFromTitle(data.title)
+  const where = inTitle.neighborhood && inTitle.city ? `${inTitle.neighborhood}, ${inTitle.city}` : placeFromAddressLine(own)
+  return { ...data, ...(where ? { where } : {}) }
 }

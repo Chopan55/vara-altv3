@@ -4,12 +4,12 @@ import { MAX_TAB_SHOTS } from '@/lib/scrape/tabCapture'
 
 const ASSETS = '/ocr-assets/v7'
 
-export async function readListingImages(files: File[], signal: AbortSignal, onProgress: (value: number) => void, automatic = false) {
+export async function readListingImages(files: File[], signal: AbortSignal, onProgress: (value: number) => void) {
   if (!files.length || files.some(file => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || !file.size)) {
     throw new Error('Elige capturas JPG, PNG o WebP.')
   }
-  if (files.length > (automatic ? MAX_TAB_SHOTS : 3) || files.some(file => file.size > 12 * 1024 * 1024)) {
-    throw new Error('Elige hasta tres capturas de hasta 12 MB cada una.')
+  if (files.length > MAX_TAB_SHOTS || files.some(file => file.size > 12 * 1024 * 1024)) {
+    throw new Error(`Elige hasta ${MAX_TAB_SHOTS} capturas de hasta 12 MB cada una.`)
   }
 
   let worker: Worker | undefined

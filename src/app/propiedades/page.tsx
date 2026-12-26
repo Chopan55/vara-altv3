@@ -11,7 +11,8 @@ import { Badge } from '@/components/ui/Badge'
 import { ManualPropertyForm } from '@/components/properties/ManualPropertyForm'
 import { MissingDataFix } from '@/components/properties/MissingDataFix'
 import { manualToResult, missingManual, type ManualForm } from '@/lib/manualProperty'
-import { ImageCapture, type ManualListing } from '@/components/buy-v3/Entry'
+import { ImageCapture } from '@/components/buy-v3/ImageCapture'
+import type { ManualListing } from '@/components/buy-v3/ManualForm'
 import { apiErrorMessage, safeJson } from '@/lib/api/client'
 import { DISCARD_REASONS, encodeDiscard, summarizeDiscards, type DiscardReason } from '@/lib/candidates/discard'
 import { formatPrice, formatSurface, getPropertyTypeLabel } from '@/lib/utils'
@@ -195,7 +196,7 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
   const pastedReady = canAnalyzePastedText(pasteText, { mx: isMexicanUrl(url) })
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-end sm:items-center justify-center p-3" onClick={onClose}>
+    <div className="fixed inset-0 bg-slate-900/60 z-[60] flex items-end sm:items-center justify-center p-3" onClick={onClose}>
       <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-slate-100 sticky top-0 bg-white">
           <div>
@@ -219,13 +220,14 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
           <div className="space-y-3 p-5">
             {result?.status === 'blocked' && (
               <p role="status" className="rounded-xl bg-slate-100 px-3 py-2.5 text-sm text-slate-700">
-                {result.portal ?? 'El portal'} no deja leer el enlace. Sigue con una captura del aviso.
+                {result.portal ?? 'El portal'} no deja leer el enlace. Lo resolvemos con capturas, paso a paso.
               </p>
             )}
-            <label className="block text-sm text-slate-700">Enlace original (opcional)
+            {/* Si se llegó por el enlace, ya se sabe cuál es: no se vuelve a pedir. */}
+            {result?.status !== 'blocked' && <label className="block text-sm text-slate-700">Enlace original (opcional)
               <input type="url" inputMode="url" value={url} disabled={loading} onChange={e => setUrl(e.target.value)}
                 className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            </label>
+            </label>}
             <ImageCapture url={url} onCapture={addCapture} mx={isMexicanUrl(url)} actionLabel={loading ? 'Guardando…' : 'Guardar propiedad'} disabled={loading} />
           </div>
         ) : !ok && mode === 'manual' ? (

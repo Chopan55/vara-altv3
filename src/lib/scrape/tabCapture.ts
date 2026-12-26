@@ -9,9 +9,12 @@
 export const MAX_TAB_SHOTS = 8
 const SAMPLE_MS = 400
 const MAX_WIDTH = 1920
-const THUMB = 48
+const THUMB = 96
 /** Parte de la miniatura que tiene que cambiar para que cuente como otra vista del aviso. */
 const NEW_VIEW = 0.06
+/** En una vista casi en blanco (solo la ubicación, por ejemplo) alcanza con que cambie esta parte de lo escrito. */
+const NEW_INK = 0.25
+const MIN_CHANGE = 0.003
 /** Por debajo de esto la página está quieta: así no se guardan imágenes a mitad del desplazamiento. */
 const STILL = 0.01
 
@@ -26,10 +29,22 @@ export function changedRatio(a: Uint8Array, b: Uint8Array): number {
   return a.length ? changed / a.length : 0
 }
 
+/** Proporción de puntos que no son del color de fondo. */
+function inkRatio(view: Uint8Array): number {
+  const counts = new Uint32Array(256)
+  for (const value of view) counts[value]++
+  const background = counts.indexOf(Math.max(...counts))
+  return changedRatio(view, new Uint8Array(view.length).fill(background))
+}
+
 /** Una vista se guarda si la página está quieta y no se parece a ninguna de las guardadas. */
 export function isNewView(current: Uint8Array, previous: Uint8Array | null, kept: Uint8Array[]): boolean {
   if (!previous || changedRatio(current, previous) > STILL) return false
-  return kept.every(view => changedRatio(current, view) > NEW_VIEW)
+  const ink = inkRatio(current)
+  return kept.every(view => {
+    const enough = Math.max(MIN_CHANGE, Math.min(NEW_VIEW, NEW_INK * Math.max(ink, inkRatio(view))))
+    return changedRatio(current, view) > enough
+  })
 }
 
 export interface TabCapture {
@@ -86,6 +101,7 @@ export async function startTabCapture(onShot: (count: number) => void): Promise<
 
   function sample(): Uint8Array | null {
     if (!thumbContext || !video.videoWidth) return null
+    thumbContext.imageSmoothingQuality = 'high'
     thumbContext.drawImage(video, 0, 0, THUMB, THUMB)
     const { data } = thumbContext.getImageData(0, 0, THUMB, THUMB)
     const gray = new Uint8Array(THUMB * THUMB)

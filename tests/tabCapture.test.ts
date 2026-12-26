@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { changedRatio, isNewView } from '@/lib/scrape/tabCapture'
+import { captureDevice } from '@/components/buy-v3/ImageCapture'
 import { CAPTURE_BREAK, listingCaptureFacts } from '@/lib/scrape/listingCaptureFacts'
 
 const view = (value: number) => new Uint8Array(100).fill(value)
@@ -14,6 +15,12 @@ describe('captura automática de la pestaña del aviso', () => {
     // Volver a subir no repite una vista ya guardada.
     expect(isNewView(view(10), view(10), [view(10), view(200)])).toBe(false)
     expect(changedRatio(view(0), view(255))).toBe(1)
+  })
+
+  it('no descarta una vista casi en blanco que muestra otro dato', () => {
+    const line = (at: number) => { const page = new Uint8Array(1000).fill(255); page.fill(0, at, at + 20); return page }
+    expect(isNewView(line(100), line(100), [line(500)])).toBe(true)
+    expect(isNewView(line(100), line(100), [line(100)])).toBe(false)
   })
 })
 
@@ -43,5 +50,26 @@ describe('datos repartidos en varias capturas', () => {
 
   it('no corta la lectura si «similares» aparece antes que la ficha', () => {
     expect(listingCaptureFacts(`Avisos similares\n${header}`)).toMatchObject({ price: 120000, totalM2: 65 })
+  })
+})
+
+describe('ubicación y título en las capturas', () => {
+  it('toma el barrio de la línea de dirección y salta el título genérico', () => {
+    expect(listingCaptureFacts('Departamento en venta\n3 ambientes con balcón al frente\nUS$ 120.000\nHonduras 4000, Palermo, Capital Federal, Capital Federal'))
+      .toMatchObject({ title: '3 ambientes con balcón al frente', where: 'Palermo' })
+  })
+
+  it('no inventa el barrio', () => {
+    expect(listingCaptureFacts('US$ 120.000\nJuncal 1900, Capital Federal')).not.toHaveProperty('where')
+    expect(listingCaptureFacts('Luminoso, amplio, con balcón')).not.toHaveProperty('where')
+  })
+})
+
+describe('guía según el dispositivo', () => {
+  it('en un teléfono explica con qué botones y en la computadora captura la pestaña', () => {
+    expect(captureDevice('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', false)).toBe('iphone')
+    expect(captureDevice('Mozilla/5.0 (Linux; Android 15; Pixel 9)', true)).toBe('android')
+    expect(captureDevice('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', true)).toBe('tab')
+    expect(captureDevice('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', false)).toBe('other')
   })
 })
