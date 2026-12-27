@@ -217,7 +217,7 @@ export class Overlay {
   private highlights(t: number, out: number) {
     const { d, x, u } = this
     const a = (from: number) => smooth((t - from) / 0.45) * out
-    this.text('Lo que destaca el aviso', x, this.rise(a(0), this.top + 60 * u), this.fitSize('Lo que destaca el aviso', 72, this.tw), { weight: 900, alpha: a(0) })
+    this.text('Lo que destaca el aviso', x, this.rise(a(0), this.top + 60 * u), this.fitSize('Lo que destaca el aviso', 72, this.tw), { weight: 900, alpha: a(0), max: 1e5 })
     let px = x, py = this.top + 115 * u
     d.highlights.forEach((l, i) => {
       const al = a(0.4 + i * 0.32)

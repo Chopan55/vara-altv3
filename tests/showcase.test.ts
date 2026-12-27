@@ -54,6 +54,7 @@ describe('video 3D del análisis', () => {
       expect(d.confidence).toBe('INSUFFICIENT')
       expect(d.band).toBeNull()
       expect(d.difference).toBeNull()
+      expect(d.towers).toEqual([])
       expect(d.stats.join(' ')).not.toMatch(/avisos|superficie/)
       const ids = planScenes(d).scenes.map(s => s.id)
       expect(ids).toContain('nobase')

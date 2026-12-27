@@ -27,7 +27,7 @@ export interface ShowcaseData {
   reviewed: number
   used: number
   currency: ListingCurrency
-  /** Ordenadas de menor a mayor. Incluye la propiedad si tiene precio comparable. */
+  /** Ordenadas de menor a mayor. Incluye la propiedad si tiene precio comparable. Vacías si no hay banda. */
   towers: Tower[]
   /** Los precios están llevados a esta superficie; null si se muestran tal como se publicaron. */
   sizedTo: number | null
@@ -63,8 +63,9 @@ export function buildShowcase(a: PropertyAnalysis): ShowcaseData {
   const n = calc.used.length
   const sized = !!f.coveredArea && calc.used.some((c, i) => c.listing.price !== calc.usedValues[i])
 
-  const towers: Tower[] = calc.usedValues.map(value => ({ value, subject: false }))
-  if (ask) towers.push({ value: ask.amount, subject: true })
+  // Sin banda no hay torres: mostrar uno o dos precios al lado ya sugiere una comparación que no se sostiene.
+  const towers: Tower[] = band ? calc.usedValues.map(value => ({ value, subject: false })) : []
+  if (band && ask) towers.push({ value: ask.amount, subject: true })
   towers.sort((x, y) => x.value - y.value || Number(y.subject) - Number(x.subject))
 
   const facts: ShowcaseFact[] = []

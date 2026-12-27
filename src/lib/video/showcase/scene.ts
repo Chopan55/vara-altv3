@@ -149,12 +149,10 @@ export class ShowcaseScene {
       const cx = x + widths[i] / 2
       x += widths[i] + GAP
       if (t.subject) { this.subjectX = cx; this.towers.push({ mesh: new THREE.Group(), x: cx, h: this.subjectH, from: new THREE.Vector3() }); return }
-      // Un aviso suelto no compara nada: alto fijo.
-      const h = list.length > 1 ? Math.max(0.05, t.value * this.scale) : 1.2
+      const h = Math.max(0.05, t.value * this.scale)
       const g = new THREE.Group()
       const geo = new THREE.BoxGeometry(TOWER_W, 1, TOWER_W); geo.translate(0, 0.5, 0)
-      const ghost = !this.data.band
-      g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x3f5be0, emissive: 0x2c4bff, emissiveIntensity: 0.28, transparent: true, opacity: ghost ? 0.18 : 0.62, roughness: 0.25, metalness: 0.2, depthWrite: !ghost })))
+      g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x3f5be0, emissive: 0x2c4bff, emissiveIntensity: 0.28, transparent: true, opacity: 0.62, roughness: 0.25, metalness: 0.2 })))
       g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xa3b8ff, transparent: true, opacity: 0.85 })))
       // Pisos marcados: líneas cada unidad de alto, para que se lea como edificio.
       const lines: number[] = []
@@ -272,7 +270,7 @@ export class ShowcaseScene {
 
   private buildBlocks() {
     // Un bloque por aviso revisado que no terminó siendo torre.
-    const n = Math.min(MAX_BLOCKS, Math.max(0, this.data.reviewed - this.data.used))
+    const n = Math.min(MAX_BLOCKS, Math.max(0, this.data.reviewed - (this.data.band ? this.data.used : 0)))
     const geo = new THREE.BoxGeometry(0.7, 0.34, 0.7); geo.translate(0, 0.17, 0)
     this.blocks = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }), Math.max(1, n))
     this.blocks.count = n
