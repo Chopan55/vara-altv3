@@ -82,6 +82,7 @@ export async function updateCandidate(
   // escrita falle al compilar en vez de perderse silenciosamente.
   const row: Partial<PropertyRow> = {}
   if (patch.status !== undefined) row.candidate_status = patch.status
+  if (patch.title !== undefined) row.title = patch.title
   if ('userNotes' in patch) row.user_notes = patch.userNotes ?? null
   if ('discardReason' in patch) row.discard_reason = patch.discardReason ?? null
   if ('promotedOperationId' in patch) {
