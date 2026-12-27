@@ -48,6 +48,8 @@ export interface PriceCalc {
   position: PricePosition
   differencePct: number | null
   used: ScoredComparable[]
+  /** Precio de cada aviso de `used`, en el mismo orden, ya llevado al tamaño de la propiedad analizada (paso 2). */
+  usedValues: number[]
   excludedOutliers: string[]
   notes: string[]
 }
@@ -122,7 +124,7 @@ export function calculatePrice(input: PriceInput): PriceCalc {
   if (excludedOutliers.length) notes.push(`Se dejaron fuera ${excludedOutliers.length} aviso(s) con precio atípico.`)
 
   if (kept.length === 0) {
-    return { band: null, position: 'UNKNOWN', differencePct: null, used: [], excludedOutliers, notes }
+    return { band: null, position: 'UNKNOWN', differencePct: null, used: [], usedValues: [], excludedOutliers, notes }
   }
 
   const median = weightedPercentile(kept, 0.5)
@@ -142,12 +144,13 @@ export function calculatePrice(input: PriceInput): PriceCalc {
   }
 
   const used = kept.map(k => k.comp)
+  const usedValues = kept.map(k => k.value)
   if (!input.subjectPrice || input.subjectPrice <= 0) {
-    return { band, position: 'UNKNOWN', differencePct: null, used, excludedOutliers, notes }
+    return { band, position: 'UNKNOWN', differencePct: null, used, usedValues, excludedOutliers, notes }
   }
   if (!input.subjectCurrency) {
     notes.push('El aviso no aclara la moneda: no se compara su precio con el rango.')
-    return { band, position: 'UNKNOWN', differencePct: null, used, excludedOutliers, notes }
+    return { band, position: 'UNKNOWN', differencePct: null, used, usedValues, excludedOutliers, notes }
   }
 
   const diff = ((input.subjectPrice - median) / median) * 100
@@ -157,7 +160,7 @@ export function calculatePrice(input: PriceInput): PriceCalc {
   else if (input.subjectPrice < band.low && diff < -3) position = 'BELOW'
   else position = 'WITHIN'
 
-  return { band, position, differencePct, used, excludedOutliers, notes }
+  return { band, position, differencePct, used, usedValues, excludedOutliers, notes }
 }
 
 const loc = (cur: string) => (cur === 'MXN' ? 'es-MX' : 'es-AR')

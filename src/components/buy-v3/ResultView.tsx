@@ -16,6 +16,7 @@ import { ComparableList, EvidenceSummary } from './Evidence'
 import { CostSection, DetailSection, FitSection, GoodSection, EvidenceLightsSection, LocalRequirementsSection, MissingSection, NextStepsSection, ProfessionalQuerySection, RisksSection, Section } from './Sections'
 import { SellerQuestionsCard, ShareCard, type ShareChannel } from './Highlights'
 import { DecisionHero } from './DecisionHero'
+import { ShowcaseVideo } from './ShowcaseVideo'
 import { VisitPreparation } from '@/components/visit/VisitPreparation'
 import { parseCommissionPct } from '@/lib/analysis/commission'
 import type { CostRoute } from './Sections'
@@ -124,6 +125,8 @@ export function ResultView({
         onScroll={openPanelOrScroll}
         onQuestionCopied={() => actions.track('missing_data_action', { kind: 'copy_questions' })}
       />
+
+      <ShowcaseVideo analysis={analysis} />
 
       <VisitPreparation key={analysis.subjectProperty.id} subject={analysis.subjectProperty} />
 
