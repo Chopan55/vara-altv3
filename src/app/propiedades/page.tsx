@@ -12,6 +12,7 @@ import { ManualPropertyForm } from '@/components/properties/ManualPropertyForm'
 import { MissingDataFix } from '@/components/properties/MissingDataFix'
 import { manualToResult, missingManual, type ManualForm } from '@/lib/manualProperty'
 import { ImageCapture, type ManualListing } from '@/components/buy-v3/Entry'
+import { PropertyName } from '@/components/properties/PropertyName'
 import { apiErrorMessage, safeJson } from '@/lib/api/client'
 import { DISCARD_REASONS, encodeDiscard, summarizeDiscards, type DiscardReason } from '@/lib/candidates/discard'
 import { formatPrice, formatSurface, getPropertyTypeLabel } from '@/lib/utils'
@@ -826,7 +827,7 @@ export default function PropiedadesPage() {
               <div className="p-4">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-slate-900 text-base leading-tight">{prop.title}</h3>
+                    <PropertyName property={prop} className="font-bold text-slate-900 text-base leading-tight" onRenamed={refresh} />
                     <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
                       <MapPin size={10} />
                       {[prop.neighborhood, prop.city].filter(Boolean).join(', ') || 'Ubicación sin cargar'}
