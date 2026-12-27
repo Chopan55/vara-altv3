@@ -19,6 +19,7 @@ import { computeFreshness } from './freshness'
 import { dedupeListings } from './dedupe'
 import { isStrongMatch, scoreSimilarity } from './similarity'
 import { norm, } from './normalize'
+import { comparablePlace } from './caba'
 import { pairSignal } from './dedupe'
 import type {
   ListingFacts, RetrievalSummary, ScoredComparable, SearchScope,
@@ -58,10 +59,12 @@ const SCOPE_LABEL: Record<SearchScope, string> = {
 const eq = (a?: string, b?: string) => !!a && !!b && norm(a) === norm(b)
 
 export function classifyScope(
-  subject: ListingFacts,
-  cand: ListingFacts,
+  subjectRaw: ListingFacts,
+  candRaw: ListingFacts,
   equivalent: string[] = [],
 ): SearchScope | null {
+  const subject = comparablePlace(subjectRaw)
+  const cand = comparablePlace(candRaw)
   if (eq(subject.community, cand.community)) return 'SAME_COMMUNITY'
   if (eq(subject.microzone, cand.microzone)) return 'SAME_MICROZONE'
   if (eq(subject.neighborhood, cand.neighborhood)) return 'NEIGHBORHOOD'
@@ -70,7 +73,8 @@ export function classifyScope(
   return null
 }
 
-export function scopeLadder(subject: ListingFacts, equivalent: string[] = []): SearchScope[] {
+export function scopeLadder(subjectRaw: ListingFacts, equivalent: string[] = []): SearchScope[] {
+  const subject = comparablePlace(subjectRaw)
   const ladder: SearchScope[] = []
   if (subject.community) ladder.push('SAME_COMMUNITY')
   else if (subject.microzone) ladder.push('SAME_MICROZONE')
