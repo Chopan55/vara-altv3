@@ -23,7 +23,7 @@ export const metadata: Metadata = pageMetadata({
  * Manual de usuario para personas con poca experiencia en tecnología. Cada paso sale
  * de lo que la app hace hoy (botones verificados en el código el 23-24/11/2026 y
  * auditados por Codex y Gemini). Las capturas son de VARA, sin datos de nadie.
- * Si cambia un botón, se cambia aquí y en el PDF (public/manual/Manual_VARA.pdf).
+ * Si cambia un botón, se cambia aquí y se vuelve a generar el PDF con scripts/manual-pdf.mjs.
  */
 
 export default function ComoUsarPage() {
@@ -243,7 +243,7 @@ export default function ComoUsarPage() {
             <li>Antes de entregar dinero, pide todo lo que aparece en «Lo que falta confirmar».</li>
             <li>Los precios de los avisos son los que se piden, no los que se pagan: sirven para negociar.</li>
             <li>Compara al menos 3 propiedades parecidas antes de ofertar.</li>
-            <li>Mandale al escribano la consulta que te arma VARA: vas a llegar con las preguntas claras.</li>
+            <li>Mándale al escribano la consulta que te arma VARA: vas a llegar con las preguntas claras.</li>
           </ol>
         </Box>
         <Box tone="warn" title="Cuidado con">
@@ -260,7 +260,7 @@ export default function ComoUsarPage() {
             <li>Los precios están en <Link href="/planes" className="font-semibold underline">Planes</Link>. Analizar un aviso es gratis.</li>
           </ol>
         </Box>
-        <p className="mt-6 flex items-start gap-2 text-xs text-ink-soft"><ShieldAlert size={14} className="mt-0.5 shrink-0" aria-hidden="true" /> VARA no es una inmobiliaria ni reemplaza al escribano o notario. Los costos son estimaciones con su fuente: confirmalos con tu escribano antes de firmar. Las funciones con inteligencia artificial están en prueba, por invitación. Las capturas son de VARA al 23/11/2026 y pueden cambiar.</p>
+        <p className="mt-6 flex items-start gap-2 text-xs text-ink-soft"><ShieldAlert size={14} className="mt-0.5 shrink-0" aria-hidden="true" /> VARA no es una inmobiliaria ni reemplaza al escribano o notario. Los costos son estimaciones con su fuente: confírmalos con tu escribano antes de firmar. Las funciones con inteligencia artificial están en prueba, por invitación. Las capturas son de VARA al 23/11/2026 y pueden cambiar.</p>
       </section>
     </main>
   )
