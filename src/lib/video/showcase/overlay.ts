@@ -164,7 +164,7 @@ export class Overlay {
       const a = smooth((t - cmp.start - 3.6) / 0.5) * gone
       this.setFont(25, 700)
       const pw = ctx.measureText(s).width + 25 * 1.5 * u
-      const px = Math.max(this.wide ? this.tw + this.x * 0.4 : 14 * u, f.median.x - (this.wide ? pw + 10 * u : 0))
+      const px = Math.max(this.wide ? this.x + this.tw + 14 * u : 14 * u, f.median.x - (this.wide ? pw + 10 * u : 0))
       // En vertical las dos etiquetas pueden coincidir a lo ancho: la de la propiedad pasa arriba.
       if (mine && mine.x < px + pw + 8 * u) mine.y = Math.min(mine.y, f.median.y - 128 * u)
       if (a > 0) this.pill(s, px, f.median.y - (this.wide ? 25 : 56) * u, 25, { bg: SUN, color: NIGHT, alpha: a })

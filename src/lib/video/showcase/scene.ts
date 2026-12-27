@@ -82,7 +82,7 @@ export class ShowcaseScene {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 1.15
     this.canvas = this.renderer.domElement
-    this.camera = new THREE.PerspectiveCamera(30, width / height, 0.1, 160)
+    this.camera = new THREE.PerspectiveCamera(30, width / height, 1, 900)
 
     const max = Math.max(1, ...data.towers.map(t => t.value), data.band?.high ?? 0)
     this.maxH = width > height ? 7.2 : 11.5
@@ -118,7 +118,7 @@ export class ShowcaseScene {
   }
 
   private ground() {
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: 0x0a1445, roughness: 0.85 }))
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), new THREE.MeshStandardMaterial({ color: 0x0a1445, roughness: 0.85 }))
     plane.rotation.x = -Math.PI / 2
     plane.position.y = -0.02
     const grid = new THREE.GridHelper(160, 100, 0x2c4bff, 0x1b2a78)
