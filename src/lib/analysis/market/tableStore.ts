@@ -11,6 +11,7 @@
  * aviso completo, con su texto original, va en `facts`.
  */
 
+import { cabaBarrio } from '../caba'
 import { norm } from '../normalize'
 import type { ListingFacts } from '../types'
 import {
@@ -91,9 +92,12 @@ export function createTableStore(table: MarketTable): MarketStore {
       // Primero lo específico (barrio o comunidad) y después el resto de la ciudad: en CABA todos los barrios comparten
       // ciudad y, en una sola consulta con tope, los avisos de otros barrios dejaban afuera a los del barrio pedido.
       const { city, ...specific } = zone
+      // Zonaprop guarda los barrios de CABA como ciudad: el barrio se busca en las dos columnas.
+      const barrio = col(cabaBarrio(q) ?? undefined) ?? undefined
       const groups = await Promise.all([
         specific.neighborhood || specific.community ? table.queryZone(specific, limit) : [],
-        city ? table.queryZone({ city }, limit) : [],
+        barrio ? table.queryZone({ city: barrio, neighborhood: barrio }, limit) : [],
+        city && city !== barrio ? table.queryZone({ city }, limit) : [],
       ])
       const seen = new Set<string>()
       return groups.flatMap(rows => rows

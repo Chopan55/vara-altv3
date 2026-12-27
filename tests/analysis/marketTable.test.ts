@@ -88,6 +88,18 @@ describe('store de mercado sobre tabla', () => {
     expect(ids.slice(0, 2).sort()).toEqual(['zp-5', 'zp-6'])
   })
 
+  it('Capital Federal + Palermo encuentra los avisos que Zonaprop guarda con el barrio como ciudad', async () => {
+    const store = createTableStore(memoryTable())
+    await store.upsert([
+      listing('1', { Zona2: 'Palermo', Zona3: undefined }), listing('2', { Zona2: 'Palermo', Zona3: 'Palermo Soho' }),
+      listing('3', { Zona2: 'Belgrano', Zona3: undefined }),
+    ], NOW)
+    const ids = async (q: Parameters<typeof store.query>[0]) => (await store.query(q)).map(l => l.id).sort()
+    expect(await ids({ city: 'Capital Federal', neighborhood: 'Palermo' })).toEqual(['zp-1', 'zp-2'])
+    expect(await ids({ neighborhood: 'Palermo' })).toEqual(['zp-1', 'zp-2'])
+    expect(await ids({ city: 'CABA', neighborhood: 'Palermo Soho' })).toEqual(['zp-1', 'zp-2'])
+  })
+
   it('las columnas de zona se guardan normalizadas y el aviso conserva su texto original', async () => {
     const t = memoryTable()
     await createTableStore(t).upsert([listing('1', { Zona2: 'Pilará', Zona3: 'San Sebastián' })], NOW)
