@@ -8,6 +8,9 @@ import type { UserOverrides } from '@/lib/analysis/normalize'
 import { canAnalyzePastedText, parseAmount, parseListingText } from '@/lib/scrape/parseText'
 import { readListingImages } from '@/lib/scrape/listingOcr'
 import { listingCaptureFacts } from '@/lib/scrape/listingCaptureFacts'
+import { parseExtensionCapture } from '@/lib/scrape/extensionCapture'
+import { useBrowserValue } from '@/hooks/useHydrated'
+import { isMexicanUrl } from '@/lib/analysis/country'
 import { reviewSurfaces, uniqueWarnings, type SurfaceWarning } from '@/lib/scrape/surfaces'
 import type { BuyState } from './useBuyAnalysis'
 import { KIND_TEXT, money } from './format'
@@ -39,8 +42,25 @@ export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disa
   const [revision, setRevision] = useState(0)
   const current = useRef<AbortController | null>(null)
   useEffect(() => () => current.current?.abort(), [])
+  // Enlace del aviso que capturó la extensión (si la captura es subida a mano, queda vacío).
+  const [source, setSource] = useState<string>()
+  const readRef = useRef<(files: File[], url?: string) => Promise<void>>(undefined)
+  useEffect(() => { readRef.current = read })
+  useEffect(() => {
+    const ask = () => window.postMessage({ source: 'vara-web', type: 'captura-lista' }, window.location.origin)
+    const receive = (event: MessageEvent) => {
+      if (event.source !== window || event.origin !== window.location.origin) return
+      if (event.data?.source === 'vara-extension' && event.data.type === 'captura-disponible') return ask()
+      const capture = parseExtensionCapture(event.data)
+      if (capture) void readRef.current?.(capture.files, capture.url)
+    }
+    window.addEventListener('message', receive)
+    ask()
+    return () => window.removeEventListener('message', receive)
+  }, [])
 
-  async function read(files: File[]) {
+  async function read(files: File[], url?: string) {
+    setSource(url)
     current.current?.abort()
     const controller = new AbortController()
     current.current = controller
@@ -103,7 +123,7 @@ export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disa
         <div className="rounded-2xl border border-brand-200 bg-white p-4">
           <h2 className="text-base font-semibold text-slate-900">Revisa los datos de la captura</h2>
           <p className="mt-1 text-sm text-slate-600">Confirma el precio y la moneda. Puedes corregir cualquier campo.</p>
-          <ManualForm key={revision} mx={mx} onSubmit={onCapture} capture={listingCaptureFacts(text, mx)} disabled={busy || disabled} actionLabel={actionLabel} />
+          <ManualForm key={revision} mx={mx || isMexicanUrl(source ?? '')} onSubmit={listing => onCapture(listing, source)} capture={listingCaptureFacts(text, mx || isMexicanUrl(source ?? ''))} disabled={busy || disabled} actionLabel={actionLabel} />
           <details className="mt-3 text-xs text-slate-600">
             <summary className="cursor-pointer font-medium">Ver texto detectado</summary>
             <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-3">{text}</pre>
@@ -111,6 +131,17 @@ export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disa
         </div>
       )}
     </section>
+  )
+}
+
+/** Solo aparece si la extensión «VARA · Capturar aviso» está instalada: no promete un automatismo que no existe. */
+function ExtensionHint() {
+  const installed = useBrowserValue(() => document.documentElement.dataset.varaCaptura === '1', false)
+  if (!installed) return null
+  return (
+    <p className="mt-4 rounded-2xl border border-brand-200 bg-white p-4 text-sm text-slate-700">
+      <strong>Capturar aviso:</strong> abre el aviso original y toca el ícono de VARA arriba a la derecha de Chrome. Las capturas vuelven solas para que revises los datos.
+    </p>
   )
 }
 
@@ -189,7 +220,7 @@ export function EntryForm({
               </button>
             )}
           </div>
-          {onImageCapture && <div className="mt-2"><ImageCapture mx={mx} onCapture={listing => onImageCapture(listing, url)} /></div>}
+          {onImageCapture && <div className="mt-2"><ImageCapture mx={mx} onCapture={(listing, source) => onImageCapture(listing, source ?? url)} /></div>}
           {mode === 'texto' && onPasteText && (
             <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-4">
               <p className="text-sm text-slate-700">{ENTRY_COPY.pasteRecommendation}</p>
@@ -564,6 +595,7 @@ export function BlockedPaste({
           Abrir aviso original <ExternalLink size={13} aria-hidden />
         </a>}
       </div>
+      {canOpen && <ExtensionHint />}
       {onImageCapture && <div className="mt-4"><ImageCapture mx={mx} onCapture={onImageCapture} /></div>}
       <textarea
         value={text}

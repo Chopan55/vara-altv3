@@ -1,6 +1,7 @@
 'use client'
 import { useState, useCallback, useMemo, useRef } from 'react'
 import { useLoad } from '@/hooks/useLoad'
+import { useBrowserValue } from '@/hooks/useHydrated'
 import Link from 'next/link'
 import {
   ArrowLeft, MapPin, Bed, Bath, Square, Plus, Search, ArrowRight,
@@ -102,12 +103,15 @@ async function saveImported(url: string, r: ScrapeResult, id: string): Promise<b
   } catch { return false }
 }
 
+/** La extensión de captura abre /propiedades?captura=<id>: se muestra directo la carga por captura. */
+const openedByExtension = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('captura')
+
 function ImportModal({ onClose, onImported }: { onClose: () => void; onImported: () => void }) {
   const [url, setUrl] = useState('')
   const [pasteText, setPasteText] = useState('')
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<ScrapeResult | null>(null)
-  const [mode, setMode] = useState<'link' | 'capture' | 'manual'>('link')
+  const [mode, setMode] = useState<'link' | 'capture' | 'manual'>(() => openedByExtension() ? 'capture' : 'link')
   const [manualInitial, setManualInitial] = useState<Partial<ManualForm>>({})
   const [saveError, setSaveError] = useState('')
   const pending = useRef(false)
@@ -123,13 +127,13 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
     onImported()
   }, [onImported])
 
-  const addReviewed = async (r: ScrapeResult) => {
+  const addReviewed = async (r: ScrapeResult, captured?: string) => {
     if (pending.current) return
     pending.current = true
     setLoading(true)
     setSaveError('')
     try {
-      const source = listingSourceUrl(url) ?? `manual:${Date.now()}`
+      const source = listingSourceUrl(captured ?? url) ?? `manual:${Date.now()}`
       await persist(source, { ...r, url: source, portal: detectListingPortal(source) })
     } finally {
       pending.current = false
@@ -137,7 +141,7 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
     }
   }
 
-  const addCapture = (form: ManualListing) => {
+  const addCapture = (form: ManualListing, captured?: string) => {
     const { data, warnings } = reviewSurfaces({
       title: form.title, city: form.where, price: form.price, currency: form.currency,
       totalM2: form.totalM2, coveredM2: form.coveredM2, rooms: form.rooms,
@@ -146,7 +150,7 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
     void addReviewed({
       status: 'partial', url: '', portal: null, method: 'ocr', data, photos: [],
       missingFields: missingManual(data), warnings,
-    })
+    }, captured)
   }
 
   const run = useCallback(async (text?: string) => {
@@ -604,7 +608,10 @@ const FILTERS: { key: 'ACTIVE' | CandidateStatus; label: string }[] = [
 ]
 
 export default function PropiedadesPage() {
-  const [showModal, setShowModal] = useState(false)
+  // null = nadie abrió ni cerró todavía: se muestra solo si la pestaña la abrió la extensión (se lee al hidratar).
+  const [modalChoice, setShowModal] = useState<boolean | null>(null)
+  const fromExtension = useBrowserValue(openedByExtension, false)
+  const showModal = modalChoice ?? fromExtension
   const [candidates, setCandidates] = useState<PropertyCandidate[]>([])
   const [loaded, setLoaded] = useState(false)
   const [filter, setFilter] = useState<'ACTIVE' | CandidateStatus>('ACTIVE')

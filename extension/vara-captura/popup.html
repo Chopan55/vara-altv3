@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<style>
+  body { width: 280px; margin: 0; padding: 16px; font: 14px/1.4 system-ui, sans-serif; color: #0f172a; }
+  button { display: block; width: 100%; margin-top: 8px; min-height: 44px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px system-ui; cursor: pointer; }
+  button.principal { background: #2c4bff; border-color: #2c4bff; color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+</style>
+<strong>Capturar este aviso</strong>
+<p>Quedate en la pestaña del aviso mientras saco las capturas. No se guarda nada sin que lo revises.</p>
+<button class="principal" data-destino="analizar">Analizar en VARA</button>
+<button data-destino="propiedades">Sumar a mis propiedades</button>
+<p id="estado" role="status"></p>
+<script src="pagina.js"></script>
+<script src="popup.js"></script>
+</html>
