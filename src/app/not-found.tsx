@@ -16,7 +16,7 @@ export default function NotFound() {
         <ul className="mt-4 grid gap-2 text-sm">
           <li>
             <Link href="/dashboard" className="flex min-h-11 items-center gap-3 rounded-2xl border border-cream-line bg-white px-4 text-slate-700 hover:border-brand-300 hover:bg-brand-50">
-              <LayoutDashboard size={18} strokeWidth={1.75} className="text-brand-600" aria-hidden="true" /> Mi operación
+              <LayoutDashboard size={18} strokeWidth={1.75} className="text-brand-600" aria-hidden="true" /> Mi compra o venta
             </Link>
           </li>
           <li>

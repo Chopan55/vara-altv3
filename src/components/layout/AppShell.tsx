@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
   Home, FileText, Building2, DollarSign,
-  MessageSquare, Eye, Share2,
+  MessageSquare, Eye, 
   ChevronLeft, ChevronRight, Menu, X, Inbox,
   LogIn, LogOut, BookOpen, Search, Plus, Sparkles,
   ShieldAlert, Users, MapPin, CalendarCheck,
@@ -49,18 +49,20 @@ interface NavItem {
 
 /**
  * Menú en tres niveles, para que nadie se pierda:
- *  1. Cinco destinos fijos (los mismos en la barra de abajo del celular).
+ *  1. Cinco destinos fijos (los mismos en la barra de abajo del celular). La propiedad va
+ *     segunda, a la vista, y cambia con el recorrido: «Propiedades» al comprar, «Mi propiedad» al vender.
  *  2. Herramientas del recorrido (compra o venta), plegadas.
- *  3. Más: país, compartidas, VARA Visit y Labs, plegadas.
+ *  3. Más: ayuda, país, compartidas, VARA Visit y Labs, plegadas.
  */
-function getPrimaryNav(operationId: string): NavItem[] {
+function getPrimaryNav(operationId: string, journey: JourneyType): NavItem[] {
   const opHref = operationId ? `/operacion/${operationId}` : '/operacion/inicio'
+  const selling = journey === 'SELL'
   return [
     { href: '/dashboard', icon: Home, label: 'Inicio' },
-    { href: opHref, icon: FileText, label: 'Mi operación' },
+    { href: selling ? '/publicar' : '/propiedades', icon: Building2, label: selling ? 'Mi propiedad' : 'Propiedades' },
+    { href: opHref, icon: FileText, label: selling ? 'Mi venta' : 'Mi compra' },
     { href: '/dinero', icon: DollarSign, label: 'Dinero' },
     { href: `${opHref}?tab=documentos`, icon: FolderOpen, label: 'Documentos' },
-    { href: '/guia', icon: LifeBuoy, label: 'Ayuda' },
   ]
 }
 
@@ -71,7 +73,6 @@ function getBuyTools(operationId: string): NavItem[] {
     // VARA Buy WOW V3: pegás el link de una propiedad y VARA la analiza.
     ...(isEnabled('buyWowV3') ? [{ href: '/analizar', icon: Search, label: 'Analizar propiedad' } as NavItem] : []),
     { href: '/mi-busqueda', icon: ClipboardCheck, label: 'Mi búsqueda' },
-    { href: '/propiedades', icon: Building2, label: 'Propiedades' },
     { href: '/comparar', icon: BarChart2, label: 'Comparar' },
     { href: '/visitas', icon: ClipboardCheck, label: 'Checklist de visita' },
     { href: '/mis-visitas', icon: CalendarCheck, label: 'Visitas agendadas' },
@@ -84,7 +85,6 @@ function getSellTools(operationId: string): NavItem[] {
   const opHref = operationId ? `/operacion/${operationId}` : '/operacion/inicio'
   return [
     { href: '/acciones', icon: Zap, label: 'Qué hago ahora' },
-    { href: '/publicar', icon: Share2, label: 'Mi propiedad' },
     { href: '/precio-venta', icon: DollarSign, label: 'Precio' },
     { href: '/revisar-publicacion', icon: Eye, label: 'Publicación' },
     { href: '/fotos-venta', icon: Eye, label: 'Fotos y video' },
@@ -101,6 +101,7 @@ const JOURNEY_TOOL_HREFS = new Set(['/mi-busqueda', '/preparar-venta', '/precio-
 
 /** Lo que no es del día a día: plegado bajo "Más". Labs (lo que está en prueba) va acá, no en el menú principal. */
 const MORE_NAV: NavItem[] = [
+  { href: '/guia', icon: LifeBuoy, label: 'Ayuda' },
   { href: '/configuracion', icon: Globe, label: 'País y alertas' },
   { href: '/compartida', icon: Users, label: 'Compartidas conmigo' },
   { href: '/asistente', icon: MessageSquare, label: 'Asistente' },
@@ -196,7 +197,7 @@ function NavGroup({
  * Barra de abajo en el celular: los mismos cinco destinos fijos que el menú.
  * Se alcanza con el pulgar y no hace falta abrir el menú para lo de todos los días.
  */
-function MobileTabBar({ operationId }: { operationId: string }) {
+function MobileTabBar({ operationId, journey }: { operationId: string; journey: JourneyType }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const search = searchParams.toString()
@@ -204,7 +205,7 @@ function MobileTabBar({ operationId }: { operationId: string }) {
     <nav aria-label="Accesos principales"
       className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
       <ul className="grid grid-cols-5">
-        {getPrimaryNav(operationId).map(item => {
+        {getPrimaryNav(operationId, journey).map(item => {
           const active = isActive(pathname, search, item.href)
           const Icon = item.icon
           return (
@@ -257,7 +258,7 @@ function SidebarContent({
   showInvites?: boolean
 }) {
   const moreNav: NavItem[] = showInvites ? [...MORE_NAV, { href: '/invitaciones', icon: Ticket, label: 'Mis invitaciones' }] : MORE_NAV
-  const primaryNav = getPrimaryNav(operationId)
+  const primaryNav = getPrimaryNav(operationId, journey)
   // Interruptor de rollback: sin las herramientas nuevas del recorrido.
   const tools = (journey === 'SELL' ? getSellTools(operationId) : getBuyTools(operationId))
     .filter(i => isEnabled('journeyTools') || !JOURNEY_TOOL_HREFS.has(i.href))
@@ -677,7 +678,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <GuiameButton menuOpen={guiaMenuOpen} onMenuOpenChange={setGuiaMenuOpen} />
         <VaraAIFloat />
         <Suspense fallback={null}>
-          <MobileTabBar operationId={activeOperationId ?? ''} />
+          <MobileTabBar journey={journey} operationId={activeOperationId ?? ''} />
         </Suspense>
       </div>
     </div>
