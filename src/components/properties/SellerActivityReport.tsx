@@ -27,7 +27,7 @@ export function SellerActivityReport({ leads }: { leads: Lead[] }) {
       <summary className="cursor-pointer font-semibold text-slate-900">Informe de actividad</summary>
       <p className="mt-2 text-xs text-slate-600">Resumen de los registros de este dispositivo. No incluye nombres ni notas personales.</p>
       <pre className="mt-3 whitespace-pre-wrap rounded-xl bg-slate-50 p-3 font-sans text-sm">{report}</pre>
-      <button type="button" onClick={() => void copy()} className="mt-3 rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white">Copiar informe</button>
+      <button type="button" onClick={() => void copy()} className="mt-3 rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white">Copiar informe</button>
       <p role="status" className="mt-2 text-xs">{status}</p>
     </details>
   )

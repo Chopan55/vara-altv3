@@ -142,7 +142,7 @@ function ReviewDialog({
           Cancelar
         </button>
         <button onClick={send} disabled={!complete || busy}
-          className="flex-1 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-2.5 text-sm font-semibold text-white transition-colors">
+          className="flex-1 rounded-full bg-brand-600 hover:bg-brand-700 disabled:opacity-40 py-2.5 text-sm font-semibold text-white transition-colors">
           {busy ? 'Enviando…' : 'Enviar calificación'}
         </button>
       </div>
@@ -419,12 +419,12 @@ function VisitCard({
       <div className="border-t border-slate-100 px-4 py-2.5 flex flex-wrap gap-2">
         {isDone && partner && (
           <button onClick={() => setReviewOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors">
+            className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 hover:bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors">
             <Star size={12} aria-hidden="true" /> Calificar al partner
           </button>
         )}
         <button onClick={() => setIncidentOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-slate-200 hover:border-red-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-red-600 transition-colors">
+          className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 hover:border-red-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-red-600 transition-colors">
           <ShieldAlert size={12} aria-hidden="true" /> Reportar un problema
         </button>
       </div>
@@ -490,7 +490,7 @@ export default function MisVisitasPage() {
             Las visitas quedan a tu nombre, con su código y su PIN.
           </p>
           <Link href="/login"
-            className="inline-block mt-5 rounded-xl bg-brand-600 hover:bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors">
+            className="inline-block mt-5 rounded-full bg-brand-600 hover:bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors">
             Entrar o crear cuenta
           </Link>
         </div>
@@ -521,7 +521,7 @@ export default function MisVisitasPage() {
           <>
             <div className="flex justify-end mt-4">
               <Link href="/vara-visit/solicitar"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition-colors">
+                className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 hover:bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition-colors">
                 <Plus size={14} aria-hidden="true" /> Pedir otra
               </Link>
             </div>

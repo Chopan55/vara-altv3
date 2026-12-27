@@ -28,14 +28,13 @@ export function GuiameTrigger({ expanded, onClick }: { expanded: boolean; onClic
       onClick={onClick}
       aria-haspopup="menu"
       aria-expanded={expanded}
-      className="relative inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-white shadow-sm transition-[filter,transform] hover:brightness-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1357ec]"
-      style={{ background: 'linear-gradient(155deg, var(--color-brand-800) 0%, var(--color-brand-600) 55%, var(--color-brand-500) 100%)' }}
+      className="relative inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3.5 py-2 text-sm font-semibold text-teal-800 ring-1 ring-teal-200 transition-colors hover:bg-teal-100 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
     >
       <Sparkles size={15} aria-hidden="true" />
       <span className="hidden sm:inline">{count > 0 ? `${count} ${count === 1 ? 'paso pendiente' : 'pasos pendientes'}` : 'Qué hago ahora'}</span>
       {count > 0 && (
         <span
-          className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white/25 px-1 text-[11px] font-bold sm:hidden"
+          className="flex h-5 min-w-5 items-center justify-center rounded-full bg-teal-700 px-1 text-white text-[11px] font-bold sm:hidden"
           aria-label={`${count} ${count === 1 ? 'paso pendiente' : 'pasos pendientes'}`}
         >
           {count}

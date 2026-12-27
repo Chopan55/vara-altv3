@@ -11,7 +11,9 @@ import { Badge } from '@/components/ui/Badge'
 import { ManualPropertyForm } from '@/components/properties/ManualPropertyForm'
 import { MissingDataFix } from '@/components/properties/MissingDataFix'
 import { manualToResult, missingManual, type ManualForm } from '@/lib/manualProperty'
-import { ImageCapture, type ManualListing } from '@/components/buy-v3/Entry'
+import { ImageCapture } from '@/components/buy-v3/ImageCapture'
+import type { ManualListing } from '@/components/buy-v3/ManualForm'
+import { PropertyName } from '@/components/properties/PropertyName'
 import { apiErrorMessage, safeJson } from '@/lib/api/client'
 import { DISCARD_REASONS, encodeDiscard, summarizeDiscards, type DiscardReason } from '@/lib/candidates/discard'
 import { formatPrice, formatSurface, getPropertyTypeLabel } from '@/lib/utils'
@@ -174,7 +176,11 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
       if (!data.status) { setResult({ status: 'error', url, portal: null, method: 'none', data: {}, photos: [], missingFields: [], errorMessage: apiErrorMessage(res.status) }); return }
       if (data.status !== 'error' && data.status !== 'blocked') {
         await persist(source, data)
-      } else setResult(data)
+      } else {
+        setResult(data)
+        // El portal no dejó leer el enlace: se sigue con las capturas, sin que haya que buscar la pestaña.
+        if (data.status === 'blocked') setMode('capture')
+      }
     } catch {
       setResult({
         status: 'error', url, portal: null, method: 'none', data: {}, photos: [],
@@ -191,7 +197,7 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
   const pastedReady = canAnalyzePastedText(pasteText, { mx: isMexicanUrl(url) })
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-end sm:items-center justify-center p-3" onClick={onClose}>
+    <div className="fixed inset-0 bg-slate-900/60 z-[60] flex items-end sm:items-center justify-center p-3" onClick={onClose}>
       <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-slate-100 sticky top-0 bg-white">
           <div>
@@ -213,11 +219,17 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
         {saveError && <p role="alert" className="mx-5 mt-3 text-sm text-rose-700">{saveError}</p>}
         {!ok && mode === 'capture' ? (
           <div className="space-y-3 p-5">
-            <label className="block text-sm text-slate-700">Enlace original (opcional)
+            {result?.status === 'blocked' && (
+              <p role="status" className="rounded-xl bg-slate-100 px-3 py-2.5 text-sm text-slate-700">
+                {result.portal ?? 'El portal'} no deja leer el enlace. Lo resolvemos con capturas, paso a paso.
+              </p>
+            )}
+            {/* Si se llegó por el enlace, ya se sabe cuál es: no se vuelve a pedir. */}
+            {result?.status !== 'blocked' && <label className="block text-sm text-slate-700">Enlace original (opcional)
               <input type="url" inputMode="url" value={url} disabled={loading} onChange={e => setUrl(e.target.value)}
                 className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            </label>
-            <ImageCapture onCapture={addCapture} mx={isMexicanUrl(url)} actionLabel={loading ? 'Guardando…' : 'Guardar propiedad'} disabled={loading} />
+            </label>}
+            <ImageCapture url={url} onCapture={addCapture} mx={isMexicanUrl(url)} actionLabel={loading ? 'Guardando…' : 'Guardar propiedad'} disabled={loading} />
           </div>
         ) : !ok && mode === 'manual' ? (
           <ManualPropertyForm onSubmit={form => void addReviewed(manualToResult(form))} initial={manualInitial} />
@@ -278,7 +290,7 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
                 />
                 <button
                   onClick={() => run(pasteText)} disabled={!pastedReady || loading}
-                  className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold text-xs py-2.5 rounded-xl"
+                  className="w-full bg-brand-900 hover:bg-brand-800 disabled:opacity-40 text-white font-bold text-xs py-2.5 rounded-full"
                 >
                   {loading ? 'Leyendo…' : 'Leer datos del texto'}
                 </button>
@@ -305,11 +317,11 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
                       <CheckCircle2 size={11} className="text-emerald-500 flex-shrink-0" /> {item}
                     </div>
                   ))}
-                  <p className="text-[10px] text-slate-400 pt-1">Si el portal bloquea la lectura, te pedimos pegar el texto.</p>
+                  <p className="text-[10px] text-slate-400 pt-1">Si el portal bloquea la lectura, seguimos con capturas del aviso.</p>
                 </div>
                 <button
                   onClick={() => run()} disabled={!url.trim() || loading}
-                  className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold text-sm py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
+                  className="w-full bg-brand-900 hover:bg-brand-800 disabled:opacity-40 text-white font-bold text-sm py-3 rounded-full transition-colors flex items-center justify-center gap-2"
                 >
                   {loading ? <><Loader2 size={14} className="animate-spin" />Leyendo el aviso…</> : <><Search size={14} /> Sumar con VARA</>}
                 </button>
@@ -335,11 +347,11 @@ function EmptyState({ onImport }: { onImport: () => void }) {
       </p>
       <div className="flex flex-col sm:flex-row gap-2 justify-center">
         <button onClick={onImport}
-          className="flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors">
+          className="flex items-center justify-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-4 py-2.5 rounded-full transition-colors">
           <Plus size={14} /> Sumar desde un link
         </button>
         <button onClick={onImport}
-          className="flex items-center justify-center gap-1.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+          className="flex items-center justify-center gap-1.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-600 text-sm font-semibold px-4 py-2.5 rounded-full transition-colors">
           <Pencil size={14} /> Cargar a mano
         </button>
       </div>
@@ -438,7 +450,7 @@ function ComparisonTable({ candidates }: { candidates: PropertyCandidate[] }) {
         </div>
         <button
           onClick={() => setShowWeights(v => !v)}
-          className="flex-shrink-0 text-xs font-semibold text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap"
+          className="flex-shrink-0 text-xs font-semibold text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-full transition-colors whitespace-nowrap"
         >
           {showWeights ? 'Ocultar criterios' : 'Configurar ponderación'}
         </button>
@@ -691,7 +703,7 @@ export default function PropiedadesPage() {
             </div>
             <button
               onClick={() => setShowModal(true)}
-              className="flex-shrink-0 flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors">
+              className="flex-shrink-0 flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-2 rounded-full transition-colors">
               <Plus size={13} /> Sumar
             </button>
           </div>
@@ -744,7 +756,7 @@ export default function PropiedadesPage() {
                 </div>
                 <button
                   onClick={() => setComparing(c => !c)} disabled={selected.length < 2}
-                  className="flex-shrink-0 flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-30 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors whitespace-nowrap">
+                  className="flex-shrink-0 flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-30 text-white text-xs font-bold px-4 py-2.5 rounded-full transition-colors whitespace-nowrap">
                   <Columns3 size={12} /> {comparing ? 'Ocultar' : 'Comparar'}
                 </button>
               </div>
@@ -778,7 +790,7 @@ export default function PropiedadesPage() {
               <input value={dNote} onChange={e => setDNote(e.target.value)} placeholder="Algo más que quieras recordar (opcional)" className="mt-3 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
               <div className="mt-4 flex justify-end gap-2">
                 <button type="button" onClick={() => setDiscarding(null)} className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-500">Cancelar</button>
-                <button type="button" onClick={confirmDiscard} className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Descartar</button>
+                <button type="button" onClick={confirmDiscard} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Descartar</button>
               </div>
             </div>
           </div>
@@ -826,7 +838,7 @@ export default function PropiedadesPage() {
               <div className="p-4">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-slate-900 text-base leading-tight">{prop.title}</h3>
+                    <PropertyName property={prop} className="font-bold text-slate-900 text-base leading-tight" onRenamed={refresh} />
                     <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
                       <MapPin size={10} />
                       {[prop.neighborhood, prop.city].filter(Boolean).join(', ') || 'Ubicación sin cargar'}
@@ -873,7 +885,7 @@ export default function PropiedadesPage() {
                 <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-50">
                   {prop.status === 'PROMOTED' && prop.promotedOperationId ? (
                     <Link href={`/operacion/${prop.promotedOperationId}`}
-                      className="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors">
+                      className="flex items-center gap-1.5 bg-brand-900 hover:bg-brand-800 text-white text-xs font-bold px-3 py-2 rounded-full transition-colors">
                       Ir a la operación <ArrowRight size={12} />
                     </Link>
                   ) : prop.status === 'DISCARDED' ? (
@@ -903,7 +915,7 @@ export default function PropiedadesPage() {
                         <Trash2 size={12} /> Descartar
                       </button>
                       <button onClick={() => promote(prop.id)}
-                        className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors ml-auto">
+                        className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-2 rounded-full transition-colors ml-auto">
                         Avanzar con esta <ArrowRight size={12} />
                       </button>
                     </>

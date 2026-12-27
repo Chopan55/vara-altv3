@@ -6,6 +6,7 @@ import {
   MapPin, Clock, Loader2, Check, ArrowRight, ShieldCheck,
   AlertTriangle, Star, TrendingUp, FileText, Lock,
 } from 'lucide-react'
+import { NightPanel } from '@/components/ui/NightPanel'
 import { cn } from '@/lib/utils'
 import {
   SERVICE_LABELS, VISIT_STATUS_LABELS, ACTIVE_VISIT_STATUSES,
@@ -299,13 +300,11 @@ export default function PartnerPortalPage() {
     return (
       <div className="min-h-screen bg-cream">
         <div className="max-w-2xl mx-auto px-4 lg:px-6 py-8">
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            Todavía no eres Visit Partner
-          </h1>
-          <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-            Muestras propiedades o acompañas visitas, con un checklist y un reporte.
-            No eres agente inmobiliario y no participas de la negociación.
-          </p>
+          <NightPanel
+            eyebrow="Visit Partner"
+            title="Todavía no eres Visit Partner"
+            lead="Muestras propiedades o acompañas visitas, con un checklist y un reporte. No eres agente inmobiliario y no participas de la negociación."
+          />
 
           <div className="mt-4 grid sm:grid-cols-2 gap-3 text-xs text-slate-600">
             <div className="rounded-[var(--radius-panel)] bg-white border border-cream-line p-4">
@@ -345,7 +344,7 @@ export default function PartnerPortalPage() {
               ))}
             </ol>
             <Link href="/partner/onboarding"
-              className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 px-4 py-3 text-sm font-semibold text-white transition-colors">
+              className="mt-5 flex items-center justify-center gap-2 rounded-full bg-brand-600 hover:bg-brand-700 px-4 py-3 text-sm font-semibold text-white transition-colors">
               Empezar alta <ArrowRight size={15} aria-hidden="true" />
             </Link>
             <p className="text-[11px] text-slate-500 mt-3 leading-relaxed">
@@ -370,11 +369,8 @@ export default function PartnerPortalPage() {
   return (
     <div className="min-h-screen bg-cream">
       <div className="max-w-3xl mx-auto px-4 lg:px-6 py-6">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            {partner.displayName}
-          </h1>
-          <div className="flex items-center gap-2 mt-1.5">
+        <NightPanel eyebrow="Visit Partner" title={partner.displayName}>
+          <div className="flex items-center gap-2 mt-3">
             <TierBadge tier={partner.tier} />
             <span className={cn(
               'rounded-full px-2 py-0.5 text-[10px] font-bold',
@@ -387,7 +383,7 @@ export default function PartnerPortalPage() {
               {PARTNER_STATUS_LABELS[partner.status]}
             </span>
           </div>
-        </div>
+        </NightPanel>
 
         {/* Lo primero: por qué no recibes visitas, si es el caso. */}
         {partner.status !== 'ACTIVE' && (

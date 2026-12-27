@@ -117,7 +117,7 @@ export default function BancoDemoPage() {
             </p>
           </div>
           <button type="button" onClick={reset}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:border-slate-300 focus-visible:outline-2 focus-visible:outline-brand-700">
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:border-slate-300 focus-visible:outline-2 focus-visible:outline-brand-700">
             <RotateCcw size={14} aria-hidden="true" /> Reiniciar demo
           </button>
         </header>

@@ -7,7 +7,7 @@ export const contentType = 'image/png'
 export default function Image() {
   return ogCard({
     eyebrow: 'Cómo usar VARA',
-    title: 'Comprá o vendé sin inmobiliaria, paso a paso',
+    title: 'Comprá o vendé tu propiedad, paso a paso',
     subtitle: 'Una guía con fotos para usar VARA aunque nunca hayas usado una aplicación así.',
   })
 }

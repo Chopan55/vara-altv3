@@ -9,7 +9,7 @@ import { LoopVideo } from '@/components/ui/LoopVideo'
 const MOMENTS = [
   { id: 'escribano', title: 'Firmás tranquilo', body: 'Con tu escribano y cada papel explicado antes de la firma.', alt: 'Escena de ejemplo: un escribano revisa documentos con una pareja' },
   { id: 'llaves', title: 'Recibís las llaves', body: 'Sabés qué firmaste, cuánto pagaste y qué sigue.', alt: 'Escena de ejemplo: una mano entrega unas llaves a otra' },
-  { id: 'mudanza', title: 'Te mudás contento', body: 'Una operación sin sobresaltos y sin comisión de inmobiliaria.', alt: 'Escena de ejemplo: una pareja se ríe entre cajas de mudanza' },
+  { id: 'mudanza', title: 'Te mudás contento', body: 'Con los papeles en orden y sabiendo qué sigue.', alt: 'Escena de ejemplo: una pareja se ríe entre cajas de mudanza' },
 ] as const
 
 export function HomeMoments() {

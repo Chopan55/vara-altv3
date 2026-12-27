@@ -15,7 +15,7 @@ import { OperationTrustList } from '@/components/trust/OperationTrustList'
 
 const STATUS_STYLE: Record<string, string> = {
   APPROVED: 'bg-emerald-50 text-emerald-700',
-  RECEIVED: 'bg-blue-50 text-blue-700',
+  RECEIVED: 'bg-brand-50 text-brand-700',
   IN_REVIEW: 'bg-amber-50 text-amber-700',
   REJECTED: 'bg-red-50 text-red-700',
   EXPIRED: 'bg-red-50 text-red-700',

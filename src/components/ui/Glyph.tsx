@@ -11,7 +11,7 @@ const TONE: Record<GlyphTone, string> = {
   ok: 'text-emerald-600',
   warn: 'text-amber-600',
   risk: 'text-red-600',
-  info: 'text-blue-600',
+  info: 'text-brand-600',
   brand: 'text-brand-600',
   muted: 'text-slate-400',
   inherit: '',

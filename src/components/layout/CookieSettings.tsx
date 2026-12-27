@@ -9,8 +9,8 @@ import { readCookiePrefs, saveCookiePrefs } from '@/lib/cookiePrefs'
 export function CookieSettingsButton({ variant = 'link' }: { variant?: 'link' | 'primary' }) {
   const [open, setOpen] = useState(false)
   const className = variant === 'primary'
-    ? 'rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700'
-    : 'text-left hover:text-slate-900 hover:underline'
+    ? 'rounded-full bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700'
+    : 'text-left hover:text-white hover:underline'
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={className}>Configurar cookies</button>
@@ -77,7 +77,7 @@ function CookiePanel({ onClose }: { onClose: () => void }) {
         <p className="mt-3 text-xs text-slate-500">No usamos cookies de publicidad. <Link href="/cookies" onClick={onClose} className="font-semibold text-brand-600 hover:underline">Ver la política de cookies</Link></p>
 
         <div className="mt-4 flex flex-col gap-2 sm:flex-row-reverse">
-          <button type="button" onClick={() => save(measure)} className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-700">Guardar mi elección</button>
+          <button type="button" onClick={() => save(measure)} className="rounded-full bg-brand-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-700">Guardar mi elección</button>
           <button type="button" onClick={() => save(false)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">Solo las necesarias</button>
         </div>
         <p role="status" className={`mt-2 min-h-4 text-center text-xs font-semibold ${failed ? 'text-red-700' : 'text-emerald-700'}`}>{failed ? 'Tu navegador no nos dejó guardar la elección. Revisá que no esté bloqueado el almacenamiento del sitio.' : saved ? 'Listo, guardamos tu elección.' : ''}</p>

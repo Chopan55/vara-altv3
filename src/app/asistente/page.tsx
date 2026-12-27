@@ -364,7 +364,7 @@ function AssistantConversation({ vara, journey, activeOperation, scope }: {
             disabled={live.status === 'connecting'}
             className={cn(
               'mt-3 ml-2 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:opacity-60',
-              liveActive ? 'bg-slate-900 text-white hover:bg-slate-700' : 'bg-brand-600 text-white hover:bg-brand-700',
+              liveActive ? 'bg-brand-900 text-white hover:bg-brand-800' : 'bg-brand-600 text-white hover:bg-brand-700',
             )}
           >
             {liveActive ? <Square size={12} aria-hidden="true" /> : live.status === 'connecting' ? <Loader2 size={12} className="motion-safe:animate-spin" aria-hidden="true" /> : <Mic size={13} aria-hidden="true" />}
@@ -455,7 +455,7 @@ function AssistantConversation({ vara, journey, activeOperation, scope }: {
                 )}
                 {msg.role === 'assistant' && msg.documentsForOperation && (
                   <Link href={`/operacion/${encodeURIComponent(msg.documentsForOperation)}?tab=documentos`}
-                    className="mt-3 inline-flex rounded-lg bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-800 hover:underline">
+                    className="mt-3 inline-flex rounded-full bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-800 hover:underline">
                     Revisar documentos
                   </Link>
                 )}
@@ -477,7 +477,7 @@ function AssistantConversation({ vara, journey, activeOperation, scope }: {
                   <button
                     type="button"
                     onClick={() => journeyBot.run(sanitizeJourneyAction(msg.journeyAction)!)}
-                    className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                    className="mt-3 inline-flex min-h-11 items-center rounded-full bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                   >
                     {sanitizeJourneyAction(msg.journeyAction)!.label}
                   </button>

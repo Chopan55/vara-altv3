@@ -69,7 +69,7 @@
     animation: vara-shimmer 1.4s ease-in-out infinite;
   }
 
-  /* Portada cálida: toda la página en crema, con títulos de carácter (serif). Solo la portada. */
+  /* Portada: lienzo claro azulado bajo el bloque noche. */
   .home-warm {
     --color-surface: var(--color-cream);
     --color-surface-alt: var(--color-cream-deep);
@@ -77,14 +77,8 @@
     --color-ink-soft: var(--color-cream-ink);
     background-color: var(--color-cream);
   }
-  .home-warm .font-display {
-    font-family: var(--font-family-serif);
-    letter-spacing: -0.015em;
-    font-weight: 700;
-  }
 
-  /* Interior de la plataforma: lienzo crema y títulos serif (mismo lenguaje cálido que la portada).
-     Las tarjetas siguen blancas. Serif solo en títulos grandes (text-2xl o más): no toca etiquetas, estados ni números. */
+  /* Interior de la plataforma: mismo lienzo claro que la portada, tarjetas blancas y títulos grandes en Inter extra negrita. */
   .app-warm {
     --background: var(--color-cream);
     --color-surface: var(--color-cream);
@@ -92,9 +86,8 @@
     --color-line: var(--color-cream-line);
   }
   .app-warm :is(h1, h2):is([class*='text-2xl'], [class*='text-3xl'], [class*='text-4xl'], .font-display) {
-    font-family: var(--font-family-serif);
-    letter-spacing: -0.015em;
-    font-weight: 700;
+    letter-spacing: -0.025em;
+    font-weight: 800;
   }
 
   .text-balance {
@@ -106,13 +99,19 @@
     letter-spacing: -0.02em;
   }
 
-  /* Palabra resaltada de un titular (el degradé de marca, usado una vez por pantalla). */
-  .text-brand-gradient {
-    background: linear-gradient(120deg, var(--color-brand-600) 0%, var(--color-brand-500) 100%);
+  /* Remate de un titular: menta que termina en amarillo. Solo sobre noche y una vez por pantalla.
+     Mismos tres colores que «un servicio profesional» en la landing de Visit Partner. */
+  .text-highlight {
+    background: linear-gradient(to right, var(--color-emerald-300), var(--color-teal-200), var(--color-amber-200));
     -webkit-background-clip: text;
     background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: transparent;
   }
+  /* En alto contraste forzado el degradé desaparece: el texto vuelve a su color. */
+  @media (forced-colors: active) { .text-highlight { background: none; color: CanvasText; } }
+
+  /* Foco visible sobre noche (el azul de marca ahí no se ve). */
+  .on-night :is(a, button, input, summary):focus-visible { outline: 2px solid var(--color-action-hover); outline-offset: 2px; --tw-ring-color: transparent; --tw-ring-offset-shadow: 0 0 #0000; }
 
 
   /* ── Animaciones del login (CSS puro; se apagan con prefers-reduced-motion) ── */
@@ -151,6 +150,7 @@
   @media (prefers-reduced-motion: reduce) {
     .vara-rise, .vara-pop, .vara-shake, .vara-float, .vara-drift, .vara-wobble, .vara-blink, .vara-twinkle, .vara-shine,
     .vara-stagger > * { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .vara-shine { background-image: none; }
   }
 
   .no-scrollbar::-webkit-scrollbar {

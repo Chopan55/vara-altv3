@@ -41,7 +41,7 @@ export default function VisitadorPage() {
       <main className="min-h-screen bg-cream px-4 py-16 text-center">
         <h1 className="font-display text-2xl font-black text-slate-900">Este perfil no está disponible</h1>
         <p className="mt-2 text-sm text-slate-600">Puede que todavía no esté publicado o que el enlace sea incorrecto.</p>
-        <Link href="/vara-visit" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-5 text-sm font-bold text-white">Conocer VARA Visit</Link>
+        <Link href="/vara-visit" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-brand-600 px-5 text-sm font-bold text-white">Conocer VARA Visit</Link>
       </main>
     )
   }
@@ -77,10 +77,10 @@ export default function VisitadorPage() {
         {partner.bio && <p className="mt-3 text-sm leading-relaxed text-slate-700">{partner.bio}</p>}
 
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link href="/vara-visit/solicitar?servicio=SHOW_PROPERTY" className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-brand-600 px-5 text-sm font-bold text-white shadow-sm hover:bg-brand-700">
+          <Link href="/vara-visit/solicitar?servicio=SHOW_PROPERTY" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-600 px-5 text-sm font-bold text-white shadow-sm hover:bg-brand-700">
             Pedir una visita <ArrowRight size={16} aria-hidden="true" />
           </Link>
-          <button type="button" onClick={share} className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          <button type="button" onClick={share} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
             {copied ? <><Check size={15} aria-hidden="true" /> Enlace copiado</> : <><Link2 size={15} aria-hidden="true" /> Compartir mi perfil</>}
           </button>
         </div>

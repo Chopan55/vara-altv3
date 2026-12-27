@@ -6,9 +6,9 @@ export function Eyebrow({ children, tone = 'brand', className }: { children: Rea
     <span
       className={cn(
         'inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold',
-        tone === 'brand' && 'bg-brand-50 text-brand-700',
+        tone === 'brand' && 'bg-teal-50 text-teal-800',
         tone === 'accent' && 'bg-accent-soft text-teal-800',
-        tone === 'light' && 'bg-white/10 text-white',
+        tone === 'light' && 'bg-white/10 px-3.5 py-1.5 text-emerald-200 ring-1 ring-white/15',
         className,
       )}
     >

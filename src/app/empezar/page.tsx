@@ -146,7 +146,7 @@ function Conversation() {
             {step === 'city' && (
               <form className="flex gap-2" onSubmit={e => { e.preventDefault(); const c = city.trim(); answer({ city: c || undefined, cityDone: true }, c || 'Prefiero no decirlo todavía'); setCity('') }}>
                 <input value={city} onChange={e => setCity(e.target.value)} maxLength={60} placeholder="Ciudad, zona o barrio" aria-label="Ciudad, zona o barrio" className="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-base sm:text-sm" />
-                <button type="submit" className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">{city.trim() ? 'Seguir' : 'Saltear'}</button>
+                <button type="submit" className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white">{city.trim() ? 'Seguir' : 'Saltear'}</button>
               </form>
             )}
             {step === 'type' && (

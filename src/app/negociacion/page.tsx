@@ -210,7 +210,7 @@ function Chip({ children, color = 'slate' }: { children: React.ReactNode; color?
       color === 'red'     && 'bg-red-50 text-red-700',
       color === 'green'   && 'bg-emerald-50 text-emerald-700',
       color === 'amber'   && 'bg-amber-50 text-amber-700',
-      color === 'blue'    && 'bg-blue-50 text-blue-700',
+      color === 'blue'    && 'bg-brand-50 text-brand-700',
       color === 'slate'   && 'bg-slate-100 text-slate-600',
     )}>
       {children}
@@ -403,9 +403,9 @@ function ReplyView({ result, channel }: { result: NegotiationResponse; channel: 
 
       {/* Tactic detected */}
       {result.tacticDetected && (
-        <div className="bg-purple-50 border border-purple-200 rounded-2xl p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-purple-700 mb-2">Táctica detectada</p>
-          <p className="text-sm text-purple-800">{result.tacticDetected}</p>
+        <div className="bg-teal-50 border border-teal-200 rounded-2xl p-4">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-teal-700 mb-2">Táctica detectada</p>
+          <p className="text-sm text-teal-800">{result.tacticDetected}</p>
         </div>
       )}
 
@@ -845,7 +845,7 @@ function ContextEditor({ ctx, onSave }: { ctx: NegotiationContext; onSave: (c: N
       </div>
       <button
         onClick={() => onSave(draft)}
-        className="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm transition-colors"
+        className="w-full bg-brand-900 hover:bg-brand-800 text-white font-semibold py-2.5 rounded-full text-sm transition-colors"
       >
         Guardar contexto
       </button>
@@ -1075,7 +1075,7 @@ function NegociacionPage() {
         <button
           onClick={analyze}
           disabled={analyzing || (mode !== 'prepare' && !message.trim())}
-          className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-semibold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 transition-colors"
+          className="w-full bg-brand-900 hover:bg-brand-800 disabled:opacity-40 text-white font-semibold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 transition-colors"
         >
           {analyzing ? (
             <>

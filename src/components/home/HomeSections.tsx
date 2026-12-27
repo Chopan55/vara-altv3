@@ -22,7 +22,7 @@ function Heading({ eyebrow, title, body, light }: { eyebrow?: string; title: Rea
       <h2 className={`font-display mt-4 text-3xl md:text-5xl font-extrabold leading-[1.08] text-balance ${light ? 'text-white' : 'text-brand-900'}`}>
         {title}
       </h2>
-      {body && <p className={`mt-5 text-lg leading-relaxed ${light ? 'text-brand-200' : 'text-ink-soft'}`}>{body}</p>}
+      {body && <p className={`mt-5 text-lg leading-relaxed ${light ? 'text-slate-300' : 'text-ink-soft'}`}>{body}</p>}
     </div>
   )
 }
@@ -56,14 +56,14 @@ function Showcase({
 
 export function ParadigmSection() {
   return (
-    <section className="relative isolate overflow-hidden bg-brand-900">
+    <section className="relative isolate overflow-hidden bg-brand-950">
       {/* Foto ilustrativa de un barrio, generada con IA, oscurecida para que el texto se lea siempre. */}
-      <Image src="/marketing/ia/barrio.webp" alt="" fill sizes="100vw" className="-z-10 object-cover opacity-45" />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-900/70 via-brand-900/40 to-brand-900/80" />
+      <Image src="/marketing/ia/barrio.webp" alt="" fill sizes="100vw" className="-z-10 object-cover opacity-30" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-950/80 via-brand-950/50 to-brand-950/90" />
       <div className="mx-auto max-w-3xl px-5 py-24 md:px-8 md:py-36">
         <h2 className="text-center font-display text-3xl md:text-5xl font-extrabold leading-[1.1] text-white text-balance">
           Encontrar una propiedad ya es digital.
-          <span className="text-brand-200"> Comprar o venderla todavía no.</span>
+          <span className="text-highlight"> Comprar o venderla todavía no.</span>
         </h2>
         <p className="mt-8 text-center text-xl font-semibold text-white">VARA empieza donde terminan los portales.</p>
       </div>
@@ -168,17 +168,17 @@ export function VisitSection() {
         <div>
           <Heading light eyebrow="VARA Visit" title="Presencia física cuando la necesitás." body="Una persona de la red de VARA muestra tu propiedad o te acompaña a ver otra. Cobertura piloto, disponible por zonas." />
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/vara-visit" variant="secondary" size="lg">Conocer VARA Visit <ArrowRight size={16} /></ButtonLink>
-            <ButtonLink href="/partner/entrar" variant="ghost" size="lg" className="!text-white hover:!bg-white/10">Soy Visit Partner</ButtonLink>
+            <ButtonLink href="/vara-visit" variant="sun" size="lg">Conocer VARA Visit <ArrowRight size={16} /></ButtonLink>
+            <ButtonLink href="/partner/entrar" variant="outline" size="lg">Soy Visit Partner</ButtonLink>
           </div>
         </div>
         <ul className="space-y-4">
           {VISIT_STEPS.map(s => (
             <li key={s.t} className="flex gap-4 rounded-[var(--radius-card)] bg-white/[0.06] p-5 ring-1 ring-white/10">
-              <s.icon size={20} className="mt-0.5 flex-shrink-0 text-accent" aria-hidden="true" />
+              <s.icon size={20} className="mt-0.5 flex-shrink-0 text-mint" aria-hidden="true" />
               <div>
                 <p className="font-display font-bold text-white">{s.t}</p>
-                <p className="mt-1 text-sm leading-relaxed text-brand-200">{s.d}</p>
+                <p className="mt-1 text-sm leading-relaxed text-slate-300">{s.d}</p>
               </div>
             </li>
           ))}

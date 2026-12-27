@@ -97,7 +97,7 @@ export default function GuiaPage() {
           <p className="text-sm text-slate-500 mt-1">
             Qué significa cada paso de {audience === 'SELL' ? 'la venta' : 'la compra'}, en castellano
           </p>
-          <Link href="/como-usar" className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-800 hover:bg-brand-100">
+          <Link href="/como-usar" className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-800 hover:bg-brand-100">
             <BookOpen size={15} aria-hidden="true" /> ¿Primera vez? Mirá cómo usar VARA, paso a paso
           </Link>
         </div>
@@ -138,7 +138,7 @@ export default function GuiaPage() {
               Preguntale al asistente (hace falta entrar con tu cuenta): responde con este mismo material.
             </p>
             <Link href={accountUrl('/asistente', 'login')}
-              className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors">
+              className="inline-flex items-center gap-2 bg-brand-900 hover:bg-brand-800 text-white text-sm font-bold px-4 py-2.5 rounded-full transition-colors">
               <MessageSquare size={14} /> Preguntar
             </Link>
           </div>

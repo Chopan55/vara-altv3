@@ -50,7 +50,7 @@ export function GuidedJourneyBar({ state, onNext, onPrev, onOpen, onDismiss }: P
         </button>
       </div>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        <button type="button" onClick={onPrev} disabled={state.index === 0} className="inline-flex items-center gap-0.5 rounded-lg px-2.5 py-2.5 sm:py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40">
+        <button type="button" onClick={onPrev} disabled={state.index === 0} className="inline-flex items-center gap-0.5 rounded-full px-2.5 py-2.5 sm:py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40">
           <ChevronLeft size={14} aria-hidden="true" />Anterior
         </button>
         {!onStepPage && (
@@ -60,7 +60,7 @@ export function GuidedJourneyBar({ state, onNext, onPrev, onOpen, onDismiss }: P
           <button type="button" onClick={replaySpotlight} className="rounded-lg border border-brand-200 px-2.5 py-2.5 sm:py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-50">Mostrarme</button>
         )}
         <button type="button" onClick={onOpen} className="rounded-lg px-2.5 py-2.5 sm:py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Ver recorrido</button>
-        <button type="button" onClick={onNext} className="ml-auto inline-flex items-center gap-0.5 rounded-lg bg-brand-600 px-3 py-2.5 sm:py-1.5 text-xs font-bold text-white hover:bg-brand-700">
+        <button type="button" onClick={onNext} className="ml-auto inline-flex items-center gap-0.5 rounded-full bg-brand-600 px-3 py-2.5 sm:py-1.5 text-xs font-bold text-white hover:bg-brand-700">
           Entendido, seguir<ChevronRight size={14} aria-hidden="true" />
         </button>
       </div>

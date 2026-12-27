@@ -28,7 +28,7 @@ export function CommercialKit({ form }: { form: PublishForm }) {
         onChange={e => { setEdits(old => ({ ...old, [selected]: e.target.value })); setStatus('') }}
         className="mt-3 w-full rounded-xl border border-slate-200 p-3 text-sm" />
       <div className="mt-2 flex flex-wrap gap-3">
-        <button type="button" onClick={() => void copy()} className="rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white">Copiar texto</button>
+        <button type="button" onClick={() => void copy()} className="rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white">Copiar texto</button>
         <button type="button" onClick={() => { setEdits(old => ({ ...old, [selected]: undefined })); setStatus('Texto actualizado desde los datos del aviso.') }} className="text-sm underline">Restablecer</button>
       </div>
       <p role="status" className="mt-2 text-xs text-slate-600">{status}</p>

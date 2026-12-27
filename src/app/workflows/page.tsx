@@ -22,9 +22,9 @@ const CATEGORY_ORDER: WorkflowRule['category'][] = [
 ]
 
 const CATEGORY_COLORS: Record<WorkflowRule['category'], string> = {
-  documentacion: 'bg-blue-50 text-blue-700',
+  documentacion: 'bg-brand-50 text-brand-700',
   negociacion: 'bg-amber-50 text-amber-700',
-  escritura: 'bg-purple-50 text-purple-700',
+  escritura: 'bg-teal-50 text-teal-700',
   general: 'bg-slate-100 text-slate-600',
 }
 
@@ -32,7 +32,7 @@ const ACTION_COLORS: Record<WorkflowRule['action'], string> = {
   CREATE_FOLLOW_UP_TASK: 'bg-brand-50 text-brand-700',
   SEND_ALERT: 'bg-red-50 text-red-700',
   SUGGEST_NEXT_STEP: 'bg-emerald-50 text-emerald-700',
-  NOTIFY_PARTY: 'bg-indigo-50 text-indigo-700',
+  NOTIFY_PARTY: 'bg-teal-50 text-teal-700',
   ESCALATE: 'bg-orange-50 text-orange-700',
 }
 
@@ -315,7 +315,7 @@ export default function WorkflowsPage() {
           </p>
           <Link
             href="/asistente"
-            className="flex items-center justify-center gap-2 w-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold py-3 rounded-xl transition-colors"
+            className="flex items-center justify-center gap-2 w-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold py-3 rounded-full transition-colors"
           >
             <Zap size={13} /> Pedirle a VARA una automatización
           </Link>

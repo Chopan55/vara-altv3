@@ -149,5 +149,5 @@ export const ESTADO_CONFIG: Record<EstadoOferta, { label: string; color: string;
   ACTIVA: { label: 'Activa', color: 'text-emerald-700', bg: 'bg-emerald-50' },
   EN_NEGOCIACION: { label: 'En negociación', color: 'text-amber-700', bg: 'bg-amber-50' },
   RECHAZADA: { label: 'Rechazada', color: 'text-red-600', bg: 'bg-red-50' },
-  ACEPTADA: { label: 'Aceptada', color: 'text-blue-700', bg: 'bg-blue-50' },
+  ACEPTADA: { label: 'Aceptada', color: 'text-brand-700', bg: 'bg-brand-50' },
 }

@@ -59,7 +59,7 @@ export default function RevisarPublicacionPage() {
               <textarea value={text} onChange={e => setText(e.target.value)} rows={6} placeholder="Copiá y pegá el contenido del aviso (título, precio, descripción…)" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-base sm:text-sm" />
             </label>
           )}
-          <button type="button" onClick={run} disabled={!canRun} className="mt-4 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{loading ? 'Leyendo el aviso…' : 'Revisar'}</button>
+          <button type="button" onClick={run} disabled={!canRun} className="mt-4 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{loading ? 'Leyendo el aviso…' : 'Revisar'}</button>
           {error && <p role="alert" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{error}</p>}
         </section>
 
@@ -84,7 +84,7 @@ export default function RevisarPublicacionPage() {
             <p className="mt-3 text-xs text-slate-400">Leemos solo lo que el aviso muestra. Si el portal oculta algo, puede figurar como faltante. Es una guía, no una tasación.</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link href="/precio-venta" className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700">Revisar el precio</Link>
-              <Link href="/publicar" className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Mejorar en Mi propiedad</Link>
+              <Link href="/publicar" className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Mejorar en Mi propiedad</Link>
             </div>
           </section>
         )}

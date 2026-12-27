@@ -47,7 +47,7 @@ export function PartnerBar() {
               <button
                 type="button"
                 onClick={logout}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-brand-500"
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-brand-500"
               >
                 <LogOut size={13} aria-hidden="true" /> Salir
               </button>
@@ -55,7 +55,7 @@ export function PartnerBar() {
           ) : (
             <Link
               href="/partner/entrar"
-              className="rounded-lg bg-amber-300 px-3 py-1.5 text-xs font-bold text-brand-950 transition-colors hover:bg-amber-200"
+              className="rounded-full bg-action px-4 py-1.5 text-xs font-bold text-brand-950 transition-colors hover:bg-action-hover"
             >
               Entrar
             </Link>

@@ -29,7 +29,7 @@ export function Page({ title, subtitle, actions, children, wide }: {
     <main id="main-content" tabIndex={-1} className={cn('mx-auto w-full px-4 py-6 sm:px-8 sm:py-8', wide ? 'max-w-[1240px]' : 'max-w-4xl')}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-[26px] font-bold tracking-tight text-ink">{title}</h1>
+          <h1 className="font-display text-[28px] font-extrabold tracking-tight text-ink">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
         </div>
         {actions}
@@ -43,7 +43,7 @@ export function Card({ title, subtitle, aside, children, className }: {
   title?: string; subtitle?: string; aside?: React.ReactNode; children: React.ReactNode; className?: string
 }) {
   return (
-    <section className={cn('rounded-[var(--radius-panel)] border border-cream-line bg-white p-5', className)}>
+    <section className={cn('min-w-0 rounded-[var(--radius-panel)] border border-cream-line bg-white p-5', className)}>
       {(title || aside) && (
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
@@ -60,10 +60,10 @@ export function Card({ title, subtitle, aside, children, className }: {
 
 export function PeriodPicker({ value, onChange, options = [7, 30, 90, 365] }: { value: number; onChange: (n: number) => void; options?: number[] }) {
   return (
-    <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shadow-card" role="group" aria-label="Período">
+    <div className="inline-flex rounded-full border border-slate-200 bg-white p-0.5 shadow-card" role="group" aria-label="Período">
       {options.map(p => (
         <button key={p} type="button" onClick={() => onChange(p)} aria-pressed={value === p}
-          className={cn('rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors',
+          className={cn('rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
             value === p ? 'bg-night text-white' : 'text-slate-600 hover:bg-slate-100')}>
           {p === 0 ? 'Todo' : p === 365 ? '1 año' : `${p} días`}
         </button>
@@ -89,6 +89,6 @@ export const BILLING_LABEL: Record<BillingStatus, string> = {
 export const ROLE_LABEL = { CLIENT: 'Cliente', PARTNER: 'Visit Partner', ADMIN: 'Administrador' } as const
 
 export const fieldCls = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20'
-export const btnPrimary = 'inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50'
-export const btnGhost = 'inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 disabled:opacity-50'
-export const btnDanger = 'inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50'
+export const btnPrimary = 'inline-flex items-center justify-center gap-1.5 rounded-full bg-brand-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-600 disabled:opacity-50'
+export const btnGhost = 'inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 disabled:opacity-50'
+export const btnDanger = 'inline-flex items-center justify-center gap-1.5 rounded-full border border-red-200 bg-white px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50'

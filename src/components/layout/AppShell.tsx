@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
   Home, FileText, Building2, DollarSign,
-  MessageSquare, Eye, Share2,
+  MessageSquare, Eye, 
   ChevronLeft, ChevronRight, Menu, X, Inbox,
   LogIn, LogOut, BookOpen, Search, Plus, Sparkles,
   ShieldAlert, Users, MapPin, CalendarCheck,
@@ -15,6 +15,8 @@ import { hasSession } from '@/lib/supabase/visits'
 import { isPublicPath } from '@/lib/auth/routeAccess'
 import { cn } from '@/lib/utils'
 import { VaraLogo } from '@/components/ui/VaraLogo'
+import { NightGlow } from '@/components/ui/NightGlow'
+import { PublicHeader } from '@/components/layout/PublicHeader'
 import { isEnabled } from '@/lib/flags'
 import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations } from '@/hooks/useOperations'
@@ -31,7 +33,7 @@ import { shouldShowBetaGate } from '@/lib/beta/rules'
 import { BetaGateScreen, isBetaGateAllowed } from '@/components/beta/BetaGateScreen'
 
 // Páginas públicas con su propio encabezado: sin esto, el marco público les sumaba un segundo encabezado al cargar.
-const NO_SHELL = new Set(['/', '/onboarding', '/login', '/demo', '/labs', '/empezar', '/property-pack', '/planes', '/como-usar', '/design-system', '/vara-por-dentro', '/preguntas-frecuentes', '/guias', '/ar', '/mx'])
+const NO_SHELL = new Set(['/', '/onboarding', '/login', '/demo', '/labs', '/empezar', '/property-pack', '/planes', '/como-usar', '/design-system', '/vara-por-dentro', '/preguntas-frecuentes', '/guias', '/ar', '/mx', '/terminos', '/privacidad', '/cookies', '/seguridad', '/calidad'])
 
 type JourneyType = 'BUY' | 'SELL'
 
@@ -47,18 +49,20 @@ interface NavItem {
 
 /**
  * Menú en tres niveles, para que nadie se pierda:
- *  1. Cinco destinos fijos (los mismos en la barra de abajo del celular).
+ *  1. Cinco destinos fijos (los mismos en la barra de abajo del celular). La propiedad va
+ *     segunda, a la vista, y cambia con el recorrido: «Propiedades» al comprar, «Mi propiedad» al vender.
  *  2. Herramientas del recorrido (compra o venta), plegadas.
- *  3. Más: país, compartidas, VARA Visit y Labs, plegadas.
+ *  3. Más: ayuda, país, compartidas, VARA Visit y Labs, plegadas.
  */
-function getPrimaryNav(operationId: string): NavItem[] {
+function getPrimaryNav(operationId: string, journey: JourneyType): NavItem[] {
   const opHref = operationId ? `/operacion/${operationId}` : '/operacion/inicio'
+  const selling = journey === 'SELL'
   return [
     { href: '/dashboard', icon: Home, label: 'Inicio' },
-    { href: opHref, icon: FileText, label: 'Mi operación' },
+    { href: selling ? '/publicar' : '/propiedades', icon: Building2, label: selling ? 'Mi propiedad' : 'Propiedades' },
+    { href: opHref, icon: FileText, label: selling ? 'Mi venta' : 'Mi compra' },
     { href: '/dinero', icon: DollarSign, label: 'Dinero' },
     { href: `${opHref}?tab=documentos`, icon: FolderOpen, label: 'Documentos' },
-    { href: '/guia', icon: LifeBuoy, label: 'Ayuda' },
   ]
 }
 
@@ -69,7 +73,6 @@ function getBuyTools(operationId: string): NavItem[] {
     // VARA Buy WOW V3: pegás el link de una propiedad y VARA la analiza.
     ...(isEnabled('buyWowV3') ? [{ href: '/analizar', icon: Search, label: 'Analizar propiedad' } as NavItem] : []),
     { href: '/mi-busqueda', icon: ClipboardCheck, label: 'Mi búsqueda' },
-    { href: '/propiedades', icon: Building2, label: 'Propiedades' },
     { href: '/comparar', icon: BarChart2, label: 'Comparar' },
     { href: '/visitas', icon: ClipboardCheck, label: 'Checklist de visita' },
     { href: '/mis-visitas', icon: CalendarCheck, label: 'Visitas agendadas' },
@@ -82,7 +85,6 @@ function getSellTools(operationId: string): NavItem[] {
   const opHref = operationId ? `/operacion/${operationId}` : '/operacion/inicio'
   return [
     { href: '/acciones', icon: Zap, label: 'Qué hago ahora' },
-    { href: '/publicar', icon: Share2, label: 'Mi propiedad' },
     { href: '/precio-venta', icon: DollarSign, label: 'Precio' },
     { href: '/revisar-publicacion', icon: Eye, label: 'Publicación' },
     { href: '/fotos-venta', icon: Eye, label: 'Fotos y video' },
@@ -99,6 +101,7 @@ const JOURNEY_TOOL_HREFS = new Set(['/mi-busqueda', '/preparar-venta', '/precio-
 
 /** Lo que no es del día a día: plegado bajo "Más". Labs (lo que está en prueba) va acá, no en el menú principal. */
 const MORE_NAV: NavItem[] = [
+  { href: '/guia', icon: LifeBuoy, label: 'Ayuda' },
   { href: '/configuracion', icon: Globe, label: 'País y alertas' },
   { href: '/compartida', icon: Users, label: 'Compartidas conmigo' },
   { href: '/asistente', icon: MessageSquare, label: 'Asistente' },
@@ -144,14 +147,14 @@ function NavLink({
         'flex items-center gap-3 px-2 py-1.5 rounded-xl text-sm transition-colors',
         collapsed ? 'justify-center' : '',
         active
-          ? 'bg-brand-50 text-brand-700 font-semibold'
-          : 'text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-100'
+          ? 'bg-white/10 text-white font-semibold'
+          : 'text-slate-300 font-medium hover:text-white hover:bg-white/5'
       )}
     >
-      {/* Ícono en una ficha suave (como los de Anyone): activo en violeta de marca, inactivo con contraste suficiente. */}
+      {/* Ícono en una ficha suave (como los de Anyone): activo en menta, inactivo con contraste suficiente. */}
       <span
         aria-hidden="true"
-        className={cn('flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg transition-colors', active ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-600')}
+        className={cn('flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg transition-colors', active ? 'bg-mint text-brand-950' : 'bg-white/10 text-slate-200')}
       >
         <Icon size={18} strokeWidth={active ? 2 : 1.75} />
       </span>
@@ -159,7 +162,7 @@ function NavLink({
         <>
           <span className="truncate">{item.label}</span>
           {item.tag && (
-            <span className="ml-auto flex-shrink-0 rounded-md bg-brand-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-brand-700">
+            <span className="ml-auto flex-shrink-0 rounded-md bg-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-200">
               {item.tag}
             </span>
           )}
@@ -179,7 +182,7 @@ function NavGroup({
     <div className="pt-1">
       {!collapsed && (
         <button type="button" onClick={onToggle} aria-expanded={open}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-xs font-semibold uppercase tracking-[0.08em] text-slate-400 hover:bg-slate-50 hover:text-slate-600">
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-xs font-semibold uppercase tracking-[0.08em] text-slate-400 hover:bg-white/5 hover:text-slate-200">
           <Icon size={15} className="flex-shrink-0" aria-hidden="true" />
           <span className="flex-1">{label}</span>
           <ChevronDown size={14} aria-hidden="true" className={cn('transition-transform', open && 'rotate-180')} />
@@ -194,7 +197,7 @@ function NavGroup({
  * Barra de abajo en el celular: los mismos cinco destinos fijos que el menú.
  * Se alcanza con el pulgar y no hace falta abrir el menú para lo de todos los días.
  */
-function MobileTabBar({ operationId }: { operationId: string }) {
+function MobileTabBar({ operationId, journey }: { operationId: string; journey: JourneyType }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const search = searchParams.toString()
@@ -202,15 +205,15 @@ function MobileTabBar({ operationId }: { operationId: string }) {
     <nav aria-label="Accesos principales"
       className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
       <ul className="grid grid-cols-5">
-        {getPrimaryNav(operationId).map(item => {
+        {getPrimaryNav(operationId, journey).map(item => {
           const active = isActive(pathname, search, item.href)
           const Icon = item.icon
           return (
             <li key={item.label}>
               <Link href={item.href} aria-current={active ? 'page' : undefined}
                 className={cn('flex flex-col items-center gap-0.5 px-1 pt-2 pb-1.5 text-[10px] font-semibold',
-                  active ? 'text-brand-700' : 'text-slate-500')}>
-                <span aria-hidden="true" className={cn('flex h-7 w-12 items-center justify-center rounded-full transition-colors', active ? 'bg-brand-100' : '')}>
+                  active ? 'text-brand-900' : 'text-slate-500')}>
+                <span aria-hidden="true" className={cn('flex h-7 w-12 items-center justify-center rounded-full transition-colors', active ? 'bg-mint' : '')}>
                   <Icon size={20} strokeWidth={active ? 2 : 1.75} />
                 </span>
                 <span className="truncate">{item.label}</span>
@@ -227,10 +230,7 @@ function MobileTabBar({ operationId }: { operationId: string }) {
 function PublicFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[var(--background)]">
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur">
-        <VaraLogo size={24} />
-        <Link href="/login" className="rounded-xl px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Entrar</Link>
-      </header>
+      <PublicHeader />
       {/* Las páginas ya traen su propio <main>: acá solo el ancla del "saltar al contenido". */}
       <div id="main-content">{children}</div>
     </div>
@@ -258,7 +258,7 @@ function SidebarContent({
   showInvites?: boolean
 }) {
   const moreNav: NavItem[] = showInvites ? [...MORE_NAV, { href: '/invitaciones', icon: Ticket, label: 'Mis invitaciones' }] : MORE_NAV
-  const primaryNav = getPrimaryNav(operationId)
+  const primaryNav = getPrimaryNav(operationId, journey)
   // Interruptor de rollback: sin las herramientas nuevas del recorrido.
   const tools = (journey === 'SELL' ? getSellTools(operationId) : getBuyTools(operationId))
     .filter(i => isEnabled('journeyTools') || !JOURNEY_TOOL_HREFS.has(i.href))
@@ -277,13 +277,14 @@ function SidebarContent({
 
   return (
     <div className="flex flex-col h-full py-5">
+      <NightGlow soft />
       <div className={cn('flex items-center mb-6 px-4', collapsed ? 'justify-center' : 'gap-3')}>
-        <VaraLogo size={collapsed ? 22 : 26} showText={!collapsed} />
+        <VaraLogo size={collapsed ? 22 : 26} showText={!collapsed} tone="light" />
         {onClose && (
           <button
             onClick={onClose}
             aria-label="Cerrar menú de navegación"
-            className="ml-auto text-slate-400 hover:text-slate-700 p-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+            className="ml-auto text-slate-300 hover:text-white p-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -291,14 +292,14 @@ function SidebarContent({
       </div>
 
       {!collapsed && (
-        <div role="group" aria-label="Qué estás haciendo" className="mx-4 mb-2 flex rounded-xl bg-slate-100 p-0.5 text-[11px] font-semibold">
+        <div role="group" aria-label="Qué estás haciendo" className="mx-4 mb-2 flex rounded-full bg-white/10 p-0.5 text-[11px] font-semibold">
           {(['BUY', 'SELL'] as const).map(j => (
             <button
               key={j}
               type="button"
               aria-pressed={journey === j}
               onClick={() => onChangeJourney(j)}
-              className={cn('flex-1 rounded-[10px] px-2 py-1.5 transition-colors', journey === j ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700')}
+              className={cn('flex-1 rounded-full px-2 py-1.5 transition-colors', journey === j ? 'bg-white text-brand-900 shadow-sm' : 'text-slate-300 hover:text-white')}
             >
               {j === 'SELL' ? 'Vendiendo' : 'Comprando'}
             </button>
@@ -311,7 +312,7 @@ function SidebarContent({
           <NavLink key={`${item.href}|${item.label}`} item={item} collapsed={collapsed} onClick={onClose} pathname={pathname} search={search} />
         ))}
 
-        <div className="my-3 border-t border-slate-200 mx-2" />
+        <div className="my-3 border-t border-white/10 mx-2" />
 
         <NavGroup
           label={journey === 'SELL' ? 'Herramientas de venta' : 'Herramientas de compra'}
@@ -337,7 +338,7 @@ function SidebarContent({
           onClick={onClose}
           title={collapsed ? 'Faro · VARA AI' : undefined}
           className={cn(
-            'flex items-center gap-3 rounded-xl bg-brand-600 hover:bg-brand-700 transition-colors px-3 py-3 text-white',
+            'flex items-center gap-3 rounded-2xl bg-white/10 ring-1 ring-white/15 hover:bg-white/15 transition-colors px-3 py-3 text-white',
             collapsed ? 'justify-center' : ''
           )}
         >
@@ -345,7 +346,7 @@ function SidebarContent({
           {!collapsed && (
             <div className="min-w-0">
               <p className="text-xs font-bold leading-tight">Faro · VARA AI</p>
-              <p className="text-[10px] text-brand-100 leading-tight truncate">Tu asistente para la operación</p>
+              <p className="text-[10px] text-slate-300 leading-tight truncate">Tu asistente para la operación</p>
             </div>
           )}
         </Link>
@@ -403,19 +404,19 @@ function AuthFooter({ collapsed, userName }: { collapsed: boolean; userName: str
   // Sin sesión: invitamos a crear cuenta para no perder los datos al cambiar de dispositivo.
   if (checked && !email) {
     return (
-      <div className="px-3 pt-3 border-t border-slate-200 mt-1">
+      <div className="px-3 pt-3 border-t border-white/10 mt-1">
         <Link
           href="/login"
           title={collapsed ? 'Entrar o crear cuenta' : undefined}
           className={cn(
-            'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors',
+            'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors',
             collapsed ? 'justify-center' : ''
           )}
         >
           <LogIn size={16} className="flex-shrink-0 text-slate-400" />
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <p className="text-slate-700 font-semibold text-xs">Entrar</p>
+              <p className="text-white font-semibold text-xs">Entrar</p>
               <p className="text-slate-400 text-[10px] truncate">Guardá tu operación</p>
             </div>
           )}
@@ -427,16 +428,16 @@ function AuthFooter({ collapsed, userName }: { collapsed: boolean; userName: str
   const initial = (email ?? userName ?? '?').charAt(0).toUpperCase()
 
   return (
-    <div className="px-3 pt-3 border-t border-slate-200 mt-1">
+    <div className="px-3 pt-3 border-t border-white/10 mt-1">
       <div className={cn('flex items-center gap-3 px-2 py-2 rounded-xl', collapsed ? 'justify-center' : '')}>
         {/* La foto (inicial) y el nombre llevan a «Mi perfil»: datos, clave y accesos a la cuenta. */}
-        <Link href="/perfil" aria-label="Mi perfil" title="Mi perfil" className="flex min-w-0 flex-1 items-center gap-3 rounded-lg hover:bg-slate-100 transition-colors -m-1 p-1">
-          <div className="w-7 h-7 rounded-full bg-brand-100 flex items-center justify-center flex-shrink-0">
-            <span className="text-[11px] font-bold text-brand-700">{initial}</span>
+        <Link href="/perfil" aria-label="Mi perfil" title="Mi perfil" className="flex min-w-0 flex-1 items-center gap-3 rounded-lg hover:bg-white/5 transition-colors -m-1 p-1">
+          <div className="w-7 h-7 rounded-full bg-mint flex items-center justify-center flex-shrink-0">
+            <span className="text-[11px] font-bold text-brand-950">{initial}</span>
           </div>
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <p className="text-slate-800 font-semibold text-xs truncate">{userName?.split(' ')[0] || 'Mi cuenta'}</p>
+              <p className="text-white font-semibold text-xs truncate">{userName?.split(' ')[0] || 'Mi cuenta'}</p>
               <p className="text-slate-400 text-[10px] truncate">{email ?? 'Verificando sesión…'}</p>
             </div>
           )}
@@ -448,7 +449,7 @@ function AuthFooter({ collapsed, userName }: { collapsed: boolean; userName: str
                 onClick={logout}
                 title="Cerrar sesión"
                 aria-label="Cerrar sesión"
-                className="text-slate-400 hover:text-slate-700 p-1 rounded-lg transition-colors flex-shrink-0"
+                className="text-slate-300 hover:text-white p-1 rounded-lg transition-colors flex-shrink-0"
               >
                 <LogOut size={14} />
               </button>
@@ -529,7 +530,7 @@ function TopBar({
 
       <Link
         href={journey === 'SELL' ? '/publicar' : '/propiedades'}
-        className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 px-3.5 py-2 text-sm font-semibold text-white transition-colors"
+        className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-brand-900 hover:bg-brand-800 px-3.5 py-2 text-sm font-semibold text-white transition-colors"
       >
         <Plus size={15} />
         {journey === 'SELL' ? 'Completar mi propiedad' : 'Agregar propiedad'}
@@ -605,7 +606,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          'hidden lg:flex flex-col flex-shrink-0 bg-white border-r border-slate-200 transition-[width] duration-200',
+          'on-night isolate z-[31] hidden lg:flex flex-col flex-shrink-0 bg-night transition-[width] duration-200',
           // sticky + h-screen: sin esto el menú se va para arriba al scrollear la página.
           'sticky top-0 h-screen',
           sidebarWidth
@@ -643,7 +644,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-hidden={!drawerOpen}
         inert={!drawerOpen}
         className={cn(
-          'lg:hidden fixed left-0 top-0 bottom-0 z-50 w-[280px] bg-white border-r border-slate-200 transition-transform duration-200',
+          'lg:hidden fixed left-0 top-0 bottom-0 on-night isolate z-50 w-[280px] bg-night transition-transform duration-200',
           drawerOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
@@ -677,7 +678,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <GuiameButton menuOpen={guiaMenuOpen} onMenuOpenChange={setGuiaMenuOpen} />
         <VaraAIFloat />
         <Suspense fallback={null}>
-          <MobileTabBar operationId={activeOperationId ?? ''} />
+          <MobileTabBar journey={journey} operationId={activeOperationId ?? ''} />
         </Suspense>
       </div>
     </div>

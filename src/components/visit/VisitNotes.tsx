@@ -150,7 +150,7 @@ export function RatingCard({
       ) : (
         <button
           onClick={() => onChange(50)}
-          className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl px-4 py-2.5 transition-colors"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-white bg-brand-900 hover:bg-brand-800 rounded-full px-4 py-2.5 transition-colors"
         >
           <Heart size={14} aria-hidden="true" /> Ponerle nota a la casa
         </button>

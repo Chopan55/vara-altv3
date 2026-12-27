@@ -1,13 +1,13 @@
 # VARA
 
-> VARA es una plataforma para comprar o vender una propiedad sin inmobiliaria en Argentina y México. Ayuda a entender el costo total, el precio frente a avisos parecidos, los documentos y los riesgos, y a llegar a la escritura con el escribano o notario. No es una inmobiliaria y no cobra comisión inmobiliaria.
+> VARA es una plataforma para comprar o vender una propiedad con claridad y control en Argentina y México. Ayuda a entender el costo total, el precio frente a avisos parecidos, los documentos y los riesgos, y a llegar a la escritura con el escribano o notario. No es una inmobiliaria y no cobra comisión inmobiliaria.
 
 Sitio oficial: https://itsvara.com · Idioma: español · Países: Argentina y México.
 
 ## Para quién es
 
 - Personas que compran una casa o un departamento y quieren entender qué están pagando antes de avanzar.
-- Personas que venden su propiedad por su cuenta, sin pagar comisión inmobiliaria.
+- Personas que venden su propiedad por su cuenta.
 - También sirve si ya trabajás con una inmobiliaria: VARA no necesita reemplazarla para explicar costos, riesgos y documentos.
 
 ## Qué hace

@@ -47,7 +47,7 @@ export function PropertyFactsEditor({ property, onSaved }: { property: Property;
               : 'Si algo no coincide con el aviso, corregilo acá y VARA lo usa en todo.'}
           </p>
         </div>
-        <button type="button" onClick={() => setOpen(o => !o)} className="flex flex-shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-300">
+        <button type="button" onClick={() => setOpen(o => !o)} className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-300">
           <Pencil size={12} aria-hidden="true" /> {open ? 'Cerrar' : 'Editar'}
         </button>
       </div>
@@ -80,7 +80,7 @@ export function PropertyFactsEditor({ property, onSaved }: { property: Property;
               </div>
             </div>
           </div>
-          <button type="submit" className="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-bold text-white hover:bg-slate-800">Guardar</button>
+          <button type="submit" className="w-full rounded-full bg-brand-900 py-2.5 text-sm font-bold text-white hover:bg-brand-800">Guardar</button>
           <p className="text-[11px] text-slate-400">Se guarda en este dispositivo. Lo que escribas manda sobre lo que dice el aviso.</p>
         </form>
       )}

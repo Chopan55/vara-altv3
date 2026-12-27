@@ -168,7 +168,7 @@ function OfferForm({ title, currency, asking, submitLabel, onCancel, onSubmit, b
             conditions,
             message: v.message.trim() || undefined,
           })}
-          className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors">
+          className="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors">
           {busy ? <Loader2 size={12} className="animate-spin" /> : <Handshake size={12} />} {submitLabel}
         </button>
         <button onClick={onCancel} className="text-xs text-slate-400 hover:text-slate-600 px-2">
@@ -357,7 +357,7 @@ export function OperationOffers({ operationId, propertyId, askingPrice, currency
           </div>
           {!creating && !counteringOf && (
             <button onClick={() => setCreating(true)}
-              className="flex-shrink-0 flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors">
+              className="flex-shrink-0 flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-2 rounded-full transition-colors">
               <Plus size={12} /> Hacer una oferta
             </button>
           )}

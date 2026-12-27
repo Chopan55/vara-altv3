@@ -267,7 +267,7 @@ export default function ProfesionalesPage() {
                 <button
                   type="submit"
                   disabled={saving || !form.name.trim()}
-                  className="w-full flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white text-sm font-bold py-2.5 rounded-xl transition-colors"
+                  className="w-full flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white text-sm font-bold py-2.5 rounded-full transition-colors"
                 >
                   {saving ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                   Guardar profesional

@@ -29,7 +29,7 @@ function ScoreBadge({ score }: { score: number }) {
   const tier = score >= 85
     ? { label: 'Excelente', color: 'text-emerald-700 bg-emerald-50 border-emerald-200' }
     : score >= 70
-    ? { label: 'Muy buena', color: 'text-blue-700 bg-blue-50 border-blue-200' }
+    ? { label: 'Muy buena', color: 'text-brand-700 bg-brand-50 border-brand-200' }
     : score >= 50
     ? { label: 'Aceptable', color: 'text-amber-700 bg-amber-50 border-amber-200' }
     : { label: 'Baja', color: 'text-red-600 bg-red-50 border-red-200' }
@@ -191,7 +191,7 @@ export default function OfertasPage() {
         {compareIds.length >= 2 && (
           <button
             onClick={() => { setShowCompare(true); markJourneyStepDone('sell-offers') }}
-            className="w-full mb-4 bg-slate-900 text-white font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2 hover:bg-slate-800 transition-colors"
+            className="w-full mb-4 bg-brand-900 text-white font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2 hover:bg-brand-800 transition-colors"
           >
             <BarChart3 size={15} /> Comparar {compareIds.length} ofertas seleccionadas
           </button>
@@ -214,7 +214,7 @@ export default function OfertasPage() {
                 className={cn(
                   'bg-white rounded-2xl border transition-all',
                   isTop ? 'border-emerald-200 ring-1 ring-emerald-200/60' : 'border-slate-100',
-                  isCompared && 'ring-2 ring-blue-400/40'
+                  isCompared && 'ring-2 ring-brand-400/40'
                 )}
               >
                 <div className="p-4">
@@ -247,9 +247,9 @@ export default function OfertasPage() {
                   <div className="mt-3 grid grid-cols-4 gap-2">
                     {[
                       { label: 'Precio', value: oferta.scoreDetalle.precio, max: 40, color: 'bg-emerald-500' },
-                      { label: 'Pago', value: oferta.scoreDetalle.metodoPago, max: 30, color: 'bg-blue-500' },
+                      { label: 'Pago', value: oferta.scoreDetalle.metodoPago, max: 30, color: 'bg-brand-500' },
                       { label: 'Plazo', value: oferta.scoreDetalle.timeline, max: 20, color: 'bg-amber-500' },
-                      { label: 'Condic.', value: oferta.scoreDetalle.condiciones, max: 10, color: 'bg-purple-500' },
+                      { label: 'Condic.', value: oferta.scoreDetalle.condiciones, max: 10, color: 'bg-teal-500' },
                     ].map(d => (
                       <div key={d.label}>
                         <div className="flex items-center justify-between mb-1">
@@ -283,11 +283,11 @@ export default function OfertasPage() {
                   {/* Acciones rápidas */}
                   <div className="flex gap-2 mt-3">
                     <a href={`tel:${oferta.buyerPhone}`}
-                      className="flex-1 flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 rounded-xl transition-colors">
+                      className="flex-1 flex items-center justify-center gap-1.5 bg-brand-900 hover:bg-brand-800 text-white text-xs font-bold py-2.5 rounded-full transition-colors">
                       <Phone size={12} /> {oferta.buyerPhone}
                     </a>
                     <a href={oferta.portalUrl} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold px-3 py-2.5 rounded-xl transition-colors">
+                      className="flex items-center justify-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold px-3 py-2.5 rounded-full transition-colors">
                       <ExternalLink size={12} /> {oferta.portalName}
                     </a>
                     <button
@@ -295,7 +295,7 @@ export default function OfertasPage() {
                       title={isCompared ? 'Quitar de comparativa' : 'Agregar a comparativa'}
                       className={cn(
                         'flex items-center justify-center gap-1 text-xs font-semibold px-3 py-2.5 rounded-xl transition-colors',
-                        isCompared ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+                        isCompared ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
                       )}
                     >
                       <BarChart3 size={12} />
@@ -357,7 +357,7 @@ export default function OfertasPage() {
                             onChange={e => setNoteInput(e.target.value)}
                             rows={3}
                             placeholder="Ej: Familia joven, muy interesados. Flexible en fecha si bajamos 2k..."
-                            className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-blue-400 resize-none"
+                            className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-brand-400 resize-none"
                             autoFocus
                           />
                           <div className="flex gap-2">

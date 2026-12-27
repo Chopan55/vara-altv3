@@ -67,7 +67,7 @@ export default function PerfilPage() {
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <button type="button" onClick={() => void save()} disabled={state === 'saving'}
-                  className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700 disabled:opacity-60">
+                  className="rounded-full bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700 disabled:opacity-60">
                   {state === 'saving' ? 'Guardando…' : 'Guardar cambios'}
                 </button>
                 {state === 'saved' && <span role="status" className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700"><Check size={16} /> Guardado</span>}

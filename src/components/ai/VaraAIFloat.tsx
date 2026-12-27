@@ -144,7 +144,7 @@ export function VaraAIFloat() {
           className={cn(
             'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-20 right-4 z-50',
             'w-[min(380px,calc(100vw-1rem))] max-w-[calc(100vw-1rem)]',
-            'bg-white rounded-3xl border border-cream-line shadow-[0_24px_64px_-16px_rgba(18,55,255,0.30)] flex flex-col overflow-hidden',
+            'bg-white rounded-3xl border border-cream-line shadow-[0_24px_64px_-16px_rgba(10,22,80,0.35)] flex flex-col overflow-hidden',
           )}
           style={{ maxHeight: 'min(620px, calc(100dvh - 7rem))' }}
         >
@@ -292,7 +292,7 @@ export function VaraAIFloat() {
         </div>
       ) : (
         <button type="button" onClick={toggleLive} aria-pressed={false} aria-label="Hablar con Faro"
-          className={cn('fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-50 min-h-12 gap-2 rounded-full px-4 shadow-xl inline-flex items-center justify-center text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-brand-500', voiceOnlyRoute ? 'right-4' : 'right-[4.5rem]')}>
+          className={cn('fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 z-50 min-h-12 gap-2 rounded-full px-4 shadow-xl inline-flex items-center justify-center text-sm font-medium text-white bg-brand-900 hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-brand-500', voiceOnlyRoute ? 'right-4' : 'right-[4.5rem]')}>
           <Mic size={18} aria-hidden="true" />
           <span>Hablar con Faro</span>
         </button>
@@ -310,7 +310,7 @@ export function VaraAIFloat() {
         ref={launcherRef}
         onClick={() => (open ? closePanel() : setOpen(true))}
         className={cn(
-          'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 right-4 z-50 w-12 h-12 min-w-12 rounded-full shadow-[0_8px_24px_-4px_rgba(99,102,216,0.55)] ring-4 ring-white/70',
+          'fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 right-4 z-50 w-12 h-12 min-w-12 rounded-full shadow-[0_8px_24px_-4px_rgba(7,14,51,0.45)] ring-4 ring-white/70',
           'flex items-center justify-center transition-all duration-200',
           (inputFocused || liveActive) && 'hidden',
           voiceOnlyRoute && 'hidden',

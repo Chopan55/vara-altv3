@@ -48,7 +48,7 @@ export function FaqAssistant() {
       </div>
       <form onSubmit={e => { e.preventDefault(); ask(input) }} className="mt-4 flex gap-2">
         <input value={input} onChange={e => setInput(e.target.value)} maxLength={200} placeholder="Escribí tu pregunta" aria-label="Tu pregunta" className="min-w-0 flex-1 rounded-xl border-2 border-slate-100 px-4 py-2.5 text-sm outline-none focus:border-brand-400" />
-        <button type="submit" className="rounded-xl bg-brand-600 px-4 text-sm font-bold text-white hover:bg-brand-700">Preguntar</button>
+        <button type="submit" className="rounded-full bg-brand-600 px-4 text-sm font-bold text-white hover:bg-brand-700">Preguntar</button>
       </form>
     </div>
   )

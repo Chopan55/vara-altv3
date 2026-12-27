@@ -26,6 +26,19 @@ export function locationFromTitle(title?: string): { neighborhood?: string; city
   return { neighborhood, city }
 }
 
+/** Barrio o ciudad de la línea de dirección de una captura: «Honduras 4000, Palermo, Capital Federal» → «Palermo». */
+export function placeFromAddressLine(text: string): string | undefined {
+  for (const line of text.split('\n')) {
+    const parts = line.split(',').map(part => part.trim())
+    if (line.length > 120 || parts.length < 2 || !parts.every(part => PLACE.test(part))) continue
+    if (!REGION.test(parts[parts.length - 1])) continue
+    while (parts.length && REGION.test(parts[parts.length - 1])) parts.pop()
+    const place = parts[parts.length - 1]
+    // Con números es una calle y con más de cuatro palabras, una oración: no se adivina.
+    if (place && !/\d/.test(place) && place.split(/\s+/).length <= 4) return place
+  }
+}
+
 /** Completa barrio y ciudad desde el título, solo si el aviso no trajo ninguno, y lo deja marcado como inferido. */
 export function withLocationFromTitle<T extends { title?: string; neighborhood?: string; city?: string; locationFromTitle?: boolean }>(data: T): T {
   if (data.neighborhood || data.city) return data

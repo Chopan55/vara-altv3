@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowLeft, MapPin, Bed, Bath, Square, Upload, Sparkles, ChevronRight, TrendingUp, AlertCircle, Clock, DollarSign, Zap, Palette, Lightbulb, Layers3, CookingPot, ShowerHead, Sofa, Leaf, House, Package, Wrench, type LucideIcon } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
 import { PropertyJourney } from '@/components/properties/PropertyJourney'
+import { PropertyName } from '@/components/properties/PropertyName'
 import { PropertyVisitReports } from '@/components/visit/PropertyVisitReports'
 import { Badge } from '@/components/ui/Badge'
 import { formatPrice, cn } from '@/lib/utils'
@@ -129,7 +130,7 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
             No encontramos una propiedad tuya con este identificador. Importá un aviso o cargala a mano.
           </p>
           <Link href="/propiedades"
-            className="inline-block bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors">
+            className="inline-block bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold px-4 py-2.5 rounded-full transition-colors">
             Ir a mis propiedades
           </Link>
         </div>
@@ -157,7 +158,9 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
             </Link>
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">
-              <h1 className="font-bold text-slate-900 text-lg leading-tight">{property.title}</h1>
+              {property.source === 'draft'
+                ? <h1 className="font-bold text-slate-900 text-lg leading-tight">{property.title}</h1>
+                : <PropertyName property={property} as="h1" className="font-bold text-slate-900 text-lg leading-tight" onRenamed={() => setReloadTick(t => t + 1)} />}
               <p className="text-xs text-slate-400 flex items-center gap-1 mt-1"><MapPin size={10} />{property.address}, {property.neighborhood}, {property.city}</p>
             </div>
             {property.score && (
@@ -438,7 +441,7 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
               <div className="flex gap-2">
                 <button
                   onClick={() => setResult(null)}
-                  className="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-3 rounded-xl transition-colors"
+                  className="flex-1 bg-brand-900 hover:bg-brand-800 text-white text-xs font-bold py-3 rounded-full transition-colors"
                 >
                   Probar otro cambio
                 </button>
@@ -465,7 +468,7 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
                 ? `Inversión estimada en reformas: USD ${totalMin.toLocaleString()} – ${totalMax.toLocaleString()}. Publicá ahora y mencionalas en el aviso.`
                 : 'Analizá un ambiente con IA para saber qué reformas aumentan el valor antes de publicar.'}
             </p>
-            <Link href="/publicar" className="flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm px-5 py-3 rounded-xl transition-colors">
+            <Link href="/publicar" className="flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm px-5 py-3 rounded-full transition-colors">
               {result ? 'Publicar con estas mejoras' : 'Ir a publicar mi propiedad'} <ChevronRight size={14} />
             </Link>
           </div>
@@ -473,7 +476,7 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
           <div className="bg-slate-900 rounded-2xl p-5">
             <div className="flex items-center gap-2 mb-2"><Zap size={16} className="text-amber-400" /><span className="font-bold text-white text-sm">¿Te interesa esta propiedad?</span></div>
             <p className="text-slate-400 text-xs mb-4">VARA te acompaña en cada paso — documentación, riesgos, costos y profesionales.</p>
-            <Link href="/onboarding" className="flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm px-5 py-3 rounded-xl transition-colors">
+            <Link href="/onboarding" className="flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm px-5 py-3 rounded-full transition-colors">
               Iniciar operación de compra <ChevronRight size={14} />
             </Link>
           </div>

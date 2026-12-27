@@ -233,7 +233,7 @@ export function DecisionHero({ analysis, photo, warnings, onAct, onShare, onScro
 
         <div>
           <button type="button" onClick={() => onAct(nba.type)}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-700 px-5 text-base font-semibold text-white shadow-sm transition hover:bg-brand-800 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-700 px-5 text-base font-semibold text-white shadow-sm transition hover:bg-brand-800 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
             {nba.label} <ArrowRight size={18} aria-hidden="true" />
           </button>
           <p className="mt-2 text-sm text-slate-600">{nba.reason}</p>

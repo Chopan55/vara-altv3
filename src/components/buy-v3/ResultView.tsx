@@ -133,7 +133,7 @@ export function ResultView({
           {!state.photoCondition || state.photoCondition.state === 'idle' ? (
             <>
               <p className="mt-1 text-sm text-slate-600">Puedo revisar si se ve actualizado, cuidado o con señales visibles de actualización. No reemplaza una inspección técnica.</p>
-              <button type="button" onClick={() => void actions.analyzePhotos()} className="mt-3 min-h-11 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Analizar fotos</button>
+              <button type="button" onClick={() => void actions.analyzePhotos()} className="mt-3 min-h-11 rounded-full bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Analizar fotos</button>
             </>
           ) : state.photoCondition.state === 'loading' ? (
             <p role="status" className="mt-1 text-sm text-slate-600">{state.photoCondition.message}</p>
@@ -264,7 +264,7 @@ export function ResultView({
             : 'VARA te arma el plan de compra: qué papeles pedir, cómo ofertar y un estimado de los gastos, para no pagar de más. Con tu escribano o uno que te recomendemos.'}
         </p>
         <button type="button" onClick={follow}
-          className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
+          className="mt-3 inline-flex min-h-11 items-center rounded-full bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
           Preparar mi compra
         </button>
         <p className="mt-2 text-xs text-slate-500">{analysis.subjectProperty.country === 'MX' ? 'Si todavía no tienes cuenta, la creas en el siguiente paso.' : 'Si todavía no tenés cuenta, la creás en el próximo paso.'}</p>
@@ -276,7 +276,7 @@ export function ResultView({
 
       <div className="mt-8 flex flex-wrap items-center gap-3 print:hidden">
         <button type="button" onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 min-h-11">
+          className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 min-h-11">
           <Printer size={14} aria-hidden /> Guardar análisis como PDF
         </button>
         <p className="text-xs text-slate-500">Incluye la fecha del análisis, las fuentes y los supuestos. Tus documentos no se incluyen.</p>

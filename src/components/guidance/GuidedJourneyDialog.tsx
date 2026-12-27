@@ -158,7 +158,7 @@ export function GuidedJourneyDialog({ open, state, onClose, onStart, onNext, onP
                     onClick={() => setGoal(id)}
                     className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition-all active:scale-[0.99] ${goal === id ? 'border-brand-500 bg-brand-50 shadow-sm' : 'border-slate-100 hover:border-brand-200'}`}
                   >
-                    <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${goal === id ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500'}`}>
+                    <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full ${goal === id ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500'}`}>
                       <Icon size={18} aria-hidden="true" />
                     </span>
                     <span>
@@ -247,7 +247,7 @@ export function GuidedJourneyDialog({ open, state, onClose, onStart, onNext, onP
           {choosing ? (
             <>
               {changing && <button type="button" onClick={() => setChanging(false)} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-50">Cancelar</button>}
-              <button type="button" disabled={!goal} onClick={confirmChoice} className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-40">
+              <button type="button" disabled={!goal} onClick={confirmChoice} className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-40">
                 Empezar el recorrido <ArrowRight size={15} aria-hidden="true" />
               </button>
             </>
@@ -260,13 +260,13 @@ export function GuidedJourneyDialog({ open, state, onClose, onStart, onNext, onP
               <button type="button" onClick={() => { onReset(); setGoal(null); onClose() }} className="rounded-xl px-3 py-3 text-xs font-semibold text-slate-500 hover:bg-slate-50 sm:px-2 sm:py-2">Reiniciar</button>
               {step && !finished && (
                 <div className="ml-auto flex gap-2">
-                  <Link href={step.href} onClick={onClose} className="inline-flex items-center rounded-xl border-2 border-brand-100 px-4 py-2.5 text-sm font-bold text-brand-700 hover:bg-brand-50">Ir a verlo</Link>
-                  <button type="button" onClick={onNext} className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-700">
+                  <Link href={step.href} onClick={onClose} className="inline-flex items-center rounded-full border-2 border-brand-100 px-4 py-2.5 text-sm font-bold text-brand-700 hover:bg-brand-50">Ir a verlo</Link>
+                  <button type="button" onClick={onNext} className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-700">
                     Siguiente <ArrowRight size={15} aria-hidden="true" />
                   </button>
                 </div>
               )}
-              {finished && <button type="button" onClick={onClose} className="ml-auto rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700">Listo</button>}
+              {finished && <button type="button" onClick={onClose} className="ml-auto rounded-full bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700">Listo</button>}
             </>
           )}
         </div>

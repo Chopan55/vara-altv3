@@ -27,8 +27,8 @@ export type AuthAudience = 'client' | 'partner'
  * (verde azulado en lugar del índigo). Acá están las clases que cambian por público.
  */
 const THEME = {
-  client: { btn: 'bg-brand-600 hover:bg-brand-700', link: 'text-brand-600', focus: 'focus:border-brand-400' },
-  partner: { btn: 'bg-teal-700 hover:bg-teal-800', link: 'text-teal-700', focus: 'focus:border-teal-500' },
+  client: { btn: 'bg-brand-900 hover:bg-brand-600', link: 'text-brand-600', focus: 'focus:border-brand-400' },
+  partner: { btn: 'bg-brand-900 hover:bg-brand-600', link: 'text-teal-700', focus: 'focus:border-teal-500' },
 } as const
 
 const FIELD_BASE =
@@ -281,7 +281,7 @@ function LoginForm({ audience }: { audience: AuthAudience }) {
 
         <button
           type="submit" disabled={loading}
-          className={`group relative w-full overflow-hidden ${th.btn} disabled:opacity-50 text-white font-bold text-base py-4 rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:scale-[0.99]`}
+          className={`group relative w-full overflow-hidden ${th.btn} disabled:opacity-50 text-white font-bold text-base py-4 rounded-full flex items-center justify-center gap-2 shadow-lg shadow-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 active:scale-[0.99]`}
         >
           {!loading && <span aria-hidden="true" className="vara-shine pointer-events-none absolute inset-0 z-0" />}
           <span className="relative z-10 flex items-center justify-center gap-2">
@@ -430,8 +430,7 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
     <div className="min-h-screen bg-[var(--background)] lg:grid lg:grid-cols-2">
       {/* Panel de marca. En celular se esconde: ahí lo único que importa es el formulario. */}
       <aside
-        className={`relative hidden lg:flex flex-col justify-between text-white p-10 xl:p-14 ${partner ? '' : 'bg-brand-700'}`}
-        style={partner ? { background: 'linear-gradient(160deg,#0b3f3c 0%,#115e59 55%,#0f766e 100%)' } : undefined}
+        className={`relative hidden lg:flex flex-col justify-between gap-8 isolate on-night bg-brand-950 text-white p-10 xl:p-14`}
       >
         {/* Fondo vivo: manchas de luz que se mueven despacio y cosas de la operación flotando. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -439,9 +438,9 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
           <Image src={partner ? '/marketing/ia/login-partner.webp' : '/marketing/ia/login-cliente.webp'} alt="" fill sizes="50vw" className="object-cover opacity-[0.18] mix-blend-luminosity" />
           {/* Video en bucle (se descarga recién al verse) + velo para que el texto blanco cumpla contraste AA. */}
           <LoopVideo src={partner ? '/marketing/video/fondo-partner.mp4' : '/marketing/video/fondo-cliente.mp4'} className="absolute inset-0 h-full w-full object-cover opacity-[0.18] mix-blend-luminosity" />
-          <span className={`absolute inset-0 ${partner ? 'bg-teal-950/35' : 'bg-brand-900/35'}`} />
-          <span className={`vara-drift absolute -left-24 -top-24 h-80 w-80 rounded-full blur-3xl ${partner ? 'bg-teal-300/25' : 'bg-brand-400/30'}`} />
-          <span className={`vara-drift absolute -bottom-28 -right-20 h-96 w-96 rounded-full blur-3xl ${partner ? 'bg-emerald-300/20' : 'bg-sky-400/25'}`} style={{ animationDelay: '-6s' }} />
+          <span className={`absolute inset-0 bg-brand-950/45`} />
+          <span className={`vara-drift absolute -left-24 -top-24 h-80 w-80 rounded-full blur-3xl bg-glow-blue/45`} />
+          <span className={`vara-drift absolute -bottom-28 -right-20 h-96 w-96 rounded-full blur-3xl bg-glow-mint/25`} style={{ animationDelay: '-6s' }} />
           <span className="vara-float absolute right-14 top-24 text-white/20" style={{ ['--r' as string]: '-8deg' }}><Home size={46} /></span>
           <span className="vara-float absolute bottom-40 right-24 text-white/15" style={{ ['--r' as string]: '10deg', animationDelay: '-2s' }}><KeyRound size={38} /></span>
           <span className="vara-float absolute right-1/3 top-1/2 text-white/10" style={{ ['--r' as string]: '4deg', animationDelay: '-4s' }}><FileText size={34} /></span>
@@ -461,35 +460,37 @@ export function AuthScreen({ audience = 'client' }: { audience?: AuthAudience })
 
         <div className="relative max-w-md">
           {partner && (
-            <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+            <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-200 ring-1 ring-white/15">
               <Briefcase size={12} aria-hidden="true" /> Para Visit Partners
             </p>
           )}
-          <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-balance">
-            {partner ? PARTNER_HEADING : CLIENT_HEADING}
+          <h2 className="text-4xl font-black leading-[1.08] tracking-tight text-balance">
+            {partner
+              ? <>Muestra propiedades y acompaña visitas <span className="text-highlight">con respaldo</span>.</>
+              : <>VARA empieza donde <span className="text-highlight">terminan los portales</span>.</>}
           </h2>
-          <p className={`mt-3 leading-relaxed ${partner ? 'text-teal-100' : 'text-brand-200'}`}>
+          <p className={`mt-3 leading-relaxed text-slate-300`}>
             {partner ? PARTNER_SUB : CLIENT_SUB}
           </p>
 
           <ul className="vara-stagger mt-9 space-y-5">
             {valueProps.map(({ icon: Icon, title, detail }) => (
               <li key={title} className="flex gap-3.5">
-                <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-white/15">
+                <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-white/10 text-mint">
                   <Icon size={15} aria-hidden="true" />
                 </span>
                 <div>
                   <p className="font-semibold text-sm">{title}</p>
-                  <p className={`text-[13px] leading-relaxed mt-0.5 ${partner ? 'text-teal-100' : 'text-brand-200'}`}>{detail}</p>
+                  <p className={`text-[13px] leading-relaxed mt-0.5 text-slate-300`}>{detail}</p>
                 </div>
               </li>
             ))}
           </ul>
 
-          {!partner && <p className="mt-7 text-[13px] leading-relaxed text-brand-200">{CLIENT_NOT}</p>}
+          {!partner && <p className="mt-7 text-[13px] leading-relaxed text-slate-300">{CLIENT_NOT}</p>}
         </div>
 
-        <p className={`relative max-w-md text-xs ${partner ? 'text-teal-200' : 'text-brand-300'}`}>
+        <p className={`relative max-w-md text-xs text-slate-400`}>
           {partner
             ? 'El proceso de incorporación tiene siete pasos obligatorios. Cargar documentos no es suficiente para obtener la habilitación.'
             : 'Software cuando alcanza. Personas cuando agregan valor. Especialistas cuando hacen falta. Tu cuenta guarda operaciones, documentos y fotos; sin cuenta, todo vive solo en este navegador.'}

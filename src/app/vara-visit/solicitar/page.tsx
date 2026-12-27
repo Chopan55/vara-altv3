@@ -351,7 +351,7 @@ function SolicitarInner() {
 
           <div className="mt-5 space-y-2">
             <Link href="/mis-visitas"
-              className="block rounded-xl bg-brand-600 hover:bg-brand-700 px-4 py-3 text-center text-sm font-semibold text-white transition-colors">
+              className="block rounded-full bg-brand-600 hover:bg-brand-700 px-4 py-3 text-center text-sm font-semibold text-white transition-colors">
               Ver mis visitas
             </Link>
             <button onClick={() => router.push('/vara-visit')}
@@ -757,17 +757,17 @@ function SolicitarInner() {
                   </p>
                 ) : (
                   <button onClick={joinWaitlist}
-                    className="mt-4 w-full rounded-xl bg-brand-600 hover:bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors">
+                    className="mt-4 w-full rounded-full bg-brand-600 hover:bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors">
                     Avisame cuando haya cobertura acá
                   </button>
                 )}
                 <div className="mt-2 grid sm:grid-cols-2 gap-2">
                   <Link href="/#contacto"
-                    className="rounded-xl bg-white border border-slate-200 hover:border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition-colors">
+                    className="rounded-full bg-white border border-slate-200 hover:border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition-colors">
                     Quiero que VARA me contacte
                   </Link>
                   <Link href="/partner"
-                    className="rounded-xl bg-white border border-slate-200 hover:border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition-colors">
+                    className="rounded-full bg-white border border-slate-200 hover:border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition-colors">
                     Postularme como Visit Partner
                   </Link>
                 </div>
@@ -906,7 +906,7 @@ function SolicitarInner() {
           )}
           {step === 'confirmar' ? (
             <button onClick={submit} disabled={submitting || !canContinue}
-              className="flex-1 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 px-4 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
+              className="flex-1 rounded-full bg-brand-600 hover:bg-brand-700 disabled:opacity-50 px-4 py-3 text-sm font-semibold text-white transition-colors flex items-center justify-center gap-2">
               {submitting
                 ? <><Loader2 size={15} className="animate-spin" aria-hidden="true" /> Registrando…</>
                 : <>Confirmar visita <ArrowRight size={15} aria-hidden="true" /></>}

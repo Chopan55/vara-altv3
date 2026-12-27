@@ -309,7 +309,7 @@ export default function VaraProPage() {
           </p>
           <Link
             href="/asistente"
-            className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 text-xs font-bold py-2.5 px-5 rounded-xl hover:bg-brand-50 transition-colors"
+            className="inline-flex items-center justify-center gap-2 bg-white text-brand-700 text-xs font-bold py-2.5 px-5 rounded-full hover:bg-brand-50 transition-colors"
           >
             <Building2 size={13} /> Solicitar acceso Pro
           </Link>

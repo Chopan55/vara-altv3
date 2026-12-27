@@ -451,7 +451,7 @@ export default function ReportePage() {
       <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3">
         <div className="max-w-2xl mx-auto">
           <button onClick={save} disabled={saving}
-            className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 py-4 text-sm font-bold text-white transition-colors flex items-center justify-center gap-2">
+            className="w-full rounded-full bg-brand-600 hover:bg-brand-700 disabled:opacity-50 py-4 text-sm font-bold text-white transition-colors flex items-center justify-center gap-2">
             {saving
               ? <><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Guardando…</>
               : 'Enviar reporte'}

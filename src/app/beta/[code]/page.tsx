@@ -79,7 +79,7 @@ export default function BetaInvitePage() {
               )}
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link href={state.signedIn ? '/beta/canjear' : accountUrl('/beta/canjear', 'signup')}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-base font-bold text-brand-900 shadow-sm hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-base font-bold text-brand-900 shadow-sm hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                   Empezar con VARA <ArrowRight size={17} aria-hidden="true" />
                 </Link>
                 <span className="text-sm text-brand-100">Gratis durante la beta · sin tarjeta</span>

@@ -6,6 +6,7 @@ import {
   AlertTriangle, ArrowRight, BarChart2, Building2, Calendar, CheckCircle2, CheckSquare, ChevronRight, Clock, DollarSign, FileText, Home,
   Loader2, MapPin, ShieldAlert, Sparkles, Trash2,
 } from 'lucide-react'
+import { NightGlow } from '@/components/ui/NightGlow'
 import { Progress } from '@/components/ui/Progress'
 import { cn, formatPrice } from '@/lib/utils'
 import { priceRef } from '@/lib/market/priceReference'
@@ -67,29 +68,32 @@ export function OperationHeader({ fv, title, place, country, operations, activeI
         </nav>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">{fv.kindLabel}</span>
-        <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold', style.chip)} data-testid="health">
-          <span aria-hidden="true" className={cn('h-1.5 w-1.5 rounded-full', style.dot)} />
-          {fv.healthLabel}
-        </span>
-      </div>
-      <h1 className="mt-1.5 text-2xl font-extrabold leading-tight tracking-tight text-slate-900">{title}</h1>
-      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
-        {place && <span className="flex items-center gap-1"><MapPin size={12} aria-hidden="true" /> {place}</span>}
-        <span>{FLAG[country ?? 'AR']} {COUNTRY_NAME[country ?? 'AR']}</span>
-        <Link href="/configuracion" className="text-xs font-semibold text-brand-600 hover:underline">Cambiar de país</Link>
-      </p>
-      <p className="mt-2 text-sm text-slate-600" data-testid="health-reason">{fv.healthReason}</p>
-
-      <div className="mt-3">
-        <div className="mb-1.5 flex items-center justify-between text-xs">
-          <span className="font-medium text-slate-500">
-            {fv.stage ? `${fv.stage.unit} ${fv.stage.index} de ${fv.stage.total} · ${fv.stage.label}` : 'Sin etapa'}
+      <div className="on-night relative isolate overflow-hidden rounded-[var(--radius-card)] bg-brand-950 p-5 text-white sm:p-7">
+        <NightGlow soft />
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold text-mint">{fv.kindLabel}</span>
+          <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold', style.chip)} data-testid="health">
+            <span aria-hidden="true" className={cn('h-1.5 w-1.5 rounded-full', style.dot)} />
+            {fv.healthLabel}
           </span>
-          <span className="font-bold tabular-nums text-slate-700">{fv.progress}%</span>
         </div>
-        <Progress value={fv.progress} showLabel={false} />
+        <h1 className="mt-1.5 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">{title}</h1>
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/75">
+          {place && <span className="flex items-center gap-1"><MapPin size={12} aria-hidden="true" /> {place}</span>}
+          <span>{FLAG[country ?? 'AR']} {COUNTRY_NAME[country ?? 'AR']}</span>
+          <Link href="/configuracion" className="text-xs font-semibold text-mint underline-offset-2 hover:underline">Cambiar de país</Link>
+        </p>
+        <p className="mt-2 text-sm text-white/85" data-testid="health-reason">{fv.healthReason}</p>
+
+        <div className="mt-5">
+          <div className="mb-1.5 flex items-center justify-between text-xs">
+            <span className="font-medium text-white/75">
+              {fv.stage ? `${fv.stage.unit} ${fv.stage.index} de ${fv.stage.total} · ${fv.stage.label}` : 'Sin etapa'}
+            </span>
+            <span className="font-bold tabular-nums text-white">{fv.progress}%</span>
+          </div>
+          <Progress value={fv.progress} showLabel={false} tone="night" />
+        </div>
       </div>
     </header>
   )
@@ -99,7 +103,7 @@ export function OperationHeader({ fv, title, place, country, operations, activeI
 export function UncertaintyNotice({ items }: { items: Uncertainty[] }) {
   if (items.length === 0) return null
   return (
-    <section aria-label="Lo que falta saber" className="rounded-[var(--radius-panel)] border-b-[length:var(--stick-width)] border-night text-ink bg-pastel-sand px-5 py-4">
+    <section aria-label="Lo que falta saber" className="rounded-[var(--radius-panel)] border border-line shadow-[var(--shadow-card)] text-ink bg-pastel-sand px-5 py-4">
       <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-amber-700">Lo que falta saber</p>
       <ul className="space-y-2">
         {items.map(u => (
@@ -148,7 +152,7 @@ export function UpNextList({ actions }: { actions: NextAction[] }) {
 export function AttentionCard({ items }: { items: AttentionItem[] }) {
   if (items.length === 0) return null
   return (
-    <section aria-label="Lo que frena la operación" className="rounded-[var(--radius-panel)] border-b-[length:var(--stick-width)] border-night text-ink bg-pastel-rose p-5">
+    <section aria-label="Lo que frena la operación" className="rounded-[var(--radius-panel)] border border-line shadow-[var(--shadow-card)] text-ink bg-pastel-rose p-5">
       <div className="mb-2 flex items-center gap-2">
         <ShieldAlert size={15} className="text-red-500" aria-hidden="true" />
         <h2 className="text-sm font-bold text-slate-900">Qué la frena</h2>
@@ -275,7 +279,7 @@ export function DocsRow({ operationId }: { operationId: string }) {
 export function EmptyDashboard() {
   return (
     <div className="mx-auto min-h-[70vh] max-w-xl px-4 py-12">
-      <div className="rounded-[var(--radius-panel)] border-b-[length:var(--stick-width)] border-night bg-pastel-lilac p-7 text-center text-ink">
+      <div className="rounded-[var(--radius-panel)] border border-line shadow-[var(--shadow-card)] bg-pastel-lilac p-7 text-center text-ink">
         <div className="mx-auto mb-4 w-fit"><FaroAvatar size={112} /></div>
         <h1 className="font-display text-2xl font-extrabold tracking-tight">Inicia tu operación</h1>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-soft">
@@ -357,14 +361,14 @@ export function NovedadesWidget({ operationId }: { operationId: string }) {
 
   const icon = (kind: (typeof events)[0]['kind']) => {
     const f = familyOf(kind)
-    if (f === 'DOCUMENT') return <FileText size={12} className="text-blue-500" />
+    if (f === 'DOCUMENT') return <FileText size={12} className="text-brand-500" />
     if (f === 'OFFER') return <DollarSign size={12} className="text-green-500" />
     if (f === 'PROPERTY') return <Home size={12} className="text-brand-500" />
     return <Clock size={12} className="text-slate-400" />
   }
 
   return (
-    <section aria-label="Novedades" className="overflow-hidden rounded-[var(--radius-panel)] border-b-[length:var(--stick-width)] border-night text-ink bg-pastel-lilac">
+    <section aria-label="Novedades" className="overflow-hidden rounded-[var(--radius-panel)] border border-line shadow-[var(--shadow-card)] text-ink bg-pastel-lilac">
       <div className="flex items-center gap-2 border-b border-slate-50 bg-brand-50/40 px-4 py-3">
         <Sparkles size={13} className="text-brand-500" aria-hidden="true" />
         <h2 className="text-sm font-semibold text-slate-800">

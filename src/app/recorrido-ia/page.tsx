@@ -104,7 +104,7 @@ export default function RecorridoIAPage() {
         {loaded && photos.length === 0 && (
           <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-6">
             <p className="text-sm text-slate-700">Todavía no subiste fotos. Cargalas en “Mi propiedad”.</p>
-            <Link href="/publicar" className="mt-4 inline-block rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Subir fotos</Link>
+            <Link href="/publicar" className="mt-4 inline-block rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Subir fotos</Link>
           </div>
         )}
 
@@ -130,7 +130,7 @@ export default function RecorridoIAPage() {
               <p className="text-sm text-slate-800"><span className="font-semibold">{picked.length}</span> {picked.length === 1 ? 'clip' : 'clips'} de {CLIP_SECONDS} segundos · costo estimado <span className="font-semibold">{money(cost)}</span></p>
               <p className="mt-1 text-[11px] text-slate-500">Cálculo con la tarifa publicada por Google para su modelo de video (Gemini Omni 1.2 Flash, 720p). El cobro lo hace Google a la cuenta donde está la clave, solo por los clips que salen bien. Verificá la tarifa vigente en su página de precios.</p>
               <label className="mt-3 flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" className="mt-0.5" checked={accepted} onChange={e => setAccepted(e.target.checked)} disabled={running} /> Entiendo que cada clip generado se cobra y que hay un límite de 10 clips por día.</label>
-              <button type="button" onClick={generate} disabled={picked.length === 0 || !accepted || running} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"><Sparkles size={14} /> {running ? 'Generando…' : 'Generar recorrido'}</button>
+              <button type="button" onClick={generate} disabled={picked.length === 0 || !accepted || running} className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"><Sparkles size={14} /> {running ? 'Generando…' : 'Generar recorrido'}</button>
               {running && <p className="mt-2 text-xs text-slate-500">Dejá esta pestaña abierta. Cada clip puede tardar entre unos segundos y varios minutos.</p>}
             </section>
             {error && <p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}

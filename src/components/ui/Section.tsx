@@ -1,11 +1,12 @@
 import { cn } from '@/lib/utils'
+import { NightGlow } from '@/components/ui/NightGlow'
 
 type Tone = 'base' | 'alt' | 'brand'
 
 const TONE: Record<Tone, string> = {
   base: 'bg-surface text-ink',
   alt: 'bg-surface-alt text-ink',
-  brand: 'bg-brand-900 text-white',
+  brand: 'on-night bg-brand-950 text-white',
 }
 
 interface Props {
@@ -26,8 +27,10 @@ export function Section({ id, tone = 'base', space = 'lg', width = 'normal', cla
     <section id={id} className={cn(
       TONE[tone], space === 'lg' ? 'py-20 md:py-28' : 'py-12 md:py-16',
       // Secciones de otro color se montan sobre la anterior con borde superior curvo.
+      tone === 'brand' && 'isolate overflow-hidden',
       tone !== 'base' && 'relative -mt-8 rounded-t-[2rem] md:-mt-12 md:rounded-t-[3.5rem]',
     )}>
+      {tone === 'brand' && <NightGlow />}
       <div className={cn('mx-auto px-5 md:px-8', WIDTH[width], className)}>{children}</div>
     </section>
   )

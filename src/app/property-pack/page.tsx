@@ -51,7 +51,7 @@ export default function PropertyPackPage() {
       <div className="mx-auto max-w-3xl px-5 py-6">
         <div className="mb-6 flex items-center justify-between print:hidden">
           <Link href="/publicar" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft size={14} /> Volver a Mi propiedad</Link>
-          <button type="button" onClick={() => window.print()} disabled={!canExport} className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"><Printer size={14} /> Guardar como PDF</button>
+          <button type="button" onClick={() => window.print()} disabled={!canExport} className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"><Printer size={14} /> Guardar como PDF</button>
         </div>
 
         {!pack.isEmpty && (

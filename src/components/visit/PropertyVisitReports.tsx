@@ -84,7 +84,7 @@ export function PropertyVisitReports({ propertyId, mode }: { propertyId: string;
               : '¿No podés ir o querés otra mirada? Un Visit Partner verificado va con un checklist y te deja hechos, no opiniones. Acá vas a ver qué significa cada hallazgo y qué preguntarle al vendedor.'}
           </p>
           <Link href={requestHref}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-sun)] hover:bg-[var(--color-sun-hover)] px-4 py-2.5 text-sm font-bold text-ink transition-colors">
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-sun)] hover:bg-[var(--color-sun-hover)] px-4 py-2.5 text-sm font-bold text-ink transition-colors">
             Pedir una visita para esta casa <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
