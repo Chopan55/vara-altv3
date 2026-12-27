@@ -81,7 +81,7 @@ export const GUIDES: Guide[] = [
     meta: { necesitas: 'Una cuenta en VARA, los datos y fotos de tu propiedad.', tarda: 'Unos 20 minutos para armar el aviso.', resultado: 'Tu aviso listo para publicar en el portal que elijas.' },
     icon: KeyRound,
     title: 'Vender tu propiedad',
-    intro: 'Juntas los papeles y armas tu aviso. Lo publicas tú, sin inmobiliaria.',
+    intro: 'Juntas los papeles y armas tu aviso. Lo publicas tú, donde elijas.',
     steps: [
       { title: 'Elige «Quiero vender»', body: <>Al crear tu operación, elige <B>Quiero vender</B>. En <strong>Preparar la venta</strong> toca <B>Empezar una venta</B> y marca los papeles que ya tienes.</> },
       { title: 'Arma tu aviso en 3 pasos', body: <>En <strong>Preparar publicación</strong>: <B>Preparación</B> (datos, fotos y descripción), <B>Revisión</B> y <B>Publicación</B>.</>, img: { src: `${M}15-publicar.jpg`, alt: 'Preparar publicación en tres pasos: preparación, revisión y publicación' } },
