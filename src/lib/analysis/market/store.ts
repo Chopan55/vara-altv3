@@ -13,6 +13,7 @@
 
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
+import { cabaBarrio } from '../caba'
 import { norm } from '../normalize'
 import type { ListingCurrency, ListingFacts } from '../types'
 
@@ -79,7 +80,9 @@ const eq = (a?: string, b?: string) => !!a && !!b && norm(a) === norm(b)
 
 export function matchesZone(l: ListingFacts, q: ZoneQuery): boolean {
   if (!q.city && !q.neighborhood && !q.community) return false
-  return eq(l.community, q.community) || eq(l.neighborhood, q.neighborhood) || eq(l.city, q.city)
+  if (eq(l.community, q.community) || eq(l.neighborhood, q.neighborhood) || eq(l.city, q.city)) return true
+  const barrio = cabaBarrio(q)
+  return !!barrio && cabaBarrio(l) === barrio
 }
 
 interface FileShape { lastSweepAt: string | null; listings: Record<string, StoredListing> }
