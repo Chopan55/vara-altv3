@@ -103,8 +103,11 @@ export function AnalyzeSection() {
       title="Antes de comprar, conocé el costo total y el precio frente a avisos parecidos."
       body="Pegás el aviso y VARA te muestra el costo real de adquirir esa propiedad y cómo se ubica frente al mercado de la zona."
       points={['Costo real de adquisición, no solo el precio de lista', 'Comparación con la referencia de mercado (estimada)', 'Margen de negociación sugerido']}
-      src="/marketing/real/propiedad.jpg"
-      alt="Ficha de propiedad en VARA con costo real de adquisición y posición frente al mercado"
+      src="/marketing/real/analizar-noche.webp"
+      width={1600}
+      height={1000}
+      mobile={{ src: '/marketing/real/analizar-noche-celular.webp', width: 780, height: 1480 }}
+      alt="Análisis de un aviso en VARA: precio publicado, costo total estimado y rango de avisos comparables"
     />
   )
 }
