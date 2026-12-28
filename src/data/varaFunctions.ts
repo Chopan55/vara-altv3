@@ -1,7 +1,7 @@
 /**
  * «Todo lo que VARA hace por vos»: las funciones que se muestran en Inicio.
  * Las cifras salen de la base de conocimiento; tests/varaFunctions.test.ts las compara con ella.
- * No anunciar experiencias o casos reales de negociación: la base no los tiene.
+ * Los casos reales son pocos (knowledge/casesAr.ts): no anunciar experiencias de negociación como volumen.
  */
 export interface VaraFunction { title: string; what: string; gain: string; href: string; image: string }
 
@@ -18,6 +18,6 @@ export const VARA_FUNCTIONS: VaraFunction[] = [
 ]
 
 export const VARA_CONTENT = {
-  AR: { total: 141, risk: 63, architect: 35, decor: 29, process: 14, laws: 15, lawExamples: 'Código Civil y Comercial, Ley 17.801 del Registro de la Propiedad y Ley 24.240 de defensa del consumidor' },
+  AR: { total: 145, risk: 67, architect: 35, decor: 29, process: 14, laws: 15, lawExamples: 'Código Civil y Comercial, Ley 17.801 del Registro de la Propiedad y Ley 24.240 de defensa del consumidor' },
   MX: { total: 131, risk: 53, architect: 36, decor: 29, process: 13, laws: 15, lawExamples: 'Código Civil Federal, Ley Federal de Protección al Consumidor y NOM-247-SE-2021' },
 } as const
