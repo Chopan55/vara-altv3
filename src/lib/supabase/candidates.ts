@@ -83,6 +83,7 @@ export async function updateCandidate(
   const row: Partial<PropertyRow> = {}
   if (patch.status !== undefined) row.candidate_status = patch.status
   if (patch.title !== undefined) row.title = patch.title
+  if (patch.images !== undefined) row.remote_images = patch.images
   if ('userNotes' in patch) row.user_notes = patch.userNotes ?? null
   if ('discardReason' in patch) row.discard_reason = patch.discardReason ?? null
   if ('promotedOperationId' in patch) {

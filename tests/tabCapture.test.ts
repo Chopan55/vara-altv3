@@ -56,7 +56,7 @@ describe('datos repartidos en varias capturas', () => {
 describe('ubicación y título en las capturas', () => {
   it('toma el barrio de la línea de dirección y salta el título genérico', () => {
     expect(listingCaptureFacts('Departamento en venta\n3 ambientes con balcón al frente\nUS$ 120.000\nHonduras 4000, Palermo, Capital Federal, Capital Federal'))
-      .toMatchObject({ title: '3 ambientes con balcón al frente', where: 'Palermo' })
+      .toMatchObject({ title: '3 ambientes con balcón al frente', where: 'Palermo, Capital Federal' })
   })
 
   it('no inventa el barrio', () => {

@@ -127,7 +127,7 @@ export function ResultView({
 
       <VisitPreparation key={analysis.subjectProperty.id} subject={analysis.subjectProperty} />
 
-      {state.subject?.photos.length ? (
+      {state.subject?.photos.some(url => url.startsWith('https:')) ? (
         <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-5 print:hidden" aria-labelledby="photo-condition-title">
           <h2 id="photo-condition-title" className="text-base font-semibold text-slate-900">Estado visible en las fotos</h2>
           {!state.photoCondition || state.photoCondition.state === 'idle' ? (

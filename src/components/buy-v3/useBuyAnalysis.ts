@@ -30,6 +30,7 @@ import type {
   ComparableEvidence, ExtractionQuality, PropertyAnalysis, SubjectProperty,
 } from '@/lib/analysis/types'
 import type { PhotoConditionResult } from '@/lib/analysis/photoCondition'
+import { splitWhere } from '@/lib/scrape/locationFromTitle'
 import type { ManualListing } from './ManualForm'
 import { resolveProvinceCode } from '@/lib/regulations'
 import { ENTRY_COPY } from '@/lib/copy'
@@ -289,11 +290,11 @@ export function useBuyAnalysis() {
     const { data, warnings } = reviewSurfaces({
       title: m.title ?? (where ? `Propiedad en ${where}` : 'Propiedad'),
       price: m.price, currency: m.currency, coveredM2: m.coveredM2, bedrooms: m.bedrooms,
-      totalM2: m.totalM2, rooms: m.rooms, bathrooms: m.bathrooms, city: where,
+      totalM2: m.totalM2, rooms: m.rooms, bathrooms: m.bathrooms, ...splitWhere(where),
     })
     setState({ ...INITIAL, phase: 'analyzing', url, warnings })
     const scrape: ScrapeResult = {
-      status: 'partial', url, portal: detectListingPortal(url), method, data, photos: [], missingFields: [], warnings,
+      status: 'partial', url, portal: detectListingPortal(url), method, data, photos: m.photo ? [m.photo] : [], missingFields: [], warnings,
     }
     await run(scrape, false, seq)
   }, [ev, run])
@@ -352,7 +353,7 @@ export function useBuyAnalysis() {
   }, [searchOnline, state.analysis?.subjectProperty])
 
   const analyzePhotos = useCallback(async () => {
-    const photos = state.subject?.photos.filter(Boolean).slice(0, 6) ?? []
+    const photos = state.subject?.photos.filter(photo => /^https:/.test(photo)).slice(0, 6) ?? []
     if (!photos.length) return
     setState(s => ({ ...s, photoCondition: { state: 'loading', message: 'Analizando el estado visible en las fotos…' } }))
     try {

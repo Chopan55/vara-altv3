@@ -1,4 +1,5 @@
 'use client'
+import { ListingPhoto } from '@/components/properties/PropertyPhoto'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { FaroAvatar } from '@/components/ai/FaroAvatar'
@@ -176,16 +177,11 @@ export function PropertyCard({ property, label }: { property: DashboardProperty;
   return (
     <section aria-label={label} className="overflow-hidden rounded-[var(--radius-panel)] border border-cream-line bg-white">
       <div className="flex gap-3 p-4">
-        {property.images?.[0] ? (
-          <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl bg-slate-100">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={property.images[0]} alt="" className="h-full w-full object-cover" />
-          </div>
-        ) : (
+        <ListingPhoto src={property.images?.[0]} alt="" className="h-20 w-20 flex-shrink-0 rounded-xl bg-slate-100 object-cover" fallback={
           <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-xl bg-slate-50">
             <Building2 size={20} className="text-slate-300" aria-hidden="true" />
           </div>
-        )}
+        } />
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
           <p className="truncate text-sm font-bold leading-tight text-slate-900">{property.title}</p>
