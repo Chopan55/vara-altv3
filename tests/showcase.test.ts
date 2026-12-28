@@ -4,8 +4,10 @@ import { flattenSubject, listingFromScrape } from '@/lib/analysis/normalize'
 import { analyzeProperty } from '@/lib/analysis/run'
 import { calculatePrice } from '@/lib/analysis/priceIntelligence'
 import { parseListingText } from '@/lib/scrape/parseText'
-import { buildShowcase, planScenes, shortPrice } from '@/lib/video/showcase/data'
+import { BEAT, DROP, buildShowcase, planScenes, shortPrice } from '@/lib/video/showcase/data'
 import { listingHighlights } from '@/lib/video/showcase/highlights'
+import { normalizeDepth } from '@/lib/video/showcase/loadPhotos'
+import { openness, roomDepth, sample } from '@/lib/video/showcase/photo'
 
 const scrape = (url: string, text: string, portal: string) => {
   const data = parseListingText(text, { mx: portal === 'Inmuebles24' }), loc = exampleLocation(text)
@@ -48,27 +50,39 @@ describe('video 3D del análisis', () => {
     expect(Math.max(...c.usedValues)).toBeGreaterThanOrEqual(c.band!.median)
   })
 
-  it('sin avisos suficientes no hay banda ni porcentaje, y se explica', async () => {
+  it('sin avisos suficientes, el video es solo de la propiedad: ni compara ni nombra lo que falta', async () => {
     for (const n of [0, 1]) {
       const d = buildShowcase(await example('vicente-lopez', n))
-      expect(d.confidence).toBe('INSUFFICIENT')
       expect(d.band).toBeNull()
       expect(d.difference).toBeNull()
       expect(d.towers).toEqual([])
-      expect(d.stats.join(' ')).not.toMatch(/avisos|superficie/)
-      const ids = planScenes(d).scenes.map(s => s.id)
-      expect(ids).toContain('nobase')
-      expect(ids).not.toContain('number')
-      expect(ids).not.toContain('compare')
+      expect(d.stats).toEqual([])
+      const { scenes, skip, duration } = planScenes(d)
+      const ids = scenes.map(s => s.id)
+      for (const id of ['market', 'compare', 'number', 'stats'] as const) expect(ids).not.toContain(id)
+      expect(scenes.map(s => `${s.big} ${s.sub}`).join(' ')).not.toMatch(/falta|todavía|sin |confianza|señal/i)
+      // La música salta para terminar en el mismo golpe final.
+      expect(skip).not.toBeNull()
+      expect(duration - skip!.at).toBe(29 - skip!.to)
     }
   })
 
-  it('las escenas van seguidas y cubren todo el video', async () => {
-    const { scenes, duration } = planScenes(buildShowcase(await example('palermo')))
+  it('sin dictamen firme cierra con la propiedad, no con «sin señal clara»', async () => {
+    const d = buildShowcase(await example('palermo'))
+    const last = (x: typeof d) => planScenes(x).scenes.find(s => s.id === 'verdict')!.big
+    expect(last({ ...d, verdict: 'UNDETERMINED' })).toBe(d.title)
+    expect(last({ ...d, confidence: 'MEDIUM', verdict: 'CAUTION', verdictLabel: 'Con cuidado' })).toBe('Con cuidado')
+  })
+
+  it.each(EXAMPLES.map(e => e.id))('%s: las escenas van seguidas, en el pulso, y la ciudad se abre en el golpe de la música', async id => {
+    const { scenes, duration, skip } = planScenes(buildShowcase(await example(id)))
     expect(scenes[0].start).toBe(0)
     scenes.slice(1).forEach((s, i) => expect(s.start).toBe(scenes[i].end))
-    expect(scenes[scenes.length - 1].end).toBe(duration)
-    expect(duration).toBeLessThan(40)
+    scenes.forEach(s => { expect(s.end).toBeGreaterThan(s.start); expect((s.start / BEAT) % 1).toBe(0) })
+    expect(scenes.find(s => s.id !== 'shot')!.start).toBe(DROP)
+    expect(scenes.find(s => s.id === 'verdict')!.start).toBe(24)
+    expect(duration).toBe(29)
+    expect(skip).toBeNull()
   })
 
   it('rótulos cortos de precio', () => {
@@ -85,5 +99,16 @@ describe('lo que destaca el aviso', () => {
   })
   it('un parque o jardín cercano no es de la propiedad', () => {
     expect(listingHighlights('A metros del Jardín Botánico y del parque Las Heras')).toEqual([])
+  })
+})
+
+describe('profundidad de las fotos', () => {
+  it('lleva la salida del modelo a 0–1 y distingue exterior de interior', () => {
+    const outside = normalizeDepth(Float32Array.from({ length: 1000 }, (_, i) => (i < 500 ? 0 : i)), 50, 20)
+    expect(Math.min(...outside.data)).toBe(0)
+    expect(Math.max(...outside.data)).toBe(1)
+    expect(openness(outside)).toBeGreaterThan(0.4)
+    const room = roomDepth()
+    expect(sample(room, 0.02, 0.98)).toBeGreaterThan(sample(room, 0.5, 0.45))
   })
 })

@@ -9,6 +9,7 @@ node_modules
 out/
 build/
 /public/ocr-assets/
+/public/video/ort/
 
 # env files
 .env

@@ -37,6 +37,7 @@ export default defineConfig([
     'next-env.d.ts',
     'coverage/**',
     'public/ocr-assets/**',
+    'public/video/ort/**',
     // Script de Node suelto (CommonJS), fuera de la app; lo cubre tests/controlInstagram.test.ts.
     'agent/*.cjs',
   ]),

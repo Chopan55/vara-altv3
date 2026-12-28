@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/utils'
 import type { PropertyAnalysis } from '@/lib/analysis/types'
 import { buildShowcase, planScenes } from '@/lib/video/showcase/data'
-import type { ShowcaseFormat, ShowcaseRenderer } from '@/lib/video/showcase'
+import type { ShowcaseFormat, ShowcasePhoto, ShowcaseRenderer } from '@/lib/video/showcase'
 
 const FORMATS: { id: ShowcaseFormat; label: string }[] = [
   { id: 'vertical', label: 'Vertical' },
@@ -14,10 +14,13 @@ const FORMATS: { id: ShowcaseFormat; label: string }[] = [
 ]
 
 /** Video 3D del análisis. El motor 3D se descarga recién al abrirlo, para no pesar en el resultado. */
-export function ShowcaseVideo({ analysis }: { analysis: PropertyAnalysis }) {
+export function ShowcaseVideo({ analysis, photos }: { analysis: PropertyAnalysis; photos: string[] }) {
   const data = useMemo(() => buildShowcase(analysis), [analysis])
   const duration = useMemo(() => planScenes(data).duration, [data])
+  const urls = photos.join('\n')
   const [open, setOpen] = useState(false)
+  const [loaded, setLoaded] = useState<ShowcasePhoto[] | null>(null)
+  const [step, setStep] = useState<string | null>(null)
   const [format, setFormat] = useState<ShowcaseFormat>('vertical')
   const [music, setMusic] = useState(true)
   const [ready, setReady] = useState(false)
@@ -31,9 +34,26 @@ export function ShowcaseVideo({ analysis }: { analysis: PropertyAnalysis }) {
   const audio = useRef<{ ctx: AudioContext; buffer: AudioBuffer } | null>(null)
   const abort = useRef<AbortController | null>(null)
 
+  // Fotos del aviso con su profundidad. Se piden una sola vez, recién al abrir el video.
+  useEffect(() => {
+    if (!open) return
+    const ctl = new AbortController()
+    void (async () => {
+      let list: ShowcasePhoto[] = []
+      try {
+        const { loadShowcasePhotos } = await import('@/lib/video/showcase/loadPhotos')
+        list = await loadShowcasePhotos(urls ? urls.split('\n') : [], { signal: ctl.signal, onProgress: (n, total) => setStep(`Armando las fotos en 3D: ${Math.min(n + 1, total)} de ${total}…`) })
+      } catch { /* sin fotos, el video arranca en la ciudad */ }
+      if (ctl.signal.aborted) return
+      setStep(null)
+      setLoaded(list)
+    })()
+    return () => ctl.abort()
+  }, [open, urls])
+
   // Prepara la escena; se rehace al cambiar de formato.
   useEffect(() => {
-    if (!open || !canvas.current) return
+    if (!open || !loaded || !canvas.current) return
     let alive = true
     setReady(false)
     setError(null)
@@ -41,12 +61,12 @@ export function ShowcaseVideo({ analysis }: { analysis: PropertyAnalysis }) {
       try {
         const { createShowcase } = await import('@/lib/video/showcase')
         if (!alive || !canvas.current) return
-        const p = await createShowcase(data, format, { scale: 0.6, canvas: canvas.current })
+        const p = await createShowcase(data, format, { scale: 0.6, canvas: canvas.current, photos: loaded })
         if (!alive) return p.dispose()
         player.current = p
         // Con «menos movimiento» no arranca solo: queda el cuadro de la comparación.
         const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-        if (calm && at.current === 0) at.current = planScenes(data).scenes.find(s => s.id === 'verdict')!.start - 0.6
+        if (calm && at.current === 0) at.current = planScenes(data).scenes.find(s => s.id === 'rush')!.start - 0.6
         p.draw(at.current)
         setTime(at.current)
         setReady(true)
@@ -56,7 +76,7 @@ export function ShowcaseVideo({ analysis }: { analysis: PropertyAnalysis }) {
       }
     })()
     return () => { alive = false; player.current?.dispose(); player.current = null }
-  }, [open, format, data])
+  }, [open, format, data, loaded])
 
   // Reloj de reproducción, con la música enganchada al mismo instante.
   useEffect(() => {
@@ -79,7 +99,7 @@ export function ShowcaseVideo({ analysis }: { analysis: PropertyAnalysis }) {
       try {
         if (!audio.current || Math.abs(audio.current.buffer.duration - duration) > 0.1) {
           const { soundtrack } = await import('@/lib/video/showcase/export')
-          const buffer = await soundtrack(duration)
+          const buffer = await soundtrack(data)
           audio.current = { ctx: audio.current?.ctx ?? new AudioContext(), buffer }
         }
         if (stopped) return
@@ -95,7 +115,7 @@ export function ShowcaseVideo({ analysis }: { analysis: PropertyAnalysis }) {
     const hidden = () => { if (document.hidden) setPlaying(false) }
     document.addEventListener('visibilitychange', hidden)
     return () => { stopped = true; cancelAnimationFrame(raf); source?.stop(); document.removeEventListener('visibilitychange', hidden) }
-  }, [playing, ready, music, duration])
+  }, [playing, ready, music, duration, data])
 
   useEffect(() => () => { abort.current?.abort(); void audio.current?.ctx.close() }, [])
 
@@ -109,7 +129,7 @@ export function ShowcaseVideo({ analysis }: { analysis: PropertyAnalysis }) {
     abort.current = ctl
     try {
       const { exportShowcase } = await import('@/lib/video/showcase/export')
-      const blob = await exportShowcase(data, { format, music, signal: ctl.signal, onProgress: p => setProgress(Math.floor(p * 100)) })
+      const blob = await exportShowcase(data, { format, music, photos: loaded ?? [], signal: ctl.signal, onProgress: p => setProgress(Math.floor(p * 100)) })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
@@ -121,7 +141,7 @@ export function ShowcaseVideo({ analysis }: { analysis: PropertyAnalysis }) {
     } finally {
       setProgress(null)
     }
-  }, [data, format, music])
+  }, [data, format, music, loaded])
 
   const busy = progress !== null
   return (
@@ -130,7 +150,7 @@ export function ShowcaseVideo({ analysis }: { analysis: PropertyAnalysis }) {
         <div className="max-w-md">
           <h2 id="showcase-title" className="flex items-center gap-2 text-lg font-bold"><Box className="h-5 w-5 text-mint" aria-hidden />El análisis en 3D</h2>
           <p className="mt-1 text-sm text-brand-100">
-            {data.band ? 'La propiedad y su precio frente a los avisos parecidos, en un video corto para ver o compartir.' : 'La propiedad en un video corto. Todavía no hay avisos suficientes para comparar el precio, y el video lo dice.'}
+            {data.band ? 'La propiedad y su precio frente a los avisos parecidos, en un video corto para ver o descargar.' : 'La propiedad en un video corto para ver o descargar.'}
           </p>
         </div>
         {!open && <Button variant="sun" onClick={() => setOpen(true)}><Play className="h-4 w-4" aria-hidden />Ver el video</Button>}
@@ -140,7 +160,7 @@ export function ShowcaseVideo({ analysis }: { analysis: PropertyAnalysis }) {
         <div className="mt-5">
           <div className={cn('relative mx-auto overflow-hidden rounded-2xl bg-black/30 ring-1 ring-white/10', format === 'vertical' ? 'aspect-[9/16] max-w-[340px]' : 'aspect-video')}>
             <canvas ref={canvas} className="h-full w-full" role="img" aria-label={`${data.title} en ${data.place}. ${data.headline}`} />
-            {!ready && !error && <p role="status" className="absolute inset-0 grid place-items-center text-sm text-brand-100">Preparando la vista 3D…</p>}
+            {!ready && !error && <p role="status" className="absolute inset-0 grid place-items-center text-sm text-brand-100">{step ?? 'Preparando la vista 3D…'}</p>}
           </div>
 
           <div className="mx-auto mt-3 flex max-w-xl items-center gap-3">

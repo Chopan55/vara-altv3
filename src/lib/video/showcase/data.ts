@@ -3,12 +3,12 @@
  *
  * Módulo puro (sin navegador ni three.js). Todo número sale de `PropertyAnalysis`: el video no calcula precios,
  * los muestra. Los valores de cada aviso se piden al mismo motor con los mismos datos, así las torres y la
- * banda siempre coinciden. Si la confianza es baja lo dice, y si no hay base para comparar no muestra ni banda ni %.
+ * banda siempre coinciden. Si no hay base para comparar no hay banda, torres ni %.
  */
 import { flattenSubject } from '@/lib/analysis/normalize'
 import { calculatePrice } from '@/lib/analysis/priceIntelligence'
 import type { Confidence, ListingCurrency, PropertyAnalysis, PropertyKind, Verdict } from '@/lib/analysis/types'
-import { CONFIDENCE_TEXT, KIND_TEXT, VERDICT_STYLE, money } from '@/components/buy-v3/format'
+import { KIND_TEXT, VERDICT_STYLE, money } from '@/components/buy-v3/format'
 import { listingHighlights } from './highlights'
 
 export interface Tower { value: number; subject: boolean }
@@ -36,12 +36,9 @@ export interface ShowcaseData {
   difference: { text: string; side: 'por debajo' | 'por encima' | 'en línea'; inRange: boolean } | null
   stats: string[]
   confidence: Confidence
-  confidenceText: string
-  confidenceReason: string | null
   verdict: Verdict
   verdictLabel: string
   headline: string
-  pending: string
   date: string
 }
 
@@ -94,24 +91,17 @@ export function buildShowcase(a: PropertyAnalysis): ShowcaseData {
     const dearer = calc.usedValues.filter(v => v > ask.amount).length
     const cheaper = calc.usedValues.filter(v => v < ask.amount).length
     const size = sized ? ', a igual tamaño' : ''
-    stats.push(dearer >= cheaper ? `Pide menos que ${dearer} de ${n} avisos${size}` : `Pide más que ${cheaper} de ${n} avisos${size}`)
+    stats.push(dearer >= cheaper ? `Pide menos que ${dearer} de ${n}${size}` : `Pide más que ${cheaper} de ${n}${size}`)
     const areas = calc.used.map(c => c.listing.coveredArea).filter((x): x is number => !!x)
     if (f.coveredArea && areas.length === n) {
       const smaller = areas.filter(x => x < f.coveredArea!).length
       const bigger = areas.filter(x => x > f.coveredArea!).length
-      stats.push(smaller >= bigger ? `Tiene más superficie que ${smaller} de ${n}` : `Tiene menos superficie que ${bigger} de ${n}`)
+      stats.push(smaller >= bigger ? `Más superficie que ${smaller} de ${n}` : `Menos superficie que ${bigger} de ${n}`)
     }
-  }
-  const total = a.estimatedTransactionCost.totalRange
-  if (total) {
-    const round = (x: number) => Math.round(x / 100) * 100
-    stats.push(`Con gastos, estimado: ${money(round(total.min), total.currency)} a ${round(total.max).toLocaleString(localeOf(total.currency))}`)
   }
 
   const place = [f.community, f.neighborhood, f.city].filter((x, i, all): x is string => !!x && all.indexOf(x) === i).slice(0, 2).join(', ')
   const kind = f.kind ?? 'other'
-  // La primera razón es el conteo de avisos, que el video ya muestra: con base débil interesa la que la bajó.
-  const reasons = p.confidenceReasons
   return {
     kind,
     place: place || (mx ? 'México' : 'Argentina'),
@@ -129,32 +119,73 @@ export function buildShowcase(a: PropertyAnalysis): ShowcaseData {
     difference,
     stats,
     confidence: p.confidence,
-    confidenceText: `Confianza ${CONFIDENCE_TEXT[p.confidence].toLowerCase()}`,
-    confidenceReason: (p.confidence === 'INSUFFICIENT' ? reasons[0] : reasons[1]) ?? null,
     verdict: a.conclusion.verdict,
     verdictLabel: VERDICT_STYLE[a.conclusion.verdict].label,
     headline: a.conclusion.headline,
-    pending: a.conclusion.unknown,
     date: new Date(a.generatedAt).toLocaleDateString(mx ? 'es-MX' : 'es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: mx ? 'America/Mexico_City' : 'America/Argentina/Buenos_Aires' }),
   }
 }
 
 // ───────────────────────── Guion ─────────────────────────
 
-export type SceneId = 'title' | 'facts' | 'highlights' | 'scan' | 'compare' | 'number' | 'nobase' | 'verdict' | 'outro'
-export interface Scene { id: SceneId; start: number; end: number }
+/** La pista tiene 120 pulsos por minuto: todos los cortes caen en un pulso. */
+export const BEAT = 0.5
+/** Golpe fuerte de la música: ahí se abre la ciudad. */
+export const DROP = 8
 
-/** Escenas en orden. Sin base para comparar, el lugar del número lo ocupa la explicación de por qué no hay. */
-export function planScenes(d: ShowcaseData): { scenes: Scene[]; duration: number } {
-  const plan: [SceneId, number][] = [['title', 3.4], ['facts', 4.8]]
-  if (d.highlights.length) plan.push(['highlights', 3.4])
-  plan.push(['scan', 3.2])
-  if (d.band) {
-    plan.push(['compare', 5.6])
-    if (d.difference) plan.push(['number', 4.6])
-  } else plan.push(['nobase', 4.8])
-  plan.push(['verdict', 4.6], ['outro', 2.8])
+export type SceneId = 'shot' | 'price' | 'market' | 'compare' | 'number' | 'stats' | 'gallery' | 'rush' | 'verdict' | 'outro'
+export interface Scene {
+  id: SceneId
+  start: number
+  end: number
+  /** Texto grande y bajada (solo en 'shot' y 'verdict'). */
+  big?: string
+  sub?: string
+  /** Pide una foto exterior si el aviso tiene alguna. */
+  open?: boolean
+}
+
+const OUTDOOR = /balc|terraza|vista|patio|jard|frente|pileta|alberca|parrilla|quincho/i
+
+/** Planos de la apertura: la zona, los números de la propiedad y lo que el aviso destaca. Solo lo que hay. */
+function openingShots(d: ShowcaseData): Pick<Scene, 'big' | 'sub' | 'open'>[] {
+  const facts = d.facts.filter(f => !/^(años?|baño)$/.test(f.label)).slice(0, 3).map(f => {
+    if (f.label === 'a estrenar') return { big: 'A estrenar' }
+    const [unit, ...rest] = f.label.split(' ')
+    return unit === 'm²' ? { big: `${f.value} m²`, sub: rest.join(' ') } : { big: f.value, sub: f.label }
+  })
+  return [
+    { big: d.place.split(', ')[0], sub: d.title, open: true },
+    ...facts,
+    ...d.highlights.map(h => ({ big: h, open: OUTDOOR.test(h) })),
+  ]
+}
+
+/**
+ * Escenas en orden, sobre la grilla de la música. Lo que no hay no se nombra: sin base para comparar, el video
+ * es el de la propiedad y no menciona la comparación (la explicación completa está en la página del análisis).
+ */
+export function planScenes(d: ShowcaseData): { scenes: Scene[]; duration: number; /** Salto en la pista cuando el video es corto. */ skip: { at: number; to: number } | null } {
+  const scenes: Scene[] = []
   let t = 0
-  const scenes = plan.map(([id, len]) => ({ id, start: t, end: (t = Math.round((t + len) * 10) / 10) }))
-  return { scenes, duration: t }
+  const add = (id: SceneId, beats: number, extra: Partial<Scene> = {}) => { scenes.push({ id, start: t, end: (t += beats * BEAT), ...extra }) }
+
+  const [place, ...rest] = openingShots(d)
+  add('shot', rest.length ? 4 : DROP / BEAT, place)
+  const left = DROP / BEAT - 4
+  rest.forEach((s, i) => add('shot', Math.floor(left / rest.length) + (i < left % rest.length ? 1 : 0), s))
+
+  if (d.price) add('price', 4)
+  if (d.band) {
+    add('market', 4)
+    add('compare', d.price ? 10 : 14)
+    if (d.difference) { add('number', 6); add('stats', 4) } else add('stats', 10)
+  } else add('gallery', d.price ? 8 : 12)
+  const cut = t
+  add('rush', 4)
+  // Con dictamen firme se muestra; si todavía no hay señal, cierra la propiedad.
+  const firm = d.band && d.confidence !== 'INSUFFICIENT' && d.verdict !== 'UNDETERMINED'
+  add('verdict', 4, firm ? { big: d.verdictLabel, sub: 'según el análisis de VARA', open: true } : { big: d.title, sub: d.place, open: true })
+  add('outro', 6)
+  return { scenes, duration: t, skip: cut < 22 ? { at: cut, to: 22 } : null }
 }

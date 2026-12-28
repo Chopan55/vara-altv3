@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/prepare-listing-ocr.mjs",
-    "prebuild": "node scripts/prepare-listing-ocr.mjs",
+    "predev": "node scripts/prepare-listing-ocr.mjs && node scripts/prepare-depth.mjs",
+    "prebuild": "node scripts/prepare-listing-ocr.mjs && node scripts/prepare-depth.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -25,6 +25,7 @@
     "lucide-react": "^0.447.0",
     "mediabunny": "^1.66.8",
     "next": "^16.0.0",
+    "onnxruntime-web": "^1.31.1",
     "openai": "^7.15.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

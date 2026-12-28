@@ -126,7 +126,7 @@ export function ResultView({
         onQuestionCopied={() => actions.track('missing_data_action', { kind: 'copy_questions' })}
       />
 
-      <ShowcaseVideo analysis={analysis} />
+      <ShowcaseVideo key={`video-${analysis.subjectProperty.id}`} analysis={analysis} photos={state.subject?.photos ?? []} />
 
       <VisitPreparation key={analysis.subjectProperty.id} subject={analysis.subjectProperty} />
 

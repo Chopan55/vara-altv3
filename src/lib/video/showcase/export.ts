@@ -2,30 +2,37 @@
  * Descarga del video en MP4, hecha en el navegador (WebCodecs): nada se sube a ningún servidor.
  * Dibuja cuadro por cuadro, así que el archivo sale fluido aunque el equipo sea lento.
  */
-import { MUSIC_STYLES, buildEvents, playEvents } from '@/lib/video/music'
-import type { ShowcaseData } from './data'
-import { createShowcase, SIZES, type ShowcaseFormat } from './index'
+import { planScenes, type ShowcaseData } from './data'
+import { createShowcase, SIZES, type ShowcaseFormat, type ShowcasePhoto } from './index'
 
 export const FPS = 30
-/** El sintetizador está pensado como fondo de una voz; acá la música va sola. */
-const LEVEL = 2.4
+const TRACK = '/video/analisis-3d.mp3'
 export const UNSUPPORTED = 'Este navegador no puede crear el MP4. Prueba con la última versión de Chrome, Edge o Safari.'
 
-/** Música propia de VARA (sintetizada, sin derechos de terceros), con entrada y salida suaves. */
-export async function soundtrack(seconds: number): Promise<AudioBuffer> {
+/** La pista del video. Si el video es más corto, saltea compases enteros con un cruce breve para terminar igual, en el golpe final. */
+export async function soundtrack(data: ShowcaseData): Promise<AudioBuffer> {
+  const { duration, skip } = planScenes(data)
   const rate = 48000
-  const ctx = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate)
-  const out = ctx.createGain()
-  out.gain.setValueAtTime(0, 0)
-  out.gain.linearRampToValueAtTime(LEVEL, 0.8)
-  out.gain.setValueAtTime(LEVEL, Math.max(0.8, seconds - 1.6))
-  out.gain.linearRampToValueAtTime(0, seconds)
-  out.connect(ctx.destination)
-  playEvents(ctx, out, buildEvents(MUSIC_STYLES.find(s => s.id === 'moderna')!, seconds), 0)
+  const res = await fetch(TRACK)
+  if (!res.ok) throw new Error('No se pudo cargar la música.')
+  const ctx = new OfflineAudioContext(2, Math.ceil(duration * rate), rate)
+  const track = await ctx.decodeAudioData(await res.arrayBuffer())
+  const play = (at: number, from: number, until: number) => {
+    const src = ctx.createBufferSource(), gain = ctx.createGain(), X = 0.03
+    src.buffer = track
+    src.connect(gain).connect(ctx.destination)
+    gain.gain.setValueAtTime(at ? 0 : 1, 0)
+    if (at) { gain.gain.setValueAtTime(0, at - X); gain.gain.linearRampToValueAtTime(1, at) }
+    gain.gain.setValueAtTime(1, until - X)
+    gain.gain.linearRampToValueAtTime(0, until)
+    src.start(Math.max(0, at - X), at ? from - X : from)
+    src.stop(until)
+  }
+  if (skip) { play(0, 0, skip.at); play(skip.at, skip.to, duration) } else play(0, 0, duration)
   return ctx.startRendering()
 }
 
-export interface ExportOptions { format: ShowcaseFormat; music: boolean; font?: string; onProgress?: (p: number) => void; signal?: AbortSignal }
+export interface ExportOptions { format: ShowcaseFormat; music: boolean; photos?: ShowcasePhoto[]; font?: string; onProgress?: (p: number) => void; signal?: AbortSignal }
 
 export async function exportShowcase(data: ShowcaseData, o: ExportOptions): Promise<Blob> {
   if (typeof VideoEncoder === 'undefined') throw new Error(UNSUPPORTED)
@@ -37,7 +44,7 @@ export async function exportShowcase(data: ShowcaseData, o: ExportOptions): Prom
   if (!codec) throw new Error(UNSUPPORTED)
   const audioCodec = o.music ? await mb.getFirstEncodableAudioCodec(['aac', 'opus'], { numberOfChannels: 2, sampleRate: 48000, quality }) : null
 
-  const video = await createShowcase(data, o.format, { font: o.font })
+  const video = await createShowcase(data, o.format, { font: o.font, photos: o.photos })
   const target = new mb.BufferTarget()
   const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }), target })
   try {
@@ -46,7 +53,7 @@ export async function exportShowcase(data: ShowcaseData, o: ExportOptions): Prom
     const sound = audioCodec ? new mb.AudioBufferSource({ codec: audioCodec, quality }) : null
     if (sound) output.addAudioTrack(sound)
     await output.start()
-    if (sound) await sound.add(await soundtrack(video.duration))
+    if (sound) await sound.add(await soundtrack(data))
     const total = Math.round(video.duration * FPS)
     for (let i = 0; i < total; i++) {
       o.signal?.throwIfAborted()
