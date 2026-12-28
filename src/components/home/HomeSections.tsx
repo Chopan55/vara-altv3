@@ -80,7 +80,7 @@ const BENEFITS = [
 export function BenefitsSection() {
   return (
     <Section id="como-funciona">
-      <Heading title="Cómo VARA te ayuda a comprar o vender con más tranquilidad." />
+      <Heading title="VARA te acompaña en cada paso, como tu mejor asesor." />
       <div className="mt-12 grid gap-5 md:grid-cols-3">
         {BENEFITS.map((b, i) => (
           <PastelCard key={b.n} tone={(['lilac', 'rose', 'mint'] as PastelTone[])[i]} className="p-7">
