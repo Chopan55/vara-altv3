@@ -144,8 +144,8 @@ export class Overlay {
     this.setFont(size)
     const color = this.glow(this.ctx.measureText(text).width)
     this.slam(text, this.top + 30 * this.u, size, t + 0.01, out, { color, shadow: 60 })
-    this.slam(line ? 'con la mediana' : `${diff.side} de la mediana`, this.top + 140 * this.u, this.fit(`${diff.side} de la mediana`, 68, this.tw, 800), t - 0.25, out, { weight: 800 })
-    this.slam(`de ${n} avisos parecidos`, this.top + 200 * this.u, 42, t - 0.4, out, { weight: 600, color: SOFT })
+    this.slam(line ? 'con la mediana' : `${diff.side} de la mediana`, this.top + 170 * this.u, this.fit(`${diff.side} de la mediana`, 68, this.tw, 800), t - 0.25, out, { weight: 800 })
+    this.slam(`de ${n} avisos parecidos`, this.top + 230 * this.u, 42, t - 0.4, out, { weight: 600, color: SOFT })
   }
 
   private stats(t: number, out: number) {
