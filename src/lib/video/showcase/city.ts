@@ -8,7 +8,7 @@
  */
 import * as THREE from 'three'
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
-import { BEAT, planScenes, type Scene, type SceneId, type ShowcaseData } from './data'
+import { BEAT, planScenes, towerTimes, type Scene, type SceneId, type ShowcaseData } from './data'
 import { clamp01, easeOut, expoOut, hit, lerp, seeded, smooth } from './math'
 
 const TOWER_W = 1.3, SUBJECT_W = 2.7, GAP = 0.6
@@ -18,18 +18,21 @@ const MINT = 0x6ee7b7, SUN = 0xfcd34d
 const SKY = `
 vec3 sky(vec3 d){
   float h = max(d.y, 0.);
-  vec3 c = mix(vec3(.010,.018,.090), vec3(.001,.003,.018), pow(h, .42));
-  float a = atan(d.x, -d.z);
-  c += vec3(.085,.022,.15) * exp(-h*8.) * (.55 + .45*sin(a*1.5 + .6));
-  c += vec3(.006,.060,.095) * exp(-h*11.) * (.5 + .5*sin(a*2.3 + 2.4));
+  float a = atan(d.x, -d.z), west = .5 + .5*cos(a*.9 - .35);
+  vec3 c = mix(vec3(.020,.026,.125), vec3(.001,.004,.026), pow(h, .45));
+  // Última luz del día detrás de la ciudad.
+  c += vec3(.50,.165,.07) * exp(-h*24.) * west*west;
+  c += vec3(.085,.026,.115) * exp(-h*6.5) * (.25 + .75*west);
   return c;
 }
-float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }`
+float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }`
 
 const FOG = `
 vec3 haze(vec3 c, vec3 world, vec3 eye){
   float dist = length(world - eye);
-  return mix(sky(normalize(vec3(world.x-eye.x, .02, world.z-eye.z))) * .85, c, exp(-dist*.0085));
+  vec3 far = sky(normalize(vec3(world.x-eye.x, dist*.12, world.z-eye.z)));
+  return mix(far * .9, c, exp(-dist*.0085));
 }`
 
 const BUILDING = {
@@ -41,41 +44,59 @@ const BUILDING = {
     vWorld = w.xyz; vLocal = position; vNormalW = normal; vLook = look;
     gl_Position = projectionMatrix * viewMatrix * w;
   }`,
-  // look: x = semilla, y = protagonismo (0 decorado, 1 aviso, 2 la propiedad), z = brillo, w = entrada
+  // look: x = semilla, y = protagonismo (0 decorado, 1 aviso, 2 la propiedad, 3 antena), z = brillo, w = entrada
   fragmentShader: `uniform float time; varying vec3 vWorld, vNormalW, vLocal; flat varying vec4 vLook; flat varying vec3 vSize;
   ${SKY}${FOG}
   void main(){
     vec3 V = normalize(vWorld - cameraPosition), N = normalize(vNormalW);
+    if (vLook.y > 2.5) {
+      vec3 m = vec3(.012,.016,.045) + vec3(2.6,.18,.10) * smoothstep(.93,.96,vLocal.y) * (.25 + .75*step(.5, fract(time*.5 + vLook.x)));
+      gl_FragColor = vec4(haze(m, vWorld, cameraPosition), 1.); return;
+    }
     float fres = pow(1. - max(0., dot(-V, N)), 4.);
     float star = step(.5, vLook.y), own = step(1.5, vLook.y);
-    vec3 glass = mix(vec3(.006,.010,.035), mix(vec3(.010,.028,.15), vec3(.012,.075,.085), own), star);
-    vec3 c = glass + sky(reflect(V, N)) * (.35 + 1.6*fres) * (1. + star*1.4);
+    vec3 led = mix(vec3(.16,.34,1.5), vec3(.22,1.55,.95), own);
+    vec3 c = mix(vec3(.010,.013,.038), mix(vec3(.012,.022,.085), vec3(.010,.045,.060), own), star);
     if (abs(N.y) < .5) {
-      float along = abs(N.x) > .5 ? vLocal.z*vSize.z : vLocal.x*vSize.x;
-      float wide = abs(N.x) > .5 ? vSize.z : vSize.x;
-      float up = vLocal.y*vSize.y;
-      float cols = max(2., floor(wide / mix(.42,.27,star)));
-      vec2 g = vec2((along/wide + .5)*cols, up / mix(.40,.30,star));
-      vec2 id = floor(g), f = fract(g);
-      vec2 aa = fwidth(g) * 1.2;
-      vec2 e = smoothstep(vec2(.16)-aa, vec2(.16)+aa, f) * smoothstep(vec2(.16)-aa, vec2(.16)+aa, 1.-f);
-      float pane = mix(e.x*e.y, .46, clamp(max(aa.x, aa.y)*1.1 - .25, 0., 1.));
-      float r = h21(id + vLook.x*91.7 + N.xz*7.3), r2 = h21(id*1.7 + vLook.x*13.1);
-      float lit = step(mix(.80,.50,star), r);
-      vec3 warm = mix(vec3(1.,.55,.20), vec3(1.,.80,.50), r2);
-      vec3 cool = mix(vec3(.18,.36,1.), vec3(.42,.72,1.), r2);
-      vec3 mint = mix(vec3(.16,.95,.58), vec3(.9,.95,.62), r2*r2);
-      vec3 w = mix(mix(warm, cool, step(.72, h21(vec2(vLook.x, 3.)))), mix(cool, mint, own), star);
-      c += w * pane * lit * mix(.7, mix(1.15,.85,own), star) * (.35 + .65*r2) * vLook.z;
-      c += w * pane * (1.-lit) * .05 * star;
-      // Aristas de luz en las torres que cuentan un precio.
-      float edge = min(abs(along/wide + .5), abs(.5 - along/wide)) * wide;
-      c += mix(vec3(.25,.45,1.6), vec3(.35,1.7,1.05), own) * star * smoothstep(.055, .0, edge) * .9;
+      bool side = abs(N.x) > .5;
+      float along = side ? vLocal.z*vSize.z : vLocal.x*vSize.x;
+      float wide = side ? vSize.z : vSize.x, up = vLocal.y*vSize.y;
+      float cols = max(1., floor(wide / mix(.56,.33,star) + .5));
+      vec2 cell = vec2(wide/cols, mix(.46,.36,star));
+      vec2 g = vec2((along/wide + .5)*cols, up/cell.y), id = floor(g), f = fract(g), aa = fwidth(g);
+      // Vidrio entre losas y parantes.
+      vec2 lo = vec2(.07,.20), hi = vec2(.07,.05);
+      vec2 e = smoothstep(lo-aa, lo+aa, f) * smoothstep(hi-aa, hi+aa, 1.-f);
+      float pane = e.x*e.y, far = smoothstep(.22, .8, max(aa.x, aa.y));
+      float r = h21(id + floor(vLook.x*917.) + floor(N.xz*3.)*7.), r2 = h21(id*1.7 + floor(vLook.x*131.)), r3 = h21(id*2.3 + 5. + floor(vLook.x*57.));
+      float share = mix(.24, mix(.42,.62,own), star), lit = step(1.-share, r);
+      // Ambiente detrás del vidrio: se ve el cielorraso, las paredes y el fondo según desde dónde se mira.
+      vec3 ray = vec3(side ? V.z : V.x, V.y, max(.05, -dot(V,N)));
+      vec3 o = vec3(f*cell, 0.), box = vec3(cell, .55);
+      vec3 tt = (step(0., ray)*box - o) / (abs(ray)+1e-4) / sign(ray + 1e-6);
+      float hitT = min(min(tt.x, tt.y), tt.z);
+      vec3 q = (o + ray*hitT) / box;
+      float wall = tt.z <= hitT ? .62 : (tt.y <= hitT ? (ray.y > 0. ? 1.25 : .30) : .48);
+      float lamp = exp(-5.*length(q.xy - vec2(.2 + .6*r2, .82)) ) * 1.3 + .55;
+      float shape = tt.z <= hitT ? 1. - .55*step(q.y, .18 + .34*step(.45, h21(vec2(floor(q.x*4.), id.x+id.y*3.)))) : 1.;
+      float curtain = step(.72, r3) * (.75 + .25*sin(f.x*70.));
+      vec3 warm = mix(vec3(1.,.52,.20), vec3(1.,.82,.58), r2);
+      warm = mix(warm, vec3(.55,.78,1.), step(.86, r3));
+      vec3 room = warm * mix(wall*lamp*shape, .62, max(curtain, far)) * (.35 + .75*r2);
+      vec3 dark = mix(vec3(.004,.007,.024), vec3(.010,.020,.075), star);
+      vec3 glass = mix(dark, room * mix(.85, mix(1.5,1.9,own), star), mix(lit, share, far));
+      pane = mix(pane, .68, far);
+      c = mix(c * (.7 + .5*h21(vec2(id.y, vLook.x))), glass * vLook.z, pane);
+      vec3 rr = reflect(V, N); c += sky(vec3(rr.x, abs(rr.y) + .10, rr.z)) * (.10 + 1.3*fres) * mix(.35, 1., pane);
+      // Línea de luz: en la propiedad marca cada piso; en los avisos, solo las aristas.
+      float edge = min(abs(along/wide + .5), abs(.5 - along/wide)) * wide, ew = fwidth(along);
+      c += led * star * smoothstep(.030 + ew, .0, edge) * mix(.75, 1.1, own);
+      c += led * own * smoothstep(.035 + aa.y, .0, abs(f.y - .10)) * mix(.26, .10, far);
     } else {
-      c += mix(vec3(.20,.42,1.6), vec3(.4,1.9,1.2), own) * star * .9;
+      c += sky(vec3(0.,1.,0.)) * .5 + led * star * .55;
     }
     // Al encenderse, una luz recorre la torre de abajo hacia arriba.
-    c += mix(vec3(.2,.45,1.7), vec3(.10,.42,.27), own) * star * exp(-pow((vWorld.y - vLook.w)/.45, 2.)) * step(.01, vLook.w);
+    c += mix(vec3(.25,.5,1.7), vec3(.10,.42,.27), own) * star * exp(-pow((vWorld.y - vLook.w)/.45, 2.)) * step(.01, vLook.w);
     gl_FragColor = vec4(haze(c, vWorld, cameraPosition), 1.);
   }`,
 }
@@ -87,7 +108,6 @@ const FLOOR = {
   void main(){ vUv = textureMatrix * vec4(position,1.); vWorld = (modelMatrix * vec4(position,1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
   fragmentShader: `uniform sampler2D tDiffuse; uniform float pulse, ring; uniform vec2 center; varying vec4 vUv; varying vec3 vWorld;
   ${SKY}${FOG}
-  float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
   void main(){
     vec2 uv = vUv.xy / vUv.w;
     float n = noise(vWorld.xz*1.6), wet = smoothstep(.25,.75, noise(vWorld.xz*.35 + 4.));
@@ -135,9 +155,9 @@ export class City {
   private maxH: number
   private solid!: THREE.InstancedMesh
   private look!: THREE.InstancedBufferAttribute
-  private rows: { x: number; h: number; w: number; at: number; index: number; subject: boolean }[] = []
+  private rows: { x: number; h: number; w: number; at: number; index: number; crown: number; subject: boolean }[] = []
   private rowHalf = 0
-  private screen!: THREE.Mesh
+  private screens: THREE.Mesh[] = []
   private screenH: number
   private cards!: THREE.InstancedMesh
   private cardSeed: { r: number; a: number; y: number; s: number; tower: number }[] = []
@@ -168,23 +188,24 @@ export class City {
     this.rowHalf = total / 2
     const cmp = this.at('compare')
     let x = -total / 2, order = 0
-    const others = list.filter(t => !t.subject).length
-    // Las torres suben en corcheas; con pocos avisos, en negras.
-    const step = others > 7 ? BEAT / 2 : BEAT
+    const times = towerTimes(d)
     this.subjectX = 0
     for (const t of list) {
       const w = t.subject ? SUBJECT_W : TOWER_W
       if (t.subject) this.subjectX = x + w / 2
-      this.rows.push({ x: x + w / 2, h: t.subject ? this.subjectH : Math.max(0.1, t.value * scale), w, at: t.subject ? 0 : (cmp?.start ?? 0) + Math.min(order++ * step, 3), index: 0, subject: t.subject })
+      this.rows.push({ x: x + w / 2, h: t.subject ? this.subjectH : Math.max(0.1, t.value * scale), w, at: t.subject ? 0 : (cmp?.start ?? 0) + (times[order++] ?? 0), index: 0, crown: 0, subject: t.subject })
       x += w + GAP
     }
-    if (!list.some(t => t.subject)) this.rows.push({ x: (this.subjectX = -total / 2 - GAP - SUBJECT_W / 2), h: this.subjectH, w: SUBJECT_W, at: 0, index: 0, subject: true })
+    if (!list.some(t => t.subject)) this.rows.push({ x: (this.subjectX = -total / 2 - GAP - SUBJECT_W / 2), h: this.subjectH, w: SUBJECT_W, at: 0, index: 0, crown: 0, subject: true })
 
     this.scene.background = new THREE.Color(0x02040f)
     this.buildSky(); this.buildSolid(); this.buildFloor(); this.buildScreen(photos); this.buildCards(); this.buildTraffic(); this.buildBand(scale)
     if (this.at('gallery')) this.buildPanels(photos)
     this.keys = this.path()
   }
+
+  /** Centro de la pantalla, por debajo del remate. */
+  private get screenY() { return this.subjectH - Math.min(0.9, this.subjectH * 0.1) - this.screenH / 2 - 0.22 }
 
   private at(id: SceneId) { return this.plan.find(s => s.id === id) }
 
@@ -194,6 +215,8 @@ export class City {
       vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
       fragmentShader: `varying vec3 vD; ${SKY} void main(){ vec3 d = normalize(vD); vec3 c = sky(d);
         vec2 g = vec2(atan(d.x,-d.z)*60., d.y*70.); vec2 f = fract(g)-.5; float r = h21(floor(g));
+        float cl = noise(vec2(atan(d.x,-d.z)*5., d.y*26.))*.6 + noise(vec2(atan(d.x,-d.z)*13., d.y*70.))*.4;
+        c *= 1. - .35*smoothstep(.40,.85,cl)*smoothstep(.0,.05,d.y)*smoothstep(.55,.12,d.y); c += vec3(.20,.06,.07)*smoothstep(.42,.75,cl)*.6*exp(-max(d.y,0.)*7.);
         c += vec3(.7,.8,1.) * step(.975, r) * smoothstep(.16, 0., length(f)) * smoothstep(.08,.4,d.y) * fract(r*77.);
         gl_FragColor = vec4(c,1.); }`,
     }))
@@ -212,7 +235,14 @@ export class City {
       const tall = rnd() < 0.05 + far * 0.13 ? 9 + rnd() * 17 * (0.4 + far) : 1.2 + rnd() * (3 + far * 7)
       decor.push({ x, z, w: 2 + rnd() * 1.1, d: 2 + rnd() * 1.1, h: z > -14 && z < 0 ? Math.min(tall, 3.4) : tall })
     }
-    const n = decor.length + this.rows.length
+    // Decorado con remates y antenas, para que la silueta no sea una fila de cajas.
+    const extra: { x: number; z: number; w: number; d: number; h: number; y: number; mast: boolean }[] = []
+    for (const b of decor) if (b.h > 6) {
+      const top = b.h * (0.1 + rnd() * 0.16), k = 0.55 + rnd() * 0.25
+      extra.push({ x: b.x, z: b.z, w: b.w * k, d: b.d * k, h: top, y: b.h, mast: false })
+      if (b.h > 12 && rnd() < 0.6) extra.push({ x: b.x, z: b.z, w: 0.09, d: 0.09, h: 1.6 + rnd() * 2.4, y: b.h + top, mast: true })
+    }
+    const base = decor.length + extra.length, n = base + this.rows.length * 2
     const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0)
     this.look = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4)
     geo.setAttribute('look', this.look)
@@ -220,7 +250,14 @@ export class City {
     this.solid.frustumCulled = false
     const m = new THREE.Matrix4()
     decor.forEach((b, i) => { m.makeScale(b.w, b.h, b.d).setPosition(b.x, 0, b.z); this.solid.setMatrixAt(i, m); this.look.setXYZW(i, rnd(), 0, 0.5 + rnd() * 0.7, 0) })
-    this.rows.forEach((r, i) => { r.index = decor.length + i; this.look.setXYZW(r.index, rnd(), r.subject ? 2 : 1, 1, 0) })
+    extra.forEach((b, j) => { const i = decor.length + j; m.makeScale(b.w, b.h, b.d).setPosition(b.x, b.y, b.z); this.solid.setMatrixAt(i, m); this.look.setXYZW(i, rnd(), b.mast ? 3 : 0, 0.5 + rnd() * 0.5, 0) })
+    this.rows.forEach((r, i) => {
+      r.index = base + i * 2
+      // El remate está incluido en el alto: la punta marca el precio.
+      r.crown = Math.min(0.9, r.h * 0.1)
+      const seed = rnd()
+      for (const j of [0, 1]) this.look.setXYZW(r.index + j, seed, r.subject ? 2 : 1, 1, 0)
+    })
     this.scene.add(this.solid)
   }
 
@@ -237,18 +274,17 @@ export class City {
   /** Pantalla gigante en la fachada con la foto del aviso (o la marca, si no hay fotos). */
   private buildScreen(photos: { texture: THREE.Texture; aspect: number }[]) {
     const w = SUBJECT_W * 0.9, h = this.screenH
-    const geo = new THREE.PlaneGeometry(w, h)
-    const map = photos[0]?.texture ?? brandScreen(w / h)
-    if (photos[0]) {
-      const a = w / h, pa = photos[0].aspect, uv = geo.attributes.uv as THREE.BufferAttribute
+    const faces = photos.length ? photos.slice(0, 5) : [{ texture: brandScreen(w / h) as THREE.Texture, aspect: w / h }]
+    this.screens = faces.map(({ texture, aspect: pa }) => {
+      const geo = new THREE.PlaneGeometry(w, h), a = w / h, uv = geo.attributes.uv as THREE.BufferAttribute
       for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + (uv.getX(i) - 0.5) * Math.min(1, a / pa), 0.5 + (uv.getY(i) - 0.5) * Math.min(1, pa / a))
-    }
-    this.screen = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map, color: 0xffffff }))
-    const y = this.subjectH - h / 2 - 0.3, z = SUBJECT_W * 0.42
-    this.screen.position.set(this.subjectX, y, z)
-    const frame = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.12, h + 0.12), new THREE.MeshBasicMaterial({ color: new THREE.Color(MINT).multiplyScalar(1.5) }))
+      return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: texture, color: 0xffffff }))
+    })
+    const y = this.screenY, z = SUBJECT_W * 0.42
+    this.screens.forEach(x => x.position.set(this.subjectX, y, z))
+    const frame = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.07, h + 0.07), new THREE.MeshBasicMaterial({ color: new THREE.Color(MINT).multiplyScalar(1.5) }))
     frame.position.set(this.subjectX, y, z - 0.012)
-    this.scene.add(frame, this.screen)
+    this.scene.add(frame, ...this.screens)
     this.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.5, 60, 24, 1, true), new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { k: { value: 0 } },
       vertexShader: 'varying vec2 vUv; varying float vF; void main(){ vUv = uv; vec4 p = modelViewMatrix*vec4(position,1.); vF = pow(abs(dot(normalize(normalMatrix*normal), normalize(-p.xyz))), 2.); gl_Position = projectionMatrix*p; }',
@@ -262,14 +298,14 @@ export class City {
     const n = this.d.band ? Math.min(MAX_CARDS, this.d.reviewed) : 0
     const c = document.createElement('canvas'); c.width = 192; c.height = 240
     const g = c.getContext('2d')!
-    const grad = g.createLinearGradient(0, 0, 192, 240); grad.addColorStop(0, '#5f7dff'); grad.addColorStop(1, '#1b2f9e')
+    const grad = g.createLinearGradient(0, 0, 192, 240); grad.addColorStop(0, 'rgba(120,150,255,.55)'); grad.addColorStop(1, 'rgba(20,34,120,.75)')
     g.fillStyle = grad; g.beginPath(); g.roundRect(6, 6, 180, 228, 20); g.fill()
-    g.strokeStyle = '#c4d2ff'; g.lineWidth = 5; g.stroke()
+    g.strokeStyle = '#dfe7ff'; g.lineWidth = 3; g.stroke()
     // Casita: es un aviso cualquiera, sin datos inventados.
     g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.moveTo(96, 50); g.lineTo(150, 98); g.lineTo(136, 98); g.lineTo(136, 142); g.lineTo(56, 142); g.lineTo(56, 98); g.lineTo(42, 98); g.fill()
     g.globalAlpha = 0.6; g.fillRect(34, 170, 124, 14); g.fillRect(34, 196, 78, 14)
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
-    this.cards = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.8, 1), new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide, alphaTest: 0.05 }), Math.max(1, n))
+    this.cards = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.8, 1), new THREE.MeshBasicMaterial({ map: t, color: 0xb8b8b8, transparent: true, side: THREE.DoubleSide, alphaTest: 0.05 }), Math.max(1, n))
     this.cards.count = n
     this.cards.frustumCulled = false
     const rnd = seeded(5)
@@ -280,14 +316,20 @@ export class City {
 
   private buildTraffic() {
     const rnd = seeded(77)
-    for (let i = 0; i < 190; i++) {
+    for (let i = 0; i < 230; i++) {
       const along = rnd() > 0.35, dir = rnd() > 0.5 ? 1 : -1
       this.cars.push({ x: (rnd() - 0.5) * 150, z: along ? [6.6, 9.2, -6.6, 30, -22][Math.floor(rnd() * 5)] + dir * 0.55 : Math.round((rnd() - 0.5) * 30) * 4 + 2 + dir * 0.4, dir, v: 9 + rnd() * 12, along, c: rnd() })
     }
-    const mat = new THREE.MeshBasicMaterial({ blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })
-    this.traffic = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.05, 0.09), mat, this.cars.length)
+    // Estela de luz: brillante adelante, se apaga hacia atrás.
+    const c = document.createElement('canvas'); c.width = 128; c.height = 32
+    const g = c.getContext('2d')!, fade = g.createLinearGradient(0, 0, 128, 0)
+    fade.addColorStop(0, '#000'); fade.addColorStop(0.75, '#555'); fade.addColorStop(0.97, '#fff'); fade.addColorStop(1, '#000')
+    g.fillStyle = '#000'; g.fillRect(0, 0, 128, 32); g.fillStyle = fade; g.fillRect(0, 3, 128, 7); g.fillRect(0, 22, 128, 7)
+    const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+    const geo = new THREE.PlaneGeometry(1, 0.34); geo.rotateX(-Math.PI / 2)
+    this.traffic = new THREE.InstancedMesh(geo, mat, this.cars.length)
     this.traffic.frustumCulled = false
-    this.cars.forEach((c, i) => this.traffic.setColorAt(i, c.dir > 0 ? new THREE.Color(3.2, 2.3, 1.3) : new THREE.Color(3, 0.32, 0.22)))
+    this.cars.forEach((c, i) => this.traffic.setColorAt(i, c.dir > 0 ? new THREE.Color(2.6, 1.9, 1.15) : new THREE.Color(2.4, 0.22, 0.14)))
     this.scene.add(this.traffic)
   }
 
@@ -314,7 +356,7 @@ export class City {
 
   /** Recorrido de cámara: un solo plano continuo desde la pantalla hasta volver a entrar en ella. */
   private path(): Key[] {
-    const sx = this.subjectX, H = this.subjectH, sy = H - this.screenH / 2 - 0.3, sz = SUBJECT_W * 0.42
+    const sx = this.subjectX, H = this.subjectH, sy = this.screenY, sz = SUBJECT_W * 0.42
     const fill = (this.screenH / 2 / Math.tan((40 * Math.PI) / 360)) * 0.8
     const v = !this.wide, R = this.rowHalf
     const first = this.at('price') ?? this.at('market') ?? this.at('compare') ?? this.at('gallery')!
@@ -353,7 +395,15 @@ export class City {
     return { ...from[Math.min(3, shot)], k }
   }
 
+  /** Cierre: la cámara sube y deja ver la ciudad entera, con la propiedad encendida en el medio. */
+  private aerial(t: number, start: number): Key {
+    const k = easeOut((t - start) / 4), a = -0.55 + (t - start) * 0.05, r = lerp(this.wide ? 22 : 24, this.wide ? 34 : 38, k)
+    return { t, p: [this.subjectX + Math.sin(a) * r, lerp(9, this.wide ? 17 : 24, k), Math.cos(a) * r], to: [this.subjectX, this.subjectH * (this.wide ? 1.45 : 0.95), 0], fov: this.wide ? 48 : 54 }
+  }
+
   private pose(t: number): Key {
+    const outro = this.at('outro')!
+    if (t >= outro.start) return this.aerial(t, outro.start)
     const k = this.keys
     if (t <= k[0].t) return t < k[0].t - 1e-4 ? this.flyIn(t, k[0].t) : k[0]
     let i = 0
@@ -388,13 +438,16 @@ export class City {
     const grow = this.rows.map(r => (r.subject ? 1 : cmp ? expoOut((t - r.at) / 0.7) : 0))
     this.rows.forEach((r, i) => {
       const g = grow[i]
-      m.makeScale(r.w, r.h, r.subject ? SUBJECT_W * 0.8 : TOWER_W).setPosition(r.x, g > 0 ? r.h * (g - 1) : -r.h - 1, 0)
-      this.solid.setMatrixAt(r.index, m)
+      const y = g > 0 ? r.h * (g - 1) : -r.h - 1, depth = r.subject ? SUBJECT_W * 0.8 : TOWER_W, body = r.h - r.crown
+      this.solid.setMatrixAt(r.index, m.makeScale(r.w, body, depth).setPosition(r.x, y, 0))
+      this.solid.setMatrixAt(r.index + 1, m.makeScale(r.w * 0.74, r.crown, depth * 0.74).setPosition(r.x, y + body, 0))
       const flash = r.subject ? 0.35 * beat : 0
-      this.look.setZ(r.index, 0.85 + flash + (r.subject ? 0 : 1.6 * hit(t, r.at, 3.5)))
+      const glow = 0.85 + flash + (r.subject ? 0 : 1.6 * hit(t, r.at, 3.5))
       const since = r.subject ? (t % 4) : t - r.at
-      this.look.setW(r.index, since > 0 && since < 2 ? since * r.h * (r.subject ? 0.6 : 1.1) : 0)
+      const sweep = since > 0 && since < 2 ? since * r.h * (r.subject ? 0.6 : 1.1) : 0
+      for (const j of [0, 1]) { this.look.setZ(r.index + j, glow); this.look.setW(r.index + j, sweep) }
     })
+    ;(this.solid.material as THREE.ShaderMaterial).uniforms.time.value = t
     this.solid.instanceMatrix.needsUpdate = true; this.look.needsUpdate = true
 
     // Placas: salen de la propiedad como una explosión, giran, y las parecidas caen y levantan su torre.
@@ -416,7 +469,7 @@ export class City {
     this.cards.instanceMatrix.needsUpdate = true
 
     this.cars.forEach((c, i) => {
-      const span = 150, s0 = ((c.x + c.dir * c.v * t + span * 10) % span) - span / 2, len = c.v * 0.13
+      const span = 150, s0 = ((c.x + c.dir * c.v * t + span * 10) % span) - span / 2, len = c.v * 0.3 * c.dir
       o.rotation.set(0, c.along ? 0 : Math.PI / 2, 0); o.scale.set(len, 1, 1)
       if (c.along) o.position.set(s0, 0.16, c.z); else o.position.set(c.z, 0.16, s0 - 40)
       if (!c.along && Math.abs(c.z) < this.rowHalf + 3 && o.position.z > -7 && o.position.z < 6) o.scale.setScalar(0.0001)
@@ -441,8 +494,10 @@ export class City {
       ;(this.band.material as THREE.MeshBasicMaterial).opacity = 0.085 * smooth((t - from - 0.4) / 0.6) * gone
     }
     const first = this.keys[0].t
-    ;(this.beam.material as THREE.ShaderMaterial).uniforms.k.value = smooth((t - first - 0.2) / 0.8) * (0.8 + 0.5 * beat) * (1 - smooth((t - rush.end + 1) / 0.6))
-    ;(this.screen.material as THREE.MeshBasicMaterial).color.setScalar(1 - 0.12 * beat)
+    ;(this.beam.material as THREE.ShaderMaterial).uniforms.k.value = smooth((t - first - 0.2) / 0.8) * (0.8 + 0.5 * beat) * (t < rush.end ? 1 - smooth((t - rush.end + 1) / 0.6) : 1.5)
+    // La pantalla cambia de foto cada dos pulsos; para entrar y salir de ella, siempre la misma.
+    const show = t > first + 2 && t < rush.start - 0.01 ? Math.floor((t - first) / (BEAT * 2)) % this.screens.length : 0
+    this.screens.forEach((x, i) => { x.visible = i === show; (x.material as THREE.MeshBasicMaterial).color.setScalar(0.95 + 0.25 * hit(t % (BEAT * 2), 0, 9) * (t < rush.start ? 1 : 0)) })
     const f = (this.floor.material as THREE.ShaderMaterial).uniforms
     f.pulse.value = beat; f.center.value.set(this.subjectX, 0)
     const from = [first, market?.start ?? -9, this.at('number')?.start ?? -9].filter(x => x <= t).pop()

@@ -52,14 +52,25 @@ export class Overlay {
     ctx.restore()
   }
 
-  /** Renglón que sube desde una máscara: entra de golpe, en el pulso. */
+  /** Renglón que sube desde una máscara, letra por letra, en el pulso. */
   private slam(s: string, y: number, size: number, t: number, out: number, o: TextOptions = {}) {
     if (t <= 0) return
     const { ctx, u } = this
-    const k = expoOut(t / 0.45)
+    const gap = Math.min(0.028, 0.22 / s.length)
+    if (t > 0.45 + gap * s.length) return this.put(s, this.cx, y, size, { ...o, alpha: out * (o.alpha ?? 1) })
     ctx.save()
     ctx.beginPath(); ctx.rect(0, y - size * 1.05 * u, this.w, size * 1.42 * u); ctx.clip()
-    this.put(s, this.cx, y + (1 - k) * size * 1.15 * u, size, { ...o, alpha: out * (o.alpha ?? 1), scale: 1 + 0.12 * hit(t, 0, 7) })
+    ctx.translate(this.cx, y); ctx.textAlign = 'left'; ctx.globalAlpha = clamp01(out * (o.alpha ?? 1)); ctx.fillStyle = o.color ?? WHITE
+    this.setFont(size, o.weight)
+    const x0 = this.align === 'center' ? -ctx.measureText(s).width / 2 : 0
+    // Primero todas las sombras, después todas las letras: así ninguna sombra ensucia a la vecina.
+    for (const blur of [(o.shadow ?? 34) * u, 0]) {
+      ctx.shadowColor = blur ? 'rgba(2,6,28,.8)' : 'transparent'; ctx.shadowBlur = blur
+      for (let i = 0; i < s.length; i++) {
+        const k = expoOut((t - i * gap) / 0.45)
+        if (k > 0) ctx.fillText(s[i], x0 + ctx.measureText(s.slice(0, i + 1)).width - ctx.measureText(s[i]).width, (1 - k) * size * 1.15 * u)
+      }
+    }
     ctx.restore()
   }
 
@@ -158,7 +169,7 @@ export class Overlay {
     const k = t - i * each
     if (!m) return this.slam(d.stats[i], this.top, this.fit(d.stats[i], 90), k, out)
     const lead = this.fit(m[1], 88, this.tw, 800)
-    this.slam(m[1], this.top - 120 * this.u, lead, k + 0.01, out, { weight: 800 })
+    this.slam(m[1], this.top - 138 * this.u, lead, k + 0.01, out, { weight: 800 })
     const size = this.fit(m[2], 270)
     this.setFont(size)
     this.slam(m[2], this.top + 100 * this.u, size, k - 0.06, out, { color: this.glow(this.ctx.measureText(m[2]).width), shadow: 60 })
@@ -178,17 +189,17 @@ export class Overlay {
     const later = this.get('number') ?? this.get('stats')
     // Durante el número quedan la mediana y la propiedad: el resto distrae.
     const calm = later ? 1 - smooth((t - later.start) / 0.3) : 1
-    const placed: { x: number; y: number; r: number }[] = []
+    const placed: { x: number; y: number; r: number; h: number }[] = []
     const order = d.towers.map((tw, i) => ({ tw, i, p: f.towers[i] })).sort((a, b) => Number(b.tw.subject) - Number(a.tw.subject) || b.p.scale - a.p.scale)
     for (const { tw, p } of order) {
       if (!p.visible || p.grow < 0.05) continue
-      const size = Math.max(tw.subject ? 40 : 29, Math.min(tw.subject ? 64 : 58, p.scale * 1500)) * (tw.subject ? 1.15 : 1)
+      const size = Math.max(tw.subject ? 40 : 29, Math.min(tw.subject ? 64 : 50, p.scale * 1500)) * (tw.subject ? 1.15 : 1)
       const alpha = p.grow * (tw.subject ? (t < cmp.start + 0.4 ? smooth((t - cmp.start) / 0.4) : 1) : calm)
       const s = shortPrice(tw.value, d.currency)
       this.setFont(size, 800)
       const r = ctx.measureText(s).width / 2 + 10 * u
-      if (placed.some(q => Math.abs(q.x - p.x) < q.r + r && Math.abs(q.y - p.y) < size * 1.1 * u)) continue
-      placed.push({ x: p.x, y: p.y, r })
+      if (placed.some(q => Math.abs(q.x - p.x) < q.r + r && Math.abs(q.y - p.y) < Math.max(size, q.h) * 1.25 * u)) continue
+      placed.push({ x: p.x, y: p.y, r, h: size })
       const pop = 1 + (tw.subject ? 0 : 0.5 * hit(t, p.at, 7))
       if (tw.subject) {
         ctx.globalAlpha = clamp01(alpha); ctx.fillStyle = MINT
@@ -211,13 +222,13 @@ export class Overlay {
   private outro(t: number) {
     const { w, h, u } = this
     const k = expoOut((t - 0.1) / 0.6), a = (from: number) => smooth((t - from) / 0.35)
-    const cy = h * 0.47, s = 1.25 - 0.25 * k + 0.012 * t
+    const cy = h * (this.wide ? 0.3 : 0.24), s = 1.25 - 0.25 * k + 0.012 * t
     this.ctx.save(); this.ctx.translate(w / 2, cy); this.ctx.scale(s, s)
     this.mark(-262 * u, -104 * u, 142 * u, k)
     this.put('VARA', -84 * u, 14 * u, 140, { alpha: k, align: 'left' })
     this.ctx.restore()
-    this.put('Compra o vende con claridad y control', w / 2, cy + 112 * u, this.fit('Compra o vende con claridad y control', 48, w * 0.86, 700), { weight: 700, alpha: a(0.5), align: 'center' })
-    this.put('itsvara.com', w / 2, cy + 196 * u, 52, { weight: 800, color: MINT, alpha: a(0.75), align: 'center' })
+    this.put('Compra o vende con claridad y control', w / 2, cy + 112 * u, this.fit('Compra o vende con claridad y control', 48, w * 0.86, 700), { weight: 700, alpha: a(0.35), align: 'center' })
+    this.put('itsvara.com', w / 2, cy + 196 * u, 52, { weight: 800, color: MINT, alpha: a(0.55), align: 'center' })
     const last = this.get('outro')!
     const black = smooth((t - (last.end - last.start) + 0.4) / 0.35)
     if (black > 0) { this.ctx.globalAlpha = black; this.ctx.fillStyle = '#02040f'; this.ctx.fillRect(0, 0, w, h); this.ctx.globalAlpha = 1 }

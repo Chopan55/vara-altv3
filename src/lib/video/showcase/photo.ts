@@ -3,7 +3,7 @@
  * El texto vive adentro, a la distancia más lejana en la que todavía se lee, así los muebles pasan por delante.
  */
 import * as THREE from 'three'
-import { easeOut, expoOut, hit, lerp } from './math'
+import { easeOut, expoOut, hit, lerp, seeded } from './math'
 
 /** Profundidad relativa: 1 = cerca, 0 = lejos. */
 export interface DepthMap { width: number; height: number; data: Float32Array }
@@ -43,10 +43,10 @@ const PHOTO = {
   fragmentShader: `uniform sampler2D map; uniform float reveal, wave, dim; varying vec2 vUv; varying float vZ;
   void main(){
     vec3 c = texture2D(map, vUv).rgb;
-    // Contraste y tono de noche, sin tapar la foto.
+    // Luminosa y con color: la foto es la protagonista.
     float l = dot(c, vec3(.2126,.7152,.0722));
-    c = mix(vec3(l), c, 1.22); c = c*c*(3.-2.*c)*.45 + c*.5;
-    c *= mix(vec3(.80,.90,1.18), vec3(1.10,1.0,.88), smoothstep(.02,.5,l)) * dim;
+    c = mix(vec3(l), c, 1.16); c = mix(c, c*c*(3.-2.*c), .28); c += .045*sqrt(max(c, 0.))*(1.-l);
+    c *= mix(vec3(.90,.96,1.10), vec3(1.05,1.0,.94), smoothstep(.02,.5,l)) * dim;
     c = mix(c, .62 + .3*tanh((c-.62)/.45), step(.62, c));
     float d = (vZ - 1.) / 6.;
     // Barrido de VARA: primero se ven las curvas de profundidad, después aparece la foto.
@@ -58,7 +58,7 @@ const PHOTO = {
     float front = smoothstep(reveal, reveal - .07, d);
     c = mix(scan, c, front);
     c += vec3(.25,1.3,.8) * exp(-pow((d - reveal)/.018, 2.)) * step(reveal, 1.2) * (1. - smoothstep(.75,.95,d));
-    c += vec3(.20,.9,.6) * exp(-pow((d - wave)/.022, 2.)) * .5 * (1. - smoothstep(.75,.95,d));
+    c += vec3(.20,.9,.6) * exp(-pow((d - wave)/.022, 2.)) * .10 * (1. - smoothstep(.75,.95,d));
     gl_FragColor = vec4(c, 1.);
   }`,
 }
@@ -131,9 +131,9 @@ export function textTexture(big: string, sub: string | undefined, font: string, 
     g.shadowBlur = blur; g.shadowColor = color
     g.font = `900 ${size}px ${font}`; g.letterSpacing = `${-size * 0.045}px`
     lines.forEach((l, i) => g.fillText(l, 1024, 40 + size * 0.8 + i * step))
-    if (sub) { g.font = `800 ${subSize}px ${font}`; g.letterSpacing = '0px'; g.fillText(sub, 1024, 40 + size * 0.95 + (lines.length - 1) * step + subSize * 1.05) }
+    if (sub) { g.font = `800 ${subSize}px ${font}`; g.letterSpacing = '0px'; g.fillStyle = '#a7f3d0'; g.fillText(sub, 1024, 40 + size * 0.95 + (lines.length - 1) * step + subSize * 1.05); g.fillStyle = '#fff' }
   }
-  paint(110, 'rgba(2,6,28,.85)'); paint(40, 'rgba(2,6,28,.55)'); paint(0, 'transparent')
+  paint(130, 'rgba(2,6,28,.9)'); paint(60, 'rgba(2,6,28,.7)'); paint(18, 'rgba(2,6,28,.5)'); paint(0, 'transparent')
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
   return { texture: t, aspect: c.width / c.height }
@@ -141,19 +141,35 @@ export function textTexture(big: string, sub: string | undefined, font: string, 
 
 export interface ShotOptions { start: number; length: number; index: number; scan: boolean; big?: string; sub?: string; font: string }
 
+/** Polvo en suspensión: flota entre la cámara y la foto y hace evidente la profundidad. */
+function motes() {
+  const rnd = seeded(11), n = 150, pos = new Float32Array(n * 3), size = new Float32Array(n)
+  for (let i = 0; i < n; i++) { const z = 0.5 + rnd() * 3; pos.set([(rnd() - 0.5) * 2.4 * z, (rnd() - 0.5) * 1.8 * z, -z], i * 3); size[i] = 0.4 + rnd() * rnd() * 2.2 }
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('size', new THREE.BufferAttribute(size, 1))
+  return new THREE.Points(geo, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time: { value: 0 }, px: { value: 1 } },
+    vertexShader: 'attribute float size; uniform float time, px; varying float a; void main(){ vec3 p = position; p.x += sin(time*.7 + position.y*9.)*.06; p.y += time*.03*size + cos(time*.5 + position.x*7.)*.04; vec4 v = modelViewMatrix*vec4(p,1.); gl_Position = projectionMatrix*v; gl_PointSize = px*size*7./max(.3,-v.z); a = .10 + .20*(.5 + .5*sin(time*2. + position.x*40.)); a /= .6 + size*.5; }',
+    fragmentShader: 'varying float a; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(vec3(1.,.93,.80)*a*smoothstep(.5,.12,d), 1.); }',
+  }))
+}
+
 /** Un plano: foto + texto + movimiento de cámara. */
 export class PhotoShot {
   readonly scene = new THREE.Scene()
   private photo: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>
   private title: THREE.Mesh | null = null
+  private dust = motes()
   private pan: [number, number]
   private side: number
   private at = { yaw: 0, z: 1, y: 0 }
 
-  constructor(private world: PhotoWorld, private o: ShotOptions, private aspect: number) {
+  constructor(private world: PhotoWorld, private o: ShotOptions, private aspect: number, height: number) {
     this.photo = world.mesh()
     this.scene.add(this.photo)
     this.side = o.index % 2 ? -1 : 1
+    this.dust.material.uniforms.px.value = height / 1080
+    this.scene.add(this.dust)
     // Recorre a lo ancho lo que el formato vertical deja afuera.
     const view = this.half() * aspect
     const room = Math.max(0, Math.atan(HALF * world.aspect * 0.95) - Math.atan(view))
@@ -162,7 +178,7 @@ export class PhotoShot {
       const wide = aspect > 1
       const { texture, aspect: ta } = textTexture(o.big, o.sub, o.font, wide)
       const yaw = lerp(this.pan[0], this.pan[1], 0.6)
-      const hw = view * (wide ? 0.62 : 0.9), hh = hw / ta
+      const hw = view * (wide ? 0.56 : 0.86), hh = hw / ta
       let best = { z: 1.15, y: 0.22, score: -1 }
       for (const y of [0.3, 0.12, 0.42, -0.05]) for (const z of [5.5, 4.4, 3.5, 2.8, 2.2, 1.8, 1.45, 1.2]) {
         const cy = this.half() * y
@@ -172,7 +188,7 @@ export class PhotoShot {
       }
       // Un poco más cerca de lo justo: al avanzar la cámara, lo de adelante crece y taparía letras.
       const z = Math.max(1.02, best.z * 0.8)
-      this.title = new THREE.Mesh(new THREE.PlaneGeometry(2 * hw * z, 2 * hh * z), new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false }))
+      this.title = new THREE.Mesh(new THREE.PlaneGeometry(2 * hw * z, 2 * hh * z), new THREE.MeshBasicMaterial({ map: texture, color: 0xe6e6e6, transparent: true, depthWrite: false, toneMapped: false }))
       this.at = { yaw, z, y: this.half() * best.y * z }
       this.scene.add(this.title)
     }
@@ -184,8 +200,7 @@ export class PhotoShot {
     return this.aspect < pa ? HALF * 0.86 : (HALF * pa / this.aspect) * 0.9
   }
 
-  /** `quiet`: solo la foto, sin el texto. */
-  draw(t: number, camera: THREE.PerspectiveCamera, beat: number, quiet = false) {
+  draw(t: number, camera: THREE.PerspectiveCamera, beat: number) {
     const { start, length, scan } = this.o
     const k = Math.max(0, t - start) / length
     const move = lerp(expoOut(k) * 0.55 + k * 0.45, k, 0.35)
@@ -197,9 +212,10 @@ export class PhotoShot {
     const u = this.photo.material.uniforms
     u.reveal.value = scan ? -0.05 + Math.pow(Math.max(0, (t - start - 0.1) / 1.05), 1.5) * 1.1 : 2
     u.wave.value = scan ? -1 : -0.1 + ((t - start) / 0.7) * 1.2
-    u.dim.value = 0.78
+    this.dust.material.uniforms.time.value = t
+    this.dust.visible = !scan || t - start > 1
+    u.dim.value = 0.98 + 0.05 * beat
     if (this.title) {
-      this.title.visible = !quiet
       // Acompaña el paneo casi del todo: se mueve distinto que la foto, pero nunca se sale de cuadro.
       const { z, y } = this.at, yaw = lerp(this.at.yaw, camera.rotation.y, 0.86)
       this.title.position.set(Math.sin(-yaw) * z + camera.position.x * 0.8, y, -Math.cos(yaw) * z)

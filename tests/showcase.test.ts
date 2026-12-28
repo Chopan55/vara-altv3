@@ -4,7 +4,8 @@ import { flattenSubject, listingFromScrape } from '@/lib/analysis/normalize'
 import { analyzeProperty } from '@/lib/analysis/run'
 import { calculatePrice } from '@/lib/analysis/priceIntelligence'
 import { parseListingText } from '@/lib/scrape/parseText'
-import { BEAT, DROP, buildShowcase, planScenes, shortPrice } from '@/lib/video/showcase/data'
+import { BEAT, DROP, buildShowcase, planScenes, shortPrice, towerTimes } from '@/lib/video/showcase/data'
+import { cues } from '@/lib/video/showcase/export'
 import { listingHighlights } from '@/lib/video/showcase/highlights'
 import { normalizeDepth } from '@/lib/video/showcase/loadPhotos'
 import { openness, roomDepth, sample } from '@/lib/video/showcase/photo'
@@ -48,6 +49,18 @@ describe('video 3D del análisis', () => {
     expect(c.band!.median).toBe(a.pricePositioning.comparableListingRange!.median)
     expect(Math.min(...c.usedValues)).toBeLessThanOrEqual(c.band!.median)
     expect(Math.max(...c.usedValues)).toBeGreaterThanOrEqual(c.band!.median)
+  })
+
+  it('cada golpe de sonido cae en un corte y cada torre tiene su nota', async () => {
+    const d = buildShowcase(await example('vicente-lopez'))
+    const { scenes, duration } = planScenes(d), list = cues(d), compare = scenes.find(s => s.id === 'compare')!
+    expect(list.every(c => c.at >= 0 && c.at < duration)).toBe(true)
+    const starts = scenes.map(s => s.start)
+    expect(list.filter(c => c.sound === 'golpe' || c.sound === 'subida').every(c => starts.includes(c.at))).toBe(true)
+    const notes = list.filter(c => c.sound === 'nota' && c.pitch !== undefined)
+    expect(notes.map(c => c.at)).toEqual(towerTimes(d).map(t => compare.start + t))
+    expect(notes).toHaveLength(d.used)
+    expect(notes.map(c => c.pitch!)).toEqual(notes.map(c => c.pitch!).sort((x, y) => x - y))
   })
 
   it('sin avisos suficientes, el video es solo de la propiedad: ni compara ni nombra lo que falta', async () => {

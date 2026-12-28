@@ -27,8 +27,9 @@ const FINISH = {
       c /= 12.;
     } else c = take(vUv);
     float d = distance(vUv, vec2(.5));
-    c *= 1. - .55*smoothstep(.35,.85,d);
-    c += vec3(.85,1.,.95)*flash;
+    c *= 1. - .5*smoothstep(.38,.88,d);
+    // Destello con centro: ilumina, no lava el cuadro.
+    c += c*flash*2.2 + vec3(.55,1.,.82)*flash*flash*exp(-d*d*9.);
     c = mix(c, .8 + .2*tanh((c-.8)/.35), step(.8, c));
     c = pow(max(c - .0042, 0.), vec3(1./2.2));
     c += (h(vUv*713. + fract(time*7.13)) - .5) * .028;
@@ -76,7 +77,7 @@ export class ShowcaseScene {
         else w = inside[ins++ % inside.length]
       }
       last = w
-      this.shots.set(s, new PhotoShot(w, { start: s.start, length: s.end - s.start + (s.id === 'verdict' ? 3 : 0), index, scan: index === 0, big: s.big, sub: s.sub, font }, aspect))
+      this.shots.set(s, new PhotoShot(w, { start: s.start, length: s.end - s.start + (s.id === 'verdict' ? 3 : 0), index, scan: index === 0, big: s.big, sub: s.sub, font }, aspect, height))
     })
     const cityPhotos = hero ? [hero, ...inside] : []
     this.city = new City(data, width, height, cityPhotos)
@@ -98,22 +99,22 @@ export class ShowcaseScene {
     const beat = Math.exp(-((t % BEAT) / BEAT) * 5) * (loud && t < outro.start + 2 ? 1 : 0.25)
     const big = hit(t, drop, 3) * (t < drop + 2 ? 1 : 0) + hit(t, verdict.start, 3) * (t < verdict.start + 2 ? 1 : 0)
 
-    const shot = this.shots.get(now) ?? (now === outro ? this.shots.get(verdict) : undefined)
+    const shot = this.shots.get(now)
     let frame: CityFrame | null = null
-    if (shot) { shot.draw(t, this.camera, beat, now === outro); this.pass.scene = shot.scene; this.bloom.strength = 0.16 + big * 0.4; this.bloom.threshold = 0.9 }
-    else { frame = this.city.draw(Math.min(t, now === verdict || now === outro ? rush.end - 1.2 : t), this.camera, beat, big); this.pass.scene = this.city.scene; this.bloom.strength = 0.36 + beat * 0.1 + big * 0.45; this.bloom.threshold = 0.85 }
+    if (shot) { shot.draw(t, this.camera, beat); this.pass.scene = shot.scene; this.bloom.strength = 0.12 + big * 0.25; this.bloom.threshold = 0.97 }
+    else { frame = this.city.draw(now === verdict ? rush.end - 1.2 : t, this.camera, beat, big); this.pass.scene = this.city.scene; this.bloom.strength = 0.34 + beat * 0.08 + big * 0.3; this.bloom.threshold = 0.85 }
 
     const u = this.finish.uniforms
     // Cada corte entra y sale con un golpe de zoom. En la ciudad el plano es continuo: solo al principio y al final.
     const cuts = this.shots.size > 0 || t >= drop - 0.3
-    const entering = now.id === 'shot' || now === verdict || t < drop + 0.5 ? hit(t, now.start, 9) * (now.start > 0 ? 1 : 0) : 0
-    const leaving = next && (next.id === 'shot' || next === verdict || next.start === drop) ? smooth((t - next.start + 0.16) / 0.16) : 0
+    const entering = now.id === 'shot' || now === verdict || now === outro || t < drop + 0.5 ? hit(t, now.start, 9) * (now.start > 0 ? 1 : 0) : 0
+    const leaving = next && (next.id === 'shot' || next === verdict || next === outro || next.start === drop) ? smooth((t - next.start + 0.16) / 0.16) : 0
     u.zoom.value = cuts ? 0.2 * entering + 0.3 * leaving + 0.12 * smooth((t - rush.end + 0.8) / 0.8) * (t < rush.end ? 1 : 0) : 0
     u.split.value = 0.0022 + 0.010 * entering + 0.012 * big + 0.0015 * beat
-    u.flash.value = hit(t, drop, 5.5) * 0.9 + hit(t, verdict.start, 5.5) * 0.8 + (now.id === 'shot' && now.start > 0 ? hit(t, now.start, 14) * 0.16 : 0)
+    u.flash.value = hit(t, drop, 9) * 0.55 + hit(t, verdict.start, 9) * 0.5 + hit(t, outro.start, 9) * 0.35 + (now.id === 'shot' && now.start > 0 ? hit(t, now.start, 14) * 0.16 : 0)
     const end = smooth((t - outro.start) / 0.5)
-    u.blur.value = end * 0.022
-    u.fade.value = Math.max(end * 0.66, 1 - smooth(t / 0.18))
+    u.blur.value = 0
+    u.fade.value = Math.max(end * 0.12, 1 - smooth(t / 0.18))
     u.time.value = t
     this.composer.render()
     return frame

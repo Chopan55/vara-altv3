@@ -189,3 +189,9 @@ export function planScenes(d: ShowcaseData): { scenes: Scene[]; duration: number
   add('outro', 6)
   return { scenes, duration: t, skip: cut < 22 ? { at: cut, to: 22 } : null }
 }
+
+/** Segundos, desde que empieza la comparación, en que sube cada aviso: en corcheas; con pocos, en negras. */
+export function towerTimes(d: ShowcaseData): number[] {
+  const n = d.towers.filter(t => !t.subject).length, step = n > 7 ? BEAT / 2 : BEAT
+  return Array.from({ length: n }, (_, i) => Math.min(i * step, 3))
+}
