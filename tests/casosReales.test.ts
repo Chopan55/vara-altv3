@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { POST } from '@/app/api/scrape-property/route'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
 import { EXAMPLES, exampleLocation, type Example } from '@/data/exampleListing'
+import { describeCostSource } from '@/lib/analysis/costSource'
 import { listingFromScrape } from '@/lib/analysis/normalize'
 import { analyzeProperty, costJurisdiction } from '@/lib/analysis/run'
 import type { ListingFacts } from '@/lib/analysis/types'
@@ -54,7 +55,7 @@ describe('la provincia de los costos sale del aviso', () => {
     expect(s.notes).toContain('$291.000.000')
     expect([n.minAmount, n.maxAmount, v.maxAmount].map(Math.round)).toEqual([2420, 2420, 0])
     expect(n.notes).toContain('según el Colegio de Escribanos')
-    expect(n.source).toContain('colegio-escribanos.org.ar')
+    expect(describeCostSource(n.source).label).toBe('Arancel sugerido por el Colegio de Escribanos')
   })
   it('donde el reparto del escribano no tiene fuente, lo dice como supuesto', async () => {
     expect(generateChecklist('BUENOS_AIRES', 'BUY_PROPERTY', 100_000, 'AR').costs.notaryFeeBuyer.notes).toContain('Supuesto de VARA, sin fuente oficial')
