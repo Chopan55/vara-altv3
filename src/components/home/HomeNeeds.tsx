@@ -6,10 +6,10 @@ import { NightGlow } from '@/components/ui/NightGlow'
  * Regla editorial (Pancho, 26/12/2026): se habla de quien compra o vende, sin comparar ni desacreditar a terceros.
  */
 const NEEDS = [
-  { icon: Wallet, title: 'Tener los costos claros', body: 'Estimas el costo total antes de avanzar. VARA no cobra comisión inmobiliaria; si contratas un intermediario, sus honorarios pueden corresponder.' },
+  { icon: Wallet, title: 'Tener los costos claros', body: 'Estimás el costo total antes de avanzar. VARA no cobra comisión inmobiliaria; si contratás un intermediario, sus honorarios pueden corresponder.' },
   { icon: FileText, title: 'Entender los documentos', body: 'Cada documento explicado con claridad, con preguntas para tu escribano o notario.' },
-  { icon: ClipboardCheck, title: 'Saber qué mirar en la visita', body: 'Llevas una lista de lo que conviene revisar. Si lo deseas, VARA Visit te acompaña (servicio pago, según la zona).' },
-  { icon: Milestone, title: 'Avanzar a tu ritmo', body: 'Ves qué falta y qué sigue. Tú decides cuándo dar el próximo paso.' },
+  { icon: ClipboardCheck, title: 'Saber qué mirar en la visita', body: 'Llevás una lista de lo que conviene revisar. Si querés, VARA Visit te acompaña (servicio pago, según la zona).' },
+  { icon: Milestone, title: 'Avanzar a tu ritmo', body: 'Ves qué falta y qué sigue. Vos decidís cuándo dar el próximo paso.' },
 ]
 
 /** Una sola pieza: titular sobre noche y, al lado (o debajo en celular), las cuatro necesidades. */
@@ -19,7 +19,7 @@ export function HomeNeeds() {
       <div className="on-night relative isolate flex flex-col justify-between gap-6 overflow-hidden bg-brand-950 p-7 text-white sm:p-10 lg:gap-16">
         <NightGlow soft />
         <h2 id="necesidades" className="font-display text-3xl font-black leading-[1.08] tracking-tight text-balance sm:text-4xl">
-          Lo que necesitas para comprar o vender <span className="text-highlight">con tranquilidad</span>.
+          Lo que necesitás para comprar o vender <span className="text-highlight">con tranquilidad</span>.
         </h2>
         <p className="max-w-sm text-sm leading-relaxed text-slate-300">
           VARA te da información y te acompaña. La revisión legal corresponde a tu escribano o notario.

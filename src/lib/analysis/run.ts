@@ -13,6 +13,8 @@
  */
 
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
+import { PROVINCE_MAP } from '@/data/regulations/provinces'
+import { cabaBarrio } from './caba'
 import { buildConclusion, decideNextAction } from './conclusion'
 import { assessConfidence } from './confidence'
 import { estimateTransactionCost } from './cost'
@@ -22,7 +24,7 @@ import { detectMxState } from './country'
 import { MX_CODES } from '@/lib/regulations'
 import { findMissing } from './missing'
 import {
-  applyUserOverrides, evaluateExtraction, flattenSubject, subjectFromScrape, type UserOverrides,
+  applyUserOverrides, evaluateExtraction, flattenSubject, norm, subjectFromScrape, type UserOverrides,
 } from './normalize'
 import { calculatePrice, interpretPrice, PRICE_METHOD } from './priceIntelligence'
 import { retrieveComparables, type ComparableProvider } from './retrieval'
@@ -88,7 +90,21 @@ export function costJurisdiction(facts: ListingFacts, userProvince?: string): st
       ?? (facts.description ? detectMxState(facts.description) : undefined)
       ?? (userProvince && MX_CODES.has(userProvince) ? userProvince : undefined)
   }
+  // En Argentina también manda el aviso: un departamento de Palermo paga sellos de CABA aunque la persona no haya elegido
+  // provincia (por defecto es Buenos Aires). Solo cuando el aviso no dice dónde queda se usa la provincia de la persona.
+  if (isCaba(facts)) return 'CABA'
+  // Al revés: un aviso de Vicente López o Pilar nunca es CABA, aunque la persona la haya elegido.
+  if (userProvince === 'CABA' && facts.city && BA_MUNICIPALITIES.has(norm(facts.city))) return 'BUENOS_AIRES'
   return userProvince && !MX_CODES.has(userProvince) ? userProvince : undefined
+}
+
+const CABA_NAME = /\b(capital federal|caba|c a b a|ciudad autonoma de buenos aires|ciudad de buenos aires)\b/
+const BA_MUNICIPALITIES = new Set((PROVINCE_MAP.BUENOS_AIRES?.keyMunicipalities ?? []).map(m => norm(m.name)))
+
+/** El aviso dice que queda en la Ciudad: la nombra en su ubicación o es un barrio porteño del catálogo. El título no cuenta («a 40 minutos de CABA»). */
+function isCaba(f: ListingFacts): boolean {
+  if (cabaBarrio(f)) return true
+  return [f.city, f.neighborhood, f.address].some(t => !!t && CABA_NAME.test(norm(t)))
 }
 
 export async function analyzeProperty(input: AnalyzeInput): Promise<PropertyAnalysis> {
