@@ -41,6 +41,7 @@
 | Video explicativo (persona + pantalla) | MP4 1080p, subtítulos siempre | sin tope, pero carga **solo al tocar play** (fachada: imagen + botón) | No se descarga el reproductor hasta tocar |
 
 - **Nada arriba de todo que pese más de 150 KB.** El primer elemento que pinta tiene que ser texto (LCP meta < 2,5 s en celular frenado).
+- Portada (30/12/2026): Faro ilumina el barrio (`HeroScene`, 820 KB, se descarga después del texto) y el video explicativo (`HeroVideo`, 8,8 MB, 1080×1920) baja solo al tocar «Ver el video». Las cifras de la escena y del recorrido salen de `src/data/homeTour.ts`, que un test compara con el análisis real.
 - Un solo componente de video de fondo: `LoopVideo`. No crear variantes paralelas.
 - El producto que se muestra es **real**: avisos reales analizados. Si es un aviso de prueba, el video lo dice en pantalla.
 - No se graba el video «pegás el link y te dice si el precio está bien» hasta que un aviso real reciba veredicto.

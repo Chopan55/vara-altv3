@@ -1,11 +1,9 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { COUNTRY_ALTERNATES, pageMetadata } from '@/lib/seo'
-import { Check, ClipboardCheck, Eye, FileText, KeyRound, Link2 } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
 import Link from 'next/link'
-import Image from 'next/image'
-import { LoopVideo } from '@/components/ui/LoopVideo'
 import { VaraLogo } from '@/components/ui/VaraLogo'
 import { NightGlow } from '@/components/ui/NightGlow'
 import { PublicHeader } from '@/components/layout/PublicHeader'
@@ -15,6 +13,11 @@ import { ButtonLink } from '@/components/ui/Button'
 import { ContactForm } from '@/components/home/ContactForm'
 import { FaqAssistant } from '@/components/home/FaqAssistant'
 import { HeroAnalyze } from '@/components/home/HeroAnalyze'
+import { FaroAvatar } from '@/components/ai/FaroAvatar'
+import { HeroScene } from '@/components/home/HeroScene'
+import { HeroVideo } from '@/components/home/HeroVideo'
+import { HomeTour } from '@/components/home/HomeTour'
+import { HomeSteps } from '@/components/home/HomeSteps'
 import { FaqList } from '@/components/home/FaqList'
 import { FAQS, KEY_QUESTIONS } from '@/lib/faq/faq'
 import { StickyCta } from '@/components/home/StickyCta'
@@ -66,37 +69,6 @@ function HeroFeatures() {
   )
 }
 
-const HERO_STEPS = [
-  { icon: Link2, title: 'Pegás el aviso', body: 'Ves el costo total y cómo está el precio frente a avisos parecidos.' },
-  { icon: Eye, title: 'Preparás la visita', body: 'Llevás la lista de qué mirar. Si querés, VARA Visit te acompaña.' },
-  { icon: FileText, title: 'Revisás los papeles', body: 'Sabés qué pedir y qué preguntarle a tu escribano o notario.' },
-  { icon: KeyRound, title: 'Ofertas y escrituras', body: 'Armás la oferta con argumentos y sabés cuánto dinero llevar al cierre.' },
-]
-
-/** Tarjeta del hero: qué hace VARA en cada paso de una compra. Sin cifras. */
-function HeroJourney() {
-  return (
-    <div className="mx-auto w-full max-w-md rounded-[2rem] bg-white p-6 text-ink shadow-2xl sm:p-8">
-      <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
-        <div>
-          <p className="text-sm font-semibold text-teal-700">Así te ayuda VARA</p>
-          <h2 className="mt-1 text-xl font-extrabold">Una compra, de principio a fin</h2>
-        </div>
-        <span className="rounded-full bg-teal-50 p-3 text-teal-700"><ClipboardCheck size={22} aria-hidden="true" /></span>
-      </div>
-      <ol className="mt-5 space-y-5">
-        {HERO_STEPS.map(({ icon: Icon, title, body }, i) => (
-          <li key={title} className="flex items-start gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-800"><Icon size={19} aria-hidden="true" /></span>
-            <div><p className="text-sm font-bold">{i + 1}. {title}</p><p className="mt-1 text-sm leading-relaxed text-ink-soft">{body}</p></div>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-6 border-t border-slate-200 pt-4 text-xs leading-relaxed text-ink-soft">También acompaña a quien vende. La revisión legal la hace tu escribano o notario.</p>
-    </div>
-  )
-}
-
 export default function LandingPage() {
   return (
     <main id="main-content" tabIndex={-1} className="home-warm min-h-screen bg-surface text-ink">
@@ -107,28 +79,30 @@ export default function LandingPage() {
         { href: '/planes', label: 'Planes' },
       ]} />
 
-      {/* 1 · Hero noche: la promesa a la izquierda y el recorrido a la derecha (mismo armado que la landing de Visit Partner). */}
+      {/* 1 · Hero noche: la promesa y la acción a la izquierda; Faro ilumina el barrio a la derecha (debajo, en celular). */}
       <div className="on-night relative isolate overflow-hidden bg-brand-950 text-white">
-        {/* Video de fondo (decisión de Pancho), muy tenue: el velo noche garantiza el contraste del texto. */}
-        <Image src="/marketing/video/hero-living.webp" alt="" fill preload sizes="100vw" className="-z-20 object-cover" />
-        <LoopVideo src="/marketing/video/hero-living.mp4" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-brand-950/88" />
         <NightGlow />
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-10 md:pb-28 md:pt-16 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="mx-auto grid max-w-6xl items-center gap-4 px-5 pb-12 pt-4 md:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:pb-20">
           <div className="min-w-0">
-            <Eyebrow tone="light">Argentina · México</Eyebrow>
-            <h1 className="font-display mt-6 text-4xl font-black leading-[1.04] tracking-tight text-balance sm:text-5xl lg:text-6xl">
+            {/* En celular la escena queda más abajo: Faro saluda desde arriba para estar en la primera pantalla. */}
+            <div className="flex h-16 items-center justify-between lg:hidden"><Eyebrow tone="light">Argentina · México</Eyebrow><FaroAvatar state="greeting" size={76} /></div>
+            <div className="hidden lg:block"><Eyebrow tone="light">Argentina · México</Eyebrow></div>
+            <h1 className="font-display mt-3 text-4xl font-black leading-[1.04] tracking-tight text-balance sm:text-5xl lg:text-6xl">
               Comprá o vendé tu propiedad <span className="text-highlight">con claridad y control</span>.
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
-              VARA analiza el aviso, te muestra el costo total de comprar (con gastos de escrituración e impuestos) y te dice qué documentos pedir antes de avanzar con tu escribano o notario. En Argentina y México.
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">
+              Pegá un aviso y mirá el costo total, cómo está el precio y qué pedir antes de avanzar con tu escribano o notario.
             </p>
             {/* La acción primero: pegar el link de un aviso y ver cuánto vale. */}
-            <HeroAnalyze />
+            <HeroAnalyze><HeroVideo /></HeroAnalyze>
           </div>
-          <HeroJourney />
+          <HeroScene />
         </div>
       </div>
+
+      {/* 2 · El producto en movimiento y lo que sigue hasta la escritura. */}
+      <HomeTour />
+      <HomeSteps />
 
       <Section space="md" width="wide">
         {/* Lo que la persona necesita y qué aporta VARA, sin comparar con nadie. */}

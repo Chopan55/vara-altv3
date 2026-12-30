@@ -79,7 +79,7 @@ const BENEFITS = [
 
 export function BenefitsSection() {
   return (
-    <Section id="como-funciona">
+    <Section>
       <Heading title="VARA te acompaña en cada paso, como tu mejor asesor." />
       <div className="mt-12 grid gap-5 md:grid-cols-3">
         {BENEFITS.map((b, i) => (
