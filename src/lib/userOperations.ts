@@ -276,12 +276,35 @@ export async function loadOperation(id: string): Promise<StoredOperation | null>
   return null
 }
 
-export async function deleteOperationAnywhere(id: string): Promise<void> {
-  deleteOperation(id)
-  if (await hasSession()) {
-    try {
+/** No alterar la copia local hasta confirmar la eliminación de la cuenta. */
+export async function deleteOperationAnywhere(id: string): Promise<string[]> {
+  return withGuestMigrationLock(async () => {
+    if (isDemoOperation(id)) throw new Error('No se puede borrar una operación de demostración.')
+    // A diferencia de una lectura, un fallo al comprobar la sesión no equivale a ser invitado.
+    const { tryCreateClient } = await import('@/lib/supabase/client')
+    const client = tryCreateClient()
+    const session = client ? await client.auth.getSession() : null
+    if (session?.error) throw session.error
+    const map = readIdMap()
+    const remoteId = map[id] ?? id
+    if (session?.data.session) {
       const { removeOperationRemote } = await remoteOperations()
-      await removeOperationRemote(id)
-    } catch (err) { log.error('operations.delete.supabase.failed', err) }
-  }
+      if (!await removeOperationRemote(remoteId)) {
+        throw new Error('No se confirmó la eliminación en tu cuenta.')
+      }
+    } else if (map[id] || !getOperation(id)) {
+      throw new Error('No se pudo comprobar la sesión de esta operación.')
+    } else {
+      // Invitado: verificar que el almacenamiento acepta la escritura antes de comunicar éxito.
+      localStorage.setItem(OPERATIONS_KEY, JSON.stringify(read().filter(o => o.id !== id)))
+    }
+    const ids = [...new Set([id, remoteId])]
+    for (const deletedId of ids) {
+      deleteOperation(deletedId)
+      try { localStorage.removeItem('vara_op_tasks_' + deletedId) } catch {}
+    }
+    delete map[id]
+    writeIdMap(map)
+    return ids
+  })
 }
