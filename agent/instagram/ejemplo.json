@@ -1,0 +1,239 @@
+[
+  {
+    "id": "01",
+    "titulo": "Lo que falta sumar al precio",
+    "tema": "Costos",
+    "slides": [
+      {
+        "tipo": "portada",
+        "fondo": "noche",
+        "arte": "casa-lupa.webp",
+        "titulo": "Un depto de USD 150.000 {cuesta más.}"
+      },
+      {
+        "tipo": "producto",
+        "fondo": "claro",
+        "titulo": "Sumale hasta USD 9.323 de gastos.",
+        "captura": {
+          "archivo": "total.png",
+          "url": "/casos/vicente-lopez",
+          "desde": "Precio publicado Del aviso",
+          "hasta": "Incluye USD"
+        },
+        "leyenda": "Aviso real de Vicente López, analizado en VARA el 30/12/2026."
+      },
+      {
+        "tipo": "lista",
+        "fondo": "noche",
+        "titulo": "¿En qué se van?",
+        "filas": [
+          [
+            "Sellos",
+            "USD 2.700 – 5.400"
+          ],
+          [
+            "Escribano",
+            "USD 1.634 – 2.723"
+          ],
+          [
+            "Certificados",
+            "USD 400 – 900"
+          ],
+          [
+            "Registro",
+            "USD 300"
+          ]
+        ],
+        "leyenda": "Estimado de VARA para la parte compradora, provincia de Buenos Aires. El importe final lo liquida tu escribano."
+      },
+      {
+        "tipo": "cierre",
+        "fondo": "noche",
+        "titulo": "Mirá el total {antes de ofertar.}",
+        "boton": "Pegá el link del aviso"
+      }
+    ],
+    "caption": "Un depto publicado a USD 150.000 cuesta más de USD 150.000.\n\nEn este aviso real de Vicente López, VARA estimó entre USD 5.034 y 9.323 de gastos de compra: sellos, escribano, registro y certificados.\n\nEs una estimación: el importe final lo liquida tu escribano. En el análisis ves la fuente de cada número y también qué gastos no entran en ese total.\n\n¿Ya sumaste los gastos del que te gusta? Pegá el link en itsvara.com y miralo antes de ofertar.\n\n#ComprarDepto #VicenteLopez #Escritura",
+    "alt": "Carrusel: un departamento de USD 150.000 suma entre USD 5.034 y 9.323 de gastos de compra estimados, con el detalle de cada uno.",
+    "control": {
+      "necesidad": "Saber cuánto cuesta avanzar",
+      "valor_vara": "Costos estimados con su fuente a la vista",
+      "evidencia": "https://itsvara.com/casos/vicente-lopez, visto el 30/12/2026",
+      "fuente_cifras": "https://itsvara.com/casos/vicente-lopez, bloque «¿Cuánta plata podrías necesitar?», 30/12/2026",
+      "documento_maestro": "",
+      "manual_de_marca": "2026-12-30"
+    }
+  },
+  {
+    "id": "02",
+    "titulo": "¿Es caro para Palermo?",
+    "tema": "Precio",
+    "slides": [
+      {
+        "tipo": "portada",
+        "fondo": "noche",
+        "arte": "edificios.webp",
+        "titulo": "¿USD 149.000 es caro {para Palermo?}"
+      },
+      {
+        "tipo": "rango",
+        "fondo": "claro",
+        "titulo": "VARA lo comparó con 22 avisos parecidos.",
+        "desde": 99000,
+        "hasta": 185000,
+        "precio": 149000,
+        "leyenda": "Aviso real de 2 ambientes, analizado en VARA el 30/12/2026. Son precios pedidos, no de venta."
+      },
+      {
+        "tipo": "producto",
+        "fondo": "claro",
+        "titulo": "Abrí cada aviso y miralo vos.",
+        "captura": {
+          "archivo": "avisos.png",
+          "url": "/casos/palermo",
+          "desde": "USD 157.590",
+          "hasta": "USD 115.000 Las",
+          "sigue": true
+        },
+        "leyenda": "Tres de los 22 avisos que usó el análisis."
+      },
+      {
+        "tipo": "cierre",
+        "fondo": "noche",
+        "titulo": "¿Y el que estás {mirando vos?}",
+        "boton": "Pegá el link del aviso"
+      }
+    ],
+    "caption": "¿USD 149.000 es caro para un 2 ambientes en Palermo?\n\nVARA lo comparó con 22 avisos parecidos: se publican entre USD 99.000 y 185.000. Este cae adentro del rango.\n\nOjo con dos cosas: son precios pedidos, no de cierre, y los avisos se parecen solo en parte a este. Tomalo como una referencia para preguntar mejor.\n\n¿Qué mirás primero para saber si un precio te cierra? Compará el tuyo en itsvara.com.\n\n#Palermo #ComprarDepto #DosAmbientes",
+    "alt": "Carrusel: un departamento de USD 149.000 en Palermo comparado por VARA con 22 avisos parecidos, publicados entre USD 99.000 y 185.000.",
+    "control": {
+      "necesidad": "Entender si un precio publicado tiene sentido",
+      "valor_vara": "Comparación con avisos parecidos que se pueden abrir",
+      "evidencia": "https://itsvara.com/casos/palermo, visto el 30/12/2026",
+      "fuente_cifras": "https://itsvara.com/casos/palermo, bloque «Dónde cae el precio», 30/12/2026",
+      "documento_maestro": "",
+      "manual_de_marca": "2026-12-30"
+    }
+  },
+  {
+    "id": "03",
+    "titulo": "3 preguntas antes de reservar",
+    "tema": "Para guardar",
+    "slides": [
+      {
+        "tipo": "portada",
+        "fondo": "menta",
+        "numero": "3",
+        "titulo": "preguntas antes de reservar",
+        "bajada": "Guardalas para la próxima visita."
+      },
+      {
+        "tipo": "pregunta",
+        "fondo": "menta",
+        "numero": "1",
+        "titulo": "¿Está al día con impuestos, servicios y expensas?",
+        "texto": "Pedí los comprobantes o libres deuda antes de reservar."
+      },
+      {
+        "tipo": "pregunta",
+        "fondo": "menta",
+        "numero": "2",
+        "titulo": "¿Quiénes son los titulares y pueden firmar todos?",
+        "texto": "Una sucesión o un divorcio en trámite cambia los tiempos."
+      },
+      {
+        "tipo": "pregunta",
+        "fondo": "menta",
+        "numero": "3",
+        "titulo": "¿Tiene hipoteca, embargo o inhibición?",
+        "texto": "Tu escribano lo confirma con los informes del Registro."
+      },
+      {
+        "tipo": "cierre",
+        "fondo": "noche",
+        "titulo": "VARA te las deja {listas para mandar.}",
+        "boton": "Pegá el link del aviso",
+        "captura": {
+          "archivo": "preguntas.png",
+          "url": "/casos/vicente-lopez",
+          "desde": "Preguntale esto al vendedor",
+          "hasta": "Copiar las preguntas"
+        }
+      }
+    ],
+    "caption": "Guardá esto antes de reservar una propiedad.\n\n1. ¿Está al día con los impuestos, los servicios y las expensas?\n2. ¿Quiénes son los titulares y pueden firmar todos?\n3. ¿Tiene hipoteca, embargo o alguna inhibición?\n\nVARA te las arma en el análisis de cada aviso, para copiarlas o compartirlas. Lo legal lo confirma tu escribano.\n\n¿Cuál sumarías vos? Mandáselo a quien está buscando casa. itsvara.com\n\n#ComprarCasa #Reserva #Escribano",
+    "alt": "Carrusel con tres preguntas para hacerle a quien vende antes de reservar: deudas, titulares, y gravámenes.",
+    "control": {
+      "necesidad": "Saber qué preguntar antes de poner plata",
+      "valor_vara": "Preguntas listas para copiar o compartir",
+      "evidencia": "https://itsvara.com/casos/vicente-lopez, bloque «Preguntale esto al vendedor sí o sí», visto el 30/12/2026",
+      "documento_maestro": "",
+      "manual_de_marca": "2026-12-30"
+    }
+  },
+  {
+    "id": "04",
+    "titulo": "¿Lo sabés o lo suponés?",
+    "tema": "Claridad",
+    "slides": [
+      {
+        "tipo": "portada",
+        "fondo": "noche",
+        "arte": "faro.webp",
+        "titulo": "¿Lo sabés {o lo suponés?}"
+      },
+      {
+        "tipo": "producto",
+        "fondo": "verde",
+        "titulo": "Esto lo dice el aviso.",
+        "captura": {
+          "archivo": "sabemos.png",
+          "url": "/casos/palermo",
+          "desde": "Lo que sabemos",
+          "hasta": "Antigüedad: 50"
+        },
+        "leyenda": "Aviso real de Palermo, analizado en VARA el 30/12/2026."
+      },
+      {
+        "tipo": "producto",
+        "fondo": "ambar",
+        "titulo": "Esto es una cuenta, no un dato.",
+        "captura": {
+          "archivo": "estimamos.png",
+          "url": "/casos/palermo",
+          "desde": "Lo que estimamos",
+          "hasta": "Rango de avisos parecidos"
+        },
+        "leyenda": "El mismo aviso: lo que VARA calcula."
+      },
+      {
+        "tipo": "producto",
+        "fondo": "rosa",
+        "titulo": "Y esto hay que preguntarlo.",
+        "captura": {
+          "archivo": "falta.png",
+          "url": "/casos/palermo",
+          "desde": "Lo que falta confirmar",
+          "hasta": "Título, dominio"
+        },
+        "leyenda": "El mismo aviso: lo que conviene aclarar antes."
+      },
+      {
+        "tipo": "cierre",
+        "fondo": "noche",
+        "titulo": "Primero aclaralo. {Después decidí.}",
+        "boton": "Pegá el link del aviso"
+      }
+    ],
+    "caption": "De esa casa que te gusta, ¿qué sabés y qué estás suponiendo?\n\nVARA separa cada aviso en tres: lo que dice, lo que es un cálculo y lo que falta confirmar. Así llegás a la visita con las preguntas justas.\n\nLos cálculos son estimados y lo legal lo revisa tu escribano.\n\n¿Qué dato te cuesta más conseguir? Probalo con un aviso en itsvara.com.\n\n#ComprarCasa #Palermo #AntesDeDecidir",
+    "alt": "Carrusel: VARA separa los datos de un aviso real en lo que se sabe, lo que se estima y lo que falta confirmar.",
+    "control": {
+      "necesidad": "Distinguir datos de suposiciones",
+      "valor_vara": "Separa dato, estimación y pendiente en cada aviso",
+      "evidencia": "https://itsvara.com/casos/palermo, bloque «De dónde sale cada cosa», visto el 30/12/2026",
+      "fuente_cifras": "https://itsvara.com/casos/palermo, 30/12/2026",
+      "documento_maestro": "",
+      "manual_de_marca": "2026-12-30"
+    }
+  }
+]

@@ -30,7 +30,7 @@ import type {
   ComparableEvidence, ExtractionQuality, PropertyAnalysis, SubjectProperty,
 } from '@/lib/analysis/types'
 import type { PhotoConditionResult } from '@/lib/analysis/photoCondition'
-import type { ManualListing } from './Entry'
+import type { ManualListing } from './ManualForm'
 import { resolveProvinceCode } from '@/lib/regulations'
 import { ENTRY_COPY } from '@/lib/copy'
 import { markJourneyStepDone } from '@/hooks/useGuidedJourney'
@@ -142,7 +142,8 @@ export function useBuyAnalysis() {
             // Un invitado no pierde el análisis al ir a «Entrar»: se guarda solo en este navegador. Con sesión o con el ejemplo, no se guarda sin que lo pida.
             if (!refresh && !isExampleRef.current) void autoSaveRef.current?.()
             if (!refresh) {
-              trackFunnel('analyze_done', {
+              // Un caso de ejemplo (/casos/…) no es una propiedad de la persona: no suma en «Analizaron».
+              if (!isExampleRef.current) trackFunnel('analyze_done', {
                 country: e.analysis.subjectProperty.country,
                 confidence: e.analysis.pricePositioning.confidence,
                 has_total: e.analysis.estimatedTransactionCost.totalRange !== null,

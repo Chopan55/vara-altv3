@@ -13,9 +13,9 @@ import { BENEFICIOS, FUNCIONES, PROBLEMAS, REQUISITO_TEXTO, type Requisito } fro
 
 export const metadata: Metadata = pageMetadata({
   path: '/como-usar',
-  title: 'Cómo usar VARA para comprar o vender sin inmobiliaria',
+  title: 'Cómo usar VARA para comprar o vender tu propiedad',
   absoluteTitle: true,
-  description: 'Guía paso a paso, con fotos, para comprar o vender sin inmobiliaria aunque nunca hayas usado una aplicación así.',
+  description: 'Guía paso a paso, con fotos, para comprar o vender tu propiedad aunque nunca hayas usado una aplicación así.',
   ownImage: true,
 })
 
@@ -38,7 +38,7 @@ export default function ComoUsarPage() {
           <NightGlow />
           <p className="text-sm font-semibold text-mint">Guía para empezar</p>
           <h1 className="font-display mt-2 text-4xl font-black leading-tight md:text-6xl">Cómo usar VARA</h1>
-          <p className="mt-4 max-w-2xl text-lg text-slate-300 md:text-xl">Paso a paso y con fotos, para comprar o vender tu casa o departamento sin inmobiliaria, aunque nunca hayas usado una aplicación así.</p>
+          <p className="mt-4 max-w-2xl text-lg text-slate-300 md:text-xl">Paso a paso y con fotos, para comprar o vender tu casa o departamento, aunque nunca hayas usado una aplicación así.</p>
           <p className="mt-3 max-w-2xl text-slate-300">VARA te estima los costos, te muestra si el precio está alto o bajo, te avisa los riesgos y te dice qué sigue. No reemplaza al escribano ni publica por ti.</p>
           <a href="/manual/Manual_VARA.pdf" download
             className="mt-6 print:hidden inline-flex min-h-12 items-center gap-2 rounded-full bg-action px-6 font-bold text-brand-950 hover:bg-action-hover">

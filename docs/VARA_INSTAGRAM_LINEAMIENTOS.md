@@ -42,7 +42,7 @@ Ninguna pieza se genera, programa ni publica sin pasar estos pasos, en orden:
 
 1. **Leer** el Documento Maestro (`VAULT_FAH/01_Proyectos/VARA/DOCUMENTO_MAESTRO_VARA.md`, sección 1) y el manual de marca vigente (`docs/VARA_MARCA_TONO_Y_MEDIOS.md` de la rama `altv3`: `git fetch origin altv3 && git show origin/altv3:docs/VARA_MARCA_TONO_Y_MEDIOS.md`). Si no se pueden leer, la pieza queda en borrador.
 2. **Completar** en cada pieza del JSON el bloque `control`: `necesidad`, `valor_vara`, `evidencia` (dónde se comprobó cada función mencionada), `documento_maestro` y `manual_de_marca` (fecha AAAA-MM-DD en que se leyeron para esa pieza).
-3. **Correr** `node agent/control-instagram.cjs <archivo.json>`. Si falla, se reescribe el texto. No se toca el control para que pase.
+3. **Generar** con las herramientas de la sección 6, que corren solas el control editorial (`agent/control-instagram.cjs`) y el de calidad (`agent/instagram/calidad.cjs`). Si falla, se reescribe el texto. No se toca el control para que pase.
 4. **Mirar** cada placa y el texto de la publicación, no solo la portada: el script lee el JSON, no las imágenes.
 5. **Mostrarle a Pancho** la pieza final y esperar su OK explícito.
 
@@ -51,3 +51,50 @@ El script detecta palabras y campos faltantes. No entiende ironía ni contexto: 
 ## 5. Si algo ya publicado incumple
 
 Avisar a Pancho con el texto actual, el corregido y qué se puede editar. En un carrusel publicado se puede cambiar la descripción, pero no reemplazar las imágenes. Archivar, eliminar o republicar requiere su OK previo.
+
+## 6. Estándar de calidad de las placas
+
+Propuesto el 30/12/2026. Vale desde que Pancho mergea este cambio. Reemplaza a los generadores sueltos de `output/instagram/`.
+
+### Qué tiene que lograr cada pieza
+
+1. **La portada frena el dedo.** Una pregunta o un dato concreto que la persona reconoce como suyo, en 9 palabras o menos. «¿USD 149.000 es caro para Palermo?», no «Un precio publicado necesita contexto».
+2. **Una idea por placa**, en 9 palabras o menos. Si hacen falta dos frases para explicarla, son dos placas.
+3. **Se ve el producto.** Al menos una placa muestra una pantalla real y actual de itsvara.com, recortada para leerse en un celular. Nunca una pantalla entera achicada ni una captura vieja.
+4. **Los números son de un caso real**, con lugar y fecha del análisis en la leyenda.
+5. **Se lleva algo aunque no entre a VARA**: un dato, una pregunta para hacer, una lista para guardar.
+6. **Cierra con una sola acción**: verbo y objeto, más itsvara.com.
+7. **La semana es variada**: portadas con ilustraciones distintas, al menos una sobre menta, y ninguna idea repetida de las últimas cuatro semanas.
+
+No van: rótulos arriba del título, «02/04», placas con una frase sola y dos tercios vacíos, ni advertencias como cierre. Lo que haya que aclarar va en la leyenda o en la descripción.
+
+Si el análisis marca confianza baja, la descripción lo dice con palabras simples («los avisos se parecen solo en parte»).
+
+### Diseño
+
+«Noche», según `docs/VARA_MARCA_TONO_Y_MEDIOS.md`: azul noche, menta, amarillo solo en el botón, Inter extra negrita y un destacado en degradé por placa. Nada de bordó, verde petróleo ni violeta de fondo. Faro, siempre el vigente. Las ilustraciones nuevas se piden con fondo azul noche `#070e33` y sin texto, y se guardan en `agent/instagram/arte/`.
+
+### Descripción
+
+- Primera línea de 90 caracteres o menos que se entienda sola: es lo que se ve antes de «más».
+- Párrafos de una o dos frases, con renglón en blanco. Hasta 900 caracteres.
+- Una pregunta que se pueda contestar en un comentario, una acción y hasta 5 etiquetas.
+- Texto alternativo en cada pieza.
+
+### Cómo se hace
+
+Necesita Playwright (`npm i --no-save playwright && npx playwright install chromium`).
+
+```bash
+# 1. Copiar agent/instagram/ejemplo.json a la carpeta de la semana y escribir las piezas
+# 2. Sacar los recortes del producto (solo páginas públicas, sin sesión)
+node agent/instagram/capturar.cjs <carpeta>/piezas.json
+# 3. Armar las placas: corre los dos controles y frena si algo se corta o se pisa
+node agent/instagram/generar.cjs <carpeta>/piezas.json
+```
+
+`--borrador` permite armar muestras cuando no se pudo leer el Documento Maestro. Lo que sale así no se publica.
+
+Tipos de placa: `portada`, `producto`, `rango`, `lista`, `pregunta` y `cierre`. Fondos: `noche`, `claro`, `menta`, `verde`, `ambar` y `rosa`. En el título, lo que va entre `{llaves}` sale en degradé.
+
+Las cifras escritas a mano (`rango`, `lista`, títulos y descripción) se comparan con la página del caso el mismo día: los avisos parecidos cambian todas las semanas.

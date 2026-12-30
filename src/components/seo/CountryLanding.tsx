@@ -22,7 +22,7 @@ export function CountryLanding({ c }: { c: CountryLandingData }) {
   return (
     <main id="main-content" tabIndex={-1} lang={mx ? 'es-MX' : 'es-AR'} className="home-warm min-h-screen bg-surface text-ink">
       <JsonLd data={breadcrumbJsonLd([{ name: `VARA ${c.name}`, path: c.path }])} />
-      <JsonLd data={serviceJsonLd({ name: `VARA ${c.name}`, description: c.answer, path: c.path, serviceType: 'Acompañamiento para comprar o vender una propiedad sin inmobiliaria', areaServed: c.name })} />
+      <JsonLd data={serviceJsonLd({ name: `VARA ${c.name}`, description: c.answer, path: c.path, serviceType: 'Acompañamiento para comprar o vender una propiedad', areaServed: c.name })} />
       <PublicHeader />
       <PageHero eyebrow={`VARA ${c.name}`} title={c.h1} lead={c.lead}>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">

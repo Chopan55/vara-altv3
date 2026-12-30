@@ -11,9 +11,9 @@ import { CompareSection, NegotiateSection, VisitSection, JourneySection, AiSecti
 
 export const metadata: Metadata = pageMetadata({
   path: '/vara-por-dentro',
-  title: 'Qué hace VARA para comprar o vender sin inmobiliaria',
+  title: 'Qué hace VARA para comprar o vender tu propiedad',
   absoluteTitle: true,
-  description: 'Comparar precios, negociar, VARA Visit, el asistente con IA y el recorrido completo hasta la escritura, en Argentina y México. Sin comisión inmobiliaria.',
+  description: 'Comparar precios, negociar, VARA Visit, el asistente con IA y el recorrido completo hasta la escritura, en Argentina y México.',
   ownImage: true,
 })
 
@@ -23,7 +23,7 @@ export default function VaraPorDentroPage() {
     <main id="main-content" tabIndex={-1} className="home-warm min-h-screen bg-surface text-ink">
       <JsonLd data={breadcrumbJsonLd([{ name: 'Todo lo que hace VARA', path: '/vara-por-dentro' }])} />
       <PublicHeader />
-      <PageHero width="max-w-6xl" title="Todo lo que hace VARA" lead="Cada herramienta para comprar o vender sin inmobiliaria, con su detalle. Si preferís empezar por lo simple, pegá el link de un aviso.">
+      <PageHero width="max-w-6xl" title="Todo lo que hace VARA" lead="Cada herramienta para comprar o vender tu propiedad, con su detalle. Si preferís empezar por lo simple, pegá el link de un aviso.">
         <ButtonLink href="/#comprar" variant="sun" size="lg">Pegar el link de un aviso</ButtonLink>
       </PageHero>
 

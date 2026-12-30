@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowLeft, MapPin, Bed, Bath, Square, Upload, Sparkles, ChevronRight, TrendingUp, AlertCircle, Clock, DollarSign, Zap, Palette, Lightbulb, Layers3, CookingPot, ShowerHead, Sofa, Leaf, House, Package, Wrench, type LucideIcon } from 'lucide-react'
 import { Glyph } from '@/components/ui/Glyph'
 import { PropertyJourney } from '@/components/properties/PropertyJourney'
+import { PropertyName } from '@/components/properties/PropertyName'
 import { PropertyVisitReports } from '@/components/visit/PropertyVisitReports'
 import { Badge } from '@/components/ui/Badge'
 import { formatPrice, cn } from '@/lib/utils'
@@ -157,7 +158,9 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
             </Link>
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">
-              <h1 className="font-bold text-slate-900 text-lg leading-tight">{property.title}</h1>
+              {property.source === 'draft'
+                ? <h1 className="font-bold text-slate-900 text-lg leading-tight">{property.title}</h1>
+                : <PropertyName property={property} as="h1" className="font-bold text-slate-900 text-lg leading-tight" onRenamed={() => setReloadTick(t => t + 1)} />}
               <p className="text-xs text-slate-400 flex items-center gap-1 mt-1"><MapPin size={10} />{property.address}, {property.neighborhood}, {property.city}</p>
             </div>
             {property.score && (
