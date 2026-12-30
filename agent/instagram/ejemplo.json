@@ -82,7 +82,7 @@
         "desde": 99000,
         "hasta": 185000,
         "precio": 149000,
-        "leyenda": "Análisis de VARA sobre un aviso real de 2 ambientes copiado el 22/11/2026. Son precios pedidos, no de venta."
+        "leyenda": "Rango central: deja afuera los más baratos y los más caros. Son precios pedidos, no de venta. Aviso real de 2 ambientes copiado el 22/11/2026."
       },
       {
         "tipo": "producto",
@@ -104,8 +104,8 @@
         "boton": "Pegá el link del aviso"
       }
     ],
-    "caption": "¿USD 149.000 es caro para un 2 ambientes en Palermo?\n\nEs un aviso real, copiado el 22/11/2026. VARA lo comparó con 22 avisos parecidos, publicados entre USD 99.000 y 185.000. Este cae adentro del rango.\n\nOjo con dos cosas: son precios pedidos, no de cierre, y los avisos se parecen solo en parte a este. Tomalo como una referencia para preguntar mejor.\n\n¿Qué mirás primero para saber si un precio te cierra? Compará el tuyo en itsvara.com.\n\n#Palermo #ComprarDepto #DosAmbientes",
-    "alt": "Carrusel: un departamento de USD 149.000 en Palermo comparado por VARA con 22 avisos parecidos, publicados entre USD 99.000 y 185.000.",
+    "caption": "¿USD 149.000 es caro para un 2 ambientes en Palermo?\n\nEs un aviso real, copiado el 22/11/2026. VARA lo comparó con 22 avisos parecidos. El rango central, sin los más baratos ni los más caros, va de USD 99.000 a 185.000. Este cae adentro.\n\nOjo con dos cosas: son precios pedidos, no de cierre, y los avisos se parecen solo en parte a este. Tomalo como una referencia para preguntar mejor.\n\n¿Qué mirás primero para saber si un precio te cierra? Compará el tuyo en itsvara.com.\n\n#Palermo #ComprarDepto #DosAmbientes",
+    "alt": "Carrusel: un departamento de USD 149.000 en Palermo comparado por VARA con 22 avisos parecidos, con un rango central de USD 99.000 a 185.000.",
     "control": {
       "necesidad": "Entender si un precio publicado tiene sentido",
       "valor_vara": "Comparación con avisos parecidos que se pueden abrir",

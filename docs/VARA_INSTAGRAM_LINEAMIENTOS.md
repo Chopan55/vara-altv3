@@ -61,7 +61,7 @@ Aprobado por Pancho y vigente desde el 30/12/2026. Reemplaza a los generadores s
 1. **La portada frena el dedo.** Una pregunta o un dato concreto que la persona reconoce como suyo, en 9 palabras o menos. «¿USD 149.000 es caro para Palermo?», no «Un precio publicado necesita contexto».
 2. **Una idea por placa**, en 9 palabras o menos. Si hacen falta dos frases para explicarla, son dos placas.
 3. **Se ve el producto.** Al menos una placa muestra una pantalla real y actual de itsvara.com, recortada para leerse en un celular. Nunca una pantalla entera achicada ni una captura vieja.
-4. **Los números son de un caso real**, con lugar en la leyenda y la fecha en que se copió el aviso, que es la que muestra la página del caso. No va la fecha en que se armó la placa.
+4. **Los números son de un caso real**, con lugar en la leyenda y la fecha en que se copió el aviso, que es la que muestra la página del caso. No va la fecha en que se armó la placa. El rango de precios de VARA es la zona central (percentiles 25 a 75): nunca se escribe como mínimo y máximo de los avisos.
 5. **Se lleva algo aunque no entre a VARA**: un dato, una pregunta para hacer, una lista para guardar.
 6. **Cierra con una sola acción**: verbo y objeto, más itsvara.com.
 7. **La semana es variada**: portadas con ilustraciones distintas, al menos una sobre menta, y ninguna idea repetida de las últimas cuatro semanas.
