@@ -301,7 +301,11 @@ export async function deleteOperationAnywhere(id: string): Promise<string[]> {
     const ids = [...new Set([id, remoteId])]
     for (const deletedId of ids) {
       deleteOperation(deletedId)
-      try { localStorage.removeItem('vara_op_tasks_' + deletedId) } catch {}
+      try {
+        for (const prefix of ['vara_op_tasks_', 'vara_buy_tasks_', 'vara_sell_tasks_']) {
+          localStorage.removeItem(prefix + deletedId)
+        }
+      } catch {}
     }
     delete map[id]
     writeIdMap(map)
