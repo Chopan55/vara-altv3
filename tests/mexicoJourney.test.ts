@@ -80,7 +80,7 @@ describe('costos de México como rango honesto', () => {
   })
 
   it('una provincia argentina con tasa única sigue dando un solo valor', () => {
-    const cl = generateChecklist('CABA', 'BUY_PROPERTY', 100_000, 'AR')
+    const cl = generateChecklist('CORDOBA', 'BUY_PROPERTY', 100_000, 'AR')
     expect(cl.costs.stampTaxBuyer.maxAmount).toBe(cl.costs.stampTaxBuyer.minAmount)
   })
 })
