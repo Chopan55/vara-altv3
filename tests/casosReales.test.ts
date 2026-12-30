@@ -46,12 +46,21 @@ describe('la provincia de los costos sale del aviso', () => {
     expect(costJurisdiction(ar({ city: 'Rosario', neighborhood: 'Belgrano' }), 'SANTA_FE')).toBe('SANTA_FE')
     expect(costJurisdiction(ar({ city: 'Vicente López' }), 'CABA')).toBe('BUENOS_AIRES')
   })
-  it('CABA muestra las dos alícuotas de la Ley 6927 (2,7% y 3,5%), con su fuente', () => {
-    const { stampTaxBuyer: s, notaryFeeBuyer: n } = generateChecklist('CABA', 'BUY_PROPERTY', 100_000, 'AR').costs
+  it('CABA usa la Ley 7020 (2027) y el arancel del Colegio: 2% + IVA a cargo de quien compra', () => {
+    const { stampTaxBuyer: s, notaryFeeBuyer: n, notaryFeeSeller: v } = generateChecklist('CABA', 'BUY_PROPERTY', 100_000, 'AR').costs
     expect(s.minAmount).toBeCloseTo(1350, 5)
     expect(s.maxAmount).toBeCloseTo(1750, 5)
-    expect(s.source).toContain('LCBA-6927')
+    expect(s.source).toContain('LCBA-7020')
+    expect(s.notes).toContain('$291.000.000')
+    expect([n.minAmount, n.maxAmount, v.maxAmount].map(Math.round)).toEqual([2420, 2420, 0])
+    expect(n.notes).toContain('según el Colegio de Escribanos')
     expect(n.source).toContain('colegio-escribanos.org.ar')
+  })
+  it('donde el reparto del escribano no tiene fuente, lo dice como supuesto', async () => {
+    expect(generateChecklist('BUENOS_AIRES', 'BUY_PROPERTY', 100_000, 'AR').costs.notaryFeeBuyer.notes).toContain('Supuesto de VARA, sin fuente oficial')
+    expect(generateChecklist('CDMX', 'BUY_PROPERTY', 100_000, 'MX').costs.notaryFeeBuyer.notes ?? '').not.toContain('Supuesto de VARA')
+    const a = await analyze(EXAMPLES.find(e => e.id === 'vicente-lopez')!, 'BUENOS_AIRES')
+    expect(a.estimatedTransactionCost.assumptions.join(' ')).toContain('Supuesto de VARA, sin fuente oficial')
   })
 })
 

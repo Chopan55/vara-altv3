@@ -7,7 +7,7 @@ export const ALL_PROVINCES: ProvinceRegulation[] = [
     name: 'Ciudad Autónoma de Buenos Aires',
     displayName: 'CABA',
     dataConfidence: 'VERIFIED',
-    lastUpdated: '2026-09-13',
+    lastUpdated: '2026-12-30',
     entities: [
       { name: 'Administración Gubernamental de Ingresos Públicos', acronym: 'AGIP', url: 'https://agip.gob.ar', role: 'IMPOSITIVO' },
       { name: 'Registro de la Propiedad Inmueble de la Capital Federal', acronym: 'DNRPI', url: 'https://dnrpi.jus.gob.ar', role: 'REGISTRO' },
@@ -22,17 +22,18 @@ export const ALL_PROVINCES: ProvinceRegulation[] = [
       sellerShare: 0.5,
       base: 'PRICE_OR_FISCAL',
       exemptions: [
-        { description: 'Vivienda única, familiar y de ocupación permanente', condition: 'Valor ≤ $226.100.000 ARS', maxFiscalValue: 226100000 },
+        { description: 'Vivienda única, familiar y de ocupación permanente', condition: 'Valor ≤ $291.000.000 ARS (desde el 1/1/2027)', maxFiscalValue: 291000000 },
         { description: 'Crédito hipotecario para vivienda única', condition: 'Exento total' },
       ],
       confidence: 'VERIFIED',
-      sourceUrl: 'https://documentosboletinoficial.buenosaires.gob.ar/publico/PL-LEY-LCABA-LCBA-6927-25-ANX.pdf',
-      notes: 'Ley 6927 (Tarifaria 2026 CABA), art. 34: 2,7% si el mayor valor entre precio, valuación fiscal y valor de referencia no supera $226.100.000; 3,5% si lo supera. Se reparte por mitades. Vivienda única: exenta hasta ese mismo monto (art. 37).',
+      sourceUrl: 'https://documentosboletinoficial.buenosaires.gob.ar/publico/PL-LEY-LCABA-LCBA-7020-26-ANX.pdf',
+      notes: 'Ley 7020 (Impositiva 2027 CABA), art. 34: 2,7% si el mayor valor entre precio, valuación fiscal y valor de referencia no supera $291.000.000; 3,5% si lo supera. Se reparte por mitades. Vivienda única: exenta hasta ese mismo monto (art. 37). Rige desde el 1/1/2027; para escrituras hasta el 31/12/2026 el tope es $226.100.000 (Ley 6927).',
     },
     notaryFee: {
-      minRate: 0.015, maxRate: 0.02, buyerShare: 0.6, sellerShare: 0.4, vatApplies: true,
-      sourceUrl: 'https://www.colegio-escribanos.org.ar/noticias/2025_10_28_Arancel-Notarial.pdf',
-      notes: 'Arancel orientativo del Colegio de Escribanos de CABA: 2% (art. 2). Desde Ley Bases 2024 honorarios son libremente pactables. IVA 21% si inscripto.',
+      minRate: 0.02, maxRate: 0.02, buyerShare: 1, sellerShare: 0, vatApplies: true,
+      sourceUrl: 'https://www.colegio-escribanos.org.ar/noticias/Arancel-web.pdf',
+      shareSourceUrl: 'https://www.colegio-escribanos.org.ar/2020/04/24/compraventa/',
+      notes: 'Mínimo sugerido por el Colegio de Escribanos de CABA (Resolución 353/26, desde el 1/10/2026): 2% del valor, con un piso de $1.980.000. El presupuesto final lo da el escribano.',
     },
     registryFee: { rate: 0.003, minimum: 42000, notes: 'Módulo DNRPI: $300 (08/2026). Calcular en dnrpi.jus.gob.ar/calculadora/' },
     documents: [

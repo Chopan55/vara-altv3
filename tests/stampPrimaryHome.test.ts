@@ -17,7 +17,7 @@ describe('sellos de vivienda única en CABA', () => {
   })
 
   it('por debajo del tope, con el dólar que ingresa la persona, los sellos quedan en 0', () => {
-    // 150.000 USD × 1.000 = $150.000.000, menos que $226.100.000
+    // 150.000 USD × 1.000 = $150.000.000, menos que $291.000.000
     const c = generateChecklist('CABA', 'BUY_PROPERTY', price, 'AR', { primaryHome: true, arsPerUsd: 1000 })
     expect(c.costs.stampTaxBuyer.minAmount).toBe(0)
     expect(c.costs.stampTaxBuyer.maxAmount).toBe(0)
@@ -29,7 +29,7 @@ describe('sellos de vivienda única en CABA', () => {
   it('sobre el tope, los sellos se calculan solo sobre el excedente', () => {
     const fx = 1500
     const high = 200_000
-    const excessUsd = (high * fx - 226_100_000) / fx
+    const excessUsd = (high * fx - 291_000_000) / fx
     const c = generateChecklist('CABA', 'BUY_PROPERTY', high, 'AR', { primaryHome: true, arsPerUsd: fx })
     const plain = generateChecklist('CABA', 'BUY_PROPERTY', high, 'AR')
     expect(c.costs.stampTaxBuyer.minAmount).toBeCloseTo(excessUsd * 0.027 * 0.5, 5)
@@ -48,7 +48,7 @@ describe('sellos de vivienda única en CABA', () => {
 
   it('justo en el tope, los sellos quedan en 0', () => {
     const fx = 1000
-    const atCap = 226_100_000 / fx
+    const atCap = 291_000_000 / fx
     const c = generateChecklist('CABA', 'BUY_PROPERTY', atCap, 'AR', { primaryHome: true, arsPerUsd: fx })
     expect(c.costs.stampTaxBuyer.minAmount).toBe(0)
     expect(c.costs.stampTaxSeller.maxAmount).toBe(0)

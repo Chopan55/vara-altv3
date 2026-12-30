@@ -62,6 +62,8 @@ export interface NotaryFeeRule {
   vatApplies: boolean
   /** Arancel publicado; si falta, se cita el sitio del Colegio. */
   sourceUrl?: string
+  /** Quién paga el honorario, publicado. Si falta, el reparto es un supuesto de VARA y se avisa en pantalla. */
+  shareSourceUrl?: string
   notes?: string
 }
 
