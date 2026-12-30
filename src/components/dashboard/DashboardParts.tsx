@@ -313,13 +313,24 @@ export function OperationsPanel({ operations, activeId, onSelect, onDelete }: {
   operations: OperationRef[]
   activeId: string
   onSelect: (id: string) => void
-  onDelete: (id: string) => void
+  onDelete: (id: string) => Promise<void>
 }) {
+  const [deleting, setDeleting] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState(false)
+  const remove = async (o: OperationRef) => {
+    if (deleting || !confirm(`¿Borrar "${o.title}"? No se puede deshacer.`)) return
+    setDeleting(o.id)
+    setDeleteError(false)
+    try { await onDelete(o.id) }
+    catch { setDeleteError(true) }
+    finally { setDeleting(null) }
+  }
   return (
     <details className="rounded-2xl border border-slate-200/70 bg-white shadow-card">
       <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-slate-700">
         {operations.length > 1 ? `Tus operaciones (${operations.length})` : 'Administrar esta operación'}
       </summary>
+      {deleteError && <p role="alert" className="px-4 py-2 text-sm text-red-700">No pudimos confirmar la eliminación. Revisá tu conexión y volvé a intentar.</p>}
       <ul className="divide-y divide-slate-50 border-t border-slate-50">
         {operations.map(o => (
           <li key={o.id} className="flex items-center gap-3 px-4 py-3">
@@ -329,12 +340,14 @@ export function OperationsPanel({ operations, activeId, onSelect, onDelete }: {
             </button>
             <button
               type="button"
-              onClick={() => { if (confirm(`¿Borrar "${o.title}"? No se puede deshacer.`)) onDelete(o.id) }}
+              onClick={() => { void remove(o) }}
+              disabled={deleting !== null}
+              aria-busy={deleting === o.id}
               aria-label={`Borrar ${o.title}`}
               title="Borrar operación"
               className="rounded-lg p-1.5 text-slate-300 transition-colors hover:text-red-500"
             >
-              <Trash2 size={14} />
+              {deleting === o.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
             </button>
           </li>
         ))}

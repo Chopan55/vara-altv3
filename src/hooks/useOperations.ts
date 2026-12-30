@@ -1,5 +1,5 @@
 'use client'
-import { useMemo, useState, useCallback } from 'react'
+import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
 import { useLoad } from '@/hooks/useLoad'
 import {
   OPERATION_STORE,
@@ -10,7 +10,7 @@ import type { StoredOperation } from '@/lib/userOperations'
 import { useVaraState } from '@/hooks/useVaraState'
 import { resolveOperationContext, type Journey } from '@/lib/journey'
 import { getOperations, toSummary, loadOperations, deleteOperationAnywhere } from '@/lib/userOperations'
-import { buildTransaction, clearTaskState } from '@/lib/operationFromChecklist'
+import { buildTransaction } from '@/lib/operationFromChecklist'
 
 export interface OperationsState {
   operations: UserOperationSummary[]
@@ -30,7 +30,7 @@ export interface OperationsState {
   usingDemo: boolean
   loaded: boolean
   error: boolean
-  deleteOperation: (id: string) => void
+  deleteOperation: (id: string) => Promise<void>
 }
 
 export function useOperations(): OperationsState {
@@ -41,27 +41,39 @@ export function useOperations(): OperationsState {
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState(false)
 
+  const deleted = useRef(new Set<string>())
   const reload = useCallback(() => {
     // Primero lo local para que la pantalla no parpadee, después lo de la base.
-    const local = getOperations()
+    const local = getOperations().filter(o => !deleted.current.has(o.id))
     setOwn(local.map(toSummary))
     setOwnRaw(local)
     // Con tiempo máximo: si la base no responde, se sigue con lo que hay en este dispositivo en vez de cargar para siempre.
     const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000))
     Promise.race([loadOperations(), timeout])
-      .then(ops => { setOwn(ops.map(toSummary)); setOwnRaw(ops) })
+      .then(ops => { const current = ops.filter(o => !deleted.current.has(o.id)); setOwn(current.map(toSummary)); setOwnRaw(current) })
       .catch(() => { setError(true) })
       .finally(() => setLoaded(true))
   }, [])
 
   useLoad(reload)
 
-  const deleteOperation = useCallback((id: string) => {
-    clearTaskState(id)
-    void deleteOperationAnywhere(id).finally(reload)
-    setOwn(prev => prev.filter(o => o.id !== id))
-    setOwnRaw(prev => prev.filter(o => o.id !== id))
-  }, [reload])
+  const applyDeletion = useCallback((ids: string[]) => {
+    for (const id of ids) deleted.current.add(id)
+    setOwn(prev => prev.filter(o => !deleted.current.has(o.id)))
+    setOwnRaw(prev => prev.filter(o => !deleted.current.has(o.id)))
+  }, [])
+  useEffect(() => {
+    const sync = (event: Event) => applyDeletion((event as CustomEvent<string[]>).detail)
+    window.addEventListener('vara-operation-deleted', sync)
+    return () => window.removeEventListener('vara-operation-deleted', sync)
+  }, [applyDeletion])
+
+  const deleteOperation = useCallback(async (id: string) => {
+    const ids = await deleteOperationAnywhere(id)
+    applyDeletion(ids)
+    window.dispatchEvent(new CustomEvent('vara-operation-deleted', { detail: ids }))
+    window.dispatchEvent(new Event('vara-state-changed'))
+  }, [applyDeletion])
 
   const state = useMemo(() => {
     // Una operación propia arma sus etapas con el motor regulatorio; las demo salen del store.
