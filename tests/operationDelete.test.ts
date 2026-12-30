@@ -27,6 +27,8 @@ beforeEach(() => {
   localStorage.setItem('vara_operation_id', a.id)
   localStorage.setItem('vara_op_tasks_' + a.id, '{"x":"DONE"}')
   localStorage.setItem('vara_op_tasks_' + b.id, '{"y":"DONE"}')
+  localStorage.setItem('vara_buy_tasks_' + a.id, 'buy-a')
+  localStorage.setItem('vara_sell_tasks_' + b.id, 'sell-b')
   localStorage.setItem('vara_properties', 'independent')
   fake.getSession.mockReset().mockResolvedValue({ data: { session: { user: { id: 'test' } } }, error: null })
   fake.remove.mockReset().mockResolvedValue(true)
@@ -36,6 +38,7 @@ function expectPreserved() {
   expect(JSON.parse(localStorage.getItem(OPERATIONS_KEY)!)).toEqual([a, b])
   expect(localStorage.getItem('vara_operation_id')).toBe(a.id)
   expect(localStorage.getItem('vara_op_tasks_' + a.id)).toBe('{"x":"DONE"}')
+  expect(localStorage.getItem('vara_buy_tasks_' + a.id)).toBe('buy-a')
 }
 
 describe('eliminación confirmada de una operación', () => {
@@ -51,6 +54,8 @@ describe('eliminación confirmada de una operación', () => {
     expect(localStorage.getItem('vara_operation_id')).toBeNull()
     expect(localStorage.getItem('vara_op_tasks_' + a.id)).toBeNull()
     expect(localStorage.getItem('vara_op_tasks_' + b.id)).toBe('{"y":"DONE"}')
+    expect(localStorage.getItem('vara_buy_tasks_' + a.id)).toBeNull()
+    expect(localStorage.getItem('vara_sell_tasks_' + b.id)).toBe('sell-b')
     expect(localStorage.getItem('vara_properties')).toBe('independent')
   })
 
