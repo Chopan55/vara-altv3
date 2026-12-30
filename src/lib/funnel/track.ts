@@ -21,7 +21,26 @@ const ANON_KEY = 'vara_anon_id'
 const LAST_VISIT_KEY = 'vara_last_visit_day'
 
 /** De dónde llega alguien: solo valores cortos y conocidos, nunca texto libre. */
-const KNOWN_REFS = new Set(['share', 'wa', 'ig', 'fb', 'li', 'x', 'email', 'google', 'ads'])
+const KNOWN_REFS = new Set([
+  'share', 'wa', 'ig', 'fb', 'li', 'x', 'email', 'google', 'ads',
+  'tt', 'yt', 'reddit', 'bing', 'ia', 'partner', 'pro', 'prensa',
+])
+
+/** Otras formas de escribir el mismo origen en un link. */
+const REF_ALIASES: Record<string, string> = {
+  whatsapp: 'wa', instagram: 'ig', facebook: 'fb', linkedin: 'li', twitter: 'x', tiktok: 'tt', youtube: 'yt',
+  // ChatGPT agrega solo `utm_source=chatgpt.com` a los links que recomienda.
+  'chatgpt.com': 'ia', 'perplexity.ai': 'ia', perplexity: 'ia',
+}
+
+/** Sitios de los que puede llegar alguien sin `?ref=`: dominio (o cualquier subdominio) → origen. */
+const HOST_REFS: [domain: string, ref: string][] = [
+  ['chatgpt.com', 'ia'], ['chat.openai.com', 'ia'], ['perplexity.ai', 'ia'], ['claude.ai', 'ia'],
+  ['gemini.google.com', 'ia'], ['copilot.microsoft.com', 'ia'],
+  ['bing.com', 'bing'], ['instagram.com', 'ig'], ['facebook.com', 'fb'], ['whatsapp.com', 'wa'],
+  ['tiktok.com', 'tt'], ['youtube.com', 'yt'], ['youtu.be', 'yt'], ['linkedin.com', 'li'], ['lnkd.in', 'li'],
+  ['reddit.com', 'reddit'], ['t.co', 'x'], ['x.com', 'x'],
+]
 
 function randomId(): string {
   try {
@@ -81,8 +100,24 @@ export function refFromSearch(search: string): string | null {
   try {
     const q = new URLSearchParams(search)
     const raw = (q.get('ref') ?? q.get('utm_source') ?? '').toLowerCase().trim()
-    if (raw === 'whatsapp') return 'wa'
-    return KNOWN_REFS.has(raw) ? raw : null
+    const ref = Object.hasOwn(REF_ALIASES, raw) ? REF_ALIASES[raw] : raw
+    return KNOWN_REFS.has(ref) ? ref : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Origen según el sitio anterior. Se usa solo su dominio para elegir un valor de la lista:
+ * ni la dirección ni el dominio se guardan. Un sitio que no está en la lista no se registra.
+ */
+export function refFromReferrer(referrer: string): string | null {
+  try {
+    const host = new URL(referrer).hostname.toLowerCase()
+    const match = HOST_REFS.find(([d]) => host === d || host.endsWith(`.${d}`))
+    if (match) return match[1]
+    // El buscador, en cualquier país (google.com, google.com.ar). Mail, Docs y demás no son una búsqueda.
+    return /^(www\.)?google\.(com|[a-z]{2})(\.[a-z]{2})?$/.test(host) ? 'google' : null
   } catch {
     return null
   }
@@ -112,7 +147,9 @@ export function trackDailyVisit(now: Date = new Date()): boolean {
     const day = now.toISOString().slice(0, 10)
     if (localStorage.getItem(LAST_VISIT_KEY) === day) return false
     localStorage.setItem(LAST_VISIT_KEY, day)
+    // El link marcado manda; si no trae marca, cuenta el sitio del que viene.
     const ref = refFromSearch(window.location.search)
+      ?? refFromReferrer(typeof document === 'undefined' ? '' : document.referrer)
     trackFunnel('visit', ref ? { ref } : {})
     return true
   } catch {
