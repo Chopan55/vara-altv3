@@ -20,7 +20,7 @@
           "desde": "Precio publicado Del aviso",
           "hasta": "Incluye USD"
         },
-        "leyenda": "Aviso real de Vicente López, analizado en VARA el 30/12/2026."
+        "leyenda": "Análisis de VARA sobre un aviso real de Vicente López copiado el 23/11/2026."
       },
       {
         "tipo": "lista",
@@ -53,7 +53,7 @@
         "boton": "Pegá el link del aviso"
       }
     ],
-    "caption": "Un depto publicado a USD 150.000 cuesta más de USD 150.000.\n\nEn este aviso real de Vicente López, VARA estimó entre USD 5.034 y 9.323 de gastos de compra: sellos, escribano, registro y certificados.\n\nEs una estimación: el importe final lo liquida tu escribano. En el análisis ves la fuente de cada número y también qué gastos no entran en ese total.\n\n¿Ya sumaste los gastos del que te gusta? Pegá el link en itsvara.com y miralo antes de ofertar.\n\n#ComprarDepto #VicenteLopez #Escritura",
+    "caption": "Un depto publicado a USD 150.000 cuesta más de USD 150.000.\n\nEn este aviso real de Vicente López (copiado el 23/11/2026), VARA estimó entre USD 5.034 y 9.323 de gastos de compra: sellos, escribano, registro y certificados.\n\nEs una estimación: el importe final lo liquida tu escribano. En el análisis ves la fuente de cada número y también qué gastos no entran en ese total.\n\n¿Ya sumaste los gastos del que te gusta? Pegá el link en itsvara.com y miralo antes de ofertar.\n\n#ComprarDepto #VicenteLopez #Escritura",
     "alt": "Carrusel: un departamento de USD 150.000 suma entre USD 5.034 y 9.323 de gastos de compra estimados, con el detalle de cada uno.",
     "control": {
       "necesidad": "Saber cuánto cuesta avanzar",
@@ -82,7 +82,7 @@
         "desde": 99000,
         "hasta": 185000,
         "precio": 149000,
-        "leyenda": "Aviso real de 2 ambientes, analizado en VARA el 30/12/2026. Son precios pedidos, no de venta."
+        "leyenda": "Análisis de VARA sobre un aviso real de 2 ambientes copiado el 22/11/2026. Son precios pedidos, no de venta."
       },
       {
         "tipo": "producto",
@@ -104,7 +104,7 @@
         "boton": "Pegá el link del aviso"
       }
     ],
-    "caption": "¿USD 149.000 es caro para un 2 ambientes en Palermo?\n\nVARA lo comparó con 22 avisos parecidos: se publican entre USD 99.000 y 185.000. Este cae adentro del rango.\n\nOjo con dos cosas: son precios pedidos, no de cierre, y los avisos se parecen solo en parte a este. Tomalo como una referencia para preguntar mejor.\n\n¿Qué mirás primero para saber si un precio te cierra? Compará el tuyo en itsvara.com.\n\n#Palermo #ComprarDepto #DosAmbientes",
+    "caption": "¿USD 149.000 es caro para un 2 ambientes en Palermo?\n\nEs un aviso real, copiado el 22/11/2026. VARA lo comparó con 22 avisos parecidos, publicados entre USD 99.000 y 185.000. Este cae adentro del rango.\n\nOjo con dos cosas: son precios pedidos, no de cierre, y los avisos se parecen solo en parte a este. Tomalo como una referencia para preguntar mejor.\n\n¿Qué mirás primero para saber si un precio te cierra? Compará el tuyo en itsvara.com.\n\n#Palermo #ComprarDepto #DosAmbientes",
     "alt": "Carrusel: un departamento de USD 149.000 en Palermo comparado por VARA con 22 avisos parecidos, publicados entre USD 99.000 y 185.000.",
     "control": {
       "necesidad": "Entender si un precio publicado tiene sentido",
@@ -192,7 +192,7 @@
           "desde": "Lo que sabemos",
           "hasta": "Antigüedad: 50"
         },
-        "leyenda": "Aviso real de Palermo, analizado en VARA el 30/12/2026."
+        "leyenda": "Análisis de VARA sobre un aviso real de Palermo copiado el 22/11/2026."
       },
       {
         "tipo": "producto",
