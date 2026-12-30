@@ -31,7 +31,7 @@ export function HeroAnalyze() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     const clean = normalizeListingUrl(url)
-    if (!clean) return setError('Pega el enlace completo del anuncio (por ejemplo, el de Zonaprop o Inmuebles24).')
+    if (!clean) return setError('Pegá el enlace completo del anuncio (por ejemplo, el de Zonaprop o Inmuebles24).')
     setError(null)
     router.push(`/analizar?url=${encodeURIComponent(clean)}`)
   }
@@ -49,7 +49,7 @@ export function HeroAnalyze() {
             type="text"
             inputMode="url"
             autoComplete="off"
-            placeholder="Pega el enlace del anuncio"
+            placeholder="Pegá el enlace del anuncio"
             aria-invalid={!!error}
             aria-describedby={error ? 'hero-url-error' : 'hero-url-hint'}
             className="min-w-0 flex-1 bg-transparent py-3 text-base text-ink outline-none focus-visible:!outline-none placeholder:text-ink-soft"
@@ -66,7 +66,7 @@ export function HeroAnalyze() {
         </p>
       ) : (
         <p id="hero-url-hint" className="mt-2 px-1 text-sm text-slate-300">
-          Gratis y sin cuenta. Anuncios de Argentina y México. Si un portal impide leer el enlace, pega el texto o ingresa el precio.
+          Gratis y sin cuenta. Anuncios de Argentina y México. Si un portal impide leer el enlace, pegá el texto o ingresá el precio.
         </p>
       )}
       {/* Para seguir una operación (compra o venta) se entra con la cuenta: el único acceso de clientes es Entrar. */}

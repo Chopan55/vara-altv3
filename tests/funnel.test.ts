@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { cleanProps, refFromSearch, anonId, trackDailyVisit } from '@/lib/funnel/track'
+import { cleanProps, refFromReferrer, refFromSearch, anonId, trackDailyVisit } from '@/lib/funnel/track'
 import { funnelRows, pct, viral, weekReturn } from '@/lib/funnel/report'
 import type { FunnelSummary } from '@/lib/supabase/types'
 
@@ -30,6 +31,25 @@ describe('medición del embudo: qué se manda', () => {
     expect(refFromSearch('?utm_source=whatsapp')).toBe('wa')
     expect(refFromSearch('?ref=<script>')).toBeNull()
     expect(refFromSearch('')).toBeNull()
+    expect(refFromSearch('?ref=tiktok')).toBe('tt')
+    expect(refFromSearch('?utm_source=chatgpt.com')).toBe('ia')
+    expect(refFromSearch('?ref=constructor')).toBeNull()
+  })
+
+  it('sin marca en el link, el sitio anterior dice el origen', () => {
+    expect(refFromReferrer('https://www.google.com/')).toBe('google')
+    expect(refFromReferrer('https://www.google.com.ar/')).toBe('google')
+    expect(refFromReferrer('https://www.google.es/')).toBe('google')
+    expect(refFromReferrer('https://l.instagram.com/?u=algo')).toBe('ig')
+    expect(refFromReferrer('https://chatgpt.com/')).toBe('ia')
+    expect(refFromReferrer('https://gemini.google.com/app')).toBe('ia')
+  })
+
+  it('un sitio desconocido, parecido o el propio VARA no se registra', () => {
+    for (const r of ['', 'no es un link', 'https://itsvara.com/guias', 'https://mail.google.com/', 'https://docs.google.com/x',
+      'https://instagram.com.malo.net/', 'https://notinstagram.com/', 'https://google.com.evil.example/', 'https://blog-de-alguien.com/nota']) {
+      expect(refFromReferrer(r)).toBeNull()
+    }
   })
 })
 
@@ -78,5 +98,14 @@ describe('lectura del embudo', () => {
   it('vuelta a la semana y efecto de compartir', () => {
     expect(weekReturn(s)).toEqual({ returned: 10, cohort: 40, rate: 25 })
     expect(viral(s)).toEqual({ shares: 8, views: 20, arrivals: 6, arrivalsPerShare: 0.75 })
+  })
+})
+
+describe('qué cuenta como análisis', () => {
+  it('los casos de ejemplo no registran analyze_done', () => {
+    const src = readFileSync('src/components/buy-v3/useBuyAnalysis.ts', 'utf8')
+    const calls = src.split('\n').filter(l => l.includes("trackFunnel('analyze_done'"))
+    expect(calls).toHaveLength(1)
+    expect(calls[0]).toContain('if (!isExampleRef.current)')
   })
 })

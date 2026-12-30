@@ -10,6 +10,7 @@
  */
 
 import type { ZonapropRecord } from './zonaprop'
+import { cabaBarrio } from '../caba'
 import { isPlausiblePrice } from '../priceIntelligence'
 import type { ListingCurrency } from '../types'
 import type { ScrapedData } from '@/app/api/scrape-property/route'
@@ -166,7 +167,13 @@ export function mapBrightDataRecord(record: Record<string, unknown>): BrightData
   }
   const rawPhotos = [record.Imagenes, record.images, record.Images].flatMap(value => Array.isArray(value) ? value : typeof value === 'string' ? [value] : [])
   const photos = rawPhotos.filter((value): value is string => typeof value === 'string' && /^https?:\/\//.test(value)).slice(0, 12)
-  const neighborhood = safeText(record.Zona, record.Zona2, record.Zona3)
+  // Zona es la región («GBA Norte»), Zona2 el partido (o el barrio, en CABA) y Zona3 el barrio o la subzona.
+  const place = { city: safeText(record.Zona2), neighborhood: safeText(record.Zona3) }
+  const barrio = cabaBarrio(place)
+  const city = barrio ? 'Capital Federal' : place.city
+  const neighborhood = barrio
+    ? (cabaBarrio({ city, neighborhood: place.neighborhood }) ? place.neighborhood : barrio)
+    : place.neighborhood ?? (place.city ? undefined : safeText(record.Zona))
   // «Consultar precio» llega como USD 1: no es un precio de venta, no se afirma.
   const rawPrice = numberValue(record.Precio, record.price)
   const rawCurrency = safeText(record.Currency, record.currency)
@@ -175,7 +182,7 @@ export function mapBrightDataRecord(record: Record<string, unknown>): BrightData
   return {
     data: {
       title, description, price: pricePlausible ? rawPrice : undefined, currency: pricePlausible ? rawCurrency : undefined,
-      address: safeText(record.address, record.Address), neighborhood,
+      address: safeText(record.address, record.Address), city, neighborhood,
       propertyType: safeText(record.Tipo, record.type), totalM2: coveredM2, coveredM2, lotM2,
       rooms: numberValue(record.Ambientes, record.rooms), bedrooms: numberValue(record.Dormitorios, record.bedrooms),
       bathrooms: numberValue(record.Banos, record.Bathrooms), expenses: numberValue(record.expenses, record.Expenses),

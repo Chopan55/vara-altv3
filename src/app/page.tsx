@@ -27,9 +27,9 @@ import { ParadigmSection, BenefitsSection, AnalyzeSection, OperationSection, Tru
 
 export const metadata: Metadata = pageMetadata({
   path: '/',
-  title: 'VARA: compra o vende tu propiedad en Argentina y México',
+  title: 'VARA: comprá o vendé tu propiedad en Argentina y México',
   absoluteTitle: true,
-  description: 'Analiza un aviso gratis, conoce el costo total de comprar, entiende documentos y riesgos, y avanza a tu ritmo con tu escribano o notario.',
+  description: 'Analizá un aviso gratis, conocé el costo total de comprar, entendé documentos y riesgos, y avanzá a tu ritmo con tu escribano o notario.',
   ownImage: true,
   languages: { ...COUNTRY_ALTERNATES },
 })
@@ -39,9 +39,9 @@ export const metadata: Metadata = pageMetadata({
  * El estilo vive en los tokens de globals.css y en components/ui (no hay estilos propios de página).
  */
 const FEATURE_GROUPS: { title: string; items: { t: string; beta?: boolean }[] }[] = [
-  { title: 'Comprende', items: [{ t: 'Cada paso de la operación, hasta la escritura' }, { t: 'Qué preguntarle al escribano o notario y al agrimensor' }, { t: 'Lectura de tus documentos con IA', beta: true }] },
-  { title: 'Compara', items: [{ t: 'Costo total con gastos y sus fuentes' }, { t: 'Precio frente a avisos parecidos' }, { t: 'Dinero necesario para el cierre, en dólares y pesos' }] },
-  { title: 'Negocia y publica', items: [{ t: 'Ayuda para negociar directo con la otra parte', beta: true }, { t: 'Tu propio aviso: lo creas y eliges dónde publicarlo' }, { t: 'Asistente con IA que responde tus dudas', beta: true }] },
+  { title: 'Comprendé', items: [{ t: 'Cada paso de la operación, hasta la escritura' }, { t: 'Qué preguntarle al escribano o notario y al agrimensor' }, { t: 'Lectura de tus documentos con IA', beta: true }] },
+  { title: 'Compará', items: [{ t: 'Costo total con gastos y sus fuentes' }, { t: 'Precio frente a avisos parecidos' }, { t: 'Dinero necesario para el cierre, en dólares y pesos' }] },
+  { title: 'Negociá y publicá', items: [{ t: 'Ayuda para negociar directo con la otra parte', beta: true }, { t: 'Tu propio aviso: lo creás y elegís dónde publicarlo' }, { t: 'Asistente con IA que responde tus dudas', beta: true }] },
   { title: 'Acompañamiento', items: [{ t: 'VARA Visit: alguien con experiencia te acompaña a visitar' }, { t: 'Tu escribano o notario, o uno que te recomendemos' }] },
 ]
 
@@ -68,10 +68,10 @@ function HeroFeatures() {
 }
 
 const HERO_STEPS = [
-  { icon: Link2, title: 'Pegas el aviso', body: 'Ves el costo total y cómo está el precio frente a avisos parecidos.' },
-  { icon: Eye, title: 'Preparas la visita', body: 'Llevas la lista de qué mirar. Si quieres, VARA Visit te acompaña.' },
-  { icon: FileText, title: 'Revisas los papeles', body: 'Sabes qué pedir y qué preguntarle a tu escribano o notario.' },
-  { icon: KeyRound, title: 'Ofertas y escrituras', body: 'Armas la oferta con argumentos y sabes cuánto dinero llevar al cierre.' },
+  { icon: Link2, title: 'Pegás el aviso', body: 'Ves el costo total y cómo está el precio frente a avisos parecidos.' },
+  { icon: Eye, title: 'Preparás la visita', body: 'Llevás la lista de qué mirar. Si querés, VARA Visit te acompaña.' },
+  { icon: FileText, title: 'Revisás los papeles', body: 'Sabés qué pedir y qué preguntarle a tu escribano o notario.' },
+  { icon: KeyRound, title: 'Ofertas y escrituras', body: 'Armás la oferta con argumentos y sabés cuánto dinero llevar al cierre.' },
 ]
 
 /** Tarjeta del hero: qué hace VARA en cada paso de una compra. Sin cifras. */
@@ -119,7 +119,7 @@ export default function LandingPage() {
           <div className="min-w-0">
             <Eyebrow tone="light">Argentina · México</Eyebrow>
             <h1 className="font-display mt-6 text-4xl font-black leading-[1.04] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              Compra o vende tu propiedad <span className="text-highlight">con claridad y control</span>.
+              Comprá o vendé tu propiedad <span className="text-highlight">con claridad y control</span>.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
               VARA analiza el aviso, te muestra el costo total de comprar (con gastos de escrituración e impuestos) y te dice qué documentos pedir antes de avanzar con tu escribano o notario. En Argentina y México.
@@ -159,8 +159,8 @@ export default function LandingPage() {
 
       {/* Preguntas: el asistente responde solo con textos escritos a mano. */}
       <Section id="preguntas" width="narrow" space="md">
-        <h2 className="font-display text-center text-3xl font-extrabold text-brand-900 text-balance md:text-4xl">¿Todavía tienes dudas?</h2>
-        <p className="mb-8 mt-3 text-center text-ink-soft">Pregúntale a VARA. Si no sabe la respuesta, te lo dice.</p>
+        <h2 className="font-display text-center text-3xl font-extrabold text-brand-900 text-balance md:text-4xl">¿Todavía tenés dudas?</h2>
+        <p className="mb-8 mt-3 text-center text-ink-soft">Preguntale a VARA. Si no sabe la respuesta, te lo dice.</p>
         <FaqAssistant />
         {/* Solo las preguntas clave: todas están en /preguntas-frecuentes (la única con FAQPage). */}
         <FaqList items={FAQS.filter(f => KEY_QUESTIONS.includes(f.q))} />
@@ -172,7 +172,7 @@ export default function LandingPage() {
       {/* CTA final: el único acceso para clientes es entrar con su cuenta. */}
       <Section id="entrar" tone="brand" width="narrow">
         <h2 className="font-display text-center text-3xl font-extrabold text-white text-balance md:text-5xl">Tu operación, en un solo lugar.</h2>
-        <p className="mb-10 mt-4 text-center text-lg text-slate-300">Entra con tu cuenta y continúa con tu compra o tu venta.</p>
+        <p className="mb-10 mt-4 text-center text-lg text-slate-300">Entrá con tu cuenta y seguí con tu compra o tu venta.</p>
         <div className="flex justify-center">
           <ButtonLink href="/login" size="lg" variant="sun">Entrar a VARA</ButtonLink>
         </div>
@@ -180,8 +180,8 @@ export default function LandingPage() {
 
       {/* Hablar con una persona. */}
       <Section id="contacto" width="narrow" space="md">
-        <h2 className="font-display text-center text-3xl font-extrabold text-brand-900 text-balance md:text-4xl">Habla con una persona</h2>
-        <p className="mb-8 mt-3 text-center text-ink-soft">Cuéntanos qué quieres hacer y te responderemos por correo electrónico.</p>
+        <h2 className="font-display text-center text-3xl font-extrabold text-brand-900 text-balance md:text-4xl">Hablá con una persona</h2>
+        <p className="mb-8 mt-3 text-center text-ink-soft">Contanos qué querés hacer y te responderemos por correo electrónico.</p>
         {/* El formulario lee ?tema= de la URL: necesita su límite de Suspense para el prerender. */}
         <Suspense fallback={null}><ContactForm /></Suspense>
       </Section>

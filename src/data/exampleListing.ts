@@ -3,6 +3,7 @@
  * Se guardan solo los datos de cada aviso (no su descripción) y la fecha en que se copiaron.
  * Los comparables son avisos reales de la misma zona: VARA no busca comparables solo,
  * así que el ejemplo los trae para mostrar la comparación de precio.
+ * Solo van avisos que el análisis cuenta como parecidos: la página dice cuántos son y tiene que coincidir (tests/casosReales).
  * Cuando un aviso se vence, se reemplaza por otro real y se actualiza `copiedAt`.
  */
 export const EXAMPLE_LISTING = {
@@ -89,20 +90,12 @@ export const EXAMPLE_CDMX = {
   text: 'Departamento en venta en Américas Unidas, Benito Juárez, Ciudad de México. Ramos Millán 49.\nVenta. Departamento. MXN 3,390,000. Mantenimiento MXN 1,800.\n62 m² construidos. 2 recámaras. 2 baños.\nDatos copiados del aviso publicado en Inmuebles24.',
   comparables: [
     {
-      url: 'https://www.inmuebles24.com/propiedades/clasificado/veclapin-departamento-para-remodelar-en-la-colonia-del-valle-150341189.html',
-      text: 'Departamento en venta en Del Valle Centro, Benito Juárez, Ciudad de México. Providencia.\nVenta. Departamento. MXN 4,000,000. Mantenimiento MXN 1,500.\n90 m² construidos. 2 recámaras. 2 baños.\nDatos copiados del aviso publicado en Inmuebles24.',
-    },
-    {
       url: 'https://www.inmuebles24.com/propiedades/clasificado/veclapin-departamento-en-independencia-151534512.html',
       text: 'Departamento en venta en Independencia, Benito Juárez, Ciudad de México. Independencia.\nVenta. Departamento. MXN 4,730,014.\n73 m² construidos. 2 recámaras. 2 baños.\nDatos copiados del aviso publicado en Inmuebles24.',
     },
     {
       url: 'https://www.inmuebles24.com/propiedades/clasificado/veclapin-departamento-en-venta-en-del-valle-centro-2-151649006.html',
       text: 'Departamento en venta en Del Valle Centro, Benito Juárez, Ciudad de México. Avenida Eugenia.\nVenta. Departamento. MXN 4,720,000. Mantenimiento MXN 5,000.\n62 m² construidos. 2 recámaras. 2 baños.\nDatos copiados del aviso publicado en Inmuebles24.',
-    },
-    {
-      url: 'https://www.inmuebles24.com/propiedades/clasificado/veclapin-life-eugenia:-departamento-en-venta-en-narvarte-151593850.html',
-      text: 'Departamento en venta en Narvarte Oriente, Benito Juárez, Ciudad de México. Avenida Eugenia 1600.\nVenta. Departamento. MXN 5,227,000.\n76 m² construidos. 3 recámaras. 2 baños.\nDatos copiados del aviso publicado en Inmuebles24.',
     },
     {
       url: 'https://www.inmuebles24.com/propiedades/clasificado/veclapin-departamento-en-venta-en-narvarte-oriente-benito-151627667.html',

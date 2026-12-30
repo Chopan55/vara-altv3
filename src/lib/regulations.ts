@@ -217,13 +217,13 @@ export function generateChecklist(
     notaryFeeBuyer: makeCostLine(
       `Honorarios ${notary} (parte comprador)`,
       notaryBuyerMin, notaryBuyerMax,
-      reg.entities.find(e => e.role === 'COLEGIO_ESCRIBANOS')?.url ?? (isMX ? 'Colegio de Notarios del estado' : 'Colegio de Escribanos provincial'),
+      reg.notaryFee.sourceUrl ?? reg.entities.find(e => e.role === 'COLEGIO_ESCRIBANOS')?.url ?? (isMX ? 'Colegio de Notarios del estado' : 'Colegio de Escribanos provincial'),
       [reg.notaryFee.notes, vat > 1 ? 'Incluye IVA (21%).' : ''].filter(Boolean).join(' ') || undefined
     ),
     notaryFeeSeller: makeCostLine(
       `Honorarios ${notary} (parte vendedor)`,
       notarySellerMin, notarySellerMax,
-      reg.entities.find(e => e.role === 'COLEGIO_ESCRIBANOS')?.url ?? (isMX ? 'Colegio de Notarios del estado' : 'Colegio de Escribanos provincial'),
+      reg.notaryFee.sourceUrl ?? reg.entities.find(e => e.role === 'COLEGIO_ESCRIBANOS')?.url ?? (isMX ? 'Colegio de Notarios del estado' : 'Colegio de Escribanos provincial'),
       vat > 1 ? 'Incluye IVA (21%).' : undefined,
     ),
     registryFee: makeCostLine(

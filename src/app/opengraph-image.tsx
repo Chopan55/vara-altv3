@@ -1,13 +1,13 @@
 import { ogCard, OG_SIZE } from '@/lib/og/card'
 
-export const alt = 'VARA: compra o vende tu propiedad con claridad y control'
+export const alt = 'VARA: comprar o vender tu propiedad con claridad y control'
 export const size = OG_SIZE
 export const contentType = 'image/png'
 
 export default function Image() {
   return ogCard({
-    eyebrow: 'Compra y vende a tu manera',
-    title: 'Compra o vende tu propiedad con claridad y control',
-    subtitle: 'Pegá el link del aviso: costo total, precio frente a avisos parecidos y qué preguntar antes de avanzar.',
+    eyebrow: 'Comprar y vender a tu manera',
+    title: 'Comprar o vender tu propiedad con claridad y control',
+    subtitle: 'Con el link del aviso: costo total, precio frente a avisos parecidos y qué preguntar antes de avanzar.',
   })
 }

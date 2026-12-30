@@ -33,7 +33,7 @@ export function FaroAvatar({ state = 'idle', size = 48, levelRef, audio = false 
   return (
     <span aria-hidden="true" data-faro-state={state} className="faro-avatar inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
       <span ref={character} className="faro-voice relative inline-flex h-full items-center justify-center">
-        <span className="faro-motion"><Image src="/vara/faro/faro.svg" alt="" width={107} height={180} unoptimized className="faro-art h-full w-auto object-contain" /></span>
+        <span className="faro-motion"><Image src="/vara/faro/faro.svg" alt="" width={107} height={180} unoptimized className="faro-art h-full w-auto object-contain" /><span className="faro-light" /></span>
         {state === 'speaking' && audio && <span className="faro-mouth" /> }
       </span>
     </span>
