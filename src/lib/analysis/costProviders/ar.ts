@@ -10,7 +10,7 @@
  * en el análisis y convertir "a ojo" sería fabricar un número.
  */
 
-import { generateChecklist, getRegulation } from '@/lib/regulations'
+import { generateChecklist, getRegulation, notarySplitNote } from '@/lib/regulations'
 import { registerCostProvider, type CostInput, type CostProvider } from '../cost'
 import type { CostLine, TransactionCost } from '../types'
 
@@ -71,6 +71,7 @@ export const AR_COST_PROVIDER: CostProvider = {
         ? 'Datos regulatorios verificados.'
         : `Datos regulatorios ${checklist.dataConfidence}: confirmalos con un escribano.`,
       'Los honorarios del escribano incluyen IVA (21%).',
+      notarySplitNote(getRegulation(checklist.province, 'AR')),
       ...(getRegulation(checklist.province, 'AR').stampTax.buyerOftenPaysAll ? ['El tope del rango supone que el comprador paga también la parte de sellos del vendedor, como suele pasar en la práctica: se negocia.'] : []),
       'Sobre el precio publicado; el precio final puede cambiar tras negociar.',
     ]

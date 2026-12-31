@@ -1,5 +1,5 @@
 import { PROVINCE_MAP, ONBOARDING_PROVINCE_TO_CODE, ALL_PROVINCES_WITH_MX } from '@/data/regulations/provinces'
-import type { RegulatoryChecklist, ProvinceCode, CostBreakdown, CostLine, ChecklistStage } from '@/data/regulations/types'
+import type { ProvinceRegulation, RegulatoryChecklist, ProvinceCode, CostBreakdown, CostLine, ChecklistStage } from '@/data/regulations/types'
 import type { OperationType, CountryCode } from '@/types'
 import { getJurisdiction } from '@/lib/jurisdiction'
 
@@ -119,7 +119,7 @@ export function primaryHomeCapArs(reg: { code: string; stampTax: { exemptions: A
 
 /**
  * Base de sellos en USD. Solo CABA descuenta la vivienda única, y solo si hay tipo de cambio.
- * El tope está en pesos (la ficha de CABA, 2026). Sin el dólar en pesos, se cobra sobre todo el precio.
+ * El tope está en pesos (la ficha de CABA). Sin el dólar en pesos, se cobra sobre todo el precio.
  */
 export function stampBaseUSD(
   provinceCode: string,
@@ -152,6 +152,14 @@ export function stampBaseUSD(
   }
 }
 
+/** Quién paga al escribano (Argentina): cita la fuente o avisa que el reparto es un supuesto. */
+export function notarySplitNote({ notaryFee: f, displayName }: Pick<ProvinceRegulation, 'notaryFee' | 'displayName'>): string {
+  const buyer = Math.round(f.buyerShare * 100)
+  return f.shareSourceUrl
+    ? `En ${displayName}, el honorario del escribano lo paga habitualmente quien compra, según el Colegio de Escribanos. Las partes pueden acordar otra cosa.`
+    : `Supuesto de VARA, sin fuente oficial: quien compra paga el ${buyer}% del honorario del escribano y quien vende, el ${100 - buyer}%. Acordalo por escrito y confirmalo con el escribano.`
+}
+
 export function generateChecklist(
   provinceCode: ProvinceCode | string,
   operationType: OperationType,
@@ -180,6 +188,7 @@ export function generateChecklist(
   const stampSellerMaxUSD = stampBase.usd * rateMax * reg.stampTax.sellerShare
   // Los honorarios del escribano llevan IVA (Argentina): sin sumarlo el costo queda corto.
   const vat = !isMX && reg.notaryFee.vatApplies ? 1 + AR_VAT_RATE : 1
+  const splitNote = isMX ? '' : notarySplitNote(reg)
   const notaryMin = priceUSD * reg.notaryFee.minRate * vat
   const notaryMax = priceUSD * reg.notaryFee.maxRate * vat
   const notaryBuyerMin = notaryMin * reg.notaryFee.buyerShare
@@ -218,13 +227,13 @@ export function generateChecklist(
       `Honorarios ${notary} (parte comprador)`,
       notaryBuyerMin, notaryBuyerMax,
       reg.notaryFee.sourceUrl ?? reg.entities.find(e => e.role === 'COLEGIO_ESCRIBANOS')?.url ?? (isMX ? 'Colegio de Notarios del estado' : 'Colegio de Escribanos provincial'),
-      [reg.notaryFee.notes, vat > 1 ? 'Incluye IVA (21%).' : ''].filter(Boolean).join(' ') || undefined
+      [reg.notaryFee.notes, vat > 1 ? 'Incluye IVA (21%).' : '', splitNote].filter(Boolean).join(' ') || undefined
     ),
     notaryFeeSeller: makeCostLine(
       `Honorarios ${notary} (parte vendedor)`,
       notarySellerMin, notarySellerMax,
       reg.notaryFee.sourceUrl ?? reg.entities.find(e => e.role === 'COLEGIO_ESCRIBANOS')?.url ?? (isMX ? 'Colegio de Notarios del estado' : 'Colegio de Escribanos provincial'),
-      vat > 1 ? 'Incluye IVA (21%).' : undefined,
+      [vat > 1 && reg.notaryFee.sellerShare > 0 ? 'Incluye IVA (21%).' : '', splitNote].filter(Boolean).join(' ') || undefined,
     ),
     registryFee: makeCostLine(
       isMX ? 'Derechos de inscripción en el RPP' : 'Inscripción Registro de la Propiedad',
