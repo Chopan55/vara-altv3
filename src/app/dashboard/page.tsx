@@ -8,6 +8,7 @@ import { SaveOperationBanner } from '@/components/account/SaveOperationBanner'
 import { ProcessCountsBar } from '@/components/dashboard/ProcessCounts'
 import { NextStepAgent } from '@/components/operation/NextStepAgent'
 import { SituationCard } from '@/components/dashboard/SituationCard'
+import { VaraFunctions } from '@/components/dashboard/VaraFunctions'
 import {
   AttentionCard, CostsCard, DashboardLoading, DocsRow, EmptyDashboard, NovedadesWidget, OperationHeader, OperationsPanel,
   PropertyCard, SellerChecklist, SellerReferences, UncertaintyNotice, UpNextList, estimatedDueDate,
@@ -107,7 +108,7 @@ function OperationView({ op, operations, onSelect, onDelete, getTransactionData 
   op: UserOperationSummary
   operations: UserOperationSummary[]
   onSelect: (id: string) => void
-  onDelete: (id: string) => void
+  onDelete: (id: string) => Promise<void>
   getTransactionData: (id: string) => Transaction | null
 }) {
   const kind: OperationKind = op.type === 'SELL' ? 'SELL' : 'BUY'
@@ -186,7 +187,12 @@ function DashboardContent() {
       </main>
     )
   }
-  if (shouldShowEmptyState({ loaded, operationCount: operations.length })) return <EmptyDashboard />
+  if (shouldShowEmptyState({ loaded, operationCount: operations.length })) return (
+    <>
+      <EmptyDashboard />
+      <div className="mx-auto max-w-3xl px-4 pb-12"><VaraFunctions /></div>
+    </>
+  )
   const op = activeOperation ?? operations[0]
   // Elegir una operación también fija su recorrido: si no, tocar una venta estando en
   // modo compra (o al revés) no hacía nada, porque la activa siempre es del recorrido actual.
@@ -207,6 +213,7 @@ function DashboardContent() {
         onDelete={deleteOperation}
         getTransactionData={getTransactionData}
       />
+      <VaraFunctions />
     </main>
   )
 }

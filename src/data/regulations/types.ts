@@ -60,6 +60,8 @@ export interface NotaryFeeRule {
   buyerShare: number
   sellerShare: number
   vatApplies: boolean
+  /** Arancel publicado; si falta, se cita el sitio del Colegio. */
+  sourceUrl?: string
   notes?: string
 }
 

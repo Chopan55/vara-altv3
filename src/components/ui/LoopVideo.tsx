@@ -6,7 +6,13 @@ import { useEffect, useRef } from 'react'
  * Con «reducir movimiento» o «ahorro de datos» no se descarga: queda la imagen de respaldo (poster).
  * Es decorativo: sin sonido y sin texto adentro (aria-hidden).
  */
-export function LoopVideo({ src, poster, className = '' }: { src: string; poster?: string; className?: string }) {
+export function LoopVideo({ src, poster, className = '', loop = true }: {
+  src: string
+  poster?: string
+  className?: string
+  /** `false`: se ve una vez por cada entrada en pantalla y queda en el último cuadro. */
+  loop?: boolean
+}) {
   const ref = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
@@ -33,7 +39,7 @@ export function LoopVideo({ src, poster, className = '' }: { src: string; poster
       ref={ref}
       className={className}
       poster={poster}
-      muted loop playsInline preload="metadata"
+      muted loop={loop} playsInline preload="metadata"
       aria-hidden="true" tabIndex={-1}
     />
   )

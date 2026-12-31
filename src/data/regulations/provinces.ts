@@ -15,7 +15,9 @@ export const ALL_PROVINCES: ProvinceRegulation[] = [
       { name: 'Aguas y Saneamientos Argentinos', acronym: 'AySA', url: 'https://aysa.com.ar', role: 'MUNICIPAL' },
     ],
     stampTax: {
+      // Dos alícuotas (art. 34): qué tramo toca depende del valor en pesos, que acá no se conoce. Se muestra como rango.
       totalRate: 0.027,
+      totalRateMax: 0.035,
       buyerShare: 0.5,
       sellerShare: 0.5,
       base: 'PRICE_OR_FISCAL',
@@ -25,11 +27,12 @@ export const ALL_PROVINCES: ProvinceRegulation[] = [
       ],
       confidence: 'VERIFIED',
       sourceUrl: 'https://documentosboletinoficial.buenosaires.gob.ar/publico/PL-LEY-LCABA-LCBA-6927-25-ANX.pdf',
-      notes: 'Ley 6927 Tarifaria 2026 CABA. Vivienda única ≤ $226,1M: EXENTO. Excedente tributa 2,7%. Crédito hipotecario: EXENTO.',
+      notes: 'Ley 6927 (Tarifaria 2026 CABA), art. 34: 2,7% si el mayor valor entre precio, valuación fiscal y valor de referencia no supera $226.100.000; 3,5% si lo supera. Se reparte por mitades. Vivienda única: exenta hasta ese mismo monto (art. 37).',
     },
     notaryFee: {
       minRate: 0.015, maxRate: 0.02, buyerShare: 0.6, sellerShare: 0.4, vatApplies: true,
-      notes: 'Arancel orientativo. Desde Ley Bases 2024 honorarios son libremente pactables. IVA 21% si inscripto.',
+      sourceUrl: 'https://www.colegio-escribanos.org.ar/noticias/2025_10_28_Arancel-Notarial.pdf',
+      notes: 'Arancel orientativo del Colegio de Escribanos de CABA: 2% (art. 2). Desde Ley Bases 2024 honorarios son libremente pactables. IVA 21% si inscripto.',
     },
     registryFee: { rate: 0.003, minimum: 42000, notes: 'Módulo DNRPI: $300 (08/2026). Calcular en dnrpi.jus.gob.ar/calculadora/' },
     documents: [

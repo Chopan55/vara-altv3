@@ -20,6 +20,8 @@ export interface ManualListing {
   coveredM2?: number
   bedrooms?: number
   where?: string
+  /** Foto para reconocer la publicación, como imagen incrustada. */
+  photo?: string
 }
 
 /** Último recurso: cinco datos a mano. Con eso ya hay costo total y preguntas. */

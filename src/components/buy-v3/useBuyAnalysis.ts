@@ -30,6 +30,7 @@ import type {
   ComparableEvidence, ExtractionQuality, PropertyAnalysis, SubjectProperty,
 } from '@/lib/analysis/types'
 import type { PhotoConditionResult } from '@/lib/analysis/photoCondition'
+import { splitWhere } from '@/lib/scrape/locationFromTitle'
 import type { ManualListing } from './ManualForm'
 import { resolveProvinceCode } from '@/lib/regulations'
 import { ENTRY_COPY } from '@/lib/copy'
@@ -78,6 +79,8 @@ export function useBuyAnalysis() {
   const submittedRef = useRef<Set<string>>(new Set())
   /** Comparables del ejemplo de la portada: entran al análisis pero no se guardan en «Avisos que sumaste». */
   const exampleComparablesRef = useRef<ListingFacts[]>([])
+  /** Avisos que la persona sumó mirando el ejemplo: son los únicos suyos que entran en la comparación del ejemplo. */
+  const exampleAddedRef = useRef<Set<string>>(new Set())
   const onlineComparablesRef = useRef<ListingFacts[]>([])
   const onlineSearchStartedRef = useRef(false)
   const startedAt = useRef(0)
@@ -109,15 +112,22 @@ export function useBuyAnalysis() {
         try { return resolveProvinceCode(localStorage.getItem('vara_province') ?? '') } catch { return undefined }
       })()
 
+      // Un caso de ejemplo se compara solo con los avisos que la página lista: si sumara el mercado, el texto diría 6 y el análisis 22.
+      const providers = isExampleRef.current && exampleComparablesRef.current.length
+        ? [
+            { name: 'Avisos del ejemplo', fetch: async () => exampleComparablesRef.current },
+            userListingsProvider(readUserComparables().filter(l => exampleAddedRef.current.has(l.id))),
+          ]
+        : [
+            candidatesProvider(candidates),
+            userListingsProvider(readUserComparables()),
+            ...(onlineComparablesRef.current.length ? [{ name: 'Comparables online (Zonaprop)', fetch: async () => onlineComparablesRef.current }] : []),
+            marketProvider(),
+          ]
+
       await analyzeProperty({
         scrape,
-        providers: [
-          candidatesProvider(candidates),
-          userListingsProvider(readUserComparables()),
-          ...(exampleComparablesRef.current.length ? [{ name: 'Avisos del ejemplo', fetch: async () => exampleComparablesRef.current }] : []),
-          ...(onlineComparablesRef.current.length ? [{ name: 'Comparables online (Zonaprop)', fetch: async () => onlineComparablesRef.current }] : []),
-          marketProvider(),
-        ],
+        providers,
         preferences: readPreferences(),
         provinceCode: province,
         overrides: overridesRef.current,
@@ -142,7 +152,8 @@ export function useBuyAnalysis() {
             // Un invitado no pierde el análisis al ir a «Entrar»: se guarda solo en este navegador. Con sesión o con el ejemplo, no se guarda sin que lo pida.
             if (!refresh && !isExampleRef.current) void autoSaveRef.current?.()
             if (!refresh) {
-              trackFunnel('analyze_done', {
+              // Un caso de ejemplo (/casos/…) no es una propiedad de la persona: no suma en «Analizaron».
+              if (!isExampleRef.current) trackFunnel('analyze_done', {
                 country: e.analysis.subjectProperty.country,
                 confidence: e.analysis.pricePositioning.confidence,
                 has_total: e.analysis.estimatedTransactionCost.totalRange !== null,
@@ -174,6 +185,7 @@ export function useBuyAnalysis() {
     const clean = url.trim()
     if (!clean) return
     exampleComparablesRef.current = []
+    exampleAddedRef.current = new Set()
     isExampleRef.current = !!opts?.example
     onlineComparablesRef.current = []
     onlineSearchStartedRef.current = false
@@ -289,11 +301,11 @@ export function useBuyAnalysis() {
     const { data, warnings } = reviewSurfaces({
       title: m.title ?? (where ? `Propiedad en ${where}` : 'Propiedad'),
       price: m.price, currency: m.currency, coveredM2: m.coveredM2, bedrooms: m.bedrooms,
-      totalM2: m.totalM2, rooms: m.rooms, bathrooms: m.bathrooms, city: where,
+      totalM2: m.totalM2, rooms: m.rooms, bathrooms: m.bathrooms, ...splitWhere(where),
     })
     setState({ ...INITIAL, phase: 'analyzing', url, warnings })
     const scrape: ScrapeResult = {
-      status: 'partial', url, portal: detectListingPortal(url), method, data, photos: [], missingFields: [], warnings,
+      status: 'partial', url, portal: detectListingPortal(url), method, data, photos: m.photo ? [m.photo] : [], missingFields: [], warnings,
     }
     await run(scrape, false, seq)
   }, [ev, run])
@@ -352,7 +364,7 @@ export function useBuyAnalysis() {
   }, [searchOnline, state.analysis?.subjectProperty])
 
   const analyzePhotos = useCallback(async () => {
-    const photos = state.subject?.photos.filter(Boolean).slice(0, 6) ?? []
+    const photos = state.subject?.photos.filter(photo => /^https:/.test(photo)).slice(0, 6) ?? []
     if (!photos.length) return
     setState(s => ({ ...s, photoCondition: { state: 'loading', message: 'Analizando el estado visible en las fotos…' } }))
     try {
@@ -412,6 +424,7 @@ export function useBuyAnalysis() {
         return { ok: false, message: scrape.errorMessage ?? 'Ese aviso no trae precio, así que no sirve para comparar.' }
       }
       addUserComparable(listing)
+      exampleAddedRef.current.add(listing.id)
       await syncUserComparables() // con sesión, pasa a la cuenta antes de recalcular; sin sesión o sin tabla no hace nada
       ev('missing_data_action', { kind: 'add_comparable' })
       await rerun()

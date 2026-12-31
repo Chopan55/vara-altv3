@@ -1,0 +1,31 @@
+/* Portada con Faro. «Reducir movimiento» se respeta en globals.css (animaciones a 0). */
+.portada-escena {
+  --m: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 72%, transparent 98%);
+  -webkit-mask-image: var(--m); mask-image: var(--m);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.portada-flota { animation: portada-flota 5.5s ease-in-out infinite; }
+.portada-flota--b { animation-delay: -2.4s; }
+@keyframes portada-flota { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-9px) rotate(1deg); } }
+
+
+/* Recorrido «Así funciona» */
+.tour-pantalla { animation: tour-entra .7s cubic-bezier(.22, 1, .36, 1) both; }
+.tour-faro { animation: tour-faro .8s cubic-bezier(.22, 1, .36, 1) both; }
+.tour-item { animation: tour-item .45s ease-out both; animation-delay: var(--d, 0s); }
+.tour-escribe { display: block; overflow: hidden; white-space: nowrap; animation: tour-escribe 1.6s steps(28, end) .5s both; }
+.tour-toque { animation: tour-toque .5s ease-in-out 2.4s both; }
+.tour-barra { transform-origin: left; animation: tour-barra .9s cubic-bezier(.22, 1, .36, 1) .4s both; }
+.tour-marca { animation: tour-marca .6s cubic-bezier(.34, 1.56, .64, 1) 1.2s both; }
+.tour-avance { transform-origin: left; animation: tour-barra var(--dur) linear both; }
+.tour-avance[data-pausa='true'] { animation-play-state: paused; }
+@keyframes tour-entra { from { opacity: 0; transform: perspective(900px) translateY(60px) rotateX(-14deg) rotate(3deg); } to { opacity: 1; transform: none; } }
+@keyframes tour-faro { from { opacity: 0; transform: translateY(24px) scale(1.03); } to { opacity: 1; transform: none; } }
+@keyframes tour-item { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes tour-escribe { from { max-width: 0; } to { max-width: 100%; } }
+@keyframes tour-toque { 0%, 100% { transform: scale(1); } 50% { transform: scale(.95); } }
+@keyframes tour-barra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes tour-marca { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+
+.portada-riel { scrollbar-width: none; }
+.portada-riel::-webkit-scrollbar { display: none; }

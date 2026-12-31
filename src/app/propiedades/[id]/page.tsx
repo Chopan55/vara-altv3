@@ -12,6 +12,7 @@ import { propertyClosingCosts } from '@/lib/propertyClosingCosts'
 import { useVaraState } from '@/hooks/useVaraState'
 import { useOperations } from '@/hooks/useOperations'
 import { loadUserPropertyById, type UserProperty } from '@/lib/userProperties'
+import { PropertyPhoto } from '@/components/properties/PropertyPhoto'
 import { PropertyFactsEditor } from '@/components/properties/PropertyFactsEditor'
 import { ValuationCard } from '@/components/valuation/ValuationCard'
 import { ApiError, apiErrorMessage, safeJson, userFacingError } from '@/lib/api/client'
@@ -161,7 +162,7 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
               {property.source === 'draft'
                 ? <h1 className="font-bold text-slate-900 text-lg leading-tight">{property.title}</h1>
                 : <PropertyName property={property} as="h1" className="font-bold text-slate-900 text-lg leading-tight" onRenamed={() => setReloadTick(t => t + 1)} />}
-              <p className="text-xs text-slate-400 flex items-center gap-1 mt-1"><MapPin size={10} />{property.address}, {property.neighborhood}, {property.city}</p>
+              <p className="text-xs text-slate-400 flex items-center gap-1 mt-1"><MapPin size={10} />{[property.address, property.neighborhood, property.city].filter(Boolean).join(', ') || 'Ubicación sin cargar'}</p>
             </div>
             {property.score && (
               <div className="flex flex-col items-center gap-1">
@@ -178,6 +179,8 @@ export default function PropertyDetailPage({ params }: { params: Promise<{ id: s
       </header>
 
       <div className="max-w-4xl mx-auto px-4 pt-4 space-y-4">
+        {property.source !== 'draft' && <PropertyPhoto key={property.images[0]?.slice(-40)} property={property} onSaved={() => setReloadTick(t => t + 1)} />}
+
         {/* Stats */}
         <div className="bg-white rounded-2xl p-4 shadow-sm">
           <div className="flex items-center justify-between mb-4">
