@@ -173,7 +173,7 @@ export function useBuyAnalysis() {
         },
       })
     } catch {
-      if (seq !== seqRef.current) return
+      if (seq !== seqRef.current || !isLatest()) return
       setState(s => ({
         ...s, phase: s.analysis ? 'done' : 'error', refreshing: false,
         message: 'No pudimos completar el análisis. Probá de nuevo en un momento.',
