@@ -27,7 +27,7 @@ export function registerCostProvider(p: CostProvider): void {
   providers.set(p.country, p)
 }
 
-export function estimateTransactionCost(country: string, input: CostInput): TransactionCost {
+export function estimateTransactionCost(country: string, input: CostInput, now: Date = new Date()): TransactionCost {
   const provider = providers.get(country)
   if (!provider) {
     return {
@@ -38,5 +38,10 @@ export function estimateTransactionCost(country: string, input: CostInput): Tran
       assumptions: [`Todavía no hay reglas de costos cargadas para ${country}.`],
     }
   }
-  return provider.estimate(input)
+  const cost = provider.estimate(input)
+  // Las reglas impositivas son anuales: pasado el año en que se revisaron, se dice antes que nada.
+  const reviewed = Number(cost.dataAsOf?.slice(0, 4))
+  const year = now.getUTCFullYear()
+  if (!cost.totalRange || !(reviewed < year)) return cost
+  return { ...cost, assumptions: [`Reglas revisadas en ${reviewed}: en ${year} pueden haber cambiado, confirmá los importes.`, ...cost.assumptions] }
 }
