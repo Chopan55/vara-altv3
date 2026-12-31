@@ -111,7 +111,7 @@ export const GLOSARIO: [string, string][] = [
   ['Pegar', 'Poner en otro lugar lo que copiaste. En el celular: deja el dedo apretado sobre el casillero y toca «Pegar».'],
   ['Gastos de escritura', 'Lo que se paga además del precio: impuestos, honorarios del escribano y trámites.'],
   ['Escribano (en México, notario)', 'El profesional que revisa que los papeles estén bien y firma la compraventa.'],
-  ['Seña (en México, apartado)', 'La dinero que se deja para reservar la propiedad. Antes de darla, conviene preguntar y revisar.'],
+  ['Seña (en México, apartado)', 'El dinero que se deja para reservar la propiedad. Antes de entregarlo, conviene preguntar y revisar.'],
   ['Expensas (en México, mantenimiento)', 'Lo que se paga por mes en un edificio o barrio cerrado.'],
   ['Avisos parecidos', 'Otras propiedades similares de la zona. Sirven para saber si un precio está alto o bajo.'],
   ['Cuenta', 'Tu usuario en VARA (tu correo electrónico y una contraseña). Sirve para guardar tu operación y verla en cualquier dispositivo.'],
