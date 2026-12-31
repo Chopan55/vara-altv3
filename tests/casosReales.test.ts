@@ -7,6 +7,7 @@ import { EXAMPLES, exampleLocation, type Example } from '@/data/exampleListing'
 import { describeCostSource } from '@/lib/analysis/costSource'
 import { listingFromScrape } from '@/lib/analysis/normalize'
 import { analyzeProperty, costJurisdiction } from '@/lib/analysis/run'
+import { HOME_MEASUREMENT } from '@/data/homeMeasurement'
 import { HOME_TOUR } from '@/data/homeTour'
 import { sellerQuestions } from '@/lib/analysis/sellerQuestions'
 import type { ListingFacts } from '@/lib/analysis/types'
@@ -88,6 +89,16 @@ describe('la portada muestra las cifras del caso Palermo', () => {
     expect({ asking: a.estimatedTransactionCost.lines.find(l => l.id === 'price')?.min, min, max, low: band.low, high: band.high, n: a.comparableEvidence.strongMatches })
       .toEqual({ asking: HOME_TOUR.asking, min: HOME_TOUR.totalMin, max: HOME_TOUR.totalMax, low: HOME_TOUR.bandLow, high: HOME_TOUR.bandHigh, n: HOME_TOUR.comparables })
     expect(sellerQuestions({ country: 'AR', hasCommonCharges: true }).map(q => q.question)).toEqual([...HOME_TOUR.questions])
+  })
+})
+
+describe('la tarjeta de la portada muestra las cifras del caso Vicente López', () => {
+  it('src/data/homeMeasurement.ts coincide con el análisis', async () => {
+    const a = await analyze(HOME_MEASUREMENT.example, 'BUENOS_AIRES')
+    const { min, max } = a.estimatedTransactionCost.totalRange!
+    const band = a.pricePositioning.comparableListingRange!
+    expect({ min, max, low: band.low, high: band.high })
+      .toEqual({ min: HOME_MEASUREMENT.totalMin, max: HOME_MEASUREMENT.totalMax, low: HOME_MEASUREMENT.bandLow, high: HOME_MEASUREMENT.bandHigh })
   })
 })
 
