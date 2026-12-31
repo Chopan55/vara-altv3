@@ -520,7 +520,9 @@ export async function POST(req: NextRequest) {
     // ── Layer 3: Jina Reader when direct fetch gave nothing useful ──
     let readerText: string | null = null
     if (missingOf(data).length > 1) {
-      readerText = await viaReader(url, controller.signal)
+      // Un link que apunta adentro tampoco se le pasa al lector externo.
+      const publicHost = await assertPublicHost(new URL(url)).then(() => true, () => false)
+      readerText = publicHost ? await viaReader(url, controller.signal) : null
       // El Reader también choca contra Cloudflare y devuelve la página de desafío.
       const readerHead = readerText?.slice(0, 1500) ?? ''
       const meliWall = portal === 'MercadoLibre' && /^Title:\s*Mercado ?Libre\s*$|account-verification/im.test(readerHead)
