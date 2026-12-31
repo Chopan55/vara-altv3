@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 vi.mock('@/lib/analysis/market/geocode', () => ({ geocodeAddress: vi.fn(async () => ({ lat: -34.58, lng: -58.42 })) }))
 
 import { POST } from '@/app/api/v3/market/online/route'
+import { claimDailyRead } from '@/lib/analysis/market/readQuota'
 
 const net = vi.fn(async () => new Response(JSON.stringify({ snapshot_id: 'sd_abc123' }), { status: 200 }))
 let ip = 0
@@ -47,5 +48,15 @@ describe('la búsqueda online no gasta sola', () => {
   it('el análisis no la dispara por su cuenta', () => {
     const hook = readFileSync('src/components/buy-v3/useBuyAnalysis.ts', 'utf8')
     expect(hook).not.toMatch(/void searchOnline\(analysis\.subjectProperty/)
+  })
+})
+
+describe('tope diario de lecturas pagas', () => {
+  it('corta cuando la base dice que no', async () => {
+    expect(await claimDailyRead(async () => ({ data: false, error: null }))).toBe(false)
+  })
+  it('sin la migración aplicada no rompe la lectura', async () => {
+    expect(await claimDailyRead(async () => ({ data: null, error: { code: 'PGRST202' } }))).toBe(true)
+    expect(await claimDailyRead(null)).toBe(true)
   })
 })

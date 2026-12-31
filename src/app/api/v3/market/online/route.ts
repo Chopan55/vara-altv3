@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     if (!zone) return NextResponse.json({ state: 'unavailable', message: 'Todavía no buscamos en esa zona.' }, { status: 400 })
     // El link a barrer sale del catálogo, nunca del texto que manda el navegador.
     const subject = { ...body.subject, neighborhood: zone.slug }
-    return NextResponse.json(await startOnlineSearch(config(), secret, subject, body.radiusM ?? 5_000))
+    return NextResponse.json(await startOnlineSearch(config(), secret, subject, body.radiusM ?? 5_000, zone.urls))
   } catch (error) {
     const message = error instanceof BrightDataError ? error.message : error instanceof Error ? error.message : 'No se pudo iniciar la búsqueda online.'
     return NextResponse.json({ state: 'unavailable', message }, { status: error instanceof BrightDataError && error.status ? error.status : 502 })

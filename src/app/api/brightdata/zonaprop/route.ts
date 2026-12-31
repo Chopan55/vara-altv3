@@ -8,6 +8,7 @@ import {
   brightDataQuotaIdentity,
   isBrightDataLiveEnabled,
 } from '@/lib/analysis/market/brightdata'
+import { claimDailyRead } from '@/lib/analysis/market/readQuota'
 
 export async function POST(req: Request) {
   if (!isBrightDataLiveEnabled()) return NextResponse.json({ state: 'disabled' })
@@ -25,6 +26,7 @@ export async function POST(req: Request) {
       || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
       || 'unknown'
     const identity = brightDataQuotaIdentity(user ? { id: user.id } : null, ip)
+    if (!(await claimDailyRead())) return NextResponse.json({ error: 'Se alcanzó el tope de lecturas de hoy. Pegá el encabezado del aviso para seguir.' }, { status: 429 })
     const result = await startBrightDataListing({ apiKey: apiKey ?? '' }, url, identity)
     if (result.state === 'disabled') return NextResponse.json(result)
     return NextResponse.json(result)
