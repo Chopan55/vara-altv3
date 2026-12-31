@@ -1,4 +1,5 @@
 export const dynamic = 'force-dynamic'
+import { currencyNextToPrice, portalNumber } from '@/lib/scrape/portalNumber'
 import { fromPortalSpecs } from '@/lib/scrape/portalSpecs'
 import { REPLACEMENT_MODEL, completionParams } from '@/lib/ai/modelParams'
 import { NextRequest, NextResponse } from 'next/server'
@@ -98,54 +99,6 @@ function assertPublicUrl(raw: string): URL {
   return u
 }
 
-function num(v: unknown): number | undefined {
-  if (typeof v === 'number') return isFinite(v) && v > 0 ? v : undefined
-  if (typeof v !== 'string') return undefined
-  // "US$ 185.000" / "185,000" / "185.000" / "420 m²"
-  const cleaned = v.replace(/[^\d.,]/g, '')
-  if (!cleaned) return undefined
-
-  const hasDot = cleaned.includes('.')
-  const hasComma = cleaned.includes(',')
-  let normalized: string
-
-  if (hasComma && hasDot) {
-    // Ambos separadores: el que aparece último es el decimal
-    const lastDot = cleaned.lastIndexOf('.')
-    const lastComma = cleaned.lastIndexOf(',')
-    if (lastDot > lastComma) {
-      // Formato: 1,234.56 (internacional) — coma = miles, punto = decimal
-      normalized = cleaned.replace(/,/g, '')
-    } else {
-      // Formato: 1.234,56 (argentino) — punto = miles, coma = decimal
-      normalized = cleaned.replace(/\./g, '').replace(',', '.')
-    }
-  } else if (hasComma && !hasDot) {
-    // Solo coma: si hay exactamente 3 dígitos después → miles (185,000 → 185000)
-    // Si hay menos de 3 dígitos después → decimal (185,5 → 185.5)
-    const afterComma = cleaned.split(',')[1] ?? ''
-    if (afterComma.length === 3) {
-      normalized = cleaned.replace(',', '') // separador de miles
-    } else {
-      normalized = cleaned.replace(',', '.') // separador decimal
-    }
-  } else if (hasDot && !hasComma) {
-    // Solo punto: si hay exactamente 3 dígitos después → miles (185.000 → 185000)
-    // Si hay menos de 3 dígitos → decimal (185.5 → 185.5)
-    const afterDot = cleaned.split('.')[1] ?? ''
-    if (afterDot.length === 3) {
-      normalized = cleaned.replace('.', '') // separador de miles
-    } else {
-      normalized = cleaned // ya es decimal
-    }
-  } else {
-    normalized = cleaned
-  }
-
-  const n = parseFloat(normalized)
-  return isFinite(n) && n > 0 ? n : undefined
-}
-
 function decodeEntities(s: string): string {
   return s
     .replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&apos;/g, "'")
@@ -181,10 +134,10 @@ function fromJsonLd(html: string, portal: string | null): { data: ScrapedData; p
     const offer = (o.offers ?? o.offer) as Record<string, unknown> | undefined
     if (offer && typeof offer === 'object') {
       const oo = Array.isArray(offer) ? offer[0] : offer
-      data.price ??= num(oo?.price)
+      data.price ??= portalNumber(oo?.price)
       if (typeof oo?.priceCurrency === 'string') data.currency ??= oo.priceCurrency
     }
-    data.price ??= num(o.price)
+    data.price ??= portalNumber(o.price)
     if (typeof o.priceCurrency === 'string') data.currency ??= o.priceCurrency
 
     if (typeof o.name === 'string' && o.name.length > 5 && !isPortalTitle(o.name, portal)) data.title ??= o.name
@@ -201,12 +154,12 @@ function fromJsonLd(html: string, portal: string | null): { data: ScrapedData; p
     }
 
     const fs = o.floorSize as Record<string, unknown> | undefined
-    if (fs && typeof fs === 'object') data.totalM2 ??= num(fs.value)
-    data.totalM2 ??= num(o.floorSize)
+    if (fs && typeof fs === 'object') data.totalM2 ??= portalNumber(fs.value)
+    data.totalM2 ??= portalNumber(o.floorSize)
 
-    data.rooms ??= num(o.numberOfRooms)
-    data.bedrooms ??= num(o.numberOfBedrooms)
-    data.bathrooms ??= num(o.numberOfBathroomsTotal ?? o.numberOfBathrooms)
+    data.rooms ??= portalNumber(o.numberOfRooms)
+    data.bedrooms ??= portalNumber(o.numberOfBedrooms)
+    data.bathrooms ??= portalNumber(o.numberOfBathroomsTotal ?? o.numberOfBathrooms)
 
     const img = o.image
     if (typeof img === 'string') photos.push(img)
@@ -246,7 +199,7 @@ function fromMeta(html: string, portal: string | null, mx = false): { data: Scra
   const pick = (keys: string[]) => {
     for (const k of keys) {
       const m = html.match(new RegExp(`"${k}"\\s*:\\s*"?([\\d.,]+)"?`, 'i'))
-      if (m) { const n = num(m[1]); if (n) return n }
+      if (m) { const n = portalNumber(m[1]); if (n) return n }
     }
     return undefined
   }
@@ -259,8 +212,8 @@ function fromMeta(html: string, portal: string | null, mx = false): { data: Scra
 
   const cur = html.match(/"currency(?:Id)?"\s*:\s*"([A-Z]{3})"/)
   if (cur) data.currency ??= cur[1]
-  // En México "USD" aparece en selectores de moneda aunque el precio esté en pesos: ahí no se adivina.
-  else if (!mx && /US\$|USD|d[óo]lares/i.test(html)) data.currency ??= 'USD'
+  // «USD» aparece en selectores de moneda aunque el precio esté en pesos: solo vale pegado al precio.
+  else if (!mx) data.currency ??= currencyNextToPrice(html, data.price)
 
   return { data, photos }
 }
@@ -325,7 +278,7 @@ async function viaAI(text: string, known: ScrapedData, mx = false): Promise<Scra
     const out: ScrapedData = { ...known }
     const s = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 1500) : undefined)
     out.title ??= s(parsed.title)
-    out.price ??= num(parsed.price)
+    out.price ??= portalNumber(parsed.price)
     out.currency ??= parsed.currency === 'USD' ? 'USD'
       : mx ? (parsed.currency === 'MXN' ? 'MXN' : undefined)
       : parsed.currency === 'ARS' ? 'ARS' : undefined
@@ -333,12 +286,12 @@ async function viaAI(text: string, known: ScrapedData, mx = false): Promise<Scra
     out.neighborhood ??= s(parsed.neighborhood)
     out.city ??= s(parsed.city)
     out.propertyType ??= s(parsed.propertyType)
-    out.totalM2 ??= num(parsed.totalM2)
-    out.coveredM2 ??= num(parsed.coveredM2)
-    out.rooms ??= num(parsed.rooms)
-    out.bedrooms ??= num(parsed.bedrooms)
-    out.bathrooms ??= num(parsed.bathrooms)
-    out.expenses ??= num(parsed.expenses)
+    out.totalM2 ??= portalNumber(parsed.totalM2)
+    out.coveredM2 ??= portalNumber(parsed.coveredM2)
+    out.rooms ??= portalNumber(parsed.rooms)
+    out.bedrooms ??= portalNumber(parsed.bedrooms)
+    out.bathrooms ??= portalNumber(parsed.bathrooms)
+    out.expenses ??= portalNumber(parsed.expenses)
     out.description ??= s(parsed.description)
     if (!out.features && Array.isArray(parsed.features)) {
       out.features = parsed.features.filter((f): f is string => typeof f === 'string').slice(0, 12)

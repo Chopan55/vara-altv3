@@ -192,7 +192,7 @@ export async function analyzeProperty(input: AnalyzeInput): Promise<PropertyAnal
   })
   const cost = estimateTransactionCost(facts.country, {
     price: facts.price, currency: facts.currency, provinceCode: costJurisdiction(facts, input.provinceCode),
-  })
+  }, now)
   const ctx = { fit, price: pricePositioning, missing, risks }
   const nextBestAction = decideNextAction(ctx)
   const conclusion = buildConclusion(ctx, nextBestAction)

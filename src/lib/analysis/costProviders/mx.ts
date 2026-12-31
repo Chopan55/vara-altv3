@@ -15,8 +15,6 @@ import { generateChecklist, MX_CODES } from '@/lib/regulations'
 import { registerCostProvider, type CostInput, type CostProvider } from '../cost'
 import type { CostLine, ListingCurrency, TransactionCost } from '../types'
 
-const DEFAULT_STATE = 'CDMX'
-
 const NOT_INCLUDED = [
   'Comisión del asesor inmobiliario, si corresponde: consúltala antes de avanzar',
   'Gastos del crédito (avalúo bancario, comisión por apertura), si pides uno',
@@ -44,7 +42,16 @@ export const MX_COST_PROVIDER: CostProvider = {
       }
     }
 
-    const stateCode = input.provinceCode && MX_CODES.has(input.provinceCode) ? input.provinceCode : DEFAULT_STATE
+    // El ISAI cambia mucho entre estados: sin saber cuál es, no se estima con el de otro.
+    if (!input.provinceCode || !MX_CODES.has(input.provinceCode)) {
+      return {
+        jurisdiction: 'MX',
+        lines: [{ id: 'price', label: 'Precio publicado', kind: 'KNOWN', min: price, max: price, currency, basis: 'Aviso' }],
+        totalRange: null, notIncluded: NOT_INCLUDED,
+        assumptions: ['No identifiqué el estado en el aviso, así que no estimo los costos: cambian mucho entre estados. Confírmalos con el notario.'],
+      }
+    }
+    const stateCode = input.provinceCode
     const checklist = generateChecklist(stateCode, 'BUY_PROPERTY', price, 'MX')
     const c = checklist.costs
     const cur: ListingCurrency = currency
@@ -70,9 +77,7 @@ export const MX_COST_PROVIDER: CostProvider = {
     const max = price + extras.reduce((s, l) => s + (l.max ?? 0), 0)
 
     const assumptions = [
-      input.provinceCode && MX_CODES.has(input.provinceCode)
-        ? `Reglas de ${checklist.provinceName}.`
-        : `No identifiqué el estado en el aviso: usé las reglas de ${checklist.provinceName}.`,
+      `Reglas de ${checklist.provinceName}.`,
       checklist.dataConfidence === 'VERIFIED'
         ? 'Datos verificados con fuentes oficiales.'
         : 'Rangos de referencia, todavía no validados por un notario: confírmalos con el notario antes de ofertar.',
@@ -81,7 +86,7 @@ export const MX_COST_PROVIDER: CostProvider = {
     ]
 
     return {
-      jurisdiction: 'MX', region: input.provinceCode && MX_CODES.has(input.provinceCode) ? input.provinceCode : undefined, lines,
+      jurisdiction: 'MX', region: stateCode, lines,
       totalRange: { min: Math.round(min), max: Math.round(max), currency: cur },
       notIncluded, assumptions, dataAsOf: checklist.lastUpdated,
     }
