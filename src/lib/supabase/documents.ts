@@ -25,6 +25,7 @@ function rowToDocument(r: OperationDocumentRow): OperationDocument {
     id: r.id,
     operationId: r.operation_id,
     taskId: r.task_id ?? undefined,
+    stageKey: r.stage_key ?? undefined,
     name: r.name,
     category: r.category,
     status: r.status,
@@ -64,6 +65,10 @@ export async function createDocumentRequest(input: {
   name: string
   category: DocumentCategory
   taskId?: string
+  /** Etapa a la que se ata. Requiere la migración 20261219000000. */
+  stageKey?: string
+  /** Nota o dato que querés guardar junto al documento. */
+  notes?: string
 }): Promise<OperationDocument | null> {
   const supabase = tryCreateClient()
   if (!supabase) return null
@@ -77,6 +82,8 @@ export async function createDocumentRequest(input: {
       user_id: userId,
       operation_id: input.operationId,
       task_id: input.taskId ?? null,
+      ...(input.stageKey ? { stage_key: input.stageKey } : {}),
+      ...(input.notes ? { notes: input.notes } : {}),
       name: input.name,
       category: input.category,
       status: 'PENDING',

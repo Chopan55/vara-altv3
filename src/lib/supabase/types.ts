@@ -259,6 +259,8 @@ export type OperationDocumentRow = {
   user_id: string
   operation_id: string
   task_id: string | null
+  /** Etapa de la operación a la que pertenece (id de la plantilla). null = de la operación entera. */
+  stage_key: string | null
   name: string
   category: DocumentCategoryDb
   status: DocumentStatusDb
