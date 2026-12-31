@@ -42,7 +42,8 @@
 
 - **Nada arriba de todo que pese más de 150 KB.** El primer elemento que pinta tiene que ser texto (LCP meta < 2,5 s en celular frenado).
 - Portada (30/12/2026): Faro ilumina el barrio (`HeroScene`, 820 KB, se descarga después del texto) y el video explicativo (`HeroVideo`, 8,8 MB, 1080×1920) baja solo al tocar «Ver el video». Las cifras de la escena y del recorrido salen de `src/data/homeTour.ts`, que un test compara con el análisis real.
-- Faro en la portada, con medida (pedido de Pancho, 30/12/2026): solo en la escena de arriba, su video, su presentación («Soy Faro») y el asistente de preguntas. «Así funciona», los pasos y «Lo que buscamos» usan miniaturas sin Faro. Tampoco van escenas realistas con personas.
+- Faro en la portada, con medida (pedido de Pancho, 30/12/2026): solo en la escena de arriba, su video, su presentación («Soy Faro») y el asistente de preguntas. «Así funciona» y los pasos usan miniaturas sin Faro. Tampoco van escenas realistas con personas.
+- Sin fotos repetidas en la portada (pedido de Pancho, 31/12/2026): cada imagen aparece una sola vez y no puede confundirse con otra (misma casita, mismo edificio con monedas, mismo cuarto). Antes de sumar una, mirarlas todas juntas. «Lo que buscamos» lleva una sola escena: la puerta que se abre.
 - Un solo componente de video de fondo: `LoopVideo`. No crear variantes paralelas.
 - El producto que se muestra es **real**: avisos reales analizados. Si es un aviso de prueba, el video lo dice en pantalla.
 - No se graba el video «pegás el link y te dice si el precio está bien» hasta que un aviso real reciba veredicto.
