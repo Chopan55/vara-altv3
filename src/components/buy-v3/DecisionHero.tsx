@@ -18,6 +18,7 @@ import { RangeBar } from './Evidence'
 import { rangeText } from './Highlights'
 import { CONFIDENCE_DOTS, CONFIDENCE_TEXT, KIND_TEXT, VERDICT_STYLE, copyText, money } from './format'
 import { ENTRY_COPY } from '@/lib/copy'
+import { priceHeadline } from '@/lib/analysis/priceHeadline'
 
 const VERDICT_DOT: Record<Verdict, string> = {
   PROMISING: 'bg-emerald-400', CAUTION: 'bg-amber-400', WEAK: 'bg-rose-400', UNDETERMINED: 'bg-slate-300',
@@ -79,6 +80,10 @@ export function DecisionHero({ analysis, photo, warnings, onAct, onShare, onScro
   const locationInferred = f.neighborhood?.status === 'INFERRED' || f.city?.status === 'INFERRED'
   const hasSurfaceAlert = uniqueWarnings(warnings).length > 0
   const reasons = price.confidenceReasons.slice(0, 2)
+  // El resultado empieza por la cifra: cuánto se aleja el precio de la mediana de los parecidos.
+  const priceLine = band && price.position !== 'UNKNOWN'
+    ? priceHeadline({ differencePct: price.differencePct, sampleSize: band.sampleSize, mx })
+    : null
 
   const copyQuestion = async () => {
     if (!firstQuestion) return
@@ -115,7 +120,14 @@ export function DecisionHero({ analysis, photo, warnings, onAct, onShare, onScro
           <span className={cn('h-2 w-2 rounded-full', VERDICT_DOT[conclusion.verdict])} aria-hidden="true" />
           {style.label}
         </p>
-        <h1 className="font-display mt-2 text-lg font-extrabold leading-snug text-balance sm:text-2xl">{conclusion.headline}</h1>
+        {priceLine ? (
+          <>
+            <h1 className="font-display mt-2 text-xl font-extrabold leading-snug text-balance sm:text-2xl">{priceLine}</h1>
+            <p className="mt-1 text-sm leading-snug text-brand-100">{conclusion.headline}</p>
+          </>
+        ) : (
+          <h1 className="font-display mt-2 text-lg font-extrabold leading-snug text-balance sm:text-2xl">{conclusion.headline}</h1>
+        )}
 
         <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
           <div className="rounded-2xl bg-white/[0.07] p-3 ring-1 ring-white/10">

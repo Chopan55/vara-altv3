@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import { Camera, Check, ExternalLink, ImagePlus, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CAPTURE_BREAK, listingCaptureFacts } from '@/lib/scrape/listingCaptureFacts'
+import { photoFromCaptures, photoFromFile } from '@/lib/scrape/listingPhoto'
 import { readListingImages } from '@/lib/scrape/listingOcr'
 import { listingSourceUrl } from '@/lib/scrape/listingSource'
 import { canCaptureTab, startTabCapture, type TabCapture } from '@/lib/scrape/tabCapture'
@@ -71,6 +72,7 @@ export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disa
   const [error, setError] = useState('')
   const [progress, setProgress] = useState(0)
   const [text, setText] = useState('')
+  const [photo, setPhoto] = useState<string>()
   const [round, setRound] = useState(0)
   const [reads, setReads] = useState(0)
   const [shots, setShots] = useState<number | null>(null)
@@ -79,10 +81,11 @@ export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disa
   const tab = useRef<TabCapture | null>(null)
   const mounted = useRef(true)
   const status = useRef<HTMLDivElement | null>(null)
+  const photoPicker = useRef<HTMLInputElement | null>(null)
   const picker = useRef<HTMLInputElement | null>(null)
   const device = useSyncExternalStore<Device>(noSubscribe, () => captureDevice(navigator.userAgent, canCaptureTab()), () => 'other')
   const source = listingSourceUrl(url ?? '')
-  const facts = useMemo(() => listingCaptureFacts(text, mx), [text, mx])
+  const facts = useMemo(() => listingCaptureFacts(text, mx, url), [text, mx, url])
   const locked = busy || disabled || shots !== null
 
   // En una ventana chica los datos leídos quedaban fuera de la vista y parecía que no había pasado nada.
@@ -129,10 +132,14 @@ export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disa
     setProgress(0)
     setError('')
     try {
+      const found = photoFromCaptures(files)
       const extracted = await readListingImages(files, controller.signal, setProgress)
       if (!extracted) throw new Error('La captura no tiene texto legible. Prueba con otra donde se vean el precio y los metros.')
       setText(before => [before, extracted].filter(Boolean).join(CAPTURE_BREAK))
       setReads(n => n + 1)
+      const image = await found
+      // La primera foto manda: otra captura no pisa la que ya está ni la que eligió la persona.
+      if (image && !controller.signal.aborted) setPhoto(before => before ?? image)
     } catch (err) {
       if (!controller.signal.aborted) {
         setError(err instanceof Error && /^(Elige |La captura )/.test(err.message)
@@ -177,6 +184,13 @@ export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disa
           const files = Array.from(e.currentTarget.files ?? [])
           e.currentTarget.value = ''
           if (files.length) void read(files)
+        }} />
+
+      <input ref={photoPicker} type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label="Elegir foto"
+        onChange={e => {
+          const file = e.currentTarget.files?.[0]
+          e.currentTarget.value = ''
+          if (file) void photoFromFile(file).then(image => { if (image) setPhoto(image); else setError('No pudimos abrir esa foto. Prueba con otra.') })
         }} />
 
       {!text && !busy && (
@@ -237,12 +251,22 @@ export function ImageCapture({ onCapture, onStart, mx = false, actionLabel, disa
         <div className={cn('rounded-2xl border border-brand-200 bg-white p-4', busy && 'hidden')}>
           <h2 className="text-base font-semibold text-slate-900">Esto leímos del aviso</h2>
           <p className="mt-1 text-sm text-slate-600">Revisa el precio y corrige lo que haga falta.</p>
-          <ManualForm key={round} mx={mx} onSubmit={onCapture} capture={facts} disabled={locked} actionLabel={actionLabel} />
+          <div className="mt-3 flex items-center gap-3">
+            {photo
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={photo} alt="Foto del aviso" className="h-20 w-28 shrink-0 rounded-xl bg-slate-100 object-cover" />
+              : <span className="flex h-20 w-28 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400"><Camera size={20} aria-hidden="true" /></span>}
+            <div className="min-w-0 text-sm text-slate-600">
+              <p>{photo ? 'Con esta foto la vas a reconocer.' : 'No encontramos la foto. Puedes sumar una.'}</p>
+              <button type="button" disabled={locked} onClick={() => photoPicker.current?.click()} className={LINK}>{photo ? 'Cambiar foto' : 'Agregar foto'}</button>
+            </div>
+          </div>
+          <ManualForm key={round} mx={mx} onSubmit={listing => onCapture({ ...listing, photo })} capture={facts} disabled={locked} actionLabel={actionLabel} />
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200 pt-3">
             <button type="button" disabled={locked} onClick={pick} className={SECONDARY_BTN}>
               <ImagePlus size={16} aria-hidden="true" /> Sumar otra captura
             </button>
-            <button type="button" disabled={locked} className={LINK} onClick={() => { setText(''); setError(''); setRound(n => n + 1) }}>Empezar de nuevo</button>
+            <button type="button" disabled={locked} className={LINK} onClick={() => { setText(''); setPhoto(undefined); setError(''); setRound(n => n + 1) }}>Empezar de nuevo</button>
           </div>
         </div>
       )}

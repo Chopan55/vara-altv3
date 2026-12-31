@@ -7,6 +7,8 @@ import { EXAMPLES, exampleLocation, type Example } from '@/data/exampleListing'
 import { describeCostSource } from '@/lib/analysis/costSource'
 import { listingFromScrape } from '@/lib/analysis/normalize'
 import { analyzeProperty, costJurisdiction } from '@/lib/analysis/run'
+import { HOME_TOUR } from '@/data/homeTour'
+import { sellerQuestions } from '@/lib/analysis/sellerQuestions'
 import type { ListingFacts } from '@/lib/analysis/types'
 import { generateChecklist } from '@/lib/regulations'
 
@@ -78,10 +80,21 @@ describe('los casos reales dicen lo mismo arriba y en el análisis', () => {
   }
 })
 
+describe('la portada muestra las cifras del caso Palermo', () => {
+  it('src/data/homeTour.ts coincide con el análisis', async () => {
+    const a = await analyze(EXAMPLES[0], 'CABA')
+    const { min, max } = a.estimatedTransactionCost.totalRange!
+    const band = a.pricePositioning.comparableListingRange!
+    expect({ asking: a.estimatedTransactionCost.lines.find(l => l.id === 'price')?.min, min, max, low: band.low, high: band.high, n: a.comparableEvidence.strongMatches })
+      .toEqual({ asking: HOME_TOUR.asking, min: HOME_TOUR.totalMin, max: HOME_TOUR.totalMax, low: HOME_TOUR.bandLow, high: HOME_TOUR.bandHigh, n: HOME_TOUR.comparables })
+    expect(sellerQuestions({ country: 'AR', hasCommonCharges: true }).map(q => q.question)).toEqual([...HOME_TOUR.questions])
+  })
+})
+
 describe('la portada argentina habla de vos', () => {
   it('sin imperativos ni verbos en «tú»', () => {
     const TU = /(?<![\p{L}])(tú|tienes|quieres|puedes|necesitas|eliges|decides|sabes|prefieres|deseas|llevas|pegas|revisas|armas|contratas|cuéntanos|pregúntale|pega|ingresa|elige|explora|analiza un|comprende|compara el|negocia y|compra o vende)(?![\p{L}])/iu
-    for (const f of ['src/app/page.tsx', 'src/components/home/HeroAnalyze.tsx', 'src/components/home/HomeNeeds.tsx', 'src/components/home/HomeSections.tsx', 'src/components/home/HomeMoments.tsx', 'src/components/home/RealCases.tsx']) {
+    for (const f of ['src/app/page.tsx', 'src/components/home/HeroAnalyze.tsx', 'src/components/home/HeroScene.tsx', 'src/components/home/HeroVideo.tsx', 'src/components/home/HomeTour.tsx', 'src/components/home/HomeSteps.tsx', 'src/components/home/HomeNeeds.tsx', 'src/components/home/HomeSections.tsx', 'src/components/home/HomeMoments.tsx', 'src/components/home/RealCases.tsx']) {
       const text = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
       expect(text.match(TU)?.[0], f).toBeUndefined()
     }

@@ -7,11 +7,10 @@ import { patchCandidate } from './store'
 
 export const NAME_MAX = 80
 
-/** Las copias «importadas» del navegador las leen Comparar y la ficha del invitado: llevan el mismo nombre. */
-function renameImportedCopies(id: string, sourceUrl: string | undefined, title: string): boolean {
+/** Las copias «importadas» del navegador las leen Comparar y la ficha del invitado: llevan el mismo nombre y la misma foto. */
+function updateImportedCopies(id: string, sourceUrl: string | undefined, update: (imp: ImportedProperty) => ImportedProperty): boolean {
   const same = (imp: ImportedProperty) =>
     `imported-${imp.importedAt ?? 0}` === id || (!!sourceUrl && imp.url === sourceUrl)
-  const rename = (imp: ImportedProperty) => ({ ...imp, data: { ...imp.data, title } })
   let found = false
   try {
     for (const key of [IMPORTED_LIST_KEY, IMPORTED_KEY]) {
@@ -21,7 +20,7 @@ function renameImportedCopies(id: string, sourceUrl: string | undefined, title: 
       const next = (Array.isArray(stored) ? stored : [stored]).map(imp => {
         if (!imp?.data || !same(imp)) return imp
         found = true
-        return rename(imp)
+        return update(imp)
       })
       localStorage.setItem(key, JSON.stringify(Array.isArray(stored) ? next : next[0]))
     }
@@ -34,6 +33,14 @@ export async function renameProperty(property: Pick<UserProperty, 'id' | 'source
   const title = name.trim().slice(0, NAME_MAX)
   if (!title) return false
   const updated = await patchCandidate(property.id, { title })
-  const copied = renameImportedCopies(property.id, property.sourceUrl, title)
+  const copied = updateImportedCopies(property.id, property.sourceUrl, imp => ({ ...imp, data: { ...imp.data, title } }))
+  return Boolean(updated) || copied
+}
+
+/** Pone una foto como principal y conserva las demás del aviso. Una foto propia anterior se reemplaza. false si no se pudo guardar. */
+export async function setPropertyPhoto(property: Pick<UserProperty, 'id' | 'sourceUrl' | 'images'>, photo: string): Promise<boolean> {
+  const images = [photo, ...property.images.filter(url => !url.startsWith('data:'))].slice(0, 6)
+  const updated = await patchCandidate(property.id, { images })
+  const copied = updateImportedCopies(property.id, property.sourceUrl, imp => ({ ...imp, photos: images }))
   return Boolean(updated) || copied
 }

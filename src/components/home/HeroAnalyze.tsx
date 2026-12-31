@@ -21,9 +21,9 @@ export function normalizeListingUrl(raw: string): string | null {
 
 /**
  * La puerta de entrada: pegás el link del aviso y vas directo al análisis.
- * Sin cuenta ni formularios.
+ * Sin cuenta ni formularios. `children` va entre el campo y los enlaces (en la portada, el botón del video).
  */
-export function HeroAnalyze() {
+export function HeroAnalyze({ children }: { children?: React.ReactNode }) {
   const router = useRouter()
   const [url, setUrl] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -69,11 +69,12 @@ export function HeroAnalyze() {
           Gratis y sin cuenta. Anuncios de Argentina y México. Si un portal impide leer el enlace, pegá el texto o ingresá el precio.
         </p>
       )}
+      {children}
       {/* Para seguir una operación (compra o venta) se entra con la cuenta: el único acceso de clientes es Entrar. */}
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
         <Link href="/login" className="text-white hover:underline">Entrar</Link>
         <Link href="/analizar" className="text-white hover:underline">No tengo el enlace</Link>
-        <Link href="/casos/palermo" className="text-white hover:underline">Ver un ejemplo real</Link>
+        <Link href="/casos/vicente-lopez" className="text-white hover:underline">Ver un ejemplo real</Link>
         <Link href="#como-funciona" className="text-slate-300 hover:text-white">Ver cómo funciona</Link>
       </div>
     </div>

@@ -7,6 +7,8 @@
  * Solo se usa cuando faltan barrio Y ciudad y nunca pisa un dato del aviso. Quien la usa debe marcarla como inferida.
  */
 
+import { knownPlace } from './knownPlaces'
+
 const REGION = /^(g\.?\s?b\.?\s?a\.?(\s+(zona\s+)?(norte|sur|oeste))?|gran buenos aires|zona\s+(norte|sur|oeste)|capital federal|caba|bs\.?\s?as\.?(\s+g\.?\s?b\.?\s?a\.?(\s+(zona\s+)?(norte|sur|oeste))?)?|buenos aires|provincia de buenos aires)$/i
 
 /** Un nombre de lugar: letras, números, espacios y . ' - ( ); corto y sin comas. */
@@ -26,17 +28,49 @@ export function locationFromTitle(title?: string): { neighborhood?: string; city
   return { neighborhood, city }
 }
 
-/** Barrio o ciudad de la línea de dirección de una captura: «Honduras 4000, Palermo, Capital Federal» → «Palermo». */
-export function placeFromAddressLine(text: string): string | undefined {
-  for (const line of text.split('\n')) {
-    const parts = line.split(',').map(part => part.trim())
-    if (line.length > 120 || parts.length < 2 || !parts.every(part => PLACE.test(part))) continue
-    if (!REGION.test(parts[parts.length - 1])) continue
-    while (parts.length && REGION.test(parts[parts.length - 1])) parts.pop()
-    const place = parts[parts.length - 1]
-    // Con números es una calle y con más de cuatro palabras, una oración: no se adivina.
-    if (place && !/\d/.test(place) && place.split(/\s+/).length <= 4) return place
+const CAPITAL = /^(?:capital federal|caba)$/i
+/** Con números es una calle y con más de cuatro palabras, una oración: no se adivina. */
+const isPlaceName = (name?: string): name is string => !!name && PLACE.test(name) && !/\d/.test(name) && name.split(/\s+/).length <= 4
+const NOT_PLACE = /^(?:propiedades individuales|emprendimientos?|usad[oa]s?|a estrenar|inmuebles|departamentos?|casas?|ph|venta)$/i
+
+/** «Honduras 4000, Palermo, Capital Federal» → «Palermo, Capital Federal». */
+function placeFromAddressLine(line: string): string | undefined {
+  const parts = line.replace(/\([^)]*\)/g, '').replace(/^[^\p{L}]+/u, '').split(',').map(part => part.trim().replace(/[^\p{L}\d.]+$/u, ''))
+  if (line.length > 120 || parts.length < 2 || !parts.every(part => PLACE.test(part)) || !REGION.test(parts[parts.length - 1])) return
+  const region = parts[parts.length - 1]
+  while (parts.length && REGION.test(parts[parts.length - 1])) parts.pop()
+  const place = parts[parts.length - 1]
+  if (isPlaceName(place)) return CAPITAL.test(region) ? `${place}, Capital Federal` : place
+}
+
+/** «Inmuebles › Departamentos › Venta › Capital Federal › Palermo» → «Palermo, Capital Federal». */
+function placeFromBreadcrumb(line: string): string | undefined {
+  const parts = line.split(/\s*[>›»)]\s*/).map(part => part.trim()).filter(Boolean)
+  const at = parts.findIndex(part => REGION.test(part))
+  if (parts.length < 4 || at < 1) return
+  const [first, second] = parts.slice(at + 1).filter(part => !NOT_PLACE.test(part))
+  if (!isPlaceName(first)) return
+  return CAPITAL.test(parts[at]) ? `${first}, Capital Federal` : isPlaceName(second) ? `${second}, ${first}` : first
+}
+
+/** Barrio y ciudad de lo que se lee en una captura: el camino de la página, la dirección o un renglón que nombra la zona. */
+export function placeFromCapture(text: string): string | undefined {
+  const lines = text.split('\n').map(line => line.trim())
+  for (const read of [placeFromBreadcrumb, placeFromAddressLine]) {
+    for (const line of lines) { const place = read(line); if (place) return place }
   }
+  for (const line of lines) {
+    const region = line.match(/\b(capital federal|caba)\b|\bg\.?\s?b\.?\s?a\b|\bbuenos aires\b/i)
+    const place = region && line.length <= 160 ? knownPlace(line) : undefined
+    if (place) return region?.[1] ? `${place}, Capital Federal` : place
+  }
+}
+
+/** Lo que se escribe en «Barrio o ciudad»: «Palermo, CABA» son dos datos; «Pilar», uno solo. */
+export function splitWhere(where?: string): { neighborhood?: string; city?: string } {
+  const [first, ...others] = (where ?? '').slice(0, 120).split(',').map(part => part.trim()).filter(Boolean)
+  if (!first) return {}
+  return others.length ? { neighborhood: first, city: others.join(', ') } : { city: first }
 }
 
 /** Completa barrio y ciudad desde el título, solo si el aviso no trajo ninguno, y lo deja marcado como inferido. */
