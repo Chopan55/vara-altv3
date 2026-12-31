@@ -123,7 +123,7 @@ export default function OperacionPage() {
     : 'tareas'
   const operationId = typeof params.id === 'string' ? params.id : 'txn-001'
   const { operation } = useOperation(operationId)
-  const { relations, getTransactionData, getStoredOperation, operations, activeOperation, journey, loaded: opsLoaded } = useOperations()
+  const { relations, getTransactionData, getStoredOperation, operations, activeOperation, journey, loaded: opsLoaded, deleteOperation } = useOperations()
   // «/operacion/inicio» es el link del menú cuando todavía no se sabe cuál es la operación activa
   // (por ejemplo, alguien sin cuenta recién creó la suya): se abre la activa, o la primera.
   const router = useRouter()
@@ -178,6 +178,18 @@ export default function OperacionPage() {
   // Sin elección, queda abierta la etapa en curso; '' = todas cerradas.
   const [chosenStage, setOpenStage] = useState<string | null>(null)
   const openStage = chosenStage ?? txn?.currentStageId ?? ''
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState(false)
+  const removeOperation = async () => {
+    if (!userOp || deleting || !confirm(`¿Borrar "${userOp.title}"? No se puede deshacer.`)) return
+    setDeleting(true)
+    setDeleteError(false)
+    try {
+      await deleteOperation(userOp.id)
+      router.replace('/dashboard')
+    } catch { setDeleteError(true) }
+    finally { setDeleting(false) }
+  }
 
   if (!txn) {
     // Estado puente: nunca una pantalla vacía sin explicación.
@@ -290,6 +302,14 @@ export default function OperacionPage() {
             <Badge variant="brand">{txn.progress > 0 ? `${txn.progress}%` : 'Sin avances todavía'}</Badge>
           </div>
           <Progress value={txn.progress} />
+          {userOp && (
+            <div className="mt-3">
+              <button type="button" disabled={deleting} aria-busy={deleting} onClick={() => { void removeOperation() }} className="text-xs font-medium text-red-700 hover:underline disabled:opacity-50">
+                {deleting ? 'Eliminando…' : 'Borrar operación'}
+              </button>
+              {deleteError && <p role="alert" className="mt-2 text-sm text-red-700">No pudimos confirmar la eliminación. Revisá tu conexión y volvé a intentar.</p>}
+            </div>
+          )}
         </div>
       </header>
 
