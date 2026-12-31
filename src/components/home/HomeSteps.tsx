@@ -24,8 +24,8 @@ export function HomeSteps() {
               <h3 className="font-display text-xl font-bold text-ink">{s.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink">{s.body}</p>
             </div>
-            <div className="relative mt-auto aspect-square overflow-hidden rounded-[1.25rem] bg-brand-900">
-              <Image src={`/marketing/portada/${s.img}.webp`} alt="" fill unoptimized sizes="300px" className="object-cover object-bottom" />
+            <div className="relative mx-3 mb-3 mt-auto aspect-square">
+              <Image src={`/marketing/portada/3d/${s.img}.webp`} alt="" fill unoptimized sizes="300px" className="object-contain" />
             </div>
           </PastelCard>
         ))}

@@ -10,7 +10,6 @@
 
 
 /* Recorrido «Así funciona» */
-.tour-foto { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 34%); mask-image: linear-gradient(to bottom, transparent, #000 34%); }
 .tour-pantalla { animation: tour-entra .7s cubic-bezier(.22, 1, .36, 1) both; }
 .tour-faro { animation: tour-faro .8s cubic-bezier(.22, 1, .36, 1) both; }
 .tour-item { animation: tour-item .45s ease-out both; animation-delay: var(--d, 0s); }

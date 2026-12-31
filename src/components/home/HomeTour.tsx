@@ -86,11 +86,11 @@ function ScreenShare() {
 }
 
 const STEPS = [
-  { img: 'enlace', shift: 'translate-y-[12%]', title: 'Pegás el aviso.', body: 'El enlace del anuncio, de Argentina o México. Gratis y sin cuenta.', Screen: ScreenLink },
-  { img: 'costo', shift: 'translate-y-[8%]', title: 'Ves cuánto necesitás en total.', body: 'El precio más los gastos de escritura e impuestos, con la fuente de cada dato.', Screen: ScreenCost },
-  { img: 'comparar', shift: 'translate-y-[12%]', title: 'Lo comparás con avisos parecidos.', body: 'Sabés dónde cae el precio publicado dentro de la zona.', Screen: ScreenRange },
-  { img: 'preguntas', shift: 'translate-y-[18%]', title: 'Sabés qué preguntar antes de ir.', body: 'Las preguntas clave para el vendedor, listas para copiar.', Screen: ScreenQuestions },
-  { img: 'compartir', shift: 'translate-y-[10%]', title: 'Lo decidís con alguien.', body: 'Le mandás el análisis por WhatsApp a quien elija con vos.', Screen: ScreenShare },
+  { img: 'enlace', title: 'Pegás el aviso.', body: 'El enlace del anuncio, de Argentina o México. Gratis y sin cuenta.', Screen: ScreenLink },
+  { img: 'costo', title: 'Ves cuánto necesitás en total.', body: 'El precio más los gastos de escritura e impuestos, con la fuente de cada dato.', Screen: ScreenCost },
+  { img: 'comparar', title: 'Lo comparás con avisos parecidos.', body: 'Sabés dónde cae el precio publicado dentro de la zona.', Screen: ScreenRange },
+  { img: 'preguntas', title: 'Sabés qué preguntar antes de ir.', body: 'Las preguntas clave para el vendedor, listas para copiar.', Screen: ScreenQuestions },
+  { img: 'compartir', title: 'Lo decidís con alguien.', body: 'Le mandás el análisis por WhatsApp a quien elija con vos.', Screen: ScreenShare },
 ]
 
 /** «Así funciona»: cinco pantallas que pasan solas mientras se ven. Se frenan con pausa, al elegir una o con «reducir movimiento». */
@@ -118,7 +118,7 @@ export function HomeTour() {
   }, [running, step])
 
   const go = (i: number) => { setPlaying(false); setStep((i + STEPS.length) % STEPS.length) }
-  const { img, shift, title, body, Screen } = STEPS[step]
+  const { img, title, body, Screen } = STEPS[step]
   const round = 'inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition-colors hover:bg-white/20'
 
   return (
@@ -147,10 +147,10 @@ export function HomeTour() {
         </div>
 
         <div className="mx-auto w-full max-w-[27rem]">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-brand-900 ring-1 ring-white/10">
-            <div key={`f${step}`} className="tour-faro absolute inset-0">
-              <Image src={`/marketing/portada/${img}.webp`} alt="" fill unoptimized sizes="432px"
-                className={`tour-foto object-cover ${shift}`} />
+          <div className="relative isolate aspect-[4/5] overflow-hidden rounded-[2rem] bg-brand-900 ring-1 ring-white/10">
+            <NightGlow />
+            <div key={`f${step}`} className="tour-faro absolute inset-x-6 bottom-5 h-[41%]">
+              <Image src={`/marketing/portada/3d/${img}.webp`} alt="" fill unoptimized sizes="384px" className="object-contain object-bottom" />
             </div>
             <div key={`p${step}`} className="tour-pantalla absolute inset-x-5 top-5 rounded-3xl bg-surface p-5 text-ink shadow-2xl">
               <Screen />
