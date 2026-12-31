@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
 import { reviewSurfaces, type SurfaceWarning } from '@/lib/scrape/surfaces'
 import { analyzeProperty } from '@/lib/analysis/run'
+import { latestRun } from '@/lib/analysis/latestRun'
 import { track, type EventName } from '@/lib/analysis/events'
 import { trackFunnel } from '@/lib/funnel/track'
 import { flattenSubject, listingFromScrape, type UserOverrides } from '@/lib/analysis/normalize'
@@ -86,6 +87,8 @@ export function useBuyAnalysis() {
   const startedAt = useRef(0)
   /** Número de la última lectura pedida: si la persona pega el texto mientras se lee el link, gana la más nueva. */
   const seqRef = useRef(0)
+  /** Dos recálculos del mismo aviso pueden cruzarse: solo publica el último que arrancó. */
+  const nextRunRef = useRef(latestRun())
   /** Guardado del análisis: se define más abajo; el análisis terminado lo llama para que un invitado no lo pierda al ir a «Entrar». */
   const autoSaveRef = useRef<(() => Promise<boolean>) | null>(null)
   /** Completar comparables de la zona en segundo plano: se define más abajo, después de `rerun`. */
@@ -105,9 +108,10 @@ export function useBuyAnalysis() {
     // Latencia medida desde que la persona pegó el link (incluye leer el aviso).
     const t0 = refresh ? Date.now() : startedAt.current || Date.now()
 
+    const isLatest = nextRunRef.current()
     try {
-      const { loadCandidates } = await import('@/lib/candidates/store')
-      const candidates = await loadCandidates().catch(() => [])
+      // Sin esperar acá: con sesión esta carga va a la base, y la propiedad tiene que verse antes.
+      const candidates = import('@/lib/candidates/store').then(m => m.loadCandidates()).catch(() => [])
       const province = (() => {
         try { return resolveProvinceCode(localStorage.getItem('vara_province') ?? '') } catch { return undefined }
       })()
@@ -133,7 +137,7 @@ export function useBuyAnalysis() {
         overrides: overridesRef.current,
         elapsedBeforeMs: refresh ? 0 : Date.now() - t0,
         onStage: e => {
-          if (seq !== seqRef.current) return // una lectura más nueva (texto pegado) ya tomó la pantalla
+          if (seq !== seqRef.current || !isLatest()) return // una lectura más nueva (texto pegado) ya tomó la pantalla
           if (refresh && e.stage !== 'done') return
           if (e.stage === 'property') {
             setState(s => ({ ...s, phase: 'analyzing', subject: e.subject, extraction: e.extraction }))

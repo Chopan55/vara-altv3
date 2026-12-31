@@ -57,17 +57,17 @@ export function createSupabaseMarketTable(url: string, secretKey: string): Marke
       if (filters.length === 0) return []
       const { data, error } = await db
         .from(TABLE)
-        .select('*')
+        .select('facts')
         .or(filters.join(','))
         .order('last_seen_at', { ascending: false })
         .limit(limit)
       if (error) fail('consultar', error)
-      return (data ?? []) as MarketRow[]
+      return (data ?? []) as unknown as MarketRow[]
     },
 
     async summary() {
       const [count, latest] = await Promise.all([
-        db.from(TABLE).select('id', { count: 'exact', head: true }),
+        db.from(TABLE).select('id', { count: 'estimated', head: true }),
         db.from(TABLE).select('last_seen_at').order('last_seen_at', { ascending: false }).limit(1),
       ])
       if (count.error) fail('contar', count.error)

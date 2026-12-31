@@ -13,6 +13,7 @@ import { meliItemIdFromUrl } from '@/lib/comparables/model'
 import { fetchMeliExtras, fetchMeliItem, isMeliBlockPage, meliItemToScraped } from '@/lib/meli/api'
 import { ENTRY_COPY } from '@/lib/copy'
 import { detectListingPortal } from '@/lib/scrape/listingSource'
+import { createReadCache } from '@/lib/scrape/readCache'
 
 export const maxDuration = 60
 
@@ -382,6 +383,9 @@ function cleanPhotos(raw: string[]): string[] {
 const SCRAPE_LIMIT = 30
 const SCRAPE_WINDOW_MS = 10 * 60_000
 
+/** Un aviso que se comparte lo abre mucha gente junta: las lecturas completas se reutilizan 10 minutos. */
+const readCache = createReadCache<ScrapeResult>(10 * 60_000, 500)
+
 export async function POST(req: NextRequest) {
   let url = ''
   let pastedText = ''
@@ -409,6 +413,11 @@ export async function POST(req: NextRequest) {
   const canUseAI = !(await requireAiAccess('text')).error
   const mx = isMexicanUrl(url)
   const ai = (text: string, known: ScrapedData) => (canUseAI ? viaAI(text, known, mx) : Promise.resolve(null))
+
+  // La lectura con IA puede traer más datos: se guarda aparte. El texto pegado nunca se guarda.
+  const cacheKey = `${canUseAI ? 'ia' : 'sin'}:${url}`
+  const cached = pastedText ? undefined : readCache.get(cacheKey)
+  if (cached) return NextResponse.json(cached)
 
   const portal = detectListingPortal(url)
   const controller = new AbortController()
@@ -575,11 +584,13 @@ export async function POST(req: NextRequest) {
     const status: ScrapeResult['status'] =
       expired ? 'expired' : missingFields.length === 0 ? 'success' : 'partial'
 
-    return NextResponse.json({
+    const result: ScrapeResult = {
       status, url, portal, method, data, photos, missingFields,
       ...(warnings.length ? { warnings } : {}),
       ...(expired ? { errorMessage: 'El aviso ya no está publicado, pero rescatamos estos datos.' } : {}),
-    } satisfies ScrapeResult)
+    }
+    if (status === 'success') readCache.set(cacheKey, result)
+    return NextResponse.json(result)
 
   } catch (err) {
     clearTimeout(timer)

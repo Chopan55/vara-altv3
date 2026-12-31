@@ -56,11 +56,13 @@ export function listingFromCandidate(c: PropertyCandidate, now: Date = new Date(
   }
 }
 
-export function candidatesProvider(candidates: PropertyCandidate[]): ComparableProvider {
-  const listings = candidates
-    .map(c => listingFromCandidate(c))
-    .filter((l): l is ListingFacts => l !== null)
-  return { name: 'Tus propiedades guardadas', fetch: async () => listings }
+export function candidatesProvider(candidates: PropertyCandidate[] | Promise<PropertyCandidate[]>): ComparableProvider {
+  return {
+    name: 'Tus propiedades guardadas',
+    fetch: async () => (await candidates)
+      .map(c => listingFromCandidate(c))
+      .filter((l): l is ListingFacts => l !== null),
+  }
 }
 
 // ───────────────────────── Avisos que suma la persona ─────────────────────────
