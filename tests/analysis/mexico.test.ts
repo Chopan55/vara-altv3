@@ -46,7 +46,8 @@ describe('país del aviso', () => {
     expect(costJurisdiction({ country: 'MX' } as ListingFacts, 'BUENOS_AIRES')).toBeUndefined()
     expect(costJurisdiction({ country: 'MX' } as ListingFacts, 'QUERETARO')).toBe('QUERETARO')
     expect(costJurisdiction(ar, 'CDMX')).toBeUndefined()
-    expect(costJurisdiction(ar, 'CABA')).toBe('CABA')
+    expect(costJurisdiction(ar, 'CABA')).toBe('BUENOS_AIRES') // Pilar no queda en CABA, aunque la persona la haya elegido
+    expect(costJurisdiction({ country: 'AR' } as ListingFacts, 'CABA')).toBe('CABA')
   })
 })
 

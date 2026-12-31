@@ -15,6 +15,7 @@ import { RISK_AR_KNOWLEDGE } from './knowledge/riskAr'
 import { RISK_MX_KNOWLEDGE } from './knowledge/riskMx'
 import { ARCHITECT_KNOWLEDGE } from './knowledge/architect'
 import { DECOR_KNOWLEDGE } from './knowledge/decor'
+import { CASES_AR_KNOWLEDGE } from './knowledge/casesAr'
 
 export type { Audience, KnowledgeCountry, KnowledgeEntry, KnowledgeStage, KnowledgeKind, Confidence } from './knowledgeTypes'
 
@@ -487,6 +488,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
   ...RISK_MX_KNOWLEDGE,
   ...ARCHITECT_KNOWLEDGE,
   ...DECOR_KNOWLEDGE,
+  ...CASES_AR_KNOWLEDGE,
 ]
 
 
