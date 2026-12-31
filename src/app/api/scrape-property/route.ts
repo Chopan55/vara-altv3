@@ -15,6 +15,7 @@ import { fetchMeliExtras, fetchMeliItem, isMeliBlockPage, meliItemToScraped } fr
 import { ENTRY_COPY } from '@/lib/copy'
 import { detectListingPortal } from '@/lib/scrape/listingSource'
 import { createReadCache } from '@/lib/scrape/readCache'
+import { assertPublicHost, readCapped } from '@/lib/scrape/safeRead'
 
 export const maxDuration = 60
 
@@ -226,13 +227,13 @@ async function viaReader(url: string, signal: AbortSignal): Promise<string | nul
       headers: { 'Accept': 'text/plain', 'X-Return-Format': 'markdown' },
     })
     if (!r.ok) return null
-    const text = await r.text()
+    const text = await readCapped(r, 200_000)
     return text.length > 200 ? text.slice(0, 18000) : null
   } catch { return null }
 }
 
 /* ── Layer 4: LLM structured extraction (content treated as DATA) ── */
-async function viaAI(text: string, known: ScrapedData, mx = false): Promise<ScrapedData | null> {
+async function viaAI(text: string, known: ScrapedData, mx = false, signal?: AbortSignal): Promise<ScrapedData | null> {
   if (!process.env.OPENAI_API_KEY) return null
   try {
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
@@ -271,7 +272,7 @@ async function viaAI(text: string, known: ScrapedData, mx = false): Promise<Scra
       ],
       response_format: { type: 'json_object' },
       ...completionParams(REPLACEMENT_MODEL, 800, { temperature: 0 }),
-    })
+    }, { signal, timeout: 20_000, maxRetries: 0 })
     const parsed = JSON.parse(res.choices[0]?.message?.content ?? '{}') as Record<string, unknown>
 
     // Coerce + only fill gaps; never let the model overwrite structured data.
@@ -365,17 +366,16 @@ export async function POST(req: NextRequest) {
   // La lectura con IA cuesta plata: solo para emails de la lista AI_ALLOWED_EMAILS (con sesión). Sin acceso se lee la página igual, sin IA.
   const canUseAI = !(await requireAiAccess('text')).error
   const mx = isMexicanUrl(url)
-  const ai = (text: string, known: ScrapedData) => (canUseAI ? viaAI(text, known, mx) : Promise.resolve(null))
-
   // La lectura con IA puede traer más datos: se guarda aparte. El texto pegado nunca se guarda.
   const cacheKey = `${canUseAI ? 'ia' : 'sin'}:${url}`
   const cached = pastedText ? undefined : readCache.get(cacheKey)
   if (cached) return NextResponse.json(cached)
 
-  const portal = detectListingPortal(url)
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 45000)
+  const ai = (text: string, known: ScrapedData) => (canUseAI ? viaAI(text, known, mx, controller.signal) : Promise.resolve(null))
 
+  const portal = detectListingPortal(url)
   try {
     let data: ScrapedData = {}
     let photos: string[] = []
@@ -434,12 +434,14 @@ export async function POST(req: NextRequest) {
       let hops = 0
       let res: Response | null = null
       while (hops < 5) {
+        await assertPublicHost(assertPublicUrl(fetchUrl))
         res = await fetch(fetchUrl, { signal: controller.signal, headers: BROWSER_HEADERS, redirect: 'manual' })
         if (res.status >= 300 && res.status < 400) {
           const location = res.headers.get('location')
           if (!location) break
-          try { assertPublicUrl(location) } catch { break }
-          fetchUrl = location
+          // El destino puede venir relativo («/aviso»); se valida al pedirlo, en la vuelta siguiente.
+          try { fetchUrl = new URL(location, fetchUrl).toString() } catch { break }
+          res = null
           hops++
           continue
         }
@@ -448,7 +450,7 @@ export async function POST(req: NextRequest) {
       if (res) {
         // 410/404 = aviso dado de baja, pero el body suele traer datos igual.
         expired = res.status === 410 || res.status === 404
-        const body = await res.text()
+        const body = await readCapped(res)
         blocked = isBotWall(res.status, body) || (portal === 'MercadoLibre' && isMeliBlockPage(body))
         if (!blocked && (res.ok || expired)) html = body
       }
@@ -480,7 +482,9 @@ export async function POST(req: NextRequest) {
     // ── Layer 3: Jina Reader when direct fetch gave nothing useful ──
     let readerText: string | null = null
     if (missingOf(data).length > 1) {
-      readerText = await viaReader(url, controller.signal)
+      // Un link que apunta adentro tampoco se le pasa al lector externo.
+      const publicHost = await assertPublicHost(new URL(url)).then(() => true, () => false)
+      readerText = publicHost ? await viaReader(url, controller.signal) : null
       // El Reader también choca contra Cloudflare y devuelve la página de desafío.
       const readerHead = readerText?.slice(0, 1500) ?? ''
       const meliWall = portal === 'MercadoLibre' && /^Title:\s*Mercado ?Libre\s*$|account-verification/im.test(readerHead)
