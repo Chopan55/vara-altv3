@@ -260,7 +260,7 @@ export default function ComoUsarPage() {
             <li>Los precios están en <Link href="/planes" className="font-semibold underline">Planes</Link>. Analizar un aviso es gratis.</li>
           </ol>
         </Box>
-        <p className="mt-6 flex items-start gap-2 text-xs text-ink-soft"><ShieldAlert size={14} className="mt-0.5 shrink-0" aria-hidden="true" /> VARA no es una inmobiliaria ni reemplaza al escribano o notario. Los costos son estimaciones con su fuente: confírmalos con tu escribano antes de firmar. Las funciones con inteligencia artificial están en prueba, por invitación. Las capturas son de VARA al 23/11/2026 y pueden cambiar.</p>
+        <p className="mt-6 flex items-start gap-2 text-xs text-ink-soft"><ShieldAlert size={14} className="mt-0.5 shrink-0" aria-hidden="true" /> VARA no es una inmobiliaria ni reemplaza al escribano o notario. Los costos son estimaciones con su fuente: confírmalos con tu escribano antes de firmar. Las funciones con inteligencia artificial están en prueba, por invitación. Las capturas son de VARA al 28/12/2026 y pueden cambiar.</p>
       </section>
     </main>
   )
