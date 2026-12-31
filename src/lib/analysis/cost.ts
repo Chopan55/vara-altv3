@@ -41,7 +41,7 @@ export function estimateTransactionCost(country: string, input: CostInput, now: 
   const cost = provider.estimate(input)
   // Las reglas impositivas son anuales: pasado el año en que se revisaron, se dice antes que nada.
   const reviewed = Number(cost.dataAsOf?.slice(0, 4))
-  const year = now.getUTCFullYear()
+  const year = now.getFullYear()
   if (!cost.totalRange || !(reviewed < year)) return cost
   return { ...cost, assumptions: [`Reglas revisadas en ${reviewed}: en ${year} pueden haber cambiado, confirmá los importes.`, ...cost.assumptions] }
 }

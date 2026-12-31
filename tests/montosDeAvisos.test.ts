@@ -15,6 +15,9 @@ describe('moneda', () => {
   it('es dólar solo si está pegada al precio', () => {
     expect(currencyNextToPrice('<b>US$ 149.000</b>', 149000)).toBe('USD')
     expect(currencyNextToPrice('<b>USD149,000</b>', 149000)).toBe('USD')
+    expect(currencyNextToPrice('149.000 USD', 149000)).toBe('USD')
+    expect(currencyNextToPrice('149.000 dólares', 149000)).toBe('USD')
+    expect(currencyNextToPrice('1.149.000 USD', 149000)).toBeUndefined()
     expect(currencyNextToPrice('<select><option>USD</option></select> $ 149.000.000', 149000000)).toBeUndefined()
     expect(currencyNextToPrice('US$ 1.149.000', 149000)).toBeUndefined()
     expect(currencyNextToPrice('US$ 149.000.000', 149000)).toBeUndefined()

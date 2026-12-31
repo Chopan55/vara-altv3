@@ -28,5 +28,8 @@ export function portalNumber(v: unknown): number | undefined {
 export function currencyNextToPrice(html: string, price: number | undefined): 'USD' | undefined {
   if (!price || !Number.isInteger(price)) return undefined
   const digits = String(price).replace(/\B(?=(\d{3})+(?!\d))/g, '[.,]?')
-  return new RegExp(`(?:US\\$|U\\$S|USD)(?:\\s|&nbsp;)*${digits}(?![.,]?\\d)`, 'i').test(html) ? 'USD' : undefined
+  const sign = '(?:US\\$|U\\$S|USD)', gap = '(?:\\s|&nbsp;)*'
+  const before = `${sign}${gap}${digits}(?![.,]?\\d)`
+  const after = `(?<!\\d[.,]?)${digits}${gap}(?:USD|d[óo]lares)`
+  return new RegExp(`${before}|${after}`, 'i').test(html) ? 'USD' : undefined
 }
