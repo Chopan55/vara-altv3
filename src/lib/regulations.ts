@@ -179,9 +179,9 @@ export function generateChecklist(
   const homeCap = primaryHomeCapArs(reg)
   const stampBase = stampBaseUSD(reg.code, priceUSD, homeCap, assumptions)
   const stampBuyerUSD = stampBase.usd * reg.stampTax.totalRate * reg.stampTax.buyerShare
-  // Si el comprador suele pagar los dos sellos, el vendedor puede terminar sin pagar ninguno: su piso es 0, así los rangos no cuentan dos veces la misma mitad.
+  // Si el comprador puede terminar pagando los dos sellos, el vendedor puede terminar sin pagar ninguno: su piso es 0, así los rangos no cuentan dos veces la misma mitad.
   const stampSellerUSD = reg.stampTax.buyerOftenPaysAll ? 0 : stampBase.usd * reg.stampTax.totalRate * reg.stampTax.sellerShare
-  // Si en la práctica el comprador suele pagar los dos sellos, el tope del rango los suma (el piso queda en su mitad legal).
+  // Si el comprador puede terminar pagando los dos sellos (supuesto prudente), el tope del rango los suma (el piso queda en su mitad legal).
   const stampBuyerShareMax = reg.stampTax.buyerOftenPaysAll
     ? reg.stampTax.buyerShare + reg.stampTax.sellerShare : reg.stampTax.buyerShare
   const stampBuyerMaxUSD = stampBase.usd * rateMax * stampBuyerShareMax

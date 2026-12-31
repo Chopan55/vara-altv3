@@ -156,7 +156,7 @@ export function runCostTool(rawArgs: unknown, ctx: CostToolContext): CostToolRes
       'Los honorarios del escribano incluyen IVA (21%).',
       notarySplitNote(getRegulation(checklist.province, 'AR')),
       ...(getRegulation(checklist.province, 'AR').stampTax.buyerOftenPaysAll
-        ? ['En esta provincia el tope de sellos del comprador suma también la parte del vendedor (suele pagarlas el comprador y se negocia); el piso es solo su mitad legal.']
+        ? ['En esta provincia los sellos se reparten por mitades. El tope del comprador suma también la parte del vendedor por prudencia (supuesto de VARA, sin fuente oficial; se negocia); el piso es solo su mitad.']
         : []),
     ] }),
     aviso: 'Valores aproximados. No incluyen comisión inmobiliaria, ganancias ni gastos del crédito. Confirmalos con el profesional a cargo.',
