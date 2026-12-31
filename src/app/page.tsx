@@ -13,7 +13,6 @@ import { ButtonLink } from '@/components/ui/Button'
 import { ContactForm } from '@/components/home/ContactForm'
 import { FaqAssistant } from '@/components/home/FaqAssistant'
 import { HeroAnalyze } from '@/components/home/HeroAnalyze'
-import { FaroAvatar } from '@/components/ai/FaroAvatar'
 import { HeroScene } from '@/components/home/HeroScene'
 import { HeroVideo } from '@/components/home/HeroVideo'
 import { HomeTour } from '@/components/home/HomeTour'
@@ -84,9 +83,7 @@ export default function LandingPage() {
         <NightGlow />
         <div className="mx-auto grid max-w-6xl items-center gap-4 px-5 pb-12 pt-4 md:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:pb-20">
           <div className="min-w-0">
-            {/* En celular la escena queda más abajo: Faro saluda desde arriba para estar en la primera pantalla. */}
-            <div className="flex h-16 items-center justify-between lg:hidden"><Eyebrow tone="light">Argentina · México</Eyebrow><FaroAvatar state="greeting" size={76} /></div>
-            <div className="hidden lg:block"><Eyebrow tone="light">Argentina · México</Eyebrow></div>
+            <Eyebrow tone="light">Argentina · México</Eyebrow>
             <h1 className="font-display mt-3 text-4xl font-black leading-[1.04] tracking-tight text-balance sm:text-5xl lg:text-6xl">
               Comprá o vendé tu propiedad <span className="text-highlight">con claridad y control</span>.
             </h1>

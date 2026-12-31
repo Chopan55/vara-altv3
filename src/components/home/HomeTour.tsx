@@ -87,10 +87,10 @@ function ScreenShare() {
 
 const STEPS = [
   { img: 'enlace', shift: 'translate-y-[12%]', title: 'Pegás el aviso.', body: 'El enlace del anuncio, de Argentina o México. Gratis y sin cuenta.', Screen: ScreenLink },
-  { img: 'costo', shift: 'translate-y-[6%]', title: 'Ves cuánto necesitás en total.', body: 'El precio más los gastos de escritura e impuestos, con la fuente de cada dato.', Screen: ScreenCost },
-  { img: 'comparar', shift: 'translate-y-[8%]', title: 'Lo comparás con avisos parecidos.', body: 'Sabés dónde cae el precio publicado dentro de la zona.', Screen: ScreenRange },
-  { img: 'preguntas', shift: 'translate-y-[27%]', title: 'Sabés qué preguntar antes de ir.', body: 'Las preguntas clave para el vendedor, listas para copiar.', Screen: ScreenQuestions },
-  { img: 'compartir', shift: 'translate-y-[36%]', title: 'Lo decidís con alguien.', body: 'Le mandás el análisis por WhatsApp a quien elija con vos.', Screen: ScreenShare },
+  { img: 'costo', shift: 'translate-y-[8%]', title: 'Ves cuánto necesitás en total.', body: 'El precio más los gastos de escritura e impuestos, con la fuente de cada dato.', Screen: ScreenCost },
+  { img: 'comparar', shift: 'translate-y-[12%]', title: 'Lo comparás con avisos parecidos.', body: 'Sabés dónde cae el precio publicado dentro de la zona.', Screen: ScreenRange },
+  { img: 'preguntas', shift: 'translate-y-[18%]', title: 'Sabés qué preguntar antes de ir.', body: 'Las preguntas clave para el vendedor, listas para copiar.', Screen: ScreenQuestions },
+  { img: 'compartir', shift: 'translate-y-[10%]', title: 'Lo decidís con alguien.', body: 'Le mandás el análisis por WhatsApp a quien elija con vos.', Screen: ScreenShare },
 ]
 
 /** «Así funciona»: cinco pantallas que pasan solas mientras se ven. Se frenan con pausa, al elegir una o con «reducir movimiento». */

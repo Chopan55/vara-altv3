@@ -1,15 +1,16 @@
 import { Section } from '@/components/ui/Section'
 import { Eyebrow } from '@/components/ui/Eyebrow'
-import { LoopVideo } from '@/components/ui/LoopVideo'
+import Image from 'next/image'
+import './portada.css'
 
 /**
  * Tres escenas cortas de lo que VARA busca que se sienta: firmar tranquilo, recibir las llaves, mudarse.
- * Faro acompaña cada una. Videos sin sonido ni texto adentro; se descargan al llegar a la sección.
+ * Miniaturas con un acercamiento lento. Sin personas y sin Faro: él aparece solo en el hero, su video y su presentación.
  */
 const MOMENTS = [
-  { id: 'firma', title: 'Firmás tranquilo', body: 'Con tu escribano y cada papel explicado antes de la firma.', alt: 'Faro sonríe junto a una escritura con sello, una llave y una casa en miniatura', loop: true },
-  { id: 'llaves', title: 'Recibís las llaves', body: 'Sabés qué firmaste, cuánto pagaste y qué sigue.', alt: 'Faro sonríe junto a una llave dorada y un edificio en miniatura con las luces prendidas', loop: true },
-  { id: 'casa', title: 'Te mudás contento', body: 'Con los papeles en orden y sabiendo qué sigue.', alt: 'Faro abre la puerta de una casa iluminada', loop: false },
+  { id: 'firma', title: 'Firmás tranquilo', body: 'Con tu escribano y cada papel explicado antes de la firma.', alt: 'Una escritura con sello, una llave y una casa en miniatura' },
+  { id: 'llaves', title: 'Recibís las llaves', body: 'Sabés qué firmaste, cuánto pagaste y qué sigue.', alt: 'Una llave dorada y un edificio en miniatura con las luces prendidas' },
+  { id: 'casa', title: 'Te mudás contento', body: 'Con los papeles en orden y sabiendo qué sigue.', alt: 'La entrada de un edificio con cajas de mudanza, una lámpara y una planta' },
 ] as const
 
 export function HomeMoments() {
@@ -24,8 +25,8 @@ export function HomeMoments() {
       <ul className="mx-auto mt-10 grid max-w-6xl gap-5 md:grid-cols-3">
         {MOMENTS.map(m => (
           <li key={m.id} className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-white">
-            <div className="relative aspect-square bg-brand-950" role="img" aria-label={m.alt}>
-              <LoopVideo src={`/marketing/portada/momento-${m.id}.mp4`} poster={`/marketing/portada/momento-${m.id}.webp`} loop={m.loop} className="absolute inset-0 h-full w-full object-cover" />
+            <div className="relative aspect-square overflow-hidden bg-brand-950">
+              <Image src={`/marketing/portada/momento-${m.id}.webp`} alt={m.alt} fill unoptimized sizes="(min-width: 768px) 380px, 100vw" className="portada-acerca object-cover object-bottom" />
             </div>
             <div className="p-5">
               <p className="font-display font-bold text-brand-900">{m.title}</p>

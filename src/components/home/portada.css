@@ -8,6 +8,9 @@
 .portada-flota--b { animation-delay: -2.4s; }
 @keyframes portada-flota { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-9px) rotate(1deg); } }
 
+.portada-acerca { transform-origin: 50% 70%; animation: portada-acerca 9s ease-in-out infinite alternate; }
+@keyframes portada-acerca { from { transform: scale(1); } to { transform: scale(1.09); } }
+
 /* Recorrido «Así funciona» */
 .tour-foto { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 34%); mask-image: linear-gradient(to bottom, transparent, #000 34%); }
 .tour-pantalla { animation: tour-entra .7s cubic-bezier(.22, 1, .36, 1) both; }
