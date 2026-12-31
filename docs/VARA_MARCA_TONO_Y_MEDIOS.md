@@ -41,7 +41,7 @@
 | Video explicativo (persona + pantalla) | MP4 1080p, subtítulos siempre | sin tope, pero carga **solo al tocar play** (fachada: imagen + botón) | No se descarga el reproductor hasta tocar |
 
 - **Nada arriba de todo que pese más de 150 KB.** El primer elemento que pinta tiene que ser texto (LCP meta < 2,5 s en celular frenado).
-- Portada (30/12/2026): Faro ilumina el barrio (`HeroScene`, 820 KB, se descarga después del texto) y el video explicativo (`HeroVideo`, 8,8 MB, 1080×1920) baja solo al tocar «Ver el video». Las cifras de la escena y del recorrido salen de `src/data/homeTour.ts`, que un test compara con el análisis real.
+- Portada (30/12/2026): Faro ilumina el barrio (`HeroScene`, 820 KB, se descarga después del texto) y el video de venta (`HeroVideo`, 44 s, 12 MB; vertical en celular, horizontal en compu) baja solo al tocar «Ver el video». El video tiene las cifras del caso Palermo grabadas (USD 149.000, rango 115 a 230 mil, 6 avisos): si cambian, hay que rehacerlo. Las cifras de la escena y del recorrido salen de `src/data/homeTour.ts`, que un test compara con el análisis real.
 - Faro en la portada, con medida (pedido de Pancho, 30/12/2026): solo en la escena de arriba, su video, su presentación («Soy Faro») y el asistente de preguntas. «Así funciona», los pasos y «Lo que buscamos» usan miniaturas sin Faro. Tampoco van escenas realistas con personas.
 - Un solo componente de video de fondo: `LoopVideo`. No crear variantes paralelas.
 - El producto que se muestra es **real**: avisos reales analizados. Si es un aviso de prueba, el video lo dice en pantalla.
