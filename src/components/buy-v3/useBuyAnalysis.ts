@@ -503,6 +503,10 @@ export function useBuyAnalysis() {
   useEffect(() => { autoSaveRef.current = autoSaveGuest }, [autoSaveGuest])
   useEffect(() => { topUpRef.current = topUpComparables }, [topUpComparables])
 
+  const followStarted = useCallback((country: string) => {
+    if (!isExampleRef.current) trackFunnel('follow_started', { country })
+  }, [])
+
   const discard = useCallback((reason?: string) => {
     setState(s => ({ ...s, discarded: true }))
     ev('property_discarded', { reason: reason ?? null })
@@ -527,6 +531,6 @@ export function useBuyAnalysis() {
 
   return {
     state, submit, submitManual, addComparable, removeComparable, confirmField, applyProfile, expandOnlineSearch, analyzePhotos,
-    save, discard, share, reset, holdRead, track: ev,
+    save, discard, share, followStarted, reset, holdRead, track: ev,
   }
 }
