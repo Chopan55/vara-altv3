@@ -25,6 +25,7 @@ export interface ResultActions {
   confirmField: (p: UserOverrides) => Promise<void>
   addComparable: (url: string, text?: string) => Promise<{ ok: boolean; message: string }>
   expandOnlineSearch: () => Promise<void>
+  followStarted: (country: string) => void
   analyzePhotos: () => Promise<void>
   removeComparable: (id: string) => Promise<void>
   applyProfile: (a: ProfileAnswers) => Promise<void>
@@ -108,6 +109,7 @@ export function ResultView({
 
   // Seguir la compra es tener una operación: se entra con la cuenta y después se arma (si ya hay sesión, va directo).
   const follow = async () => {
+    actions.followStarted(analysis.subjectProperty.country)
     if (!(await saveOrWarn())) return
     router.push(accountUrl(`/onboarding?intent=BUY&country=${analysis.subjectProperty.country === 'MX' ? 'MX' : 'AR'}`))
   }

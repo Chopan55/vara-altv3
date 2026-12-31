@@ -13,6 +13,7 @@ import type { ScrapeResult } from '@/app/api/scrape-property/route'
 import { reviewSurfaces, type SurfaceWarning } from '@/lib/scrape/surfaces'
 import { analyzeProperty } from '@/lib/analysis/run'
 import { latestRun } from '@/lib/analysis/latestRun'
+import { onePerKey } from '@/lib/onePerKey'
 import { track, type EventName } from '@/lib/analysis/events'
 import { trackFunnel } from '@/lib/funnel/track'
 import { flattenSubject, listingFromScrape, type UserOverrides } from '@/lib/analysis/normalize'
@@ -421,7 +422,7 @@ export function useBuyAnalysis() {
       if (!listing.price) {
         return { ok: false, message: scrape.errorMessage ?? 'Ese aviso no trae precio, así que no sirve para comparar.' }
       }
-      addUserComparable(listing)
+      if (!addUserComparable(listing)) return { ok: false, message: 'Tu navegador no dejó guardar ese aviso. Probá fuera del modo incógnito.' }
       exampleAddedRef.current.add(listing.id)
       await syncUserComparables() // con sesión, pasa a la cuenta antes de recalcular; sin sesión o sin tabla no hace nada
       ev('missing_data_action', { kind: 'add_comparable' })
@@ -460,9 +461,8 @@ export function useBuyAnalysis() {
   }, [ev, rerun])
 
   /** Devuelve true solo si la propiedad quedó guardada de verdad: la pantalla no debe confirmar un guardado que falló. */
-  const save = useCallback(async (): Promise<boolean> => {
-    const scrape = scrapeRef.current
-    if (!scrape) return false
+  const savingRef = useRef(onePerKey<ScrapeResult, boolean>())
+  const saveOnce = useCallback(async (scrape: ScrapeResult): Promise<boolean> => {
     if (savedScrapeRef.current === scrape) return true // ya guardado (p. ej. automáticamente)
     const seq = seqRef.current
     try {
@@ -473,12 +473,19 @@ export function useBuyAnalysis() {
       // Si mientras tanto se analizó otra propiedad, el «guardada» no le corresponde.
       if (seqRef.current === seq && scrapeRef.current === scrape) setState(s => ({ ...s, saved: true }))
       ev('property_saved')
+      if (!isExampleRef.current) trackFunnel('property_saved')
       return true
     } catch {
       // Guardar nunca rompe el resultado, pero tampoco se confirma como hecho.
       return false
     }
   }, [ev])
+
+  /** El guardado automático y un toque en «Seguir» pueden llegar juntos: se guarda una sola vez. */
+  const save = useCallback(async (): Promise<boolean> => {
+    const scrape = scrapeRef.current
+    return scrape ? savingRef.current(scrape, () => saveOnce(scrape)) : false
+  }, [saveOnce])
 
   /** Solo invitados: sin sesión se guarda en el navegador; con sesión no se escribe en la cuenta sin que la persona lo pida. */
   const autoSaveGuest = useCallback(async (): Promise<boolean> => {
@@ -493,6 +500,10 @@ export function useBuyAnalysis() {
 
   useEffect(() => { autoSaveRef.current = autoSaveGuest }, [autoSaveGuest])
   useEffect(() => { topUpRef.current = topUpComparables }, [topUpComparables])
+
+  const followStarted = useCallback((country: string) => {
+    if (!isExampleRef.current) trackFunnel('follow_started', { country })
+  }, [])
 
   const discard = useCallback((reason?: string) => {
     setState(s => ({ ...s, discarded: true }))
@@ -518,6 +529,6 @@ export function useBuyAnalysis() {
 
   return {
     state, submit, submitManual, addComparable, removeComparable, confirmField, applyProfile, expandOnlineSearch, analyzePhotos,
-    save, discard, share, reset, holdRead, track: ev,
+    save, discard, share, followStarted, reset, holdRead, track: ev,
   }
 }

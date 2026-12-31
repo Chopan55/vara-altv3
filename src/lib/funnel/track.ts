@@ -14,6 +14,7 @@ import { measurementAllowed } from '@/lib/cookiePrefs'
 export type FunnelStep =
   | 'visit' | 'analyze_start' | 'analyze_done' | 'share' | 'shared_view'
   | 'operation_created' | 'invite_sent' | 'plan_viewed' | 'plan_selected_simulation'
+  | 'property_saved' | 'follow_started'
 
 export type FunnelProps = Record<string, string | number | boolean | null>
 

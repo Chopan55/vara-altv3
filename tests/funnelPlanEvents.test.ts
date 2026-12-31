@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 const STEPS = [
   'visit', 'analyze_start', 'analyze_done', 'share', 'shared_view',
   'operation_created', 'invite_sent', 'plan_viewed', 'plan_selected_simulation',
+  'property_saved', 'follow_started',
 ]
 
 describe('embudo: la base acepta todos los pasos que envía la web', () => {
@@ -13,7 +14,8 @@ describe('embudo: la base acepta todos los pasos que envía la web', () => {
   const track = readFileSync('src/lib/funnel/track.ts', 'utf8')
 
   it('la migración permite todos los pasos', () => {
-    for (const s of STEPS) expect(sql).toContain(`'${s}'`)
+    const latest = readFileSync('supabase/migrations/20261231000001_funnel_signup_steps.sql', 'utf8').replace(/--.*$/gm, '')
+    for (const s of STEPS) expect(latest).toContain(`'${s}'`)
   })
 
   it('corre en una sola transacción y borra solo el check de la columna name', () => {
