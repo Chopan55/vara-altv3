@@ -1,5 +1,6 @@
 import type { Worker } from 'tesseract.js'
 import { CAPTURE_BREAK, listingCaptureFacts } from '@/lib/scrape/listingCaptureFacts'
+import { captureWithoutPhoto } from '@/lib/scrape/listingPhoto'
 import { MAX_TAB_SHOTS } from '@/lib/scrape/tabCapture'
 
 const ASSETS = '/ocr-assets/v7'
@@ -47,13 +48,14 @@ export async function readListingImages(files: File[], signal: AbortSignal, onPr
           const texts: string[] = []
           for (const file of files) {
             deadline.throwIfAborted()
-            const { data } = await worker.recognize(file)
+            const readable = await captureWithoutPhoto(file)
+            const { data } = await worker.recognize(readable)
             texts.push(data.text.trim())
             // Con una foto grande al lado, la lectura normal toma el precio por parte de la imagen y lo saltea.
             // La lectura dispersa sí lo encuentra; se usa solo si todavía falta, en las primeras vistas del aviso.
             if (imageIndex < 3 && listingCaptureFacts(texts.join(CAPTURE_BREAK)).price === undefined) {
               await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT })
-              const sparse = (await worker.recognize(file)).data.text.trim()
+              const sparse = (await worker.recognize(readable)).data.text.trim()
               await worker.setParameters({ tessedit_pageseg_mode: PSM.AUTO })
               if (listingCaptureFacts(sparse).price !== undefined) texts.push(sparse)
             }

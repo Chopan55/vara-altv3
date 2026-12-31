@@ -13,6 +13,7 @@ import { MissingDataFix } from '@/components/properties/MissingDataFix'
 import { manualToResult, missingManual, type ManualForm } from '@/lib/manualProperty'
 import { ImageCapture } from '@/components/buy-v3/ImageCapture'
 import type { ManualListing } from '@/components/buy-v3/ManualForm'
+import { ListingPhoto } from '@/components/properties/PropertyPhoto'
 import { PropertyName } from '@/components/properties/PropertyName'
 import { apiErrorMessage, safeJson } from '@/lib/api/client'
 import { DISCARD_REASONS, encodeDiscard, summarizeDiscards, type DiscardReason } from '@/lib/candidates/discard'
@@ -29,19 +30,12 @@ import {
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
 import { reviewSurfaces, uniqueWarnings } from '@/lib/scrape/surfaces'
 import { detectListingPortal, listingSourceUrl } from '@/lib/scrape/listingSource'
+import { splitWhere } from '@/lib/scrape/locationFromTitle'
 import { canAnalyzePastedText } from '@/lib/scrape/parseText'
 import { isMexicanUrl } from '@/lib/analysis/country'
 
 function PropertyImage({ neighborhood, image }: { neighborhood: string; image?: string }) {
-  if (image) {
-    return (
-      <div className="h-36 relative overflow-hidden bg-slate-100">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image} alt={neighborhood || 'Propiedad'} className="w-full h-full object-cover" />
-      </div>
-    )
-  }
-  return (
+  const empty = (
     <div className="h-36 relative overflow-hidden flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
       <div className="flex flex-col items-center">
         <div className="w-9 h-9 rounded-full flex items-center justify-center shadow-lg border-2 border-white bg-slate-500">
@@ -53,6 +47,7 @@ function PropertyImage({ neighborhood, image }: { neighborhood: string; image?: 
       </div>
     </div>
   )
+  return <ListingPhoto src={image} alt={neighborhood || 'Propiedad'} className="h-36 w-full bg-slate-100 object-cover" fallback={empty} />
 }
 
 /** Guarda en la base si hay sesión; si no, en el navegador. */
@@ -141,12 +136,12 @@ function ImportModal({ onClose, onImported }: { onClose: () => void; onImported:
 
   const addCapture = (form: ManualListing) => {
     const { data, warnings } = reviewSurfaces({
-      title: form.title, city: form.where, price: form.price, currency: form.currency,
+      title: form.title, ...splitWhere(form.where), price: form.price, currency: form.currency,
       totalM2: form.totalM2, coveredM2: form.coveredM2, rooms: form.rooms,
       bedrooms: form.bedrooms, bathrooms: form.bathrooms,
     })
     void addReviewed({
-      status: 'partial', url: '', portal: null, method: 'ocr', data, photos: [],
+      status: 'partial', url: '', portal: null, method: 'ocr', data, photos: form.photo ? [form.photo] : [],
       missingFields: missingManual(data), warnings,
     })
   }
