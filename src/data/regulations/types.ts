@@ -27,7 +27,7 @@ export interface StampTaxRule {
    * municipio o las fuentes no coinciden. Los costos se muestran como rango.
    */
   totalRateMax?: number
-  /** En la práctica el comprador suele pagar también la parte del vendedor: el tope del rango suma las dos. */
+  /** Supuesto prudente de VARA, sin fuente oficial: el comprador puede terminar pagando también la parte del vendedor, y el tope del rango suma las dos. */
   buyerOftenPaysAll?: boolean
   buyerShare: number
   sellerShare: number
@@ -62,6 +62,8 @@ export interface NotaryFeeRule {
   vatApplies: boolean
   /** Arancel publicado; si falta, se cita el sitio del Colegio. */
   sourceUrl?: string
+  /** Quién paga el honorario, publicado. Si falta, el reparto es un supuesto de VARA y se avisa en pantalla. */
+  shareSourceUrl?: string
   notes?: string
 }
 

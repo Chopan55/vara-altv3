@@ -9,8 +9,8 @@ export const HOME_TOUR = {
   place: 'Palermo, CABA',
   copied: formatCopiedAt(EXAMPLE_LISTING.copiedAt),
   asking: 149_000,
-  totalMin: 153_482,
-  totalMax: 155_118,
+  totalMin: 155_465,
+  totalMax: 156_561,
   bandLow: 115_000,
   bandHigh: 230_000,
   comparables: 6,
@@ -21,5 +21,5 @@ export const HOME_TOUR = {
   ],
 } as const
 
-/** 153482 → «153.482» (sin depender del idioma del navegador). */
+/** 155465 → «155.465» (sin depender del idioma del navegador). */
 export const miles = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, '.')

@@ -189,19 +189,18 @@ describe('gastos de compra: IVA del escribano y sellos en Buenos Aires', () => {
   })
 
   it('el piso de sellos es la mitad legal y el tope suma los dos sellos', () => {
-    expect(c.stampTaxBuyer.minAmount).toBeCloseTo(price * 0.036 * 0.5, 2)
-    expect(c.stampTaxBuyer.maxAmount).toBeCloseTo(price * 0.036, 2)
+    expect(c.stampTaxBuyer.minAmount).toBeCloseTo(price * 0.02 * 0.5, 2)
+    expect(c.stampTaxBuyer.maxAmount).toBeCloseTo(price * 0.02, 2)
   })
 
-  it('el total del comprador sube respecto del cálculo viejo (3,0–3,7 %)', () => {
-    expect(c.totalBuyer.percentMin).toBeGreaterThan(3.0)
-    expect(c.totalBuyer.percentMax).toBeGreaterThan(5)
-    expect(c.totalBuyer.percentMax).toBeLessThan(7)
+  it('el total del comprador queda entre 2 % y 5 % con sellos del 2 % (Ley 15.762, art. 40)', () => {
+    expect(c.totalBuyer.percentMin).toBeCloseTo(2.37, 2)
+    expect(c.totalBuyer.percentMax).toBeCloseTo(4.19, 2)
   })
 
   it('el vendedor puede no pagar sellos (piso 0) y su tope sigue siendo su mitad: no se cuenta dos veces', () => {
     expect(c.stampTaxSeller.minAmount).toBe(0)
-    expect(c.stampTaxSeller.maxAmount).toBeCloseTo(price * 0.036 * 0.5, 2)
+    expect(c.stampTaxSeller.maxAmount).toBeCloseTo(price * 0.02 * 0.5, 2)
     expect(c.notaryFeeSeller.notes).toContain('IVA')
   })
 

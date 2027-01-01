@@ -33,7 +33,9 @@ export function describeCostSource(basis: string | null | undefined): CostSource
   const u = asUrl(b)
   if (u) {
     const host = u.hostname.replace(/^www\./, '')
-    if (/\.pdf$/i.test(u.pathname)) return { kind: 'NORMA', label: `Norma oficial (${host})`, url: u.toString() }
+    // El arancel del Colegio es un mínimo sugerido, no una norma.
+    if (host === 'colegio-escribanos.org.ar') return { kind: 'ORGANISMO', label: 'Arancel sugerido por el Colegio de Escribanos', url: u.toString() }
+    if (/^boletinoficial\..*gob\.ar$/i.test(host) || /\.pdf$/i.test(u.pathname)) return { kind: 'NORMA', label: `Norma oficial (${host})`, url: u.toString() }
     return { kind: 'ORGANISMO', label: `Organismo de referencia (${host})`, url: u.toString() }
   }
   if (/estimad/i.test(b)) return { kind: 'ESTIMACION', label: 'Estimación de VARA' }
