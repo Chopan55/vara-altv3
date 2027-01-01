@@ -57,12 +57,12 @@ function subjectText(subject: OnlineSearchSubject): string {
     .filter(Boolean).join(', ')
 }
 
-export async function startOnlineSearch(cfg: BrightDataConfig, secret: string, subject: OnlineSearchSubject, radiusM: number) {
+export async function startOnlineSearch(cfg: BrightDataConfig, secret: string, subject: OnlineSearchSubject, radiusM: number, zoneUrls?: string[]) {
   if (subject.country !== 'AR') throw new Error('La búsqueda online está disponible por ahora para propiedades de Argentina.')
   const radius = Math.min(ONLINE_RADIUS.maxM, Math.max(ONLINE_RADIUS.initialM, Math.round(radiusM)))
   const center = await geocodeAddress(subjectText(subject), 'AR')
   if (!center) throw new Error('No pude ubicar la propiedad con precisión para buscar en un radio de 5 km.')
-  const started = await startSweep(cfg, { zoneUrls: [zonapropSearchUrl(subject)], limitPerZone: 100 })
+  const started = await startSweep(cfg, { zoneUrls: zoneUrls?.length ? zoneUrls : [zonapropSearchUrl(subject)], limitPerZone: 100 })
   return { state: 'starting' as const, jobId: signJob(secret, { ...subject, center, radiusM: radius, snapshotId: started.snapshotId, createdAt: Date.now() }) }
 }
 

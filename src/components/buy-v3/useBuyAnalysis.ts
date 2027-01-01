@@ -347,14 +347,8 @@ export function useBuyAnalysis() {
     }
   }, [run])
 
-  useEffect(() => {
-    const analysis = state.analysis
-    if (state.phase !== 'done' || !analysis || isExampleRef.current || onlineSearchStartedRef.current) return
-    if (analysis.subjectProperty.country !== 'AR') return
-    if (!analysis.subjectProperty.fields.neighborhood?.value && !analysis.subjectProperty.fields.city?.value) return
-    onlineSearchStartedRef.current = true
-    void searchOnline(analysis.subjectProperty, 5_000, seqRef.current)
-  }, [searchOnline, state.analysis, state.phase])
+  // La búsqueda online cuesta plata por pedido: no se dispara sola al terminar un análisis.
+  // Las zonas sin comparables se completan con `topUpComparables`, que tiene lista cerrada y tope diario.
 
   const expandOnlineSearch = useCallback(async () => {
     const subject = state.analysis?.subjectProperty
