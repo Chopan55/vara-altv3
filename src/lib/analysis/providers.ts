@@ -76,10 +76,10 @@ export function readUserComparables(): ListingFacts[] {
   } catch { return [] }
 }
 
-export function addUserComparable(l: ListingFacts): ListingFacts[] {
+/** Devuelve false si el navegador no dejó guardar: no se puede confirmar algo que no quedó. */
+export function addUserComparable(l: ListingFacts): boolean {
   const next = [l, ...readUserComparables().filter(x => x.id !== l.id)].slice(0, MAX_USER_COMPARABLES)
-  try { localStorage.setItem(COMPARABLES_KEY, JSON.stringify(next)) } catch { /* sin almacenamiento */ }
-  return next
+  try { localStorage.setItem(COMPARABLES_KEY, JSON.stringify(next)); return true } catch { return false }
 }
 
 export function removeUserComparable(id: string): ListingFacts[] {
