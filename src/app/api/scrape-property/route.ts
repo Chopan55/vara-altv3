@@ -14,6 +14,7 @@ import { meliItemIdFromUrl } from '@/lib/comparables/model'
 import { fetchMeliExtras, fetchMeliItem, isMeliBlockPage, meliItemToScraped } from '@/lib/meli/api'
 import { ENTRY_COPY } from '@/lib/copy'
 import { detectListingPortal } from '@/lib/scrape/listingSource'
+import { createReadCache } from '@/lib/scrape/readCache'
 import { assertPublicHost, readCapped } from '@/lib/scrape/safeRead'
 
 export const maxDuration = 60
@@ -336,6 +337,9 @@ function cleanPhotos(raw: string[]): string[] {
 const SCRAPE_LIMIT = 30
 const SCRAPE_WINDOW_MS = 10 * 60_000
 
+/** Un aviso que se comparte lo abre mucha gente junta: las lecturas completas se reutilizan 10 minutos. */
+const readCache = createReadCache<ScrapeResult>(10 * 60_000, 500)
+
 export async function POST(req: NextRequest) {
   let url = ''
   let pastedText = ''
@@ -362,6 +366,11 @@ export async function POST(req: NextRequest) {
   // La lectura con IA cuesta plata: solo para emails de la lista AI_ALLOWED_EMAILS (con sesión). Sin acceso se lee la página igual, sin IA.
   const canUseAI = !(await requireAiAccess('text')).error
   const mx = isMexicanUrl(url)
+  // La lectura con IA puede traer más datos: se guarda aparte. El texto pegado nunca se guarda.
+  const cacheKey = `${canUseAI ? 'ia' : 'sin'}:${url}`
+  const cached = pastedText ? undefined : readCache.get(cacheKey)
+  if (cached) return NextResponse.json(cached)
+
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 45000)
   const ai = (text: string, known: ScrapedData) => (canUseAI ? viaAI(text, known, mx, controller.signal) : Promise.resolve(null))
@@ -532,11 +541,13 @@ export async function POST(req: NextRequest) {
     const status: ScrapeResult['status'] =
       expired ? 'expired' : missingFields.length === 0 ? 'success' : 'partial'
 
-    return NextResponse.json({
+    const result: ScrapeResult = {
       status, url, portal, method, data, photos, missingFields,
       ...(warnings.length ? { warnings } : {}),
       ...(expired ? { errorMessage: 'El aviso ya no está publicado, pero rescatamos estos datos.' } : {}),
-    } satisfies ScrapeResult)
+    }
+    if (status === 'success') readCache.set(cacheKey, result)
+    return NextResponse.json(result)
 
   } catch (err) {
     clearTimeout(timer)
