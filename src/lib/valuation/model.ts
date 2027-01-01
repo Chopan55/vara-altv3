@@ -15,9 +15,14 @@
  * con un exponente (SIZE_ELASTICITY) y solo entre superficies de 0,5× a 2×.
  */
 
+export type ValuationCurrency = 'USD' | 'ARS' | 'MXN'
+
+/** Moneda de un aviso. Los pesos mexicanos no son dólares; lo que no es peso se toma como USD. */
+export const listingCurrency = (c?: string): ValuationCurrency => (c === 'ARS' || c === 'MXN' ? c : 'USD')
+
 export interface ValuationSubject {
   price: number
-  currency: 'USD' | 'ARS'
+  currency: ValuationCurrency
   type?: string
   neighborhood?: string
   city?: string
