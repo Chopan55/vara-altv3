@@ -6,7 +6,7 @@
 import type { FunnelSummary } from '@/lib/supabase/types'
 
 export interface FunnelRow {
-  key: 'visitors' | 'analyzed' | 'operations' | 'invited'
+  key: 'visitors' | 'started' | 'analyzed' | 'operations' | 'invited'
   label: string
   count: number
   /** % sobre el paso anterior; null en el primero o si el anterior es 0. */
@@ -21,15 +21,21 @@ export function pct(part: number, total: number): number | null {
 
 const STEPS: { key: FunnelRow['key']; label: string }[] = [
   { key: 'visitors', label: 'Visitaron VARA' },
-  { key: 'analyzed', label: 'Analizaron un aviso' },
+  { key: 'started', label: 'Empezaron a analizar un aviso' },
+  { key: 'analyzed', label: 'Terminaron un análisis' },
   { key: 'operations', label: 'Crearon una operación' },
   { key: 'invited', label: 'Invitaron a alguien a su operación' },
 ]
 
 export function funnelRows(s: FunnelSummary): FunnelRow[] {
-  return STEPS.map((step, i) => {
+  // Si la base todavía no cuenta quién empezó, ese paso no se muestra (no se inventa un cero).
+  const steps = STEPS.flatMap(step => {
     const count = s[step.key]
-    const prev = i > 0 ? s[STEPS[i - 1].key] : null
+    return count === undefined ? [] : [{ ...step, count }]
+  })
+  return steps.map((step, i) => {
+    const { count } = step
+    const prev = i > 0 ? steps[i - 1].count : null
     return {
       key: step.key,
       label: step.label,
@@ -58,4 +64,20 @@ export function viral(s: FunnelSummary): { shares: number; views: number; arriva
     arrivals: s.from_share,
     arrivalsPerShare: s.shares > 0 ? Math.round((s.from_share / s.shares) * 100) / 100 : null,
   }
+}
+
+export interface StuckSummary {
+  /** Empezaron un análisis y no terminaron ninguno. */
+  stuck: number
+  /** VARA no pudo leer o analizar el aviso. */
+  failed: number
+  /** Se fueron sin que VARA registrara una falla (por ejemplo, durante la espera). */
+  left: number
+  portals: { portal: string; people: number }[]
+}
+
+/** Dónde se traban quienes empiezan un análisis; null si la base todavía no lo mide. */
+export function stuckSummary(s: FunnelSummary): StuckSummary | null {
+  if (s.stuck === undefined || s.stuck_failed === undefined) return null
+  return { stuck: s.stuck, failed: s.stuck_failed, left: Math.max(0, s.stuck - s.stuck_failed), portals: s.failed_portals ?? [] }
 }

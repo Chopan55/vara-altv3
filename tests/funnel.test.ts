@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { cleanProps, refFromReferrer, refFromSearch, anonId, trackDailyVisit } from '@/lib/funnel/track'
-import { funnelRows, pct, viral, weekReturn } from '@/lib/funnel/report'
+import { funnelRows, pct, stuckSummary, viral, weekReturn } from '@/lib/funnel/report'
 import type { FunnelSummary } from '@/lib/supabase/types'
 
 function memoryStorage(): Storage {
@@ -88,6 +88,19 @@ describe('lectura del embudo', () => {
     expect(rows[0].fromPrevious).toBeNull()
   })
 
+  it('si la base cuenta quién empezó, el paso va entre la visita y el análisis', () => {
+    const rows = funnelRows({ ...s, started: 80 })
+    expect(rows.map(r => r.key)).toEqual(['visitors', 'started', 'analyzed', 'operations', 'invited'])
+    expect(rows[1].fromPrevious).toBe(40)
+    expect(rows[2]).toMatchObject({ fromPrevious: 62.5, fromVisitors: 25 })
+  })
+
+  it('dónde se traban: sin la migración no muestra un cero', () => {
+    expect(stuckSummary(s)).toBeNull()
+    expect(stuckSummary({ ...s, stuck: 30, stuck_failed: 20, failed_portals: [{ portal: 'Zonaprop', people: 18 }] }))
+      .toEqual({ stuck: 30, failed: 20, left: 10, portals: [{ portal: 'Zonaprop', people: 18 }] })
+  })
+
   it('sin datos no inventa porcentajes', () => {
     const zero = funnelRows({ ...s, visitors: 0, analyzed: 0, operations: 0, invited: 0 })
     expect(zero.every(r => r.fromVisitors === null)).toBe(true)
@@ -102,6 +115,16 @@ describe('lectura del embudo', () => {
 })
 
 describe('qué cuenta como análisis', () => {
+  it('las fallas se registran sin ejemplos y sin el link del aviso', () => {
+    const src = readFileSync('src/components/buy-v3/useBuyAnalysis.ts', 'utf8')
+    const calls = src.split('\n').filter(l => l.includes("trackFunnel('analyze_failed'"))
+    expect(calls).toHaveLength(3)
+    for (const c of calls) {
+      expect(c).toMatch(/!isExampleRef\.current|!opts\?\.example/)
+      expect(c).not.toMatch(/url:/)
+    }
+  })
+
   it('los casos de ejemplo no registran analyze_done', () => {
     const src = readFileSync('src/components/buy-v3/useBuyAnalysis.ts', 'utf8')
     const calls = src.split('\n').filter(l => l.includes("trackFunnel('analyze_done'"))

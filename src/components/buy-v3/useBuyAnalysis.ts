@@ -175,6 +175,7 @@ export function useBuyAnalysis() {
       })
     } catch {
       if (seq !== seqRef.current || !isLatest()) return
+      if (!refresh && !isExampleRef.current) trackFunnel('analyze_failed', { reason: 'error', portal: scrape.portal })
       setState(s => ({
         ...s, phase: s.analysis ? 'done' : 'error', refreshing: false,
         message: 'No pudimos completar el análisis. Probá de nuevo en un momento.',
@@ -251,6 +252,8 @@ export function useBuyAnalysis() {
           } catch { /* plan B: pegar encabezado o cargar datos */ }
         }
         if (seq !== seqRef.current) return
+        // Solo el nombre del portal: el link del aviso no se guarda.
+        if (!opts?.example) trackFunnel('analyze_failed', { reason: 'unreadable', portal: scrape.portal })
         setState(s => ({
           ...s, phase: 'blocked',
           message: scrape.portal === 'Zonaprop' ? (brightDataState === 'disabled' ? ENTRY_COPY.portalBlockedBody : brightDataError ?? scrape.errorMessage ?? ENTRY_COPY.portalBlockedBody) : scrape.errorMessage ?? 'No pudimos leer ese aviso. Probá pegando el texto de la publicación.',
@@ -283,6 +286,7 @@ export function useBuyAnalysis() {
       if (!opts?.example) void topUpRef.current?.(scrape, seq)
     } catch {
       if (seq !== seqRef.current) return
+      if (!opts?.example) trackFunnel('analyze_failed', { reason: 'error', portal: detectListingPortal(clean) })
       setState(s => ({ ...s, phase: 'error', message: 'No pudimos acceder al aviso. Probá de nuevo.' }))
     }
   }, [ev, run])
