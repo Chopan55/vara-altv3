@@ -12,7 +12,7 @@
  * no un detalle de UI. El tipo es la barrera.
  *
  * Reemplaza a `src/types/visitTypes.ts`, que mezclaba los tres planos y traía
- * personas de demostración. Ver VARA_VISIT_AUDIT.md §1.1.
+ * personas de demostración. Ver docs/historico/VARA_VISIT_AUDIT.md §1.1.
  */
 
 // ─────────────────────────────── Roles ───────────────────────────────

@@ -2,7 +2,7 @@
  * Proveedores de comparables que existen hoy y son reales.
  *
  * No hay búsqueda automática por zona (los portales la bloquean; ver
- * docs/VARA_BUY_WOW_V3_AUDIT.md §8). Lo que sí hay:
+ * docs/historico/VARA_BUY_WOW_V3_AUDIT.md §8). Lo que sí hay:
  *   - los avisos que la persona suma pegando links o texto
  *   - las propiedades que ya guardó o analizó
  * Un aviso que eligió la persona suele ser mejor comparable que uno que
