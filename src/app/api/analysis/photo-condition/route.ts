@@ -7,19 +7,9 @@ import { NextResponse } from 'next/server'
 import { requireAiAccess } from '@/lib/api/aiAccess'
 import { REPLACEMENT_MODEL, completionParams } from '@/lib/ai/modelParams'
 import { parsePhotoCondition } from '@/lib/analysis/photoCondition'
+import { safePhotoUrl } from '@/lib/photos'
 
 const MAX_PHOTOS = 6
-const ALLOWED_HOSTS = ['zonaprop.com.ar', 'zonapropcdn.com', 'mercadolibre.com.ar', 'mlstatic.com', 'argenprop.com']
-
-function safePhotoUrl(raw: unknown): string | null {
-  if (typeof raw !== 'string' || raw.length > 2000) return null
-  try {
-    const u = new URL(raw)
-    const host = u.hostname.toLowerCase()
-    if (u.protocol !== 'https:' || !ALLOWED_HOSTS.some(h => host === h || host.endsWith(`.${h}`))) return null
-    return u.toString()
-  } catch { return null }
-}
 
 export async function POST(req: Request) {
   const auth = await requireAiAccess('image')
