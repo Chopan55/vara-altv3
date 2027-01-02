@@ -1,3 +1,5 @@
+import { listingCurrency, type ValuationCurrency } from '@/lib/valuation/model'
+
 /**
  * Comparables de mercado.
  *
@@ -39,7 +41,7 @@ export interface Comparable {
   portal?: string
   title: string
   price: number
-  currency: 'USD' | 'ARS'
+  currency: ValuationCurrency
   /** Superficie total en m². Ausente si el aviso no la declara. */
   surface?: number
   neighborhood?: string
@@ -133,7 +135,7 @@ export function fromMeliItem(item: MeliItem): Comparable | null {
   if (typeof price !== 'number' || !isFinite(price) || price <= 0) return null
   if (!item.id || !item.permalink) return null
 
-  const currency: 'USD' | 'ARS' = item.currency_id === 'ARS' ? 'ARS' : 'USD'
+  const currency = listingCurrency(item.currency_id)
   const surface = numericAttribute(item, ['TOTAL_AREA', 'COVERED_AREA'])
   const rooms = numericAttribute(item, ['ROOMS'])
   const bedrooms = numericAttribute(item, ['BEDROOMS'])
@@ -197,7 +199,7 @@ export function fromScrapedListing(listing: ScrapedListing): Comparable | null {
     portal: listing.portal ?? undefined,
     title: d.title || 'Aviso sin título',
     price,
-    currency: d.currency === 'ARS' ? 'ARS' : 'USD',
+    currency: listingCurrency(d.currency),
     surface,
     rooms: d.rooms,
     bedrooms: d.bedrooms,
@@ -251,7 +253,7 @@ export function analyzeMarketPosition(
   yourPrice: number,
   yourSurface: number,
   comparables: Comparable[],
-  currency: 'USD' | 'ARS' = 'USD',
+  currency: ValuationCurrency = 'USD',
 ): MarketPosition {
   // Solo comparan los del mismo signo monetario y con precio por m².
   const usable = comparables

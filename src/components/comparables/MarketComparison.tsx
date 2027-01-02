@@ -16,6 +16,7 @@ import {
   analyzeMarketPosition, fromScrapedListing, MARKET_CAVEAT, MIN_COMPARABLES,
   type Comparable, type MarketVerdict,
 } from '@/lib/comparables/model'
+import { listingCurrency } from '@/lib/valuation/model'
 import type { ComparablesResponse } from '@/app/api/comparables/route'
 import type { ScrapeResult } from '@/app/api/scrape-property/route'
 import type { PropertyCandidate } from '@/lib/candidates/model'
@@ -172,7 +173,7 @@ export function MarketComparison({ initialCandidates }: { initialCandidates?: Pr
     }
   }, [])
 
-  const currency = selected?.currency === 'ARS' ? 'ARS' : 'USD'
+  const currency = listingCurrency(selected?.currency)
   const position = analyzeMarketPosition(selected?.price ?? 0, selected?.surface ?? 0, comparables, currency)
   const withPricePerM2 = comparables.filter(c => typeof c.pricePerM2 === 'number')
   const hasResult = comparables.length > 0

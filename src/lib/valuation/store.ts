@@ -1,6 +1,6 @@
 import type { Property } from '@/types'
 import type { ScrapedData } from '@/app/api/scrape-property/route'
-import type { ValuationComp, ValuationSubject } from '@/lib/valuation/model'
+import { listingCurrency, type ValuationComp, type ValuationSubject } from '@/lib/valuation/model'
 
 /**
  * Comparables de cada propiedad: los que la persona cargó (link o a mano). Se guardan en este navegador
@@ -66,7 +66,7 @@ export function subjectFromProperty(p: Property): ValuationSubject {
   const text = [...(p.features ?? []), p.description ?? ''].join(' ')
   return {
     price: p.price,
-    currency: p.currency === 'ARS' ? 'ARS' : 'USD',
+    currency: listingCurrency(p.currency),
     type: PROPERTY_TYPE[p.type] ?? undefined,
     neighborhood: p.neighborhood || undefined,
     city: p.city || undefined,
@@ -91,7 +91,7 @@ export function compFromScraped(url: string, data: ScrapedData): ValuationComp |
     url,
     title: data.title || 'Propiedad comparable',
     price: data.price as number,
-    currency: data.currency === 'ARS' ? 'ARS' : 'USD',
+    currency: listingCurrency(data.currency),
     type: typeKey(data.propertyType ?? data.title),
     neighborhood: data.neighborhood || undefined,
     city: data.city || undefined,

@@ -7,6 +7,7 @@ import type { ScrapeResult } from '@/app/api/scrape-property/route'
 import { cn, formatPrice } from '@/lib/utils'
 import { estimateValue, MIN_USED, type Confidence, type ValuationComp, type Verdict } from '@/lib/valuation/model'
 import { addComp, compFromScraped, loadComps, removeComp, subjectFromProperty } from '@/lib/valuation/store'
+import type { ValuationCurrency } from '@/lib/valuation/model'
 import { parseCount } from '@/lib/propertyOverrides'
 
 const VERDICT: Record<Verdict, { title: string; tone: string }> = {
@@ -33,7 +34,7 @@ function verdictText(v: Verdict, gap: number): string {
   }
 }
 
-const num = (n: number, cur: 'USD' | 'ARS') => formatPrice(n, cur)
+const num = (n: number, cur: ValuationCurrency) => formatPrice(n, cur)
 
 export function ValuationCard({ property }: { property: Property }) {
   // Los comparables viven en este navegador, por propiedad.
