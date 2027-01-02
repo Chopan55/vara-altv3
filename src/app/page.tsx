@@ -86,11 +86,12 @@ export default function LandingPage() {
           <div className="min-w-0">
             <Eyebrow tone="light">Argentina · México</Eyebrow>
             <h1 className="font-display mt-3 text-4xl font-black leading-[1.04] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              Comprá o vendé tu propiedad <span className="text-highlight">con claridad y control</span>.
+              Comprá o vendé tu propiedad <span className="text-highlight">gastando muy poco</span>.
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">
-              Pegá un aviso y mirá el costo total, cómo está el precio y qué pedir antes de avanzar con tu escribano o notario.
+              Sin porcentaje sobre el precio. Pegá un aviso y mirá el costo total, cómo está el precio y qué pedir antes de avanzar con tu escribano o notario.
             </p>
+            <p className="mt-3 text-sm font-semibold text-slate-200">Planes desde $30.000 ARS por mes; en la beta todavía no se cobran.</p>
             {/* La acción primero: pegar el link de un aviso y ver cuánto vale. */}
             <HeroAnalyze><HeroVideo /></HeroAnalyze>
           </div>
