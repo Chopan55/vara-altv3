@@ -2,7 +2,7 @@
 import { useCallback, useState } from 'react'
 import { useLoad } from '@/hooks/useLoad'
 import { fetchFunnelSummary, type FunnelError } from '@/lib/supabase/funnel'
-import { funnelRows, viral, weekReturn } from '@/lib/funnel/report'
+import { funnelRows, stuckSummary, viral, weekReturn } from '@/lib/funnel/report'
 import type { FunnelSummary } from '@/lib/supabase/types'
 import { Card, ErrorBox, Loading, Page, PeriodPicker } from '@/components/admin/ui'
 import { FunnelChart, fmtNum } from '@/components/admin/charts'
@@ -46,6 +46,7 @@ export default function AdminEmbudoPage() {
   const rows = funnelRows(data)
   const ret = weekReturn(data)
   const v = viral(data)
+  const st = stuckSummary(data)
 
   return (
     <Page wide {...head} actions={<PeriodPicker value={days} onChange={n => setDays(n as (typeof PERIODS)[number])} options={[...PERIODS]} />}>
@@ -54,6 +55,31 @@ export default function AdminEmbudoPage() {
           <FunnelChart rows={rows} />
         </Card>
         <div className="grid content-start gap-4">
+          <Card title="Empezaron y no terminaron">
+            {st ? (
+              <>
+                <p className="text-3xl font-bold tabular-nums tracking-tight text-slate-900">{fmtNum(st.stuck)}</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  A {fmtNum(st.failed)} no les pudimos leer o analizar el aviso · {fmtNum(st.left)} se fueron sin una falla registrada. Las fallas se guardan recién desde enero de 2027: antes no quedaba rastro.
+                </p>
+                {st.portals.length > 0 && (
+                  <>
+                    <p className="mt-3 text-xs font-semibold text-slate-700">Dónde falló, hayan terminado o no</p>
+                    <ul className="mt-1 space-y-1 text-xs text-slate-600">
+                      {st.portals.map(p => (
+                        <li key={p.portal} className="flex justify-between gap-3">
+                          <span className="min-w-0 truncate">{p.portal}</span>
+                          <span className="shrink-0 tabular-nums">{fmtNum(p.people)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </>
+            ) : (
+              <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Todavía no se mide: falta correr la migración 20270102000000 en la base.</p>
+            )}
+          </Card>
           <Card title="Interés en los planes">
             <div className="flex gap-8">
               <div>
@@ -83,7 +109,7 @@ export default function AdminEmbudoPage() {
         </div>
       </div>
       <p className="mt-6 text-xs leading-relaxed text-slate-500">
-        Qué se guarda: un identificador al azar por navegador, el paso y de dónde llegó (por ejemplo, un link compartido).
+        Qué se guarda: un identificador al azar por navegador, el paso, de dónde llegó (por ejemplo, un link compartido) y, si falla la lectura, el nombre del portal.
         Nada que identifique a una persona.
       </p>
     </Page>

@@ -397,6 +397,14 @@ export type FunnelSummary = {
   /** Desde la migración 20261129000001; si la base todavía no la tiene, no vienen. */
   plan_viewers?: number
   plan_choosers?: number
+  /** Desde la migración 20270102000000. Personas que empezaron un análisis propio. */
+  started?: number
+  /** Empezaron y no terminaron ninguno en el período. */
+  stuck?: number
+  /** De las trabadas, a cuántas VARA no les pudo leer o analizar el aviso. */
+  stuck_failed?: number
+  /** Portales donde falló la lectura, con personas (de más a menos, hasta 5). */
+  failed_portals?: { portal: string; people: number }[]
 }
 
 /** Avisos que la persona suma para comparar; la tabla se crea con supabase/migrations/20261129000000_user_comparables.sql. */
