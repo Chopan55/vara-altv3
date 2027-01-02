@@ -79,3 +79,26 @@ describe('Comparar con "Tu valoración"', () => {
     expect(of('b')).toBeGreaterThan(of('a'))
   })
 })
+
+import { pickVisitProperty, scopeStorageId } from '@/lib/visitReview'
+
+describe('un checklist por casa', () => {
+  const ids = ['a', 'b', 'c']
+  it('respeta la casa pedida en el link', () => {
+    expect(pickVisitProperty({ requested: 'c', propertyIds: ids, operationPropertyId: 'b', lastVisited: 'a' })).toBe('c')
+  })
+  it('sin link, usa la casa de la operación y después la última que miraste', () => {
+    expect(pickVisitProperty({ propertyIds: ids, operationPropertyId: 'b', lastVisited: 'a' })).toBe('b')
+    expect(pickVisitProperty({ propertyIds: ids, lastVisited: 'c' })).toBe('c')
+  })
+  it('ignora ids que ya no existen y cae en la primera', () => {
+    expect(pickVisitProperty({ requested: 'z', propertyIds: ids, operationPropertyId: 'y', lastVisited: 'x' })).toBe('a')
+  })
+  it('sin casas, null (se usa la operación)', () => {
+    expect(pickVisitProperty({ propertyIds: [] })).toBeNull()
+  })
+  it('la operación conserva sus claves viejas; la casa usa un prefijo propio', () => {
+    expect(scopeStorageId({ kind: 'operation', id: 'op1' })).toBe('op1')
+    expect(scopeStorageId({ kind: 'property', id: 'p1' })).toBe('prop_p1')
+  })
+})

@@ -172,7 +172,7 @@ export function RatingCard({
         {comments > 0 ? `${comments} ${comments === 1 ? 'comentario' : 'comentarios'} en esta visita. ` : ''}
         {linkedToCompare
           ? <>Tu valoración se suma en <Link href="/comparar" className="underline hover:text-slate-600">Comparar</Link>.</>
-          : 'Para verla en Comparar, esta operación tiene que tener una propiedad cargada.'}
+          : <>Para verla en Comparar, <Link href="/propiedades" className="underline hover:text-slate-600">cargá la casa</Link> y elegila arriba.</>}
       </p>
     </section>
   )
