@@ -127,6 +127,14 @@ export function ResultView({
         onQuestionCopied={() => actions.track('missing_data_action', { kind: 'copy_questions' })}
       />
 
+      {/* La cuenta se ofrece apenas está el veredicto, no recién al final de los primeros bloques. */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-4 print:hidden">
+        <p className="text-sm font-medium text-slate-900">{analysis.subjectProperty.country === 'MX' ? '¿Te interesa? Guárdala y arma tu plan de compra.' : '¿Te interesa? Guardala y armá tu plan de compra.'}</p>
+        <button type="button" onClick={follow} className="min-h-11 rounded-full bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
+          Guardar y seguir
+        </button>
+      </div>
+
       <VisitPreparation key={analysis.subjectProperty.id} subject={analysis.subjectProperty} />
 
       {state.subject?.photos.some(url => url.startsWith('https:')) ? (
